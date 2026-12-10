@@ -22,7 +22,7 @@ OUTPUT = (
     / "inventory-v1"
 )
 
-PARSER_VERSION = "1.0"
+PARSER_VERSION = "1.1"
 
 CONVERTER = LatexNodes2Text(math_mode="verbatim")
 
@@ -66,6 +66,14 @@ def remove_comments(text):
 
 
 def clean(text):
+    # Bibliography styles are typesetting infrastructure,
+    # not substantive document content.
+    text = re.sub(
+        r"\\bibliographystyle\s*\{[^{}]*\}",
+        "",
+        text,
+    )
+
     try:
         result = CONVERTER.latex_to_text(text)
     except Exception:
@@ -189,6 +197,7 @@ def extract_sections(body, source, offset):
     for match in re.finditer(
         r"\\appendix\b|"
         r"\\begin\{thebibliography\}|"
+        r"\\bibliographystyle\s*\{[^{}]*\}|"
         r"\\bibliography\s*\{|"
         r"\\printbibliography\b",
         body,
@@ -230,6 +239,7 @@ def extract_sections(body, source, offset):
 
         if role == "appendix":
             appendix_mode = True
+            bibliography_mode = False
 
         if role == "bibliography":
             bibliography_mode = True

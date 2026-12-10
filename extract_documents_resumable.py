@@ -342,6 +342,13 @@ def main():
         action="store_true",
     )
 
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=ROOT / "inventory-v2",
+        help="Destination directory for assembled extraction inventory",
+    )
+
     args = parser.parse_args()
 
     if not args.corpus.is_dir():
@@ -356,7 +363,7 @@ def main():
 
     cache = ROOT / "extraction-cache" / fingerprint
     failures = ROOT / "extraction-failures" / fingerprint
-    output = ROOT / "inventory-v2"
+    output = args.output.expanduser().resolve()
 
     cache.mkdir(parents=True, exist_ok=True)
     failures.mkdir(parents=True, exist_ok=True)
