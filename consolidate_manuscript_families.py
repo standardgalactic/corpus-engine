@@ -40,12 +40,64 @@ within = read_json(
 )
 
 
-# Guard against silently incorporating additional
-# relationships from a subsequent analytical run.
+# Reconcile current candidates against persistent decisions.
 
-assert len(candidates) == 8, (
-    "Candidate population has changed; review required."
+ledger_path = ROOT.parent / "family-decision-ledger.json"
+
+ledger = json.loads(
+    ledger_path.read_text(encoding="utf-8")
+)["decisions"]
+
+
+from relationship_identity import relationship_key
+
+
+current_candidates = {}
+
+for pair in candidates:
+
+    key = relationship_key(
+        pair["family_a"],
+        pair["family_b"],
+    )
+
+    if key in current_candidates:
+        raise ValueError(
+            f"Duplicate candidate relationship: {key}"
+        )
+
+    current_candidates[key] = pair
+
+
+valid_decisions = {
+    "group_for_leakage_prevention",
+    "keep_separate",
+}
+
+unresolved = [
+    {
+        **pair,
+        "relationship_id": key,
+        "review_status": "pending",
+    }
+    for key, pair in current_candidates.items()
+    if (
+        key not in ledger
+        or ledger[key].get("decision") not in valid_decisions
+    )
+]
+
+write_json(
+    "unresolved-family-relationships.json",
+    unresolved,
 )
+
+if unresolved:
+    raise RuntimeError(
+        f"{len(unresolved)} relationships require review. "
+        "Consolidation has not been performed."
+    )
+
 
 
 parent = {
@@ -74,23 +126,44 @@ def union(a, b):
 
 decisions = []
 
-for pair in candidates:
+for key, historical in sorted(ledger.items()):
 
-    union(
-        pair["family_a"],
-        pair["family_b"],
-    )
+    a = historical["family_a"]
+    b = historical["family_b"]
+
+    if key != relationship_key(a, b):
+        raise ValueError(
+            f"Invalid ledger relationship identifier: {key}"
+        )
+
+    if a not in parent or b not in parent:
+        continue
+
+    decision = historical["decision"]
+
+    if decision not in valid_decisions:
+        raise ValueError(
+            f"Unsupported historical decision: {decision}"
+        )
+
+    if decision == "group_for_leakage_prevention":
+        union(a, b)
+
+    evidence = current_candidates.get(key)
+
+    if evidence is None:
+        evidence = historical["historical_evidence"]
 
     decisions.append({
-        **pair,
-        "decision": "group_for_leakage_prevention",
-        "decision_status": "provisional",
+        **evidence,
+        "relationship_id": key,
+        "decision": decision,
+        "decision_status": historical["decision_status"],
         "manuscript_identity_verified": False,
-        "rationale": (
-            "Title and lexical continuity suggest "
-            "retitling or substantial revision. "
-            "Conservative grouping prevents related "
-            "documents entering independent folds."
+        "rationale": historical["rationale"],
+        "decision_origin": historical["origin"],
+        "current_candidate_detected": (
+            key in current_candidates
         ),
     })
 
@@ -169,9 +242,21 @@ registry.sort(
 
 
 summary = {
-    "registry_version": "1.0-provisional",
+    "registry_version": "1.1-provisional",
     "original_title_based_families": len(families),
     "candidate_relationships": len(candidates),
+    "historical_decisions": len(ledger),
+    "active_decisions": len(decisions),
+    "unresolved_candidate_relationships": len(unresolved),
+    "applied_leakage_grouping_decisions": sum(
+        d["decision"] == "group_for_leakage_prevention"
+        for d in decisions
+    ),
+    "retained_historical_grouping_decisions": sum(
+        d["decision"] == "group_for_leakage_prevention"
+        and not d["current_candidate_detected"]
+        for d in decisions
+    ),
     "consolidated_leakage_groups": len(registry),
     "group_count_reduction": len(families) - len(registry),
     "eligible_document_records": sum(
