@@ -13,12 +13,9 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 
-ROOT = (
-    Path(__file__).resolve().parent
-    / "experiments"
-    / "representational-sufficiency"
-    / "inventory-v2"
-)
+from corpus_configuration import inventory_directory
+
+ROOT = inventory_directory()
 
 
 def normalize(text):
