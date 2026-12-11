@@ -53,6 +53,17 @@ Implemented methods include:
 - Resumable population-level computation
 - Experimental provenance and integrity auditing
 
+## Research Roadmap
+
+The project currently follows two parallel research
+trajectories: representational sufficiency and
+chronological intellectual evolution.
+
+See the [Research and Development Roadmap](ROADMAP.md)
+for completed experiments, current findings, historical
+acquisition plans, methodological constraints, and
+future research directions.
+
 ## Scripts
 
 ### Extraction and Normalization
