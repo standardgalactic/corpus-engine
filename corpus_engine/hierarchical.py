@@ -1,3 +1,4 @@
+import re
 """Token-aware hierarchical document summarization."""
 
 import hashlib
@@ -81,7 +82,7 @@ SUMMARY:
 
 @dataclass(frozen=True)
 class HierarchicalConfig:
-    version: str = "1.3-development"
+    version: str = "1.5-development"
     context_tokens: int = 8192
     chunk_tokens: int = 4096
     overlap_tokens: int = 128
@@ -134,6 +135,7 @@ class HierarchicalSummarizer:
         prompt,
         output_tokens,
         stage,
+        allow_expansion=True,
     ):
         prompt_tokens = self.count(prompt)
 
@@ -182,6 +184,11 @@ class HierarchicalSummarizer:
                 raise RuntimeError(
                     f"Unexpected termination at {stage}: "
                     f"{record['done_reason']}"
+                )
+
+            if not allow_expansion:
+                raise GenerationBudgetExhausted(
+                    f"Bounded generation truncated at {stage}"
                 )
 
             next_budget = min(
@@ -459,9 +466,18 @@ class HierarchicalSummarizer:
         guidance="",
         output_tokens=None,
         stage="final",
+        allow_expansion=True,
     ):
         if output_tokens is None:
             output_tokens = self.config.final_output_tokens
+
+        # Remove internal digest enumeration before
+        # presenting the material to the final summarizer.
+        intermediate = re.sub(
+            r"(?m)^\\[Digest \\d+\\][ \\t]*\\n?",
+            "",
+            intermediate,
+        )
 
         prompt = FINAL_PROMPT.format(
             guidance=guidance,
@@ -473,6 +489,7 @@ class HierarchicalSummarizer:
             prompt,
             output_tokens,
             stage=stage,
+            allow_expansion=allow_expansion,
         )
 
         return {

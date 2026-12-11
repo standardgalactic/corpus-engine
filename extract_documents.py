@@ -22,7 +22,7 @@ OUTPUT = (
     / "inventory-v1"
 )
 
-PARSER_VERSION = "1.1"
+PARSER_VERSION = "1.2"
 
 CONVERTER = LatexNodes2Text(math_mode="verbatim")
 
@@ -70,7 +70,7 @@ def clean(text):
     # not substantive document content.
     text = re.sub(
         r"\\bibliographystyle\s*\{[^{}]*\}",
-        "",
+        " ",
         text,
     )
 
@@ -197,7 +197,6 @@ def extract_sections(body, source, offset):
     for match in re.finditer(
         r"\\appendix\b|"
         r"\\begin\{thebibliography\}|"
-        r"\\bibliographystyle\s*\{[^{}]*\}|"
         r"\\bibliography\s*\{|"
         r"\\printbibliography\b",
         body,
