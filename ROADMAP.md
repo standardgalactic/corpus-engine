@@ -1,7 +1,7 @@
 # Corpus Engine: Research and Development Roadmap
 
 **Author:** Flyxion  
-**Date:** December 11, 2026  
+**Date:** December 12, 2026  
 **Status:** Active research and computational development
 
 ## 1. Project overview
@@ -10,12 +10,12 @@ Corpus Engine is a general-purpose computational framework for investigating the
 
 The initial experimental substrate is an extensive single-author research corpus spanning mathematical physics, cosmology, computational semantics, cognitive science, philosophy, institutional analysis and related disciplines.
 
-The project has developed beyond its original objective of document acquisition and semantic categorization. Its current trajectory encompasses two complementary research programmes:
+The project has developed beyond its original objective of document acquisition and semantic categorization. Its current trajectory encompasses two foundational research programmes, supplemented by full-document conceptual analysis, progressive disclosure and a new investigation of generative multiplicity:
 
 - **Representational sufficiency:** determining which properties of documents and document collections survive different forms of abstraction, compression, extraction and geometric aggregation.
 - **Chronological intellectual evolution:** reconstructing the historical development of concepts, formal systems, explanatory commitments and relationships between research programmes.
 
-These programmes can proceed independently in the near term. Their eventual integration will support the investigation of how intellectual structures develop over time and how different representational mechanisms preserve or obscure that development.
+The five trajectories described below can proceed in parallel where their dependencies permit. Their eventual integration will support the investigation of how intellectual structures develop over time and how different representational mechanisms preserve or obscure that development.
 
 The computational machinery is intended to remain corpus-independent, notwithstanding the particular characteristics of the initial experimental collection.
 
@@ -185,7 +185,7 @@ The mathematical coupling between dispersion and the aggregated reference repres
 
 ### 3.5 Immediate geometric evaluation
 
-The next computational stage extends the completed four-condition comparison to the remaining representation conditions.
+The original next stage was to extend the four-condition comparison to the remaining representation conditions. Comparative geometry and held-out retrieval have since been run; remaining controls and independent semantic evaluation are retained below.
 
 Evaluation will include:
 
@@ -509,9 +509,43 @@ Interpretative stability must not be equated with correctness.
 
 The final full-document model assessment is not automatically semantic ground truth.
 
+## 6A. Research trajectory E: Generative multiplicity, authorship and similarity-sensitive diversity
+
+### 6A.1 Research question and evidentiary boundaries
+
+Can corpus statistics suppress the influence of redundant artefact multiplication while retaining sensitivity to nonredundant contributions, and how does this trade-off depend on representation? Invariance alone is insufficient: a constant statistic is invariant but discriminates nothing. Geometric distinctness is not independently established intellectual novelty.
+
+Authorship must distinguish causal responsibility, endorsement, verification, originality and labour. Procedural intention need not have the same granularity as artefact production; the warrant for endorsement depends on what the procedures actually guarantee.
+
+### 6A.2 Case studies and provenance
+
+The August 29, 2026 date group contains 69 manuscript records. Under manuscript-balanced passage clustering at k=50, topics 11 and 12 account for approximately 96.14% of its aggregate thematic mass. The author subsequently identified the antigravity collection as the principal source of the anomaly. This retrospective testimony must remain separate from the original computational observation. Exact collection membership is pending provenance reconciliation; unrelated manuscripts on the same date must not be excluded. Concentration is compatible with shared subject matter, templates, argumentative structure or combinations thereof.
+
+The independent [cubic rhombus collection](https://github.com/flyxion/math) contains approximately 14,000 mathematical essays according to authorial testimony. The repository README at commit `d6ef448cb50848c302be9bc04c7e4e87d9edcb87` reports 14 statement classes with Lean content and explicitly distinguishes formal proof validity from unreviewed manuscript-to-theorem correspondence. Neither the manuscript count nor the proof checks have been independently audited here. This collection was excluded from the comprehensive analytical population and is a prospective external testbed, not evidence from the present experiment.
+
+### 6A.3 Multiscale similarity-sensitive diversity (proposed protocol)
+
+For normalized manuscript vectors, define the kernel `Z_ij(h) = exp(-(1 - cos(i,j))/h)`. With uniform probabilities p, evaluate Leinster–Cobbold diversity at orders 0, 1, 2 and infinity. Order zero equals the sum of reciprocal kernel row sums; order two equals `1/(p^T Z p)`. These are established diversity constructions, not new estimators. See Leinster and Cobbold (2012), *Ecology* 93, 477–489, [doi:10.1890/10-2402.1](https://doi.org/10.1890/10-2402.1).
+
+Compare uniform weighting, hard-neighbour inverse counts (including self), kernel inverse-density weights, signed magnitude weights solving `Zw=1`, regularized magnitude, and nonnegative minimum-energy probabilities minimizing `p^T Z p` over the simplex. Positive semidefiniteness does not guarantee invertibility; report duplicate rows, conditioning, solver residuals, negative weight count and mass, and regularization sensitivity. Signed weights must not enter Shannon entropy as probabilities. Report similarity-sensitive diversity separately from statistical effective sample size.
+
+Freeze the following proposed grid before inspecting group weight shares: raw normalized, centred normalized and centred PCA-200 normalized geometry; 31 log-spaced bandwidths from 10^-4 to 10^1; cosine thresholds 0.85, 0.90, 0.925, 0.95, 0.975 and 0.99; diagonal regularization 10^-10, 10^-8, 10^-6 and 10^-4. Record actual pairwise quantiles from the matrices, not assumed quantiles. Report complete curves and antigravity weight share as an outcome, never a calibration target.
+
+Compare provenance-based project weighting with total project weight `min(n_J, exp(H(Q_J)))`, divided equally among its members. Singleton weight is one. This cap avoids inflating individual manuscripts but does not remove dependence on project boundaries. Retain equal-manuscript weighting as the baseline.
+
+### 6A.4 Controlled interventions and template ablation
+
+Test exact replication at multiplicities 1, 2, 5, 10, 20, 50 and 100; additions of withheld manuscripts stratified by geometric distance; and synthetic three-object chains with positive semidefinite similarity matrices. Use fixed seeds and record changes in diversity and weighted thematic distributions. Compare lexical, embedding, thematic and, where available, formal representations. Exact replication invariance of inverse-density weighting is not guaranteed for overlapping neighbourhoods.
+
+Compare original passages, removal of exact repeated sentences, near-duplicate passages, recurrent introductions/conclusions, and masking of case-specific terminology. Apply the same procedures to length-matched ordinary manuscript samples and other identifiable short-essay batches. Model-extracted argument propositions and evidence details are exploratory because extraction may introduce circularity. Inspect representative passages before interpreting surviving clusters.
+
+### 6A.5 Chronological integration
+
+Repeat historical statistics under the full population, exact provenance-based exclusion of the experimental collection, capped project weights and probability-compatible geometric weights. Compare equal-size random removal and date-block sensitivity across the ten existing passage partitions. Preserve unrelated same-day works. Do not infer composition dates from archival timestamps. The retrospective partition is not a past-only historical model.
+
 ## 7. Integration of chronological and representational evaluation
 
-The two principal research trajectories converge when representational sufficiency is evaluated against historically reconstructed intellectual development.
+The two foundational research trajectories converge when representational sufficiency is evaluated against historically reconstructed intellectual development.
 
 An abstract may adequately represent a manuscript's current subject while failing to preserve the historical novelty of its contribution.
 
@@ -572,7 +606,7 @@ Historical artifacts must not be silently rewritten during normalization. Correc
 
 ## 10. Parallel execution roadmap
 
-The immediate research programme deliberately permits progress in either of two directions.
+The immediate research programme permits parallel progress in geometric evaluation, historical reconstruction, comprehensive geometry and archival preservation.
 
 ### Track A: Computational and geometric evaluation
 
@@ -585,7 +619,7 @@ The immediate research programme deliberately permits progress in either of two 
 | Textual representation embeddings | Completed |
 | Pooling sensitivity analysis | Completed exploratorily |
 | Abstract compression geometry comparison | Completed exploratorily |
-| All-condition geometric comparisons | Next |
+| All-condition geometric comparisons | Executed on available contrast-specific populations; further controls pending |
 | Alternative extraction and pooling controls | Planned |
 | Full-document conceptual classification | Planned |
 | Progressive disclosure experiments | Planned |
@@ -596,16 +630,16 @@ The immediate research programme deliberately permits progress in either of two 
 | Milestone | Status |
 |---|---|
 | Source-repository inventory | Available |
-| Local co-document inventory | Next |
+| Local co-document inventory | PDF inventory available; broader coverage incomplete |
 | Remote PDF and co-document inventory | Next |
 | Selective artifact retrieval | Planned |
-| PDF metadata extraction | Planned |
+| PDF metadata extraction | Completed for inventoried candidates; coverage limitations remain |
 | Git history acquisition | Planned |
 | Historical version alignment | Planned |
-| Chronological evidence ledger | Planned |
+| Chronological evidence ledger | Registry and dated observations available; historical reconstruction incomplete |
 | Historical corpus snapshots | Planned |
 | Conceptual trajectory reconstruction | Planned |
-| Chronological geometric evaluation | Planned |
+| Chronological geometric evaluation | Retrospective analysis completed; historical snapshots pending |
 | Historically restricted interpretation | Planned |
 
 Track A can proceed immediately using the existing representation matrices.
@@ -613,6 +647,39 @@ Track A can proceed immediately using the existing representation matrices.
 Track B can proceed immediately using the existing repository and document inventories.
 
 Neither track requires completion of the other for its initial stages. Their eventual integration requires reliable historical version alignment, explicit chronological uncertainty and full-document representations.
+
+### Track C: Comprehensive geometry checkpoint and next experiments
+
+The December 12 checkpoint is distinct from the 456-manuscript representational sufficiency population. The original comprehensive embedding run contains 1,419 embedded records and 53,757 passage vectors. Corrected metadata yields 1,414 primary full-text candidates and 53,700 passages; three embedded records require review and 52 active records remain unresolved. Original vectors and indices are retained unchanged.
+
+| Milestone | Status |
+|---|---|
+| Corrected identities and provenance | Migration executed; review remains open |
+| Intrinsic geometry and matched passage dispersion | Executed |
+| Manuscript clustering | 180 fits across three geometries, two algorithms and six resolutions |
+| Consensus manuscript geometry | Six resolutions |
+| Passage clustering | 50 fits across two weighting schemes and five resolutions |
+| Thematic diversity and invariance | Executed |
+| Chronological geometry | Executed retrospectively |
+| Double rarefaction and production-time windows | Executed |
+| Date leverage and exact collection membership | Results/identity reconciliation pending |
+| Similarity-sensitive diversity and magnitude | Proposed |
+| Duplication, distinctness and template controls | Proposed |
+| Redundancy-adjusted chronology | Depends on preceding controls |
+
+The raw manuscript geometry has mean pairwise cosine approximately 0.8054 and effective covariance rank approximately 83.24. Aggregate diversity can remain similar despite changes in individual assignments and local neighbourhoods. Across all ten matched passage partitions, Q2 to Q3 2026 shows decreasing within-manuscript entropy and increasing between-manuscript information; length and eligibility matching substantially attenuate the raw difference. These are descriptive finite-population results, not independent replications or evidence of a causal historical transition. December 2025 is another candidate transition requiring passage inspection and matched controls.
+
+### Track D: Archival checkpoint
+
+| Repository | Proposed checkpoint tag |
+|---|---|
+| standardgalactic/flyxion-corpus | preserved-corpus-v1 |
+| standardgalactic/corpus-inventory | chronology-v2 |
+| standardgalactic/corpus-engine | comprehensive-geometry-v1-complete |
+| standardgalactic/antigravity | authorial-intent-experiment-v1 |
+| flyxion/math | cubic-rhombus-experiment-v1 |
+
+Verify actual remote tags, releases and commit hashes before marking publication complete. Preserve Git bundles, untracked and ignored experimental artefacts, environment and model identities, dependency manifests, checksums and release notes. Large matrices and inventories belong in separately verified archives rather than ordinary Git history. Inspect archives for credentials and unintended private material before publication. Preserve earlier inventories and original matrices. Record the comprehensive run `a57dfb4a3a984491` and its corrected metadata and downstream analysis directories. Archive and release completion is not equivalent to empirical or publication completion.
 
 ## 11. Intended publications
 
@@ -629,6 +696,37 @@ This research paper will investigate the preservation and transformation of docu
 *An Experimental Introduction to Data Science Using Local Language Models*
 
 This textbook will develop the computational and statistical methodology through reproducible experiments, including data acquisition, provenance, deduplication, extraction, embeddings, clustering, classification, uncertainty and historical analysis.
+
+### Statistical Invariance Without Categorical Identifiability
+
+*A Multiresolution Study of Semantic Corpus Geometry*. Empirical foundation established; distinguish aggregate, individual, relational, local and categorical stability. Report seed and weighting sensitivity, resolution dependence and limits of geometric interpretation.
+
+### Conceptual Redistribution
+
+*Entropy Decomposition and the Historical Organization of Intellectual Production*. Preliminary empirical foundation established. Investigate calendar and production-time geometry, manuscript and passage rarefaction, date leverage, archival discontinuities and the difference between specialization and fragmentation. Exact batch membership, removal controls and historical evidence remain outstanding.
+
+### Authorship Without Enumeration
+
+Planned philosophical essay on procedural intention, causal responsibility, endorsement, verification, originality and labour. Use the antigravity and cubic rhombus projects as distinct documented cases. Preserve the chronology of testimony and distinguish formal validity from natural-language correspondence. Relate the argument to *Effort as Evidence* without treating output cardinality as a measure of labour.
+
+### Similarity-Sensitive Corpus Geometry
+
+Planned mathematical and computational paper applying established similarity-sensitive diversity and magnitude theory to artefact multiplication. Its prospective contribution is controlled evaluation of redundancy suppression and distinction preservation across representations, not invention of the diversity functional. Depends on trajectory E experiments and numerical diagnostics.
+
+### Expanded textbook structure
+
+| Part | Chapters and themes |
+|---|---|
+| I. Acquisition and preservation | Repository discovery, content addressing, archival snapshots, reproducible releases |
+| II. Identity and provenance | Manuscript families, version alignment, authorial testimony, date precision and evidence ledgers |
+| III. Representational sufficiency | Extraction, tokenization, local inference, compression, matched controls, held-out retrieval |
+| IV. Intrinsic geometry | Embeddings, pooling, anisotropy, covariance spectra, dispersion |
+| V. Multiresolution analysis | Clustering, consensus, weighting interventions, categorical non-identifiability |
+| VI. Historical geometry | Entropy decomposition, rarefaction, production clocks, date leverage, conceptual redistribution |
+| VII. Generative multiplicity | Authorship without enumeration, formal versus semantic multiplicity, template effects, similarity-sensitive diversity, magnitude, duplication and distinction preservation, adjusted chronology |
+| VIII. Knowledge discovery | Progressive disclosure, judgement revision, independent annotation, monograph processing, historical genealogy and external replication |
+
+Each experimental chapter should identify its source population, scripts, configuration, archived outputs, limitations and reproducibility requirements. Proposed experiments must be labelled as such until executed.
 
 ### Intellectual evolution and conceptual genealogy
 

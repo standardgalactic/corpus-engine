@@ -55,9 +55,7 @@ Implemented methods include:
 
 ## Research Roadmap
 
-The project currently follows two parallel research
-trajectories: representational sufficiency and
-chronological intellectual evolution.
+The project follows three complementary research trajectories: representational sufficiency, chronological intellectual evolution, and generative multiplicity and similarity-sensitive diversity. The third trajectory is a proposed extension, not a completed experiment.
 
 See the [Research and Development Roadmap](ROADMAP.md)
 for completed experiments, current findings, historical
@@ -266,6 +264,45 @@ The objective is to distinguish the effects of source selection, representation 
 
 The current population and generated representations remain exploratory. Confirmatory evaluation requires additional methodological controls, population specification, and independent assessment of representational fidelity.
 
+## Comprehensive Corpus Geometry
+
+December 12, 2026
+
+The comprehensive experiment extends the earlier selected population through a separate provenance-oriented manuscript registry. Its results are not directly interchangeable with those of the 456-manuscript representational sufficiency experiment.
+
+| Measure | Count |
+|---|---:|
+| Original manuscript registry | 1,471 |
+| Original embedded manuscripts | 1,419 |
+| Original embedded passages | 53,757 |
+| Corrected active manuscript registry | 1,469 |
+| Primary full-text analytical population | 1,414 |
+| Primary analytical passages | 53,700 |
+| Manuscript clustering fits | 180 |
+| Passage clustering fits | 50 |
+
+The experiment includes intrinsic geometry, consensus clustering, thematic entropy decomposition, matched manuscript and passage sampling, and chronological analysis in calendar and production-time windows. Multiple resolutions and weighting policies are retained rather than treating one partition as authoritative.
+
+The corrected analytical population preserves the original embedding matrix and records identity corrections and exclusions separately. Chronological observations are archival evidence, not necessarily composition dates.
+
+The August 29, 2026 concentration of short essays motivated a new investigation of generative multiplicity. Retrospective authorial testimony identifies the antigravity collection as its principal source; exact membership reconciliation remains outstanding. Concentration alone does not establish shared argument or intellectual redundancy. The separate cubic rhombus mathematical collection was not included in the analytical population.
+
+Experiment directory: `experiments/comprehensive-topic-geometry/`.
+
+Large generated matrices and experimental outputs require separate checksummed archives. See the roadmap for release status and outstanding controls.
+
+## Publication Programme
+
+The planned textbook is *Computational Corpus Analysis: From Document Acquisition to Semantic Knowledge Discovery*. Companion research papers are:
+
+- *Representational Sufficiency: Localizing Information Loss Across Textual, Generative, and Geometric Representations*.
+- *Statistical Invariance Without Categorical Identifiability: A Multiresolution Study of Semantic Corpus Geometry*.
+- *Conceptual Redistribution: Entropy Decomposition and the Historical Organization of Intellectual Production*.
+- *Authorship Without Enumeration*.
+- *Similarity-Sensitive Corpus Geometry*.
+
+The last two papers introduce a proposed research trajectory concerning procedural intention, endorsement, verification, originality, labour, and the simultaneous requirements of redundancy invariance and distinction preservation. Planned computational comparisons include Leinster–Cobbold diversity, magnitude, nonnegative minimum-energy weighting, controlled duplication, distinctness interventions and template ablation. These are research plans, not completed findings.
+
 ## Methodological Principles
 
 Primary sources remain unchanged.
@@ -292,7 +329,7 @@ Computational results remain associated with their source material, experimental
 
 ## Future Development
 
-The engine will be extended to support full-text geometric evaluation, representation comparison, conceptual retrieval, chronological reconstruction, and intellectual genealogy.
+Full-text geometric evaluation, representation comparison and initial chronological reconstruction have been implemented. Future work includes conceptual retrieval, historical version alignment, intellectual genealogy, similarity-sensitive diversity and redundancy-adjusted chronology.
 
 A separate monograph-processing pathway is planned for extended theoretical works whose internal structure cannot be adequately represented by conventional article-level abstracts.
 
