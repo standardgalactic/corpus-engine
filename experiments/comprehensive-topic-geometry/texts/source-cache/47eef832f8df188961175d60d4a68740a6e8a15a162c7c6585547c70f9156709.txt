@@ -1,0 +1,25 @@
+SPC extends lambda calculus with these primitives: * Sphere/Pop: geometric scoping of abstraction/application, where \(\Sphere(x{:}A.\,t)\) denotes a function and \(\Pop(f,u)\) applies it. * Merge: parallel/nondeterministic composition, interpreted as a tensor product. * Choice: probabilistic branching, returning either \(A\) (internal) or \(\Dist(A)\). * Rotate: cyclic rotation over homogeneous Boolean tensors.
+
+\[ \begin{array}{rcl} t,u &::=& \Var(x) \mid \Sphere(x{:}A.\,t) \mid \Pop(t,u) \mid \Merge(t,u) \mid \Choice(p,t,u) \mid \Rotate(k,t) \\ && \mid \LitUnit \mid \LitBool{b} \mid \LitNat{n} \mid \If(b,t,u) \mid \Add(t,u) \end{array} \] \[ \frac{\Gamma, x{:}A \vdash t : B}{\Gamma \vdash \Sphere(x{:}A.\,t) : A \to B} \qquad \frac{\Gamma \vdash f : A \to B \quad \Gamma \vdash u : A}{\Gamma \vdash \Pop(f,u) : B} \] \[ \frac{\Gamma \vdash t : A \quad \Gamma \vdash u : B}{\Gamma \vdash \Merge(t,u) : A \otimes B} \qquad \frac{\Gamma \vdash t : A \quad \Gamma \vdash u : A \quad p \in [0,1]}{\Gamma \vdash \Choice(p,t,u) : A} \] \[ \frac{\Gamma \vdash t : \Bool^{\otimes k},\; k \ge 1}{\Gamma \vdash \Rotate(k,t) : \Bool^{\otimes k}} \]
+
+\[ \Pop(\Sphere(x{:}A.\,t), v) \longto t[v/x] \qquad \Choice(p,t,u) \LongRightarrowp{p} t \qquad \Choice(p,t,u) \LongRightarrowp{1-p} u \] \[ \Merge(v,w) \longto v \otimes w \quad \Rotate\bigl(k, v_1 \otimes \cdots \otimes v_n\bigr) \longto v_{1+k \bmod n} \otimes \cdots \otimes v_{n+k \bmod n} \]
+
+\(\Sphere/\Pop\) are exponentials/evaluation morphisms, \(\Merge\) is a tensor product, and \(\Choice\) is convex combination in the distribution monad.
+
+\[ \doomCoin{p} \;\equiv\; \Choice\bigl(p, \LitBool{\#t}, \LitBool{\#f}\bigr). \]
+
+\[ \frac{\Gamma \vdash \LitBool{\#t} : \Bool \quad \Gamma \vdash \LitBool{\#f} : \Bool \quad p \in [0,1]} {\Gamma \vdash \doomCoin{p} : \Bool \text{ or } \Dist(\Bool)} \]
+
+\[ \doomCoin{p} \LongRightarrowp{p} \LitBool{\#t} \qquad \doomCoin{p} \LongRightarrowp{1-p} \LitBool{\#f} \] For example, \[ \Merge\bigl(\Choice(0.2, \#t, \#f), \Choice(0.5, \#t, \#f)\bigr) \LongRightarrowp{0.2\cdot 0.5} \#t \otimes \#t \quad \text{(and other paths)}. \]
+
+\[ \llbracket \doomCoin{p} \rrbracket = p \cdot \delta_{\#t} + (1-p) \cdot \delta_{\#f}. \] For \(\Merge(\doomCoin{p_1}, \ldots, \doomCoin{p_n})\), the observable \(\anyDoom\) yields: \[ \Pr\!\bigl[\anyDoom(\Merge(\doomCoin{p_1}, \ldots, \doomCoin{p_n}))\bigr] = 1 - \prod_{i=1}^n (1-p_i). \] p [r, "·"] [d, "Choice"'] p ·δ_#t + (1-p) ·δ_#f [d, "tensor"] () [r, ""'] (^⊗n) [r, ""] () Categorical flow: to via tensor product.
+
+is canonical because it (i) makes \(p\) intrinsic, (ii) uses the Bernoulli base case, (iii) leverages tensorial independence, and (iv) is pedagogically clear.
+
+* Lambda Calculus: external oracle (e.g., \(\lambda r.\,\mtt{if } r < p \mtt{ then \#t else \#f}\)). * Probabilistic Lambda Calculus: \(\mtt{choice}(p,e_1,e_2)\) but no geometric/tensorial structure. * SPC: unifies \(\Choice\), \(\Merge\), and \(\Sphere/\Pop\) <cit.>.
+
+\[ \infer[\textsc{E-Beta}]{\Pop(\Sphere(x{:}A.\,t), v) \longto t[v/x]}{} \qquad \infer[\textsc{E-Choice-1}]{\Choice(p,t,u) \LongRightarrowp{p} t}{} \qquad \infer[\textsc{E-Choice-2}]{\Choice(p,t,u) \LongRightarrowp{1-p} u}{} \]
+
+(See .) Type checking for \(\Merge\), \(\Choice\), \(\Rotate\); big-step evaluation via a distribution monad; \(\anyDoom\) as an observable.
+
+(See .) Mirrors Haskell: typing/evaluation, distribution monad, and \(\anyDoom\).

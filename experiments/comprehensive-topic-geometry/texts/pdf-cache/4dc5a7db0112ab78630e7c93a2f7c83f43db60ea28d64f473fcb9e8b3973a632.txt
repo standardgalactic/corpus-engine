@@ -1,0 +1,1148 @@
+Distinction Geometry:
+Projection, Reconstruction Defect,
+and the Interface-Native Metric
+Mathematical Core
+Flyxion
+Independent Researcher
+
+June 23, 2026
+
+Abstract
+We develop the mathematical core of a framework in which the primitive
+object of inquiry is not a hidden state space but the geometry of distinguishability between observable projections. Three interlocking structures
+are established. First, the reconstruction defect ∆R (h) = d(h, R(Π(h)))
+is introduced as a unified measure of irreversibility: the persistent failure
+of any map from observations back to the generating history. We prove
+that irreversibility, in this sense, is equivalent to the non-injectivity of the
+projection Π, and that the minimum achievable reconstruction defect is
+controlled by the information lost under projection. Second, the distinction
+functional D(P, Q) = JSD(P kQ) is developed as the canonical measure of
+the information destroyed when two observable interfaces are merged. Its
+key properties are established: interface nativity, the entropy decomposition,
+the gauge-orbit characterisation, and the operationally precise meaning of
+the two entropy terms. Third, the space of observable interfaces (M, dint ) is
+shown to be a metric space that is locally Riemannian with Fisher information metric. Its curvature is interpreted: positive curvature corresponds to
+regions where many internal models produce nearly identical observations
+(overfitting, paradigm stability, institutional opacity); negative curvature to
+regions of rapid observational divergence (high falsifiability). These three
+structures — reconstruction defect, distinction functional, and interface
+geometry — form a mathematical core from which physical, cognitive, and
+institutional applications follow as corollaries.
+
+1
+
+Contents
+Orientation
+
+3
+
+1 The Projection Setting
+1.1 Histories, Projections, and Fibers . . . . . . . . . . . . . . . . . .
+1.2 Admissibility and the Projection Sufficiency Principle . . . . . . .
+
+3
+3
+4
+
+2 Reconstruction Defect and Irreversibility
+2.1 The Reconstruction Problem . . . . . . . . . . . . . . . . . . . . .
+2.2 The Defect Spectrum . . . . . . . . . . . . . . . . . . . . . . . . .
+2.3 Residual Uncertainty and Reconstruction Defect . . . . . . . . . .
+2.4 Irreversibility as Accumulated Defect . . . . . . . . . . . . . . . .
+
+5
+5
+6
+7
+8
+
+3 The Distinction Functional
+3.1 The Problem of Comparing Interfaces . . . . . . . . . . . . . . . .
+3.2 Definition and Basic Properties . . . . . . . . . . . . . . . . . . .
+3.3 The Distinction Functional . . . . . . . . . . . . . . . . . . . . . .
+3.4 Interface-Nativity . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3.5 Gauge Orbits and Hidden Directions . . . . . . . . . . . . . . . .
+
+9
+9
+9
+10
+11
+12
+
+4 The Geometry of Interface Space
+4.1 The Space of Theories as a Metric Space . . . . . . . . . . . . . .
+4.2 Local Riemannian Structure: The Fisher Metric . . . . . . . . . .
+4.3 Curvature and Its Interpretation . . . . . . . . . . . . . . . . . . .
+4.4 Geodesics as Paths of Minimal Accumulated Distinction . . . . .
+4.5 The Derived Interface Conjecture in Metric Terms . . . . . . . . .
+
+13
+13
+14
+15
+16
+17
+
+5 Synthesis: The Three-Level Chain
+
+17
+
+6 Projection Chains and Composed Loss
+6.1 Composing Projections . . . . . . . . . . . . . . . . . . . . . . . .
+6.2 The Distinction Functional Along a Chain . . . . . . . . . . . . .
+6.3 When Intermediate Projections Help . . . . . . . . . . . . . . . .
+
+19
+19
+20
+20
+
+7 Conditional Distinctions and Contextual Comparison
+7.1 Comparing Interfaces in Context . . . . . . . . . . . . . . . . . .
+7.2 The Distinction Profile . . . . . . . . . . . . . . . . . . . . . . . .
+7.3 Mutual Distinction and Shared Information . . . . . . . . . . . .
+
+21
+21
+22
+22
+
+2
+
+8 Application Corollaries
+8.1 Physics . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8.2 Cognition . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8.3 Institutions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+23
+23
+23
+24
+
+Conclusion
+
+24
+
+3
+
+Orientation
+Every observation is a projection. Whatever generates an observation — a physical
+system, a cognitive process, a social institution, a measuring device — projects its
+internal configuration onto a reduced description that can be received, recorded, and
+compared. The projection is in general many-to-one. Many internal configurations
+produce the same observation. What does not vary across a fiber is, by definition,
+invisible.
+This paper takes that structure seriously as a mathematical object. It does not
+ask what the hidden internal space is, or how it might be reconstructed. It asks
+what geometry is imposed on the space of observations by the existence of fibers,
+and what the non-invertibility of projection implies for irreversibility, memory, and
+the comparison of theories.
+The answer, developed in three sections, is that the geometry of observation
+is an information geometry: the natural metric on observable interfaces is the
+Jensen–Shannon distance, the curvature of the resulting space measures falsifiability
+and opacity, and the minimum information destroyed by any observation is the
+reconstruction defect of the generating projection. These are not analogies between
+different domains. They are the same mathematical structure appearing in different
+applications.
+The present document is the mathematical core of a larger monograph, Distinction Geometry. It is intended to be read first: the applications — to quantum
+gravity, thermodynamics, cognition, and institutional theory — are corollaries of
+what is proved here.
+
+1. The Projection Setting
+1.1. Histories, Projections, and Fibers
+Throughout this paper, M denotes a space of histories: a set whose elements
+are complete trajectories of a system over a time interval, not instantaneous
+configurations. This choice is deliberate. The phenomena we wish to unify —
+irreversibility, memory, learning, paradigm change — are inherently historical.
+They concern how the past constrains the future and what of the past survives
+into observation. A state-based formalism would need to carry additional temporal
+structure explicitly; the history formalism carries it automatically.
+Definition 1.1 (Projection Setting). A projection setting is a triple (M, O, Π)
+where M is a measurable space of histories, O is a measurable space of observable
+4
+
+outcomes, and Π : M → O is a surjective measurable map called the projection.
+The fiber over o ∈ O is
+Fo = Π−1 (o) = {h ∈ M : Π(h) = o}.
+
+(1)
+
+Two histories h, h0 ∈ M are observationally equivalent, written h ∼ h0 , if Π(h) =
+Π(h0 ).
+Remark 1.1 (On the category of M ). The appropriate category for M varies
+by application. For quantum field theory, M is a space of distributional field
+configurations with the weak-* topology. For the Krein-space formulation of
+higher-derivative gravity, M is a Krein space (an indefinite inner-product space
+with a K+ ⊕ K− decomposition). For classical mechanics, M is a cotangent bundle.
+For cognitive models, M is a space of neural activation histories. For institutional
+models, M is a space of decision trajectories. The framework requires only that
+M be measurable and that Π be surjective and measurable. Additional structure
+— topology, metric, linear structure — may be present and will be used when
+available, but is not presupposed.
+1.2. Admissibility and the Projection Sufficiency Principle
+In applications, not every history in M is physically, cognitively, or institutionally
+realizable. An admissibility predicate selects the realizable ones.
+Definition 1.2 (Admissibility). Given a projection setting (M, O, Π), an admissibility predicate is a measurable function AO : O → {0, 1}. The induced predicate
+on M is AM (h) = AO (Π(h)). A history h is admissible if AM (h) = 1.
+The definition places admissibility on O, not on M . This is the central
+methodological commitment of the framework.
+Theorem 1.3 (Projection Sufficiency). If physical, cognitive, or institutional
+predictions depend only on AO (Π(h)), then no condition on h ∈ M is necessary
+unless it changes Π(h).
+Proof. Let h, h0 ∈ M with Π(h) = Π(h0 ). Then
+AM (h) = AO (Π(h)) = AO (Π(h0 )) = AM (h0 ).
+Any property that distinguishes h from h0 while leaving Π(h) unchanged has
+no effect on admissibility. Since all predictions are functions of admissibility
+and observations, and since both are determined by Π(h), no condition on fiber
+structure can affect any prediction.
+5
+
+Corollary 1.4 (The Injectivity Special Case). When Π is injective, Π(h) = Π(h0 )
+implies h = h0 , so every fiber is a singleton. There are no hidden directions in the
+fiber, and every internal property of h is directly observable. This is the condition
+corresponding to the Hilbert Assumption in quantum mechanics (the identification
+of the state space with the observable space), naïve realism in epistemology (the
+identification of mental content with external reality), and the legibility assumption
+in institutional theory (the identification of an organization’s behavior with its
+internal dynamics).
+Remark 1.2 (Pathologies in M versus pathologies in O). A coordinate pathology is
+a property of some h ∈ M that has no bearing on Π(h). An observable pathology
+is a violation of admissibility in O: AO (Π(h)) = 0. By Theorem 1.3, coordinate
+pathologies have no observable consequences. Whether a specific pathology in M
+induces an observable pathology depends on the structure of Π, not on the pathology
+alone. This elementary observation underlies the resolution of the ghost problem
+in higher-derivative quantum gravity, the resolution of the Ostrogradsky instability
+in gravitational cosmology, and the analysis of institutional dysfunction in large
+organizations that continue to function despite severe internal contradictions.
+
+2. Reconstruction Defect and Irreversibility
+2.1. The Reconstruction Problem
+Given an observation o = Π(h), can the generating history h be recovered? This
+is the reconstruction problem. When Π is injective, the answer is yes: the unique
+preimage Π−1 (o) recovers h exactly. When Π is many-to-one, the fiber Fo contains
+multiple histories, and reconstruction must choose among them.
+Definition 2.1 (Reconstruction Map and Defect). A reconstruction map is a
+measurable function R : O → M such that Π(R(o)) = o for all o ∈ O (that is, R
+is a section of Π). Given a metric d on M , the reconstruction defect of R at h is
+
+∆R (h) = d h, R(Π(h)) .
+
+(2)
+
+The worst-case reconstruction defect of R is k∆R k∞ = suph∈M ∆R (h). The minimum reconstruction defect of the projection is
+δ(Π) = inf k∆R k∞ ,
+R
+
+where the infimum is taken over all reconstruction maps.
+6
+
+(3)
+
+Theorem 2.2 (Irreversibility from Non-Injectivity). Let Π : M → O and let d be
+a metric on M . Then
+1
+δ(Π) ≥ sup diam(Fo ),
+(4)
+2 o∈O
+where diam(Fo ) = suph,h0 ∈Fo d(h, h0 ). In particular, if some fiber Fo has positive
+diameter then every reconstruction map R has positive worst-case defect on that
+fiber: suph∈Fo ∆R (h) ≥ 12 diam(Fo ) > 0.
+Proof. Fix any o ∈ O and any two points h, h0 ∈ Fo . For any reconstruction map
+R, the triangle inequality gives
+d(h, h0 ) ≤ d(h, R(o)) + d(R(o), h0 ) = ∆R (h) + ∆R (h0 ).
+Therefore max(∆R (h), ∆R (h0 )) ≥ 12 d(h, h0 ). Taking the supremum over h, h0 ∈ Fo
+and then over all o and all reconstruction maps R:
+δ(Π) = inf sup ∆R (h) ≥
+R h∈M
+
+1
+1
+sup sup d(h, h0 ) = sup diam(Fo ).
+2 o∈O h,h0 ∈Fo
+2 o∈O
+
+When d separates points, any non-singleton fiber has positive diameter, so δ(Π) > 0
+whenever Π is non-injective.
+Remark 2.1. Theorem 2.2 is the precise mathematical content of the claim that
+information is lost under projection. The reconstruction defect δ(Π) is a measure
+of how much is lost: it is the minimum error that any reconstruction must
+make, regardless of how cleverly it tries to infer the generating history from the
+observation. Irreversibility is not a property of the dynamics of the system but
+of the projection by which the system is observed. A dynamical system whose
+intrinsic evolution is time-reversible appears irreversible to any observer whose
+projection Π is non-injective.
+2.2. The Defect Spectrum
+The minimum worst-case defect δ(Π) is a single number. It is useful to have a
+finer characterisation of how reconstruction defect is distributed across M .
+Definition 2.3 (Defect Spectrum). Given (M, O, Π, d), the defect spectrum is
+the function δ∗ : [0, ∞) → [0, 1] defined by
+
+δ∗ (t) = sup µ {h ∈ M : ∆R (h) ≤ t} ,
+
+(5)
+
+R
+
+where µ is a reference probability measure on M and the supremum is over all
+7
+
+reconstruction maps R : O → M . Thus δ∗ (t) is the largest fraction of histories
+that the best reconstruction map can recover to within distance t.
+The defect spectrum interpolates between δ∗ (0) = 0 (when Π is non-injective,
+no reconstruction map achieves zero defect everywhere) and δ∗ (∞) = 1 (the entire
+history space is recovered to within infinite tolerance). Its shape characterises the
+nature of the information loss:
+Proposition 2.4 (Defect Spectrum at Zero). δ∗ (0) = 1 if and only if Π is injective.
+When Π is non-injective, δ∗ (0) < 1: even the best reconstruction map fails on a
+positive-measure set of histories.
+Proof. If Π is injective, R = Π−1 satisfies ∆R (h) = 0 for all h, so δ∗ (0) = µ(M ) = 1.
+If Π is non-injective, some fiber Fo is non-singleton; by Theorem 2.2, any R incurs
+positive defect on at least one element of Fo , so µ({h : ∆R (h) = 0}) < µ(M ) = 1
+for every R, giving δ∗ (0) < 1.
+2.3. Residual Uncertainty and Reconstruction Defect
+The information lost under projection is quantified by the conditional entropy of h
+given Π(h):
+X
+H(h | Π(h)) =
+ν(o) H(µFo ),
+(6)
+o∈O
+
+where µFo is the conditional distribution of h on the fiber Fo and ν = Π∗ µ. This is
+the residual uncertainty about the generating history that survives after observing
+Π(h) = o: the average entropy within fibers, not the entropy of the projected
+distribution.
+Remark 2.2 (Why H(Π∗ µ) is the wrong bound). The Shannon entropy H(ν) =
+H(Π∗ µ) measures uncertainty about which fiber an observation falls in; it does not
+measure uncertainty about the history within a fiber. A projection that collapses
+everything into a single fiber has H(ν) = 0 but H(h | Π(h)) arbitrarily large. The
+operative quantity for reconstruction error is the conditional entropy H(h | Π(h)),
+not the marginal H(Π∗ µ).
+Theorem 2.5 (Fano-Type Bound on Reconstruction). Let (M, F, µ) be a probability space with M finite, and let R : O → M be any reconstruction map.
+Then
+H(h | Π(h)) − log 2
+Pe (R) ≥
+,
+(7)
+log |M |
+where Pe (R) = µ({h : R(Π(h)) 6= h}) is the error probability. Consequently, whenever H(h | Π(h)) > log 2, no reconstruction map achieves zero error probability.
+8
+
+Proof. Apply Fano’s inequality [3] to the channel h → Π(h) → R(Π(h)). With
+input h, output R(Π(h)), and error event {R(Π(h)) 6= h}, Fano’s inequality gives
+H(h | Π(h)) ≤ H(Pe ) + Pe log(|M | − 1) ≤ log 2 + Pe log |M |, which rearranges
+to (7).
+Remark 2.3 (Metric Defect via Rate-Distortion). For a metric lower bound on E[∆R ]
+rather than on error probability, rate-distortion theory gives Eµ [∆R ] ≥ D∗ (H(h |
+Π(h))), where D∗ (I) is the rate-distortion function of the fiber-conditional distribution at information constraint I [3]. In both cases the operative quantity is
+H(h | Π(h)) (6).
+Corollary 2.6 (Thermodynamic Interpretation). When M is the microstate space
+of a thermodynamic system, O is the macrostate space, and Π is the standard
+coarse-graining map, the Boltzmann entropy S = kB log |Fo | (for uniform measure
+on M ) is a measure of reconstruction defect: the logarithm of the number of
+microstates compatible with the macrostate is the log-volume of the fiber. The
+second law of thermodynamics, under this reading, is the statement that a system
+initialized in a small fiber and evolving under a measure-preserving dynamics will,
+under coarse-graining, appear to move toward states with larger fibers, increasing
+the reconstruction defect.
+2.4. Irreversibility as Accumulated Defect
+For systems with a dynamical evolution, irreversibility is not merely the existence
+of reconstruction defect but its persistence and growth under the dynamics.
+Definition 2.7 (Dynamical Irreversibility). Let φt : M → M be a flow on M (the
+dynamics), and let Π be the observation projection. The accumulated reconstruction
+defect at time T starting from h is
+Z T
+I(h, T ) = inf
+R
+
+∆R (φt (h)) dt.
+
+(8)
+
+0
+
+A system is dynamically irreversible at h if I(h, T ) > 0 for all T > 0 and all
+reconstruction maps R.
+Proposition 2.8 (Conditions for Dynamical Irreversibility). If Π ◦ φt is noninjective for µ-almost every t > 0, then the system is dynamically irreversible at
+µ-almost every h ∈ M .
+Proof. Non-injectivity of Π◦φt means there exist h 6= h0 with Π(φt (h)) = Π(φt (h0 )).
+By Theorem 2.2, any reconstruction map incurs positive defect at either φt (h) or
+φt (h0 ) for each such t. Integrating over t gives positive accumulated defect.
+9
+
+Remark 2.4 (The Arrow of Time). The arrow of time, in the framework of reconstruction defect, is the direction in which I(h, T ) grows. It is not a property of
+the fundamental dynamics φt — which may be time-reversible at the level of M —
+but of the projection Π under which the system is observed. A perfectly reversible
+dynamics observed through a non-injective projection appears irreversible because
+the accumulated defect grows with T : the observer loses the ability to determine
+which of the histories compatible with the current observation was the actual
+generating history. This is the precise sense in which the arrow of time is a
+projection artifact.
+
+3. The Distinction Functional
+3.1. The Problem of Comparing Interfaces
+Two observers equipped with different projections Π1 and Π2 will assign different
+probability distributions to the same underlying space of histories. How should
+the difference between these distributions be measured?
+The answer must satisfy several constraints. First, it must be interface-native:
+the comparison should require no reference to the underlying space M or the
+projections Π1 , Π2 . Once the distributions P = Π1∗ µ1 and Q = Π2∗ µ2 on O are
+given, the comparison should proceed entirely within O.
+Second, the measure should be symmetric: the distance from P to Q should
+equal the distance from Q to P . There is no privileged interface.
+Third, the measure should be operationally meaningful: it should have an
+interpretation in terms of distinguishability, information, or some quantity that
+can in principle be estimated from observations.
+Fourth, it should be a metric: zero if and only if P = Q, satisfying the triangle
+inequality.
+The Jensen–Shannon divergence satisfies all four constraints. We develop its
+properties systematically in this section.
+3.2. Definition and Basic Properties
+Definition 3.1 (Jensen–Shannon Divergence and Distance). Let P and Q be
+probability distributions on a measurable space O. Let MP Q = 12 (P + Q) be their
+equal-weight mixture. The Jensen–Shannon divergence is
+1
+1
+JSD(P kQ) = DKL (P kMP Q ) + DKL (QkMP Q ),
+2
+2
+
+10
+
+(9)
+
+where DKL (P kQ) =
+Equivalently,
+
+P
+
+x P (x) log(P (x)/Q(x)) is the Kullback–Leibler divergence.
+
+
+1
+H(P ) + H(Q) ,
+(10)
+2
+where H(·) is the Shannon entropy. The Jensen–Shannon distance is dint (P, Q) =
+JSD1/2 (P kQ).
+JSD(P kQ) = H(MP Q ) −
+
+Proposition 3.2 (Metric Properties). The Jensen–Shannon distance dint is a
+metric on the space of probability distributions on O. Specifically:
+(i) dint (P, Q) ≥ 0, with equality if and only if P = Q;
+(ii) dint (P, Q) = dint (Q, P );
+(iii) dint (P, R) ≤ dint (P, Q) + dint (Q, R).
+Proof. Properties (i) and (ii) follow immediately from the definition. JSD(P kQ) =
+0 iff both KL terms vanish, iff P = MP Q = Q. Symmetry is manifest from the
+equal-weight mixture. The triangle inequality for dint = JSD1/2 was established
+√
+by Endres and Schindelin [1] using the concavity of · and the properties of KL
+divergence. The key step is that JSD1/2 satisfies the triangle inequality while JSD
+alone does not.
+Remark 3.1. The need to take the square root — that JSD1/2 is a metric while JSD
+is not — is the information-geometric signature of the curvature we will compute
+in Section 4. In a flat information geometry, the square root would be unnecessary;
+the need for it indicates that the space of probability distributions is positively
+curved in the Fisher–Rao metric.
+3.3. The Distinction Functional
+Definition 3.3 (Distinction Functional). The distinction functional between observable interfaces P and Q is
+D(P, Q) = H(MP Q ) −
+
+
+1
+H(P ) + H(Q) = JSD(P kQ).
+2
+
+(11)
+
+The entropy decomposition (10) gives each term a precise operational meaning,
+and their combination characterises the information carried by the distinction
+between P and Q.
+Theorem 3.4 (Operational Meaning of the Distinction Functional). The distinction functional D(P, Q) measures the expected reduction in uncertainty about
+which interface generated an observation, given that the observation has been made.
+11
+
+Equivalently, it is the information that is destroyed when the distinction between
+P and Q is forgotten by replacing both with their mixture MP Q .
+Proof. Consider an observer who knows an observation x ∈ O was generated by
+one of two sources, each equally likely: source 1 using distribution P , source 2
+using distribution Q. The prior uncertainty about the source is H(source) = log 2.
+The observation x is drawn from the mixture MP Q . After seeing x, the posterior
+P
+uncertainty about the source is H(source | x) = − s∈{1,2} P (s | x) log P (s | x).
+P
+The expected posterior uncertainty over observations is x MP Q (x)H(source | x).
+By the chain rule of entropy applied to the joint (x, source):
+1
+H(x, source) = H(source) + H(x | source) = log 2 + (H(P ) + H(Q)),
+2
+H(x, source) = H(x) + H(source | x) = H(MP Q ) + H(source | x).
+Therefore H(source | x) = log 2 + 12 (H(P ) + H(Q)) − H(MP Q ) = log 2 − D(P, Q).
+The information gain from observing x is log 2 − H(source | x) = D(P, Q). When
+the distinction is forgotten (P and Q are merged into MP Q ), this information gain
+vanishes: the expected uncertainty about the source becomes log 2 (no information
+about the source), and the distinction functional equals exactly the information
+that was lost.
+Corollary 3.5 (Monotonicity and Data Processing). The distinction functional
+satisfies the data processing inequality: for any measurable map f : O → O0 ,
+D(f∗ P, f∗ Q) ≤ D(P, Q).
+
+(12)
+
+Any further processing of observations can only reduce the distinction between the
+interfaces.
+Proof. This follows from the data processing inequality for KL divergence:
+DKL (f∗ P kf∗ MP Q ) ≤ DKL (P kMP Q ),
+and similarly for Q.
+3.4. Interface-Nativity
+Proposition 3.6 (Interface-Nativity). The distinction functional D(P, Q) is
+interface-native: its definition and computation require no reference to any underlying space M or projection Π.
+
+12
+
+Proof. Definition 3.3 uses only the distributions P and Q on the observable space
+O, their mixture MP Q , and the Shannon entropy H. No element of M appears,
+no projection Π is referenced, and no admissibility manifold is invoked. The
+computation can be performed by any agent who has access to O and can sample
+from P and Q, without knowledge of how those distributions were generated.
+Remark 3.2 (Contrast with the Inf-Sup Formulation). An alternative distance
+between theories with underlying spaces M (1) and M (2) would be
+dext (M (1) , M (2) ) = inf sup Π1 (h) − Π2 (φ(h)) O ,
+φ
+
+(13)
+
+h
+
+where the infimum runs over admissibility-preserving maps φ. This formulation
+is not interface-native: the infimum over φ requires access to M (1) and M (2) .
+It frames the question as “how similar can the internal structures be made to
+look?” rather than “how similar are the observable outputs?” The distinction
+functional answers the second question without invoking the first, and is therefore
+the appropriate primitive for an interface-native theory.
+3.5. Gauge Orbits and Hidden Directions
+Theorem 3.7 (Gauge Orbits as Zero-Distinction Fibers). Let (M, O, Π) be a
+projection setting. The observational equivalence relation h ∼ h0 (Definition 1.1) is
+the zero-level set of the induced distinction functional between the Dirac measures
+at the projected points:
+h ∼ h0
+
+⇐⇒
+
+D(δΠ(h) , δΠ(h0 ) ) = 0,
+
+(14)
+
+where δo denotes the Dirac measure concentrated at o ∈ O.
+Proof. The distinction functional compares probability distributions on O. For
+point masses, D(δo , δo0 ) = JSD(δo kδo0 ). Since H(δo ) = 0 for any point mass and
+H( 12 (δo + δo0 )) = log 2 when o 6= o0 and 0 when o = o0 , we get D(δo , δo0 ) = log 2
+when o 6= o0 and 0 when o = o0 . Therefore
+D(δΠ(h) , δΠ(h0 ) ) = 0 ⇐⇒ Π(h) = Π(h0 ),
+which is the definition of h ∼ h0 . Gauge orbits are the fibers Fo = Π−1 (o): the
+zero-distinction equivalence classes.
+Definition 3.8 (Hidden Admissibility Direction). Let h be a smooth curve in M
+
+13
+
+with h0 = h. The first-order observable variation is
+δobs (h, ḣ) =
+
+
+d
+dint Π(h), Π(h )
+.
+d
+=0
+
+(15)
+
+
+The direction ḣ = dh
+|
+is hidden to first order if δobs (h, ḣ) = 0. It is fully hidden
+d =0
+if D(δΠ(h) , δΠ(h ) ) = 0 for all sufficiently small  > 0.
+
+Example 3.1 (Ghost States as Hidden Directions). In the Krein-space formulation
+of higher-derivative quantum gravity, M = K = K+ ⊕ K− and Π maps each state
+to its observable transition probabilities via P (F | I) = tr+ ((ΠF SΠI )† (ΠF SΠI )).
+A ghost state g ∈ K− generates a deformation h = h + g in M . If ghostparity symmetry holds ([G, S] = 0), then the contribution of g to any observable
+transition probability cancels in the trace over K, so Π(h + g) = Π(h) for all
+. The deformation in the g-direction is fully hidden: the ghost is a hidden
+admissibility direction with D(Π(h), Π(h + g)) = 0 for all . Whether ghost-parity
+symmetry holds in the full spin-2 sector of quadratic gravity remains open; the
+present framework identifies this as precisely the question of whether the ghost
+direction is fully hidden.
+Example 3.2 (Gauge Transformations as Hidden Directions). In Yang–Mills theory,
+M is the space of gauge field configurations Aµ and Π is the map to gauge-invariant
+observables (Wilson loops, field strength curvature, etc.). A gauge transformation
+Aµ 7→ Aµ + Dµ λ is a deformation along a hidden direction: by gauge invariance,
+Π(Aµ +Dµ λ) = Π(Aµ ), so the deformation is fully hidden. The gauge orbit through
+Aµ is the fiber FΠ(Aµ ) .
+Example 3.3 (Cognitive Hidden Directions). For a cognitive agent with internal
+representation space M and perceptual projection Π to sensory observations, a
+hidden direction is an internal change that leaves all perceptual outputs unchanged.
+This includes: changes in sub-threshold neural activity, shifts in attentional allocation that do not affect behavioral output, alterations in implicit beliefs that have
+not yet influenced action, and unconscious emotional states that are not expressed
+in observable behavior. The distinction functional D(δΠ(h) , δΠ(h+δh) ) measures
+whether the internal change δh is cognitively legible to an external observer.
+
+4. The Geometry of Interface Space
+4.1. The Space of Theories as a Metric Space
+Let M denote the space of all observable interfaces: all probability distributions
+that can be generated by some admissible projection setting (M, O, Π, µ). Two inter14
+
+faces P, Q ∈ M are compared by the distinction functional D(P, Q) = JSD(P kQ),
+and the interface distance dint = D1/2 makes M a metric space by Proposition 3.2.
+Definition 4.1 (Theory Space). The theory space of a given observable domain
+O is the metric space (M, dint ) of probability distributions on O, equipped with the
+Jensen–Shannon distance.
+Remark 4.1. The elements of M are observable distributions, not internal models.
+Two theories with very different internal structures — different M ’s, different
+Π’s, different dynamics on M — may occupy the same point in (M, dint ) if their
+projected distributions agree. The theory space is not a space of theories in the
+traditional sense (axiomatic systems, Lagrangians, Hamiltonians) but a space of
+what theories produce: observable distributions over outcomes. It is the appropriate
+space for empirical comparison.
+4.2. Local Riemannian Structure: The Fisher Metric
+For a parametric family of distributions {Pλ }λ∈Λ , the distinction functional induces
+a Riemannian metric on Λ.
+Theorem 4.2 (Fisher Metric from JSD). Let λ 7→ Pλ be a smooth map from an
+open subset Λ ⊆ Rn to probability distributions on O. Then the Jensen–Shannon
+divergence satisfies
+1 F
+gij (λ) i j + O(||3 ),
+8
+
+JSD(Pλ , Pλ+ ) =
+
+(16)
+
+so that d2int = JSD = 18 gijF i j + O(||3 ), where
+gijF (λ) =
+
+X
+
+Pλ (x)
+
+x∈O
+
+∂ log Pλ (x) ∂ log Pλ (x)
+∂λi
+∂λj
+
+(17)
+
+is the Fisher information metric on Λ.
+Proof. Let δP (x) = Pλ+ (x) − Pλ (x) = ∂i Pλ (x) i + O(||2 ) and M (x) = Pλ (x) +
+1
+δP (x). Expanding DKL (Pλ kM ):
+2
+
+
+Pλ (x) X
+δP (x)
+DKL (Pλ kM ) =
+Pλ (x) log
+=
+Pλ (x) log 1 −
+.
+M (x)
+2M (x)
+x
+x
+X
+
+δP (x)
+δP (x)
+Since M (x) = Pλ (x)(1 + O(||)), we have 2M
+= 2P
++ O(||2 ). Using log(1 −
+(x)
+λ (x)
+u) = −u − u2 /2 + O(u3 ):
+
+DKL (Pλ kM ) =
+
+1 X (δP (x))2
++ O(||3 ).
+8 x Pλ (x)
+15
+
+By symmetry DKL (Pλ+ kM ) contributes the same leading term. Combining
+both KL terms (JSD = 12 DKL (Pλ kM ) + 12 DKL (Pλ+ kM )), each contributing
+P
+1
+2
+x (δP ) /Pλ at leading order:
+8
+JSD(Pλ , Pλ+ ) =
+
+1 X (δP (x))2
+1
++ O(||3 ) = gijF (λ) i j + O(||3 ),
+8 x Pλ (x)
+8
+
+P
+where gijF = x Pλ (x)(∂i log Pλ )(∂j log Pλ ) is the Fisher information matrix. Since
+dint = JSD1/2 , we have d2int = JSD = 18 gijF i j + O(||3 ), confirming (16).
+Remark 4.2 (Relationship to Information Geometry). Theorem 4.2 establishes
+that (M, dint ) is locally a statistical manifold [2] with the Fisher–Rao metric. The
+factor 18 is a convention-dependent rescaling (it becomes 12 in the natural units
+of information geometry where logarithms are taken base e). The key point is
+that the information geometry of the space of theories is determined entirely by
+the Fisher information of the observable distributions, without reference to the
+internal models that generate them.
+4.3. Curvature and Its Interpretation
+The Riemannian curvature of (M, g F ) is the standard Riemannian curvature of
+the statistical manifold with Fisher metric. It has been computed explicitly for
+many exponential families [2]. Here we give its operational interpretation in the
+theory-comparison setting.
+Definition 4.3 (Sectional Curvature of Theory Space). The sectional curvature
+κ(σ) of (M, g F ) at a point Pλ in a 2-plane σ ⊂ TPλ M is the Gaussian curvature
+of the 2-dimensional surface swept out by geodesics from Pλ in directions σ.
+Theorem 4.4 (Operational Interpretation of Curvature). At a theory Pλ ∈ M:
+(i) Positive sectional curvature in direction σ means that theories near Pλ in
+the σ-direction are more similar in their observable predictions than their
+parameter-space distance suggests. Geodesic spheres of radius r in theory
+space have smaller volume than Euclidean spheres of radius r (the Jacobi
+fields converge), so more parameter-space directions map into the same
+observable neighbourhood. This is the geometry of overfitting: many internal
+models produce observationally indistinguishable predictions.
+(ii) Negative sectional curvature in direction σ means that theories near Pλ
+in the σ-direction diverge in their observable predictions faster than their
+parameter-space distance suggests. Geodesic spheres of radius r have larger
+16
+
+volume than Euclidean spheres of radius r (the Jacobi fields diverge), so small
+parameter changes produce large observable changes. This is the geometry
+of high falsifiability: small changes in the theory produce large changes in
+predictions.
+(iii) Zero sectional curvature is the Euclidean regime: parameter-space distance
+and observable-prediction distance scale proportionally, and the theory is
+locally well-identified.
+Proof of (i) and (ii). The Jacobi equation governs the evolution of nearby geodesics:
+if J(t) is a Jacobi field along a unit-speed geodesic γ(t), then kJ(t)k ≈ t− κ6 t3 +O(t5 )
+for small t, where κ is the sectional curvature in the plane {γ̇, J(0)}. When κ > 0,
+kJ(t)k < t: nearby geodesics are closer than linearly predicted, meaning theories
+at parameter distance t are dint -closer than expected, i.e., more observationally
+similar. When κ < 0, kJ(t)k > t: theories at parameter distance t are more
+observationally different than the Euclidean approximation predicts, i.e., more
+falsifiable.
+Example 4.1 (Curvature in Specific Families). For exponential family distributions
+Pλ (x) = exp(λ · T (x) − A(λ)) with sufficient statistic T , the Fisher metric is
+gijF = ∂i ∂j A(λ) (the Hessian of the log-partition function). The curvature is
+determined by third-order cumulants of T under Pλ . In the Gaussian family
+N (µ, σ 2 ), the sectional curvature in the (µ, log σ) plane is − 12 : the space of
+Gaussian distributions is a hyperbolic space. This means distinguishing Gaussian
+theories by their observable predictions is easier than parameter-space distance
+would suggest — small changes in (µ, σ) produce large changes in dint .
+4.4. Geodesics as Paths of Minimal Accumulated Distinction
+Definition 4.5 (Geodesic in Theory Space). A geodesic in (M, g F ) is a smooth
+curve λ(t) in the theory parameter space that satisfies the geodesic equation ∇λ̇ λ̇ = 0
+with respect to the Levi-Civita connection of the Fisher metric. Its interpretation: the geodesic between theories P and Q is the path through theory space that
+minimises the total accumulated distinction between successive theories along the
+path,
+Z 1
+Z 1q
+
+dint Pλ(t) , Pλ(t+dt) =
+gijF λ̇i λ̇j dt.
+(18)
+0
+
+0
+
+Remark 4.3 (Scientific and Cognitive Interpretation). The geodesic distance
+dint (P, Q) between two theories is the minimum total accumulated distinction
+along any path connecting them. In the context of scientific theory change, a
+17
+
+paradigm shift from theory P to theory Q that follows the geodesic is the shift
+that introduces the minimum total observational difference at each step. A shift
+that follows a longer path introduces unnecessary intermediate distinctions — it
+makes claims that cannot be verified by any available observations. The geodesic
+is the most parsimonious path between two empirical positions. Occam’s razor, in
+this framework, is the injunction to travel geodesically.
+4.5. The Derived Interface Conjecture in Metric Terms
+The physical application of theory space geometry provides a precise formulation of
+what it means for two theories of gravity to make the same observable predictions
+below the Planck scale.
+Definition 4.6 (Sub-Planckian Interface Equivalence). Two quantum gravity
+(E)
+(E)
+theories T1 and T2 are sub-Planckian interface equivalent if dint (P1 , P2 ) = 0
+(E)
+for all observable energies E  MPl , where Pi is the distribution of scattering
+outcomes at energy E predicted by Ti .
+Principle 4.1 (Derived Interface Conjecture, metric form). Hilbert-space quantum
+gravity and Krein-space quadratic gravity are sub-Planckian interface equivalent:
+they satisfy dint = 0 at all energies accessible to current and foreseeable experiment.
+Above the Planck scale, they diverge: dint > 0, with the distance controlled by the
+√
+mass of the spin-2 ghost m2 = MPl / 2β.
+The conjecture is falsifiable in the precise sense of Theorem 4.4: it predicts
+that the theory space curvature in the direction separating the two theories is
+controlled by the energy scale at which they diverge, and that no sub-Planckian
+measurement can distinguish them.
+
+5. Synthesis: The Three-Level Chain
+The three structures developed in Sections 2–4 form a coherent chain:
+Π
+
+D
+
+M −→ O −→ (M, dint ).
+
+(19)
+
+The first arrow discards internal structure: what survives is the observable
+interface P = Π∗ µ ∈ M. The information lost in this step is measured by the
+reconstruction defect δ(Π) of Section 2. The second arrow measures distinguishability between interfaces: what survives is a geometry on the space of theories.
+The information destroyed when the distinction between two interfaces is forgotten
+is measured by the distinction functional D of Section 3.
+18
+
+The central question shifts accordingly at each level:
+Level 1 (internal): What structures exist in M ?
+Level 2 (interface): What can be inferred about M from O?
+Level 3 (geometric): What geometry do the limitations of inference
+impose on M?
+This paper concerns primarily Levels 2 and 3. Level 1 is the domain of specific
+physical, cognitive, or institutional theories; the present framework takes whatever
+is at Level 1 and asks what it produces and what structure that production imposes
+on the space of theories.
+Theorem 5.1 (Unified Translation). Under the chain (19), the following translations hold:
+(i) A gauge orbit is a zero-D fiber of Π (Theorem 3.7).
+(ii) A hidden admissibility direction is a tangent direction to M along which
+dint (Π(h), Π(h )) = 0 to first order (Definition 3.8).
+(iii) Irreversibility is persistent positive reconstruction defect ∆R > 0 under any
+reconstruction map (Theorem 2.2).
+(iv) The Born rule is the projection reiθ 7→ r2 : the map from complex amplitude
+space to observable intensity space that discards the phase (a hidden direction
+in the fiber of the squaring map).
+(v) Theory comparison is distance in (M, dint ) (Definition 4.1).
+(vi) The curvature of theory space is the curvature of distinguishability (Theorem 4.4).
+Remark 5.1 (On the Ontological Question). The chain (19) does not answer the
+question “what exists?” It dissolves it. The question “what exists in M ?” is
+replaced by “what survives projection?” (Level 2) and “what structure does the
+pattern of survival impose on M?” (Level 3). Whatever exists in M — fields,
+states, decision trajectories, neural activations, institutional dynamics — is relevant
+to inquiry only to the degree that it produces distinguishable differences in O. The
+geometry of (M, dint ) is the geometry of what matters empirically, which may be
+a strict subset of what exists internally.
+This is not instrumentalism. It is not the claim that internal structure is unreal.
+It is the claim that the epistemologically primary object — the object about which
+19
+
+rational inquiry can make progress — is the geometry of distinguishability, not
+the geometry of M . Internal structure is a tool for generating and explaining
+observable distinctions, not an object of inquiry in its own right.
+
+6. Projection Chains and Composed Loss
+6.1. Composing Projections
+Many systems involve not a single projection but a chain of projections: an internal
+space is projected onto an intermediate space, which is then projected again
+onto the final observable space. Brains project sensory signals onto perceptual
+representations, which are then projected onto behavioral outputs. Scientific
+instruments project physical quantities onto measurement readings, which are
+then projected onto reported values. Institutions project individual decisions onto
+collective actions, which are then projected onto public outcomes.
+Definition 6.1 (Projection Chain). A projection chain of length n is a sequence
+of projection settings
+Π
+
+Π
+
+Π
+
+n
+1
+2
+M0 −−→
+M1 −−→
+M2 · · · −−→
+Mn = O,
+
+(20)
+
+with composite projection Π = Πn ◦· · ·◦Π1 : M0 → O. The intermediate observable
+spaces are M1 , . . . , Mn−1 .
+Theorem 6.2 (Defect Accumulates Along Chains). Let Π = Π2 ◦ Π1 be a composed
+projection. Then for any metrics d0 on M0 and d1 on M1 :
+δ(Π) ≥ δ(Π1 ).
+
+(21)
+
+Composing with a further projection Π2 cannot decrease the minimum reconstruction
+defect.
+Proof. Let R : O → M0 be any reconstruction map for Π. Consider the reconstruction map R1 = Π1 ◦ R for Π2 : it maps o ∈ O to Π1 (R(o)) ∈ M1 . For any
+h ∈ M0 ,
+∆R1 (Π1 (h)) = d1 (Π1 (h), R1 (Π2 (Π1 (h)))) = d1 (Π1 (h), Π1 (R(Π(h)))).
+If d1 satisfies d1 (Π1 (h), Π1 (h0 )) ≤ d0 (h, h0 ) (i.e., Π1 is 1-Lipschitz), then
+∆R1 (Π1 (h)) ≤ d0 (h, R(Π(h))) = ∆R (h).
+20
+
+Taking inf over R and sup over h:
+δ(Π2 ) ≤ δ(Π),
+meaning the defect of the intermediate space M1 is no greater than that of the
+full chain. Equivalently, δ(Π) ≥ δ(Π1 ).
+Corollary 6.3 (Monotonicity of Defect). In a projection chain M0 → M1 → · · · →
+O, the minimum reconstruction defect is non-decreasing: each further projection
+can only increase or maintain the defect. Information is monotonically lost along
+any chain.
+This is the reconstruction-defect version of the data processing inequality. It
+establishes irreversibility as monotone along projection chains: no intermediate
+step can recover information lost at an earlier step.
+6.2. The Distinction Functional Along a Chain
+Proposition 6.4 (Distinction Decreases Along Chains). For a projection chain
+Π = Π2 ◦ Π1 , the distinction between any two histories can only decrease:
+D(δΠ(h) , δΠ(h0 ) ) ≤ D(δΠ1 (h) , δΠ1 (h0 ) ) ≤ D(δh , δh0 ),
+
+(22)
+
+where point masses δh , δh0 are the degenerate distributions on M0 .
+Proof. This follows from the data processing inequality for JSD (Corollary 3.5):
+each further projection Πi is a measurable map applied to the distributions, and
+data processing ensures D(f∗ P, f∗ Q) ≤ D(P, Q).
+The proposition formalises the intuition that passing information through more
+processing steps can only blur the distinction between its sources. A signal that is
+clearly distinguishable at the physical level may become indistinguishable after
+enough stages of perceptual, cognitive, or institutional processing.
+6.3. When Intermediate Projections Help
+Theorem 6.2 establishes that intermediate projections cannot decrease defect. But
+they can re-structure it: an intermediate projection Π1 may create a representation
+M1 from which subsequent reconstruction R1 : O → M1 is more efficient than
+direct reconstruction R : O → M0 , even though the total defect cannot decrease.
+This is the formal account of representation learning: the task of finding an
+intermediate projection Π1 such that the downstream tasks (encoded in Π2 ) can be
+21
+
+performed with lower defect from M1 than from M0 directly. Good representations
+are intermediate projections that preserve the distinctions needed for downstream
+tasks while collapsing distinctions that are irrelevant to them.
+Definition 6.5 (Task-Relevant Distinction Preservation). Given a downstream
+projection Π2 : M1 → O, an intermediate projection Π1 : M0 → M1 is task-relevant
+if δ(Π2 ◦ Π1 ) = δ(Π2 ): the composition has the same defect as the downstream
+projection alone. In other words, Π1 preserves all distinctions that matter for Π2 .
+Task-relevant projections are the ideal representations: they discard exactly
+the information that is irrelevant to the downstream task and preserve exactly
+the information that is relevant. The theory of task-relevant projections is the
+foundation of the theory of abstraction, compression, and feature learning.
+
+7. Conditional Distinctions and Contextual Comparison
+7.1. Comparing Interfaces in Context
+The distinction functional D(P, Q) compares two interfaces globally: it asks how
+different the full distributions P and Q are. But in many applications, what
+matters is not the global difference between two interfaces but their difference in a
+particular context: given that an observation falls in category C, how different are
+the two interfaces?
+Definition 7.1 (Conditional Interface). Given observable distributions P and
+Q on O and a measurable subset C ⊆ O with P (C) > 0 and Q(C) > 0, the
+conditional interfaces are
+P |C (x) =
+
+P (x) 1x∈C
+,
+P (C)
+
+Q|C (x) =
+
+Q(x) 1x∈C
+.
+Q(C)
+
+(23)
+
+The conditional distinction functional is
+DC (P, Q) = D(P |C , Q|C ) = JSD(P |C kQ|C ).
+Proposition 7.2 (Properties of Conditional Distinction).
+P |C = Q|C : the interfaces coincide within C.
+
+(24)
+
+(i) DC (P, Q) = 0 iff
+
+(ii) DC (P, Q) ≤ log 2, with equality iff P |C and Q|C have disjoint support.
+(iii) DC (P, Q) may exceed or fall below D(P, Q); conditioning can reveal or
+suppress distinctions.
+
+22
+
+Proof. Parts (i) and (ii) follow immediately from the corresponding properties of
+JSD: JSD(P kQ) = 0 ⇐⇒ P = Q, and JSD(P kQ) ≤ log 2 with equality iff P and
+Q have disjoint support. Part (iii) follows by example: if P and Q agree on C but
+differ outside C, then DC (P, Q) = 0 < D(P, Q); if P and Q agree outside C but
+differ maximally within C, then DC (P, Q) > D(P, Q).
+7.2. The Distinction Profile
+Rather than a single global comparison, the distinction profile of two interfaces
+records how their distinction varies across contexts.
+Definition 7.3 (Distinction Profile). Given a partition {C1 , . . . , Ck } of O and
+distributions P, Q on O, the distinction profile is the vector
+
+D[C] (P, Q) = DC1 (P, Q), DC2 (P, Q), . . . , DCk (P, Q) ∈ [0, log 2]k .
+
+(25)
+
+The distinction profile records where two theories agree and where they disagree, at the resolution of the partition {Ci }. Two theories with the same global
+distinction D(P, Q) may have very different distinction profiles: one pair may
+disagree uniformly across all contexts, while another may agree in most contexts
+but disagree sharply in a few.
+The distinction profile is the basis for a more refined theory of falsifiability:
+rather than asking “is this theory falsifiable?” (a global question), one asks “in
+which contexts does this prediction differ from its alternatives?” (a context-specific
+question). Strong falsifiability is a sharply peaked distinction profile: the two
+theories differ significantly in a specific, experimentally accessible context.
+7.3. Mutual Distinction and Shared Information
+Definition 7.4 (Mutual Distinction). Given three distributions P , Q, and R on
+O, the mutual distinction between P and Q given R is
+
+
+D(P, Q | R) = Ex∼R D(δP (x) , δQ(x) ) ,
+
+(26)
+
+where δp is the Bernoulli distribution with parameter p. This measures how much
+the distinction between P and Q is visible to a reference observer using distribution
+R.
+When R = MP Q = 12 (P + Q), the mutual distinction reduces to the distinction
+functional D(P, Q). When R is the distribution of an external observer with different priors or different resolution, the mutual distinction measures the distinction
+23
+
+between P and Q as seen by that observer. This formulation is useful for modeling
+partial observability and for the theory of coordinated inquiry: two agents with
+different reference distributions R1 and R2 may perceive the distinction between
+two theories very differently, even when observing the same outcomes.
+
+8. Application Corollaries
+The three sections above (ğ2 on reconstruction defect, ğ3 on the distinction functional, and ğ4 on interface geometry) are the mathematical core. The following
+corollaries summarise their application to the three main domains of the monograph: physics, cognition, and institutions. Detailed treatments appear in the
+corresponding parts of Foundations of Distinction Geometry.
+8.1. Physics
+Corollary 8.1 (Ghost States). In a Krein-space quantum field theory, a ghost
+state g ∈ K− is a hidden admissibility direction (Definition 3.8) if and only if
+D(δΠ(h) , δΠ(h+g) ) = 0 for all sufficiently small . Whether this condition holds in
+the spin-2 sector of quadratic gravity is the central open problem of the programme.
+Corollary 8.2 (Thermodynamic Arrow). The thermodynamic arrow of time is
+the direction in which the minimum reconstruction defect δ(Π ◦ φt ) grows under
+the coarse-graining projection Π from microstates to macrostates, where φt is
+the microstate dynamics. The second law is the statement that this growth is
+non-negative for measure-preserving φt .
+Corollary 8.3 (Equivalent Theories). Two physical theories are empirically indis(E)
+(E)
+(E)
+tinguishable at energy scale E if and only if dint (P1 , P2 ) = 0, where Pi is the
+distribution of scattering outcomes at energy E predicted by theory i. The Derived
+Interface Conjecture asserts that Hilbert-space quantum gravity and Krein-space
+quadratic gravity satisfy this condition for all E  MPl .
+8.2. Cognition
+Corollary 8.4 (Memory Loss). Cognitive memory loss is the growth of reconstruction defect ∆R (hpast ) over time, where hpast is the generating history and
+R is the reconstruction map from current memory states to past states. Perfect
+recall requires injective memory encoding; all real memory systems have positive
+reconstruction defect.
+
+24
+
+Corollary 8.5 (Learning as Defect Reduction). Learning is the reduction of taskrelevant reconstruction defect: the update of the projection Π such that δ(Πnew ) <
+δ(Πold ) for the task-relevant component of the defect. A learning event that reduces
+defect for one task while increasing it for another is a specialisation; one that
+reduces defect across all tasks is a genuine improvement.
+Corollary 8.6 (Paradigm Shift as Projection Change). A scientific or cognitive
+paradigm shift is a change of projection Π → Π0 that is a distinction reorganisation:
+Π0 is neither a refinement nor a coarsening of Π. The incommensurability of two
+paradigms is measured by D(Π∗ µ, Π0∗ µ): how different the observable interfaces
+they produce from the same underlying reality are.
+8.3. Institutions
+Corollary 8.7 (Goodhart’s Law). Goodhart’s Law — when a measure becomes
+a target it ceases to be a good measure — is the theorem that optimising a proxy
+M for a true objective T navigates the fiber Π−1 (high M ) in directions that may
+decrease T . The fiber is non-trivial whenever Π is non-injective, which it always
+is for any realistic measurement system. The severity of the Goodhart effect is
+measured by the distinction D(PM , PT ) between the interface of the measure and
+the interface of the true objective.
+Corollary 8.8 (Institutional Opacity). An institution is opaque to degree κ > 0 at
+a given parameter if the sectional curvature of theory space in the direction of the
+institution’s internal structure is +κ: many distinct internal configurations produce
+nearly identical observable behaviour. High positive curvature is high institutional
+opacity.
+Corollary 8.9 (Legibility as Injectivity). A policy or governance intervention is
+fully legible if the projection from the target community’s internal dynamics to
+the policy’s observable outcomes is injective. Scott’s catastrophes arise when this
+projection is treated as injective (the community is treated as fully legible) when
+it is in fact highly non-injective (the community’s internal dynamics are largely
+invisible to the policy measure).
+
+Conclusion
+This paper has developed three interlocking mathematical structures and shown
+that they form a coherent account of what any observation does and what any
+comparison of observations reveals.
+25
+
+The reconstruction defect ∆R (h) = d(h, R(Π(h))) measures the irreducible cost
+of non-injective projection: the minimum error any reconstruction must make,
+regardless of how cleverly it proceeds. The Irreversibility from Non-Injectivity
+theorem establishes that this cost is always positive when the projection is manyto-one, and the Entropy Bound connects the minimum defect to the Shannon
+entropy of the projected distribution. Irreversibility, memory loss, thermodynamic
+entropy, and the arrow of time are all instances of this same structure.
+The distinction functional D(P, Q) = JSD(P kQ) measures the information
+destroyed when the distinction between two observable interfaces is forgotten. It is
+interface-native — defined without reference to any internal space — symmetric,
+and locally equivalent to the Fisher information metric. Gauge orbits are its zerolevel sets. Hidden admissibility directions are deformations along which it remains
+zero. The Born rule of quantum mechanics is the simplest possible distinction
+functional: the map that forgets the phase of a complex amplitude.
+The theory space (M, dint ) is the metric space of observable interfaces, equipped
+with the Jensen–Shannon distance. It is locally Riemannian with Fisher metric. Its
+curvature is the curvature of distinguishability: positive curvature means overfitting
+and opacity; negative curvature means high falsifiability. Geodesics are paths
+of minimal accumulated distinction. Theories at distance zero are empirically
+indistinguishable.
+The unified translation of Theorem 5.1 collects all the major concepts of
+physical, cognitive, and institutional theory into a single framework: gauge orbits,
+ghost states, thermodynamic irreversibility, the Born rule, memory loss, Goodhart
+effects, and institutional opacity are all instances of the same three-level chain,
+Π
+
+D
+
+M −→ O −→ (M, dint ),
+differing only in what M , O, and Π are in each application.
+The paper’s argument can be compressed to a single substitution. The question
+“What exists?”
+is replaced by
+“What distinctions survive projection, and with what geometry?”
+The distinction functional and the theory space metric are the tools for answering
+the second question. They are the tools for doing science, epistemology, and
+institutional analysis without presupposing access to the internal space from which
+26
+
+observations are generated.
+What remains is the investigation of specific instances. The monograph Foundations of Distinction Geometry develops the physics, cognitive, and institutional
+applications in detail. The present paper has established the mathematical core
+that those applications draw on.
+
+References
+[1] D. M. Endres and J. E. Schindelin, “A new metric for probability distributions,”
+IEEE Transactions on Information Theory 49(7), 1858–1860 (2003).
+[2] S.-I. Amari and H. Nagaoka, Methods of Information Geometry, American
+Mathematical Society, Providence, 2000.
+[3] T. M. Cover and J. A. Thomas, Elements of Information Theory, 2nd ed.,
+Wiley-Interscience, Hoboken, 2006.
+[4] N. Ay, J. Jost, H. Vân Lê, and L. Schwachhöfer, Information Geometry,
+Springer, Cham, 2017.
+[5] I. Csiszár and P. Shields, “Information theory and statistics: a tutorial,”
+Foundations and Trends in Communications and Information Theory 1(4),
+417–528 (2004).
+[6] F. Nielsen, “On the Jensen–Shannon symmetrization of distances relying on
+abstract means,” Entropy 21(5), 485 (2019).
+[7] J. Lin, “Divergence measures based on the Shannon entropy,” IEEE Transactions on Information Theory 37(1), 145–151 (1991).
+[8] D. Friedan, “Nonlinear models in 2 +  dimensions,” Physical Review Letters
+45, 1057–1060 (1980).
+[9] E. T. Jaynes, Probability Theory: The Logic of Science, Cambridge University
+Press, Cambridge, 2003.
+[10] N. N. Chentsov, Statistical Decision Rules and Optimal Inference, American
+Mathematical Society, Providence, 1982.
+
+27

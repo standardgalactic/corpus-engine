@@ -1,0 +1,2775 @@
+The Geometry of Scope
+Context, Visibility, and Translation Across Formal Systems
+Flyxion
+Independent Researcher
+
+October 2026
+Abstract
+Formal languages, operating systems, computational environments, and interactive virtual
+worlds employ different mechanisms for organizing context, visibility, and permissible
+operations. Despite their differences, many admit representations in terms of nested or
+overlapping domains, locally available information, transition relations, and structurepreserving mappings. This essay develops a mathematical framework for comparing
+such systems without presupposing their equivalence. The primitive construction is a
+contextual representation system, consisting of a small category of contexts, a set of
+underlying states, a presheaf of context-indexed observations coherent with the restriction
+arrows, an assignment of admissible actions, and a partial transition function. Knowledge,
+presentation, and authority are shown to be independent assignments, so that hierarchical
+containment alone forces no monotonicity of visibility or permission, and navigation
+between contexts is separated from disclosure within a context by an explicit commutation
+criterion. Filesystems, shell environments, lexical scope, access control, and game worlds
+are treated as instances, and the orientation of information flow is identified as the
+structural feature that distinguishes sections over regions from environments built by
+accumulation. For every system, a canonical presheaf of observational distinctions is
+constructed and characterized by a universal property, the coarsest quotient of the state
+space compatible with a chosen family of contexts is characterized in the same way, and
+the terminal system observed through a fixed observation presheaf is identified with its
+global sections. Failures of local-to-global reconstruction are classified and exhibited by
+finite examples. Translations between systems are then analyzed by what they preserve,
+reflect, collapse, or invent: observational distinctions are preserved by every translation
+and reflected exactly under an injectivity condition, authority is preserved only in a lax
+direction that discards prohibitions, and surjectivity on states yields a common abstraction
+without yielding equivalence. A representation theorem for tree-shaped systems shows
+that a filesystem and a lexical scope discipline arise from one decorated rooted tree
+by dual product constructions. The essay closes by separating a common abstraction
+from categorical equivalence, from translation of proof theories, and from computational
+universality, and argues that equivalence of heterogeneous formal systems is always
+equivalence relative to the structure that a chosen abstraction retains.
+
+1
+
+Contents
+I
+
+The Mathematics of Context
+
+3
+
+1 Introduction: Representation and Structural Correspondence
+
+3
+
+2 Contexts as Mathematical Objects
+
+5
+
+3 Scope, Visibility, and Authority
+
+7
+
+4 Navigation and Disclosure as Distinct Operators
+
+9
+
+II
+
+11
+
+Hierarchical and Computational Representations
+
+5 Filesystems and Shell Environments
+
+11
+
+6 Lexical Scope and Abstract Syntax Trees
+
+13
+
+7 Access Control and Contextual Authority
+
+15
+
+8 Interactive Worlds as Transition Systems
+
+16
+
+III
+
+18
+
+Presheaves and Local Information
+
+9 Presheaf Semantics for Contextual Observation
+
+18
+
+10 Local Consistency and Global Reconstruction
+
+19
+
+11 Hidden Information and Observational Equivalence
+
+21
+
+IV
+
+24
+
+Functorial Translation
+
+12 Categories of Representational Systems
+
+24
+
+13 Common Abstractions and Forgetful Functors
+
+25
+
+14 Surjectivity, Fullness, Faithfulness, and Equivalence
+
+29
+
+15 Translation Between Mathematical Languages
+
+31
+
+16 Universality and Its Limits
+
+33
+2
+
+V
+
+Results and Interpretation
+
+34
+
+17 A General Contextual Translation Construction
+
+35
+
+18 Preservation and Loss Under Translation
+
+38
+
+19 The Limits of Hierarchical Representation
+
+40
+
+20 Conclusion: Equivalence Relative to Abstraction
+
+42
+
+A Definitions and Notation
+
+44
+
+B Finite Examples and Counterexamples for Visibility, Disclosure, and Access
+Control
+44
+C Worked Translations Among Filesystem, Lexical-Scope, and TransitionSystem Models
+45
+D Formal Inventory: Propositions, Counterexamples, and Open Questions
+
+47
+
+E Related Frameworks and Bibliographic Notes
+
+49
+
+Part I
+
+The Mathematics of Context
+1 Introduction: Representation and Structural Correspondence
+Programs, filesystems, shells, access-control policies, and the interactive worlds of video games
+share a recurring design problem. At any moment a participant occupies some context, and
+the context determines what can be seen, what can be named, what can be done, and where
+one can go next. A block of source code determines which identifiers resolve and to what.
+A directory determines which entries are listed and which paths are interpreted relative
+to it. A process determines an environment, a working directory, and a set of credentials.
+A level, a menu, or a room in an interactive world determines which objects are present,
+which controls are live, and which exits are open. The recurrence is striking enough to invite
+sweeping formulations, in which all of these are said to be trees, or hierarchies, or instances of
+a single structure, and in which the further step is sometimes taken that all mathematical
+languages are therefore equivalent. The purpose of this essay is to treat the recurrence as
+a mathematical question while declining the sweeping formulations, and to determine by
+3
+
+definitions, theorems, and counterexamples how much common structure there is and what
+each comparison discards.
+Four claims need to be kept apart. The first is that two systems exhibit analogous
+organizational patterns, which is a report of resemblance and carries no mathematical content
+until the resemblance is made precise. The second is that the two systems admit mappings
+into a common abstract structure. The third is that those mappings preserve specified
+mathematical properties, such as reachability among contexts, distinctions among states, or
+restrictions on action. The fourth is that the systems are equivalent under a specified notion
+of equivalence. Only the first two are available at the outset, and the second is weaker than it
+appears, because every system maps to a one-point system in which nothing is distinguished
+and nothing is forbidden, so that the existence of a common abstraction is trivial unless the
+abstraction is required to retain something. The third and fourth claims require explicit
+conditions and proofs, and the results below are organized around the conditions under which
+each can be established and the counterexamples that show where each fails.
+The central research question is the following: under what conditions can heterogeneous
+formal systems be represented by a shared structure of contexts, observations, and admissible
+transformations? The answer developed here has a definite form. Relative to a specified
+family of observable structures, distinct systems possess a canonical common abstraction,
+namely a coarsest quotient of states that retains exactly the distinctions the family can detect,
+characterized by a universal property rather than selected by convenience. The differences
+between the systems are then characterized by what that abstraction necessarily forgets:
+the multiplicity of microstates behind each observable profile, the dynamics, the authority
+structure, and the orientation in which information flows between nested contexts. The thesis
+is therefore neither that all such systems are equivalent nor that nothing can be said in
+common, but that equivalence is always equivalence relative to a retained structure, and that
+the retained structure can be named, constructed, and proved canonical.
+Three levels of claim are distinguished throughout, and each numbered result carries
+its level. The first level consists of established results from category theory, sheaf theory,
+logic, and programming-language theory that serve as foundations; these are cited rather
+than reproved, except where a short proof clarifies how a general fact applies to contextual
+systems. The second level consists of results proved here, among them the commutation
+criterion for navigation and disclosure, the canonical presheaf with its universal properties, the
+terminal observed system, the relative equivalence theorem, the duality between regional and
+accumulative information flow, the representation theorem for tree systems, the lax treatment
+of authority, and the analysis of what is lost when a graph is replaced by a hierarchy. The
+third level consists of conjectures and open questions, which are labeled as such. Appendix D
+inventories every result with its status. No claim is made concerning human cognition; whether
+people habitually employ these abstractions is an empirical question outside the scope of the
+mathematics.
+The contribution is positioned as follows. The categorical ingredients are standard: the
+canonical presheaf is an image factorization, the coarsest quotient is an intersection of kernels
+with its universal property, and the terminal observed system is the limit of the observation
+4
+
+presheaf, as the labels on Theorems 11.1, 11.3, and 13.4 record. What is proposed is a
+unifying representation framework in which these ingredients are applied jointly to context,
+observation, disclosure, authority, and transitions, together with comparative results that the
+ingredients alone do not supply. Three of these are the center of the essay. First, regional
+and accumulative information flow arise as dual product constructions on one decorated tree,
+and the refinement categories they generate are isomorphic only when the tree is a chain
+(Proposition 13.7). Second, observational equivalence and behavioral equivalence are kept
+visibly apart: Example 13.6 exhibits two systems with one observational abstraction, differing
+in a bounded counter, so that a translation exists in one direction and none exists in the other,
+and the example is the model case of the distinction between what an abstraction retains and
+what a stronger equivalence demands. Third, the representation theorem for tree systems
+(Theorem 17.2) is stated for specified observational models over a common tree and makes
+no claim of equivalence between filesystem and lexical-scope semantics. The framework is
+compared with institutions and with scope graphs in Appendix E.
+The word context is used in at least two technical senses that must not be conflated. In the
+theory of programs a context is a term with a hole, and two terms are contextually equivalent
+when no context distinguishes their behavior [25]. Here a context is a position or region of
+a system from which observations are made and operations are attempted, such as a scope,
+a directory, a process, or a room. The two senses meet in Section 16, where quantification
+over all program contexts is seen as quantification over a family of observation contexts in the
+second sense.
+Part I (Sections 2 to 4) develops the mathematics of context: contexts as objects of
+a preorder or category, the independence of knowledge, visibility, and authority, and the
+separation of navigation from disclosure. Part II (Sections 5 to 8) examines four families of
+examples: filesystems and shells, lexical scope, access control, and interactive worlds. Part III
+(Sections 9 to 11) introduces the presheaf of observations, the local-to-global reconstruction
+problem, and the quotient of states by observational equivalence. Part IV (Sections 12 to 16)
+defines the category of contextual representation systems and studies translation, covering
+common abstractions, the distinction among surjectivity, fullness, faithfulness, and equivalence,
+translation among mathematical languages, and universality. Part V (Sections 17 to 20)
+assembles the general construction and its representation theorems, analyzes preservation and
+loss, examines the limits of hierarchical representation, and concludes.
+
+2
+
+Contexts as Mathematical Objects
+
+Definition 2.1 (Context system). A context system is a triple C = (C, , T ) in which C is
+a set of contexts,  ⊆ C × C is a relation of nesting, read c  d as “c is nested in d”, and
+T ⊆ C × L × C is a set of labeled navigation transitions over a set L of labels.
+Nesting is naturally reflexive and transitive: every context lies within itself, and a context
+within a context within a third lies within the third. Reflexivity and transitivity make 
+a preorder. Antisymmetry is a further demand that fails in practice whenever two distinct
+5
+
+contexts are mutually nested, as happens when two names denote one directory through a bind
+mount, or when a module is entered through two aliases. Retaining the preorder keeps both
+names, while passing to the poset quotient identifies them, which is harmless for questions
+about observations and harmful for questions about naming. The relation supplied by a
+presentation is usually not transitive but is the generating relation of its reflexive transitive
+closure, as with the parent-child edges of a directory tree, whose closure is the ancestor
+relation. The distinction between a generating relation and the preorder it generates returns
+in Section 19.
+Several shapes of nesting occur in practice and need to be distinguished. A nested hierarchy
+is one in which each context has a single immediate container. A graph with multiple parents
+arises from hard links, multiple inheritance, and shared modules. A graph with cycles arises
+from mutually recursive modules and from portals in interactive worlds; in the reflexive
+transitive closure a cycle collapses its vertices into one equivalence class, so a preorder cannot
+distinguish a cycle from a set of aliases. Overlapping contexts, such as two windows or two
+permission regions that intersect without either containing the other, are most naturally
+modeled as subsets of a set of locations ordered by inclusion, with intersection as meet
+whenever it exists, a point developed in Section 9. The hierarchical case admits a crisp
+characterization.
+Proposition 2.2 (Rooted trees as posets; established). A finite poset (C, ) is a rooted
+tree under the ancestor relation, with the root as greatest element, if and only if it has a
+greatest element and, for every c ∈ C, the set ↑c = {d : c  d} is a chain.
+Proof. In a rooted tree with c  d meaning that d lies on the path from c to the root, ↑c is
+that path, which is a chain, and the root is greatest. Conversely, given a greatest element >
+and chains ↑c, the set ↑c \ {c} is a finite chain, nonempty when c 6= > because it contains
+>, so it has a least element, which is declared the parent of c. The resulting parent function
+defines a rooted tree whose ancestor relation is .
+The consequence used repeatedly is that in a rooted tree the ancestors of any node are
+linearly ordered, so a node with two incomparable ancestors cannot occur in any tree.
+Proposition 2.3 (Categories from contexts; established). (a) A preorder (C, ) is a thin
+category C with a unique arrow c → d exactly when c  d. Functors between such categories are monotone maps, and the category is skeletal exactly when  is antisymmetric.
+(b) A directed graph G generates a free category Path(G) whose arrows are finite directed
+paths, the empty path included, and a full functor Path(G) → Reach(G) onto the preorder
+of reachability, which is the identity on objects. This functor is faithful if and only if G
+is acyclic and has at most one directed path between any two vertices.
+Proof. Part (a) is the standard identification of a preorder with a category in which composition
+is transitivity and identities are reflexivity. For (b), Path(G) is full over Reach(G) because
+every reachable pair is joined by some path. The functor is faithful exactly when each hom-set
+of Path(G) has at most one element, which fails when two distinct paths join the same vertices,
+6
+
+and fails at a vertex lying on a directed cycle, where the empty path and the cycle are distinct
+arrows v → v.
+The distinction in part (b) between routes and reachability is the first instance of a pattern
+that organizes the essay: a representation can retain the arrow or only the fact that an arrow
+exists, and the two give different theories. A graph with vertices h, a, b, r and edges h → a,
+h → b, a → r, b → r has two arrows h → r in Path(G) and one in Reach(G); whether a
+system treats these as the same position depends on whether the route taken is part of the
+state. Section 5 shows that the logical working directory of a shell retains the route and the
+physical working directory retains only the endpoint.
+Two orders on the same set of contexts will be in play and must not be confused. The nesting
+preorder  records containment, while Section 9 introduces a refinement order recording
+which context observes more. For a filesystem viewed through subtrees the two coincide, and
+for lexical scope they are opposite, a fact whose consequences occupy Sections 13 and 17.
+
+3
+
+Scope, Visibility, and Authority
+
+Fix a set I of informational items, such as bindings, directory entries, or facts about a world,
+and a set Σ of operations. To each context c three subsets are assigned. The set K(c) ⊆ I is
+the information available to an observer located at c. The set V (c) ⊆ K(c) is the information
+exposed by a particular interface at c, subject to the design discipline that an interface
+cannot present what is unavailable. The set A(c) ⊆ Σ is the set of operations admissible at
+c. Knowledge, presentation, and authority are independent in the precise sense that none
+determines the others. A hidden file lies in K(c) but not V (c) until a disclosure is performed;
+a read-only file lies in V (c) while the write operation on it lies outside A(c); an operation may
+be admissible at a context whose interface no longer displays the object it acts upon. The
+interesting question is how these assignments vary along the nesting relation, and the answer
+is that nesting alone constrains none of them.
+Proposition 3.1 (No forced monotonicity; proved here). Let c ≺ d be strictly nested
+contexts, and let I and Σ be sufficiently large sets of information items and actions. For
+each of K, V , and A and for each of the relations strict inclusion, reverse strict inclusion,
+equality, and incomparability, there exist assignments of subsets of I or Σ to c and d for
+which the values at c and d stand in that relation. For V the assignments are required to
+satisfy V (e) ⊆ K(e) at each context e, so the relation between V (c) and V (d) is realizable for
+each of the four relations but is not independent of the relation between K(c) and K(d); for
+example, K(c) = ∅ forces V (c) = ∅. Moreover, on a three-element chain c1 ≺ c2 ≺ c3 , each
+assignment can be neither monotone nor antitone.
+Proof. For the first claim, choose subsets of I or Σ realizing the desired relation; for V ,
+choose V (c) and V (d) among the subsets of K(c) and K(d) respectively, which is possible
+for each relation because V = K and V = ∅ are both permitted. For the second claim take
+I = {1, 2, 3, 4}, Σ = {r, w, x}, and the following assignment.
+7
+
+K
+V
+A
+
+c1
+
+c2
+
+c3
+
+{1, 2}
+{1}
+{r}
+
+{1}
+{1}
+{w}
+
+{1, 3}
+{3}
+{r, w, x}
+
+Here K(c1 ) ) K(c2 ) ( K(c3 ), while V (c2 ) and V (c3 ) are incomparable and A(c1 ) and A(c2 )
+are incomparable. Hence none of the three assignments is monotone or antitone along the
+chain, and V ⊆ K holds throughout.
+The finite counterexample is not an artifact. Lexical scope makes the information available
+to an inner block grow with depth, a sandbox or a changed root directory makes it shrink,
+a setuid program or a privilege-granting command makes authority grow on entry, and
+attenuation of a capability makes it shrink. Hierarchical context inclusion therefore entails no
+monotonicity of visibility or authority, and any claim that deeper contexts see less, or can do
+less, or see more, or can do more, is a property of a specific discipline rather than of nesting.
+The next definition fixes the primitive construction on which the remainder of the essay is
+built. It follows a deliberate convention about the direction of arrows: an arrow u : c → d
+means that c is a restriction of d, so that d is the observationally richer of the two. This
+convention is chosen so that observations restrict along arrows in the manner of a presheaf,
+and it is independent of the nesting order, which may agree with it or oppose it.
+Definition 3.2 (Contextual representation system). A contextual representation system is a
+quintuple
+R = (C, X, Ω, A, δ)
+together with an alphabet Σ of actions, consisting of the following.
+(1) A small category C of contexts. An arrow u : c → d is a refinement arrow: c is a
+restriction of d.
+(2) A set X of underlying states.
+(3) A presheaf Ω : C op → Set of observation spaces, with restriction maps Ω(u) : Ω(d) →
+Ω(c) for u : c → d, together with observation maps oc : X → Ω(c).
+(4) A context-indexed assignment of admissible actions A : Ob(C) → P(Σ).
+(5) A partial transition function δ : X × Σ * X.
+The observation maps must satisfy observation coherence: for every arrow u : c → d,
+oc = Ω(u) ◦ od .
+Coherence is a modeling assumption, not a law of operating systems, and several real
+disciplines violate it as stated; Section 9 shows that the flat visible environment of a language
+with shadowing is one, and repairs it. The definition requires neither that authority nor that
+action sets increase with observational richness. Movement of an observer from one context
+8
+
+to another is not an arrow of C; it is a transition of the system, represented by δ over a state
+space that records position, or by the explicit configuration spaces of Section 4. This keeps
+the arrows of C for the single purpose of carrying the coherence of observations.
+Theorem 3.3 (Observational refinement; proved here). For every context c let x ∼c y if
+and only if oc (x) = oc (y). Then for every arrow u : c → d,
+∼d ⊆ ∼c .
+Proof. If x ∼d y then od (x) = od (y), and applying Ω(u) and using coherence gives oc (x) =
+Ω(u)od (x) = Ω(u)od (y) = oc (y).
+This is the first substantive consequence of the definition: richer observations distinguish
+at least as many states as their restrictions. It is a statement about observation only, and it
+carries no implication for authority.
+Proposition 3.4 (Independence of authority; proved here). Observational refinement
+implies neither A(c) ⊆ A(d) nor A(d) ⊆ A(c) for an arrow u : c → d.
+Proof. Let C have two objects c, d and one non-identity arrow u : c → d. Let X = {0, 1},
+Ω(d) = {0, 1}, Ω(c) = {∗}, with Ω(u) the constant map, od = id, and oc constant. Coherence
+holds, and ∼d is the diagonal while ∼c identifies both states, consistent with Theorem 3.3. Let
+Σ = {a, b} with A(c) = {a} and A(d) = {b}. The two action sets are disjoint and nonempty,
+so neither inclusion holds.
+Proposition 3.4 separates visibility from permission formally, and Section 7 shows that the
+order for which authority is monotone is a different order again, the order of delegation.
+
+4
+
+Navigation and Disclosure as Distinct Operators
+
+An observer’s situation is a pair consisting of a position and a disclosure state, the latter
+recording display options such as whether hidden entries are shown or whether filename
+extensions are displayed. Let S be a set of disclosure states and let Conf = C × S be the set
+of configurations. A navigation transition t = (c, `, c0 ) ∈ T induces a partial map
+(c, s) 7→ (c0 , ρt (s)),
+
+Nt : Conf * Conf,
+
+defined on {c} × S, where ρt : S → S records the policy by which display settings are carried
+across the transition. A family f = (fc )c∈C of partial maps fc : S * S induces a disclosure
+operator
+Df : Conf * Conf,
+(c, s) 7→ (c, fc (s)),
+which changes the disclosure state within the same context. Both are typed as partial maps on
+Conf, so that the composites Nt Df and Df Nt are meaningful and the question of commutation
+is well posed; without this typing the equation N D = DN is shorthand and nothing more.
+9
+
+Proposition 4.1 (Commutation criterion; proved here). Let t = (c, `, c0 ). If all maps
+involved are total on S, the composites Nt Df and Df Nt agree on {c} × S if and only if
+ρt ◦ fc = fc0 ◦ ρt
+
+on S.
+
+In particular:
+(i) if ρt = idS , navigation and disclosure commute exactly when fc = fc0 ;
+(ii) if ρt is constant with value s0 , they commute exactly when fc0 (s0 ) = s0 ;
+(iii) if fc is defined at s and fc0 is undefined at ρt (s), then Nt Df is defined at (c, s) while
+Df Nt is not, so the composites differ as partial maps.
+Proof. Computing, Nt Df (c, s) = (c0 , ρt (fc (s))) and Df Nt (c, s) = (c0 , fc0 (ρt (s))), which are
+equal for all s exactly when the displayed identity holds. Case (i) substitutes ρt = id. Case
+(ii) gives s0 = fc0 (s0 ). Case (iii) is read off from the definitions of the composites as partial
+maps.
+The identity ρt fc = fc0 ρt is an intertwining condition, the statement that the policy ρt is
+equivariant with respect to the disclosure operators on the two sides of the transition. Its
+failure has everyday instances. In a file manager that stores a “show hidden entries” setting
+per folder, S = {0, 1}C , ρt = id, and fc toggles the coordinate of c; then fc 6= fc0 and the order
+of toggling and navigating matters, since toggling and then navigating carries the toggled state
+to the new folder’s configuration while navigating and then toggling acts on the new folder’s
+own coordinate. When the setting is global, S = {0, 1} and fc is the same toggle everywhere,
+and navigation and disclosure commute. When entering a folder resets the display to a default
+s0 at which the toggle is not a fixed point, case (ii) shows that disclosure performed before
+navigation is always lost, whereas disclosure performed after navigation is not. A virtual
+folder with no notion of hidden entries realizes case (iii).
+Disclosure at a fixed context is governed by a refinement relation among observation maps,
+which is the same structure as Theorem 3.3 at a single context.
+Definition 4.2 (Disclosure refinement). At a fixed context c, let oc : X → Y0 and oc : X →
+Y1 be two observation maps. Observation 1 refines observation 0 if there exists r : Y1 → Y0
+(0)
+(1)
+with oc = r ◦ oc .
+(0)
+
+(1)
+
+Theorem 4.3 (Disclosure refinement; proved here). If observation 1 refines observation 0
+(1)
+(0)
+then ker(oc ) ⊆ ker(oc ). The inclusion is strict exactly when the richer observation separates
+at least one pair of states that the coarser one identifies.
+Proof. If oc (x) = oc (y) then applying r gives oc (x) = oc (y). Strictness is the statement
+(0)
+(1)
+that the two kernels differ, which is the existence of a pair in ker(oc ) \ ker(oc ).
+(1)
+
+(1)
+
+(0)
+
+(0)
+
+This formalizes the difference between an ordinary directory listing and one that also
+reveals dotfiles, and equally the difference between a listing that shows base names and one
+that shows names with extensions: in each case the second observation determines the first
+10
+
+by discarding detail, and the discarded detail is exactly what the strict inclusion of kernels
+measures. Disclosure moves along refinement within a context, whereas navigation moves
+between contexts, and Proposition 4.1 identifies when the two can be reordered.
+
+Part II
+
+Hierarchical and Computational
+Representations
+5
+
+Filesystems and Shell Environments
+
+A filesystem state can be modeled as a structure F = (N, Ndir , r, ent, mode) in which N is
+a set of nodes, Ndir ⊆ N the directories, r ∈ Ndir the root, ent : Ndir × Names * N the
+directory-entry function, and mode : N → Modes an assignment of permission bits. Symbolic
+links are nodes that carry a target path, and the entries . and .. are ordinary entries of
+each directory, the latter naming the physical parent. Path resolution is the partial function
+resF : Ndir × Paths * N obtained by iterating ent along the components of a path, expanding
+symbolic links when they are met. In the special case where the graph of ent, omitting ., ..,
+and links, is a rooted tree, the filesystem is a hierarchy in the sense of Proposition 2.2. Hard
+links to files make the structure a directed acyclic graph in which a file has several parents, so
+that the path to a file is no longer unique, and symbolic links add edges that need not respect
+the tree at all.
+The working directory of a shell illustrates the difference between a route and an endpoint
+recorded in Proposition 2.3. A POSIX shell maintains a logical working directory as a path
+string, and the built-in that changes directory behaves differently under the logical option and
+the physical option when symbolic links are present [32]. If link in /home/u is a symbolic
+link to /var/data, then changing into link and then into .. returns to /home/u under
+logical resolution and moves to /var under physical resolution, because the physical parent of
+/var/data is /var. The parent of a context is therefore not a function of the node alone once
+links are present: the logical working directory retains an arrow of the path category, and the
+physical working directory retains only a point of the reachability preorder. A correct model
+of the context in which a relative path is interpreted must say which of the two the shell uses,
+and the logical choice is the unfolding of the graph into paths that Section 19 analyzes.
+A process adds a second layer that is distinct from the filesystem. A process state includes
+a working directory, an environment mapping variable names to strings, a file-creation mask,
+credentials, and open file descriptors. The process tree is generated by spawning: a child
+created by fork receives a copy of its parent’s state at the moment of creation, and a subshell
+is such a child. Inheritance is therefore a snapshot and not a live reference, since later changes
+to the parent’s environment do not reach an existing child and changes made by the child
+vanish when it exits. This contrasts with a closure in a lexically scoped language, which
+11
+
+captures the location of a binding and so remains coupled to later updates, as Section 6 shows.
+A third layer is the command interpreter, whose resolution of a command name consults an
+ordered list: aliases, then shell functions, then built-ins, then the directories named in the
+search path in order, and the first match wins. This ordered list has the form of a scope chain,
+but the order is fixed by the interpreter and not by nesting.
+Changing the working directory, entering a subshell, and altering file permissions share
+contextual features, for each changes what some later operation will see, yet they are mathematically distinct. To make this precise, let the configuration of the system be F × Proc+ ,
+a filesystem state together with a nonempty tree of processes with one designated current
+process. Let cdd change the working directory of the current process, defined when the process
+holds search permission on d; let sub create a child copy of the current process and make it
+current; let exit discard the current process and return to its parent; and let chmodd,m set the
+mode of d to m, defined for the owner.
+Proposition 5.1 (Distinctness of cd, sub, and chmod; proved here). (a) The three operations modify different components of the configuration F × Proc+ : cdd changes only
+the working-directory coordinate of the designated process, sub changes only the process
+tree and the designation of the current process, and chmodd,m changes only the mode
+coordinate of F . Their domains of definition nevertheless read other components, since
+cdd consults the modes in F and the credentials of the current process, and chmodd,m
+consults the ownership recorded in F against those credentials.
+(b) They have different persistence. For every finite sequence w of environment-modifying
+operations and working-directory changes performed between sub and the matching exit,
+the composite exit ◦ w ◦ sub restores the parent’s coordinates to their former values,
+whereas cdd alters the working directory of the current process and chmodd,m alters the
+permissions seen by every process.
+(c) They do not commute. If an unprivileged process owns a directory d on which it holds
+search permission, then the sequence cdd followed by chmodd,000 is defined, while the
+sequence chmodd,000 followed by cdd is undefined.
+Proof. Parts (a) and (b) are read off from the definitions of the operations as maps on
+F × Proc+ : a child receives a copy of the parent’s state, so operations performed on the child
+leave the parent’s coordinates untouched, and discarding the child at exit restores the parent’s
+private process coordinates. Effects on shared components, such as modifications of F made
+by the child, persist after the child exits, and (b) is claimed only for the parent’s private
+coordinates. For (c), after cdd the process holds d as working directory, and the owner may
+then clear all permission bits on d. In the reverse order, cdd requires search permission on the
+target directory under standard semantics, which the cleared mode denies, so the second step
+is undefined.
+The three operations therefore cannot be modeled by one kind of arrow in a single category
+of contexts. Changing directory is a change of position, entering a subshell is a scoped extension
+of the process component whose effects are discarded on exit, and changing permissions is
+12
+
+a change of the authority assignment of the shared component. The table summarizes the
+profile.
+Operation
+
+Component changed
+
+Persistence
+
+current process, working until next change
+directory
+sub with environ- process tree, child coordi- until exit
+ment changes
+nates
+chmodd,m
+filesystem, mode of d
+until next change
+cdd
+
+6
+
+Seen by
+this process
+the child and its descendants
+all processes
+
+Lexical Scope and Abstract Syntax Trees
+
+A program is parsed into an abstract syntax tree, and the binding forms of the language,
+such as let, lambda, function definitions, loops, and comprehensions, introduce scopes within
+it. Each occurrence of an identifier is a reference to be resolved to a declaration. The tree
+of syntax is not by itself the structure that resolution consults, because resolution follows
+binding and not syntactic adjacency, and a more faithful structure is the scope graph [29].
+Definition 6.1 (Scope graph and resolution policy). A scope graph is a directed graph G =
+(V, E) of scopes in which every vertex v carries a partial binding function bv : Names * Val.
+A resolution policy assigns to each pair (v, n) of a scope and a name a finite ordered sequence
+%(v, n) = (v1 , . . . , vk ) of eligible scopes, each reachable from v along E, with v1 = v permitted.
+The resolution of n at v is
+res(v, n) = bvi (n)
+
+for the least i with n ∈ dom bvi ,
+
+and is undefined when no such i exists.
+Theorem 6.2 (Determinacy of resolution; proved here). For a resolution policy of the
+form in Definition 6.1, res is a partial function from pairs (v, n) to values.
+Proof. A finite ordered sequence has a unique first position at which a defined binding occurs
+whenever any such position exists, so the value selected is determined by (v, n).
+The theorem applies to a precisely specified resolution mechanism and not automatically
+to every language, since languages with dynamic evaluation of names or with ambiguous
+imports may not supply a finite ordered sequence. Python is a useful test case because its
+rule is often summarized as local, enclosing, global, built-in, and that summary hides features
+that distinguish the policy % from simple traversal of ancestors [33]. At compile time every
+name occurring in a function body is classified. A name that is bound anywhere in the body,
+by assignment, import, definition, or loop variable, is local unless declared otherwise, and this
+classification covers binding occurrences that follow the use. For a local name, %(v, n) = (v),
+so that if the binding has not yet been made when the lookup executes, resolution fails and
+does not continue outward. A name that is used but not bound locally is free, and its eligible
+13
+
+scopes are the enclosing function scopes from the innermost outward, then the module scope,
+then the built-in scope, with enclosing class scopes omitted. The following fragments exhibit
+both departures from ancestor traversal.
+x = 1
+def f():
+print(x)
+x = 2
+x = 'global'
+class A:
+x = 'class'
+def m(self):
+return x
+
+# UnboundLocalError: x is local to f
+
+# evaluates to 'global', not 'class'
+
+The policy therefore depends on the name through a classification of the entire body, and
+it skips class scopes. Two further features concern what a resolved binding is. A closure
+captures the location of a binding and not its value, so that the expression [lambda: i for
+i in range(3)] produces three functions that all return the final value of i, which is the
+contrast with the snapshot behavior of process environments noted in Section 5. An import
+statement binds a module or copies a reference at import time, a snapshot again. Finally,
+lexical and dynamic scope differ in which parent relation resolution follows. For lexical scope
+the relevant relation is the static nesting of definitions, and for dynamic scope it is the chain
+of callers at run time. In the program that defines x = 1, a function f returning x, and a
+function g that binds x = 2 and calls f, the call to g yields 1 under lexical scope and 2 under
+dynamic scope. Two distinct parent relations are thus attached to the same set of activation
+contexts, and conflating them is the source of many incorrect claims that scope is a tree.
+Proposition 6.3 (Shadowing is non-injective; proved here). Let environments be partial
+maps E : Names * Val and let extension be E 7→ E[n 7→ v]. This operation is not injective.
+Consequently the observable lookup behavior of an extended environment does not determine
+the environment that was extended.
+Proof. Let E1 and E2 be distinct environments that differ only at the name n. Then
+E1 [n 7→ v] = E2 [n 7→ v].
+Shadowing also governs how the information visible at a scope varies with nesting. Define
+the information available at a scope v as the partial map K(v) : n 7→ (declaring scope, res(v, n)),
+so that K(v) records which declaration a name resolves to.
+Proposition 6.4 (Visibility under nesting; proved here). Let G be a rooted scope tree with
+the policy %(v, n) = (v, par(v), par2 (v), . . . , root) for every name.
+(i) If w is nested in v then dom K(v) ⊆ dom K(w): an inner scope resolves at least the
+names that its container resolves.
+14
+
+(ii) The graph of K(v) is contained in the graph of K(w) if and only if no name in dom K(v)
+is rebound in a scope strictly between v and w or in w itself.
+(iii) Under the Python policy, which omits class scopes from the eligible scopes of nested
+functions, statement (i) can fail: if a class body v binds a name n that is bound nowhere
+else, a method w nested in v does not resolve n.
+Proof. For (i) the chain of ancestors of v is a suffix of the chain of ancestors of w, so any
+scope that supplies a binding at v is eligible at w. For (ii), if some name n ∈ dom K(v) is
+rebound at an intermediate scope or at w then K(w)(n) names a different declaring scope, so
+the pair belonging to K(v) is absent from K(w); conversely if no rebinding occurs then every
+pair of K(v) persists. For (iii) the class scope is not eligible from the method, which is the
+second fragment above.
+Visibility is therefore monotone in nesting at the level of domains in the idealized chain
+policy, monotone at the level of declarations only in the absence of shadowing, and not
+monotone even at the level of domains in a real language. This is the concrete content behind
+the abstract Proposition 3.1.
+Proposition 6.5 (Scope graphs strictly generalize scope trees; proved here). Every
+rooted scope tree determines a scope graph, with an edge from each scope to its parent, whose
+reachability preorder is the ancestor relation. Not every scope graph admits a tree representation
+that preserves all edges and reachability relations bijectively.
+Proof. The first claim is the identification of the parent relation with a graph. For the second,
+consider the directed acyclic graph with vertices d, b, c, a and edges d → b, d → c, b → a,
+c → a, in which d has two incomparable parents b and c. In a rooted tree the ancestors of
+any node form a chain by Proposition 2.2, so b and c cannot both be ancestors of d. A tree
+representation therefore either discards one of the edges d → b and d → c, or duplicates d
+into two nodes, one below each parent, after which the correspondence on nodes is no longer
+bijective.
+The diamond is not a contrived case: a class with two base classes in a language with
+multiple inheritance realizes it, and so does a module reached through two import paths. This
+supplies a formal reason not to assume that every contextual system is literally a nested tree,
+a point taken up again in Section 19.
+
+7
+
+Access Control and Contextual Authority
+
+The access-matrix model of protection associates to each pair of a principal and an object
+a set of rights [19]. A capability is an unforgeable reference that carries rights and can be
+passed from one holder to another [10]. Discretionary access control, as in the permission
+bits of a Unix filesystem, attaches rights to objects and grants them according to the identity
+and group of the requester. In a capability discipline there is no ambient authority, so that
+15
+
+authority arises only from references actually held [7]. Execution environments inherit part of
+their authority from their creators, but inheritance is mediated by explicit mechanisms such
+as dropping privileges, changing identity on execution of a privileged program, and passing
+descriptors.
+The natural question is whether authorization is a functorial assignment to contexts, that
+is, whether a context-indexed set of admissible operations is monotone with respect to the
+relevant order, so that A : (C, ≤) → (P(Σ), ⊆) is a functor. The answer depends entirely
+on which order is meant, because three distinct orders are attached to the same execution
+contexts. The first is containment, the nesting of directories or scopes. The second is spawn,
+the process tree in which each process is created by another. The third is delegation, in
+which c v d when the authority of c is obtained by passing a subset of the authority of d.
+Authority is monotone with respect to delegation by construction, and the content of the next
+proposition is that it need not be monotone with respect to either of the others.
+Proposition 7.1 (Authority and context orders; proved here). There exist a finite set of
+contexts, three orders on it for containment, spawn, and delegation, and an assignment A such
+that A is monotone with respect to delegation and not monotone with respect to containment
+or spawn. In particular authorization need not decrease with depth in a hierarchy.
+Proof. Let the contexts be u, a user shell with working directory /home; l, a sandboxed child
+with working directory /home/sandbox; and s, a program with elevated authority started by
+u with working directory /home/bin. Containment gives l  u and s  u. Spawn gives l
+and s as children of u. Delegation gives l v u only, since s holds authority that u did not
+pass to it. Let A(u) = {read, write}, A(l) = {read}, and A(s) = {read, write, admin}. Then
+A(l) ⊆ A(u), consistent with delegation, while s  u and s is a child of u with A(s) 6⊆ A(u),
+so monotonicity fails for containment and for spawn.
+A second distinction concerns path-based and handle-based checks. Reaching a file by
+name requires search permission on every directory along the path, so the right to reach
+decreases, in the sense of a conjunction, along the path. After a file has been opened, however,
+the descriptor is a capability, and later access is checked against the object and the descriptor’s
+rights and not against the ancestors of the original path. The same object thus has authority
+that is decreasing in depth for name resolution and independent of depth for held references.
+A limit on any attempt to translate authority structure wholesale is the undecidability of the
+safety problem for the general access-matrix model, which asks whether a right can leak to a
+principal that lacks it [17]; Section 18 returns to what translations can and cannot preserve
+about prohibitions.
+
+8
+
+Interactive Worlds as Transition Systems
+
+An interactive environment is represented as a labeled transition system G = (S, Σ, −→) with
+−→⊆ S × Σ × S, in which a state records everything that can matter to the next step and
+an action label records the input or event. Levels, subworlds, menus, portals, and nested
+16
+
+interaction states are interpreted as contextual partitions: a surjection q : S → C assigns
+a
+each state to the context it occupies, and the context graph Γq has an edge c −
+→ c0 whenever
+a
+some transition s −
+→ s0 has q(s) = c and q(s0 ) = c0 . Platform games with a map of worlds
+and levels, games that navigate a graph of cells joined by portals, and strategy games with
+stacked interface screens are instances of this architecture, and they differ in which kind
+of nesting they use. Spatial nesting is containment of geometric regions, as of rooms in a
+floor of a building. Logical nesting is a stack of modes, as of a menu opened over a level.
+State-dependent accessibility is the presence of an edge only in some states, as of a door that
+opens only when a key is held.
+Proposition 8.1 (Context graphs over-approximate; established). The map q sends every
+run of G to a run of Γq , so q is a simulation of G by Γq . The converse can fail: with initial
+state s0 and initial context q(s0 ), the graph Γq may contain runs from q(s0 ) that no run of G
+from s0 projects to.
+Proof. The first claim is the definition of Γq . For the failure, let S = {A, B} × {0, 1} with the
+context map q(r, k) = r, initial state s0 = (A, 0), an action take from (A, 0) to (A, 1), and an
+go
+action go from (A, 1) to (B, 1) only. Then Γq has the edge A −→ B, so the run consisting of
+go alone is a run of Γq from the initial context A, but from s0 = (A, 0) no run of G begins
+with go.
+State-dependent accessibility is therefore not recoverable from the unguarded context
+graph, and a faithful representation must either attach guards, which are predicates on S, to
+the edges of Γq , or enlarge the context set to include the relevant part of the state.
+Logical nesting raises a different difficulty, because the target of the action that closes
+a menu is the context from which the menu was opened and not a function of the current
+context.
+Proposition 8.2 (Modal return is not an edge of the context graph; proved here). Let
+a system have contexts c1 , . . . , cn with n ≥ 2, from each of which an action open leads to a
+context m, and from m an action close returns to the context from which m was entered.
+Suppose c1 and c2 are distinguishable, in that some action is enabled at one and not the other.
+Then no quotient of the system that identifies configurations with the same current context is
+bisimilar to it. If menus may open menus without bound, the system is not finite-state in the
+context component.
+Proof. In the quotient, m has close-edges to every ci , so the quotient admits the run
+c1 , open, m, close, c2 , which the system does not. Bisimilarity would require that the configuclose
+ration (m, origin c1 ) be matched to m and that the quotient move m −−−→ c2 be matched
+by a system move from (m, origin c1 ), whose only close-successor is c1 ; since c1 and c2 are
+distinguishable, no matching exists. For unbounded nesting, the return target is the top of a
+stack of unbounded depth, which is the structure of a pushdown system and not of a finite
+graph [39].
+
+17
+
+When the nesting depth is bounded, the stack can be folded into the context by taking
+contexts to be bounded sequences, which restores a finite graph at the price of enlarging the
+context set. This is the first instance of a general fact developed in Section 19, that a graph
+can be replaced by a hierarchy only by unfolding, and that the unfolding preserves behavior
+without preserving the identification of repeated contexts.
+
+Part III
+
+Presheaves and Local Information
+9
+
+Presheaf Semantics for Contextual Observation
+
+A presheaf F : C op → Set assigns to each context c a set F (c) of admissible local descriptions,
+observations, or states, and to each arrow u : c → d a restriction map F (u) : F (d) → F (c)
+satisfying F (idc ) = idF (c) and F (vu) = F (u) ◦ F (v) for composable u : c → d and v : d → e.
+Restriction is a map of descriptions of one and the same situation taken at a finer or coarser
+resolution, and it goes from the richer context to the poorer one. The observation presheaf Ω
+of Definition 3.2 is of this kind, and coherence says that the observation maps oc : X → Ω(c)
+form a natural transformation from the constant presheaf on X to Ω. Two families of examples
+show how different the underlying systems can be while sharing this form.
+Example 9.1 (Region systems). Let L be a set of locations, let (V` )`∈L be sets of local values,
+Q
+and let X = `∈L V` . Let C be a family of subsets of L ordered by inclusion, with an arrow
+Q
+U → W whenever U ⊆ W , and put Ω(U ) = `∈U V` , with Ω(U → W ) the projection and
+oU : X → Ω(U ) the projection. Coherence is the composition of projections. Arrows point
+from smaller regions to larger ones, and larger regions are richer. A filesystem viewed through
+subtrees, where Ω(d) is the content of the subtree rooted at d, and a game world viewed
+through its rooms are both of this form, with locations the nodes or cells and the local values
+their attributes.
+Example 9.2 (Accumulation systems). Let T be a finite rooted tree ordered so that q  p
+Q
+when q is nested in p, let (L(p))p∈T be sets of frames, and let X = p∈T L(p). Let C = T op ,
+with an arrow p → q whenever q is nested in p, so that arrows point from outer scopes to
+Q
+inner ones, and put Ω(q) = pq L(p), the product over the chain of ancestors of q including
+q. For the arrow p → q, the map Ω(q) → Ω(p) is the projection onto the ancestors of p, and
+oq (x) = (xp )pq . Coherence holds. Inner scopes are richer: the observation at q includes the
+frames of every enclosing scope.
+In Example 9.1 the refinement arrows agree with nesting and in Example 9.2 they oppose
+it, which is the structural difference between a system of sections over regions and a system of
+environments built by accumulation. The second example uses frames, the full ancestor chain,
+and not the flat map of visible names, and this is forced by coherence.
+18
+
+Proposition 9.3 (Flat environments violate coherence; proved here). In an accumulation
+system with an outer scope p and an inner scope q nested in p, each with frame set {0, 1} for a
+flat
+variable of the same name, define the flat observation by oflat
+p (x) = xp and oq (x) = xq , so that
+the inner binding shadows the outer one. Then there is no restriction map Ω(q) → Ω(p) making
+the arrow p → q coherent, whereas the frame observations op (x) = xp and oq (x) = (xp , xq ) are
+coherent.
+Proof. Coherence for the arrow p → q would force ∼q ⊆ ∼p by Theorem 3.3. The flat relation
+∼q identifies the states (xp , xq ) = (0, 0) and (1, 0) because both have xq = 0, while ∼p separates
+them, so the inclusion fails. For the frame observations, Ω(q) = {0, 1}2 → Ω(p) = {0, 1} is
+the first projection, and op = Ω(u) ◦ oq .
+This repairs the situation noted after Definition 3.2: the flat visible environment of a
+language with shadowing is not a coherent observation, and the coherent one retains shadowed
+bindings. It also shows why Proposition 6.3 is the algebraic face of an observational fact, since
+non-injectivity of extension is exactly the loss of information that coherence forbids.
+The mathematical restriction of information must be distinguished from the act of navigating into a subcontext. A restriction map relates two descriptions of the same state at
+different resolutions, whereas navigation moves an observer. In an accumulation system,
+moving inward increases the information available to the observer, while the restriction map
+from the inner description to the outer one discards information. In a region system, moving
+into a subregion decreases the information available, and the restriction map to the subregion
+also decreases it. The presheaf encodes neither movement, only the consistency of descriptions
+across resolutions, and movement belongs to the transition structure.
+Remark 9.4 (Class scopes separate nesting from refinement). In Python the body of a class
+statement is a scope, but names bound in it are not visible from the function bodies defined
+inside it [33]. Taking the enclosing function as a parent, the class scope and each method
+scope are therefore siblings for the purpose of name resolution, even though textually the
+methods are nested in the class. The nesting preorder of the source text and the refinement
+order of the observation maps then differ, which is a concrete instance of the distinction
+between the two orders drawn in Section 2.
+
+10
+
+Local Consistency and Global Reconstruction
+
+The passage from local descriptions to a global one requires a notion of covering. A sieve on a
+context c is a set S of arrows with codomain c closed under precomposition. A Grothendieck
+topology J assigns to each context a collection J(c) of covering sieves satisfying the usual
+axioms [22]. For a presheaf P and a sieve S on c, a matching family is a family (su )u∈S with
+su ∈ P (dom u) and P (v)(su ) = suv whenever uv ∈ S, and P is a sheaf for S if every matching
+family has a unique amalgamation, an element s ∈ P (c) with P (u)(s) = su for all u ∈ S.
+Uniqueness is the separation condition, and existence is the gluing condition. When contexts
+are regions with intersections and S is generated by a family Ui ⊆ W , a family (si ) extends
+19
+
+to a matching family exactly when si and sj agree on Ui ∩ Uj , which is the familiar condition
+of agreement on overlaps. The following is the standard criterion, stated for orientation.
+Proposition 10.1 (Gluing criterion; established). For a Grothendieck topology J and a
+covering sieve S on c, compatible local data for S admit a unique global datum exactly when
+the presheaf is a sheaf for S.
+This is the definition of the sheaf condition and is not a new theorem. The contribution
+lies in determining which contextual systems satisfy it and in producing explicit failures.
+For a contextual representation system, the relevant presheaf is the canonical presheaf Q of
+observational distinctions constructed in Section 11, and the question has two parts that the
+following definition separates.
+Definition 10.2 (Failure modes of reconstruction). Let S be a covering sieve on c in a
+contextual representation system.
+(F1) Incompatible information: a family of local descriptions, not necessarily arising from
+any state, that disagree on an overlap, so that it is not a matching family.
+(F2) Missing information: a matching family defined only on a proper subsieve of S, which
+may extend to S in several ways or in none.
+(F3) Obstruction: a matching family for S that is not realized by any state.
+(F4) Ambiguity: two distinct global descriptions at c, in particular two states distinguished
+at c, that determine the same matching family for S.
+The four cases correspond to different defects. Incompatible information is a defect of the
+data and rules out any global state. Missing information is a defect of coverage and is repaired
+by supplying more data. Obstruction is a defect of the system, in that locally consistent
+data cannot be globally realized because some constraint is invisible to every local context.
+Ambiguity is the dual defect, in that some global distinction is invisible to every local context.
+Incompatibility is immediate from coherence.
+Proposition 10.3 (Disagreement excludes realization; proved here). If contexts c1 , c2 have
+arrows c12 → c1 and c12 → c2 and local descriptions s1 ∈ Ω(c1 ) and s2 ∈ Ω(c2 ) have different
+restrictions to c12 , then no state x satisfies both oc1 (x) = s1 and oc2 (x) = s2 .
+Proof. By coherence both oc1 (x) and oc2 (x) restrict to oc12 (x).
+Obstruction and ambiguity are not excluded by coherence and are exhibited by finite
+examples. The first example is an obstruction.
+Example 10.4 (Locally acyclic dependencies; obstruction). Let E = {e1 , e2 , e3 } be the edges
+of a triangle on the vertices 1, 2, 3, with e1 = {1, 2}, e2 = {2, 3}, and e3 = {3, 1}. Let C be
+the poset of subsets of E, with an arrow U → W when U ⊆ W , and let a sieve cover W
+when the union of its domains is W , which is a Grothendieck topology on the subsets of a
+set. Let X be the set of acyclic orientations of the triangle, which has six elements. Write
+20
+
+an orientation of ei as + when it points in the direction 1 → 2 → 3 → 1 and − otherwise,
+let Ω(U ) = {+, −}U , and let oU restrict an orientation to the edges in U . This is a region
+system. For the three singletons, Q({ei }) = {+, −} because each orientation of a single edge
+is realized, and Q(∅) is a point. The sieve S on E generated by the singletons has pairwise
+empty overlaps, so every triple of local orientations is a matching family, and MatchS (Q) has
+eight elements. The two families (+, +, +) and (−, −, −) are the directed cycles and are not
+realized by any acyclic orientation. Hence Q satisfies separation but not gluing for S.
+Read in terms of programs, the three edges are dependencies between pairs of modules.
+Each dependency considered alone is consistent, and each pair of dependencies is consistent,
+yet the global invariant that the dependency relation be acyclic is a nonlocal constraint that
+no local observation exposes. The second example is an ambiguity.
+Example 10.5 (Global-only observable; ambiguity). Let L = {a, b} and C the poset of subsets
+of L, with the same covering convention, and let X = {0, 1}3 with coordinates (xa , xb , p).
+Let Ω(U ) = {0, 1}U for U ( L and Ω(L) = {0, 1}3 , with the evident projections and oU the
+corresponding projections of X. Then ∼L is the diagonal while the sieve S on L generated
+T
+by {a} and {b} has ∼{a} ∩ ∼{b} identifying any two states that agree on xa and xb . The
+states (0, 0, 0) and (0, 0, 1) are distinguished at L and have the same local classes at both
+members of S, so separation fails: the coordinate p is an observable that is visible only at the
+top context.
+Example 10.4 exhibits a family of locally compatible descriptions that cannot be realized
+by any single underlying state, and Example 10.5 exhibits states that admit more than one
+global realization of the same family. These are the two failures that the gluing condition
+is designed to detect. Sheaf-theoretic formulations of this phenomenon in physics, in which
+empirical data are consistent on overlapping contexts yet admit no global assignment, are
+developed in the study of contextuality [2], and for abelian-valued presheaves the obstruction
+to gluing is measured by Čech cohomology [22].
+
+11
+
+Hidden Information and Observational Equivalence
+
+Given a contextual representation system, Theorem 3.3 defines at each context the equivalence
+relation x ∼c y when oc (x) = oc (y) and shows that these relations are nested along arrows.
+Their quotients assemble into a presheaf that is canonical in a precise sense. Distinct states
+may become indistinguishable under a restricted observation interface, and moving to a richer
+context or increasing disclosure, as in Theorem 4.3, refines the relation and separates more
+states.
+Theorem 11.1 (Canonical presheaf of observational distinctions; established, applied here).
+For a contextual representation system, let Q(c) = X/∼c and, for an arrow u : c → d, let
+Q(u) : Q(d) → Q(c) be [x]d 7→ [x]c .
+(a) Q is a well-defined presheaf, and the quotient maps pc : X → Q(c) form a natural
+transformation p : ∆X ⇒ Q with every component surjective.
+21
+
+(b) The observations factor as oc = ιc ◦ pc with ιc : Q(c) → Ω(c) the injection [x]c 7→ oc (x),
+and ι : Q ⇒ Ω is natural. This is the epi-mono factorization of o : ∆X ⇒ Ω in the
+category of presheaves.
+(c) (Universal property.) Let P be a presheaf, π : ∆X ⇒ P a natural transformation with
+surjective components, and ω : P ⇒ Ω a natural transformation with o = ωπ. Then
+there is a unique natural transformation θ : P ⇒ Q with θπ = p, and ιθ = ω. In this
+sense Q is the coarsest presheaf quotient of ∆X through which the observations factor.
+Proof. (a) Theorem 3.3 gives ∼d ⊆ ∼c , so Q(u) is well defined. Functoriality is [x]e 7→ [x]d 7→
+[x]c , equal to Q(vu) for u : c → d and v : d → e, and identities are clear. Naturality of p is the
+definition of Q(u). (b) Injectivity of ιc is the definition of ∼c , and Ω(u)ιd [x]d = Ω(u)od (x) =
+oc (x) = ιc Q(u)[x]d gives naturality. Epi and mono in the presheaf category are detected
+componentwise. (c) If πc (x) = πc (y) then oc (x) = ωc πc (x) = ωc πc (y) = oc (y), so x ∼c y, and
+θc (πc (x)) = [x]c is well defined and unique because πc is surjective. Naturality of θ follows from
+naturality of π and p and surjectivity of πd , since θc P (u)πd (x) = θc πc (x) = [x]c = Q(u)θd πd (x).
+Finally ιθπ = ιp = o = ωπ and surjectivity of π give ιθ = ω.
+This is the bridge between context-relative observations and presheaf semantics: a system
+of coherent observations generates a presheaf of observational equivalence classes, and the
+presheaf is canonical. The factorization is an instance of image factorization in a presheaf
+topos and is not itself surprising. What it gives is a standard against which any proposed
+abstraction can be measured, as in Section 13.
+Proposition 11.2 (Global indistinguishability; proved here). Two states are indistinguishT
+able at every context exactly when (x, y) ∈ c∈Ob(C) ∼c . The combined observation family
+separates states if and only if this intersection is the diagonal relation on X.
+Proof. Both statements are immediate from the definition of ∼c as the kernel of oc .
+A canonical common abstraction depends on which contexts one chooses to observe through,
+and the next theorem identifies the abstraction relative to an arbitrary family of contexts and
+T
+proves that it is universal. For a family U ⊆ Ob(C) put ∼U = c∈U ∼c , XU = X/∼U , and
+let qU : X → XU be the quotient. A surjection f : X → Z is U-sound if for every c ∈ U the
+observation oc factors through f , that is, oc = gc ◦ f for some gc : Z → Ω(c). A family U is
+generating if every context c admits an arrow c → d with d ∈ U .
+The canonical presheaf above and the coarsest quotient below are standard constructions, an
+image factorization in a presheaf category and an intersection of kernels, applied to observation
+maps. Their content is the identification of the factorization with the observational structure
+of a contextual system, and the quotient they produce is canonical relative to the chosen
+observations, not independent of them: enlarging or shrinking the family U changes the
+quotient, and Appendix C computes the change on a four-node example.
+Theorem 11.3 (Coarsest quotient compatible with a family of contexts; proved here).
+qU is U-sound.
+22
+
+(a)
+
+(b) Every U-sound surjection f : X → Z factors uniquely as qU = k ◦ f for a map
+k : Z → XU . Equivalently, qU is the terminal object of the category whose objects are
+U-sound surjections out of X and whose morphisms are maps commuting with them.
+T
+(c) If U is generating then ∼U = c∈Ob(C) ∼c , so the quotient is the global indistinguishability
+quotient and is determined by the members of U alone.
+Proof. (a) For c ∈ U , ∼U ⊆ ∼c , so oc is constant on classes of ∼U and induces gc : XU → Ω(c)
+with oc = gc qU . (b) If f is U-sound then ker f ⊆ ker oc = ∼c for each c ∈ U , so ker f ⊆ ∼U =
+ker qU . Hence k(f (x)) = qU (x) is well defined, and unique because f is surjective. (c) For c
+with an arrow c → d, d ∈ U , Theorem 3.3 gives ∼d ⊆ ∼c , so ∼U ⊆ ∼d ⊆ ∼c .
+Part (c) shows that the canonical global abstraction is governed by the richest contexts, and
+these differ by system. For a filesystem viewed through subtrees the richest context is the root,
+so the global quotient is determined by the observation at the root. For a lexical accumulation
+system the richest contexts are the innermost scopes, so two states indistinguishable at every
+innermost scope are indistinguishable everywhere. The dependence on the orientation of
+arrows already appears at the level of what the canonical abstraction is built from.
+The relation to Section 10 is recorded as a criterion for Q itself.
+Proposition 11.4 (Gluing criterion for Q; proved here). Let S be a covering sieve on c
+generated by arrows ui : ci → c. Then Q is a sheaf for S if and only if
+T
+(i) ∼c = i ∼ci , and
+(ii) every matching family of Q for S is of the form ([x]ci )i for some state x ∈ X.
+Condition (i) fails in Example 10.5 and condition (ii) fails in Example 10.4.
+T
+Proof. Elements [x]c and [y]c have the same restrictions to every ci exactly when (x, y) ∈ i ∼ci ,
+T
+so separation is the inclusion i ∼ci ⊆ ∼c , and the reverse inclusion holds by Theorem 3.3.
+An amalgamation of a matching family is a class [x]c with [x]ci equal to the prescribed class
+for every i, which exists exactly when some state x realizes the family. The two examples
+were computed in Section 10.
+A system with dynamics has a further equivalence beyond static observation: two states
+may be indistinguishable now and still be separated by some sequence of actions. Call an
+equivalence relation R on X a δ-congruence if x R y implies, for every a ∈ Σ, that δ(x, a) is
+defined exactly when δ(y, a) is, and that then δ(x, a) R δ(y, a).
+Proposition 11.5 (Behavioral minimization; established). Among δ-congruences contained
+T
+in c ∼c there is a largest, written ≈. The quotient R/≈ = (C, X/≈, Ω, A, δ≈ ) with δ≈ ([x], a) =
+[δ(x, a)] is a contextual representation system, and ≈ is the identity relation on it.
+T
+Proof. The transitive closure of the union of all δ-congruences contained in c ∼c is an
+T
+equivalence relation contained in c ∼c , because the latter is transitive, and it is a δ-congruence
+by applying the defining condition along a chain. It is therefore the largest. The operation δ≈
+23
+
+is well defined by the congruence property, the observations descend because ≈ is contained
+in each ∼c , and maximality gives that no nontrivial congruence remains on the quotient.
+This is Moore-machine minimization with the profile of observations at all contexts as
+output [24, 37], and it identifies the canonical abstraction of a system with dynamics as its
+behaviorally reduced quotient.
+
+Part IV
+
+Functorial Translation
+12
+
+Categories of Representational Systems
+
+A comparison of two contextual representation systems needs a notion of structure-preserving
+map, and the choice of which components to preserve, and in what sense, determines everything
+that follows. Let R = (C, X, Ω, A, δ) with alphabet Σ and S = (C 0 , X 0 , Ω0 , A0 , δ 0 ) with alphabet
+Σ0 be systems, with observation maps o and o0 .
+Definition 12.1 (Translation). A translation Φ = (F, f, η, α) : R → S consists of
+(T1) a functor F : C → C 0 ;
+(T2) a map f : X → X 0 of states;
+(T3) maps ηc : Ω(c) → Ω0 (F c) for every context c, natural in the sense that ηc ◦ Ω(u) =
+Ω0 (F u) ◦ ηd for every arrow u : c → d;
+(T4) a map α : Σ → Σ0 of actions,
+subject to the following conditions.
+(O) Observation preservation: o0F c ◦ f = ηc ◦ oc for every context c.
+(A) Lax authority preservation: α(A(c)) ⊆ A0 (F c) for every context c.
+(D) Simulation of dynamics: if δ(x, a) = y then δ 0 (f (x), α(a)) = f (y).
+A translation is observational if only (T1) to (T3) and (O) are required. It is authorityreflecting if A(c) = α−1 (A0 (F c)), and strong if in addition δ(x, a) is defined exactly when
+δ 0 (f (x), α(a)) is.
+The minimal requirement for the mapping on contexts to qualify as a functor is that it
+preserve identities and composition, which is not automatic for an arbitrary assignment of
+arrows. Where the category of contexts is generated by a graph of navigation edges, freeness
+gives a convenient way to meet this requirement, since a map of generating edges to arrows of
+the target extends uniquely to a functor on the path category. The conditions (A) and (D)
+are lax: they require inclusion and implication in one direction, not equality, and the strong
+variants are the strict counterparts. The observation condition (O) is strict.
+24
+
+Proposition 12.2 (The category CRS; proved here). Translations compose by (F 0 , f 0 , η 0 , α0 )◦
+(F, f, η, α) = (F 0 F, f 0 f, ηF0 (−) ◦ η(−) , α0 α), with identities (id, id, id, id), and this makes systems and translations into a category CRS. The authority-reflecting and strong translations
+are closed under composition.
+Proof. For naturality of the composite ηF0 c ηc , take u : c → d and compute ηF0 c ηc Ω(u) =
+ηF0 c Ω0 (F u)ηd = Ω00 (F 0 F u)ηF0 d ηd , using naturality of η and then of η 0 at the arrow F u. For
+(O), o00F 0 F c f 0 f = ηF0 c o0F c f = ηF0 c ηc oc . For (A), α0 α(A(c)) ⊆ α0 (A0 (F c)) ⊆ A00 (F 0 F c). For (D),
+apply the hypothesis twice. Identities satisfy all conditions, and associativity is inherited from
+composition of maps and functors. For the authority-reflecting case, (α0 α)−1 (A00 (F 0 F c)) =
+α−1 (α0−1 (A00 (F 0 F c))) = α−1 (A0 (F c)) = A(c), and the strong case is the same argument
+applied to definedness.
+The first preservation result is that every translation preserves observational indistinguishability, and the converse needs more.
+Theorem 12.3 (Translation preserves source indistinguishability; proved here). For every
+translation Φ : R → S, every context c of R, and all states x, y of R,
+x ∼c y =⇒ f (x) ∼0F c f (y).
+Proof. If oc (x) = oc (y) then o0F c f (x) = ηc oc (x) = ηc oc (y) = o0F c f (y) by (O).
+Proposition 12.4 (Reflection requires additional structure; proved here). The converse
+of Theorem 12.3 does not hold in general. It holds at c for every translation in which ηc is
+injective on oc (X), and conversely if the converse holds at c then ηc is injective on oc (X).
+Proof. For the failure take X = X 0 = {0, 1}, f = id, Ω(c) = {0, 1} with oc = id, and
+Ω0 (c) = {∗} with ηc constant. Then f (0) ∼0c f (1) while 0 6∼c 1. If ηc is injective on oc (X) and
+f (x) ∼0F c f (y), then ηc oc (x) = o0F c f (x) = o0F c f (y) = ηc oc (y), so oc (x) = oc (y). Conversely, if
+the converse holds and ηc (oc (x)) = ηc (oc (y)), then f (x) ∼0F c f (y) by (O), hence x ∼c y and
+oc (x) = oc (y).
+Preservation and reflection of distinctions are thus mathematically separate. A translation
+that merges the observation space of a context collapses distinctions, and no property of the
+target can recover them.
+
+13
+
+Common Abstractions and Forgetful Functors
+
+Two systems have a common abstraction when both translate into a third system. Forgetting
+components yields natural families of such abstractions. The reduct that forgets A and δ sends
+a system to its observational structure (C, X, Ω, o); the reduct that forgets δ alone retains
+authority; and each is a functor from CRS, since the conditions defining translation restrict
+to the retained components. A translation can be classified by what it covers and what it
+retains.
+25
+
+Definition 13.1 (Kinds of representation). A translation Φ = (F, f, η, α) is state-surjective if
+f is surjective, context-surjective if F is surjective on objects, and observation-reflecting if ηc
+is injective on oc (X) for every c, equivalently by Proposition 12.4 if x ∼c y ⇔ f (x) ∼0F c f (y)
+for all c. It is a surjective representation if it is state-surjective and context-surjective, a
+faithful representation if it is moreover observation-reflecting, and an isomorphism of systems
+if it has an inverse translation in CRS.
+The first result states what a common surjective abstraction does and does not yield. It is
+valid and elementary, and its modesty is the point: an abstraction retains only the distinctions
+that its observation maps carry.
+Theorem 13.2 (Common abstraction without equivalence; proved here). Let R1 and R2
+be contextual representation systems admitting observational translations Φi = (Fi , fi , η i ) :
+Ri → S into a common system S, and suppose the state maps are surjective, fi : Xi  XS .
+Then:
+(i) every state of S has at least one representative in each Xi ;
+(ii) for every context c, x ∼ic y implies fi (x) ∼S
+Fi c fi (y), and target observations pull back
+consistently: if s ∈ XS is represented by x1 ∈ X1 and x2 ∈ X2 , and F1 c1 = F2 c2 = e,
+then ηc11 o1c1 (x1 ) = ηc22 o2c2 (x2 ) = oS
+e (s);
+(iii) R1 and R2 need not be isomorphic, need not have state sets of the same cardinality, and
+need not have isomorphic context categories.
+Proof. Part (i) is surjectivity and part (ii) is Theorem 12.3 together with condition (O). For
+(iii), let S be the system with one context, one state, a trivial observation space, and no
+actions. Let R1 have one state and R2 two states, each with one context, trivial observations,
+and no actions, so that both map onto S by constant maps, yet |X1 | 6= |X2 | rules out an
+isomorphism. For context categories, let C1 be the terminal category and C2 the one-object
+category whose endomorphisms are {1, e} with e2 = e, each with a one-point state set, trivial
+observations, and no actions. Both admit functors to the terminal category, and C1 ∼
+6 C2 .
+=
+Common abstraction is cheap in both directions. There is a terminal system, so that
+every system translates to it and every pair of systems has a common abstraction that retains
+nothing, and there is a disjoint-union system that retains everything and identifies nothing.
+Proposition 13.3 (Trivial common abstractions; proved here). CRS has a terminal object
+T, with one context, one state, a one-point observation space, one action σ admissible at the
+context, and δ(∗, σ) = ∗. Consequently any two systems have a common state-surjective and
+context-surjective abstraction.
+Proof. For any R there is exactly one functor C → 1, one map X → {∗}, one family of maps
+Ω(c) → {∗}, and one map Σ → {σ}. Condition (O) holds because the target has one point,
+(A) holds because {σ} ⊆ A0 (∗), and (D) holds because δ 0 (∗, σ) = ∗ = f (y). Uniqueness of
+each component gives uniqueness of the translation.
+26
+
+A significant common abstraction therefore has to be singled out by what it retains. If a
+family of observations is fixed, there is a canonical choice.
+Theorem 13.4 (Terminal observed system; established, applied here). Fix a small category
+C and a presheaf Ω : C op → Set. An Ω-observed set is a pair (X, o) with o : ∆X ⇒ Ω natural,
+and a morphism h : (X, o) → (X 0 , o0 ) is a map with o0 h = o. Let Γ(Ω) = lim Ω be the set
+Q
+of global sections, that is, families s = (sc )c ∈ c Ω(c) with Ω(u)(sd ) = sc for every arrow
+u : c → d, and let evc : Γ(Ω) → Ω(c) be the projections. Then (Γ(Ω), ev) is the terminal
+Ω-observed set, and the unique morphism from (X, o) is the profile map
+π : X → Γ(Ω),
+
+π(x) = (oc (x))c∈Ob(C) .
+
+Proof. By coherence Ω(u)(od (x)) = oc (x) for u : c → d, so π(x) is a global section, and
+evc π = oc . If h is any morphism, evc h(x) = oc (x) for every c, which determines h(x) as the
+family π(x).
+Corollary 13.5 (What the canonical abstraction retains and forgets; proved here). For an
+Ω-observed set with profile map π:
+T
+(a) π is injective exactly when the combined observations separate states, and X/ c ∼c ∼
+=
+im π, which identifies the global indistinguishability quotient of Proposition 11.2 with the
+set of realized profiles;
+(b) π is surjective exactly when every global section of Ω is realized by a state;
+(c) two Ω-observed sets (X1 , o1 ) and (X2 , o2 ) have the same realized profiles, im π1 = im π2 ,
+exactly when they have the same canonical abstraction, and they are isomorphic as
+Ω-observed sets exactly when |π1−1 (s)| = |π2−1 (s)| for every s ∈ Γ(Ω).
+Proof. Parts (a) and (b) restate Proposition 11.2 and surjectivity. For (c), an isomorphism h
+satisfies π2 h = π1 , so it carries each fiber of π1 bijectively to the fiber of π2 over the same
+profile, and conversely fiberwise bijections assemble to an isomorphism.
+The corollary identifies precisely what the canonical abstraction forgets about the observed
+set, namely the multiplicity of microstates over each realized profile, and what remains to be
+compared separately, namely A and δ. Part (b) is the global form of the existence half of
+the gluing condition and part (a) the global form of separation. The difference between a
+common abstraction and an equivalence is made concrete by the following pair of systems.
+Example 13.6 (Same observational abstraction, no translation back; proved here). Let
+C = {c → d} with Ω(d) = {0, 1}2 , Ω(c) = {0, 1}, and Ω(c → d) the first projection. Let
+Σ = {flip}, A(c) = ∅, and A(d) = {flip}. Let R1 have X1 = {0, 1}2 , od = id, oc the
+first coordinate, and δ1 (x, flip) = (1 − x1 , x2 ). Let R2 have X2 = {0, 1}2 × {0, 1, 2} with
+od (x, k) = x, oc (x, k) = x1 , and δ2 ((x, k), flip) = ((1 − x1 , x2 ), k + 1) when k < 2 and
+undefined when k = 2. The projection R2 → R1 forgetting the counter, with F = id, η = id,
+and α = id, is a translation that is state-surjective and observation-reflecting, and both
+systems realize every profile, so their canonical abstractions coincide. There is, however, no
+27
+
+translation R1 → R2 at all. If h were the state map, the run x0 → x1 → x0 of R1 with
+x0 = (0, 0) and x1 = (1, 0) would be sent by (D) to a run h(x0 ) → h(x1 ) → h(x0 ) of R2 ,
+but δ2 increases the counter at every step, which is impossible. Hence R1 and R2 are not
+isomorphic in CRS.
+The example separates the observational abstraction from the dynamics: R2 can be flipped
+at most twice, and the abstraction does not see this. This is the sense in which an abstraction
+established relative to observations can hold while the systems differ in operational behavior.
+A second family of comparisons connects the structural examples of Part II. Let T be a
+finite rooted tree, ordered by nesting with the root greatest, and let L = (L(p))p∈T be a family
+of local sets. The pair (T, L) is a decorated rooted tree, and it generates two systems on the
+Q
+common state set X = p L(p), with A = ∅ and no transitions. The region system R↓ (T, L)
+Q
+has C ↓ = (T, ) with an arrow q → p when q  p, observation space Ω↓ (p) = qp L(q) over
+the nodes nested in p, and op the projection. This is the filesystem viewed through subtrees,
+and a world viewed through its regions. The accumulation system R↑ (T, L) has C ↑ = (T, )op ,
+Q
+observation space Ω↑ (q) = pq L(p) over the ancestors of q, and oq the projection, as in
+Example 9.2. This is lexical scope. Both are coherent.
+Proposition 13.7 (Orientation duality; proved here). Let (T, L) be a decorated rooted tree
+with all L(p) nonempty.
+(a) The nesting categories of the filesystem model and of the lexical-scope model, each
+generated by the parent relation, are isomorphic whenever the parent trees are isomorphic.
+(b) The profile maps of R↓ (T, L) and R↑ (T, L) are both bijections onto their global sections,
+so both systems have the identity as global indistinguishability relation, and Γ(Ω↓ ) ∼
+=
+X∼
+= Γ(Ω↑ ).
+(c) The refinement categories C ↓ = (T, ) and C ↑ = (T, )op are isomorphic if and only if T
+is a chain. In particular, if T has a node with two children, no isomorphism of context
+categories carries the region system to the accumulation system.
+Proof. (a) is the statement that the parent relation has the same orientation in both models.
+For (b), a global section of Ω↓ is determined by its component at the root, which lies in
+Q
+↓ ∼
+q L(q) = X and restricts to every other component, so Γ(Ω ) = X and π is the identity
+under this identification. For Ω↑ , every node is an ancestor of some leaf, and a compatible
+family of ancestor chains over all leaves agrees on shared ancestors, hence defines a unique
+Q
+element of p L(p), so Γ(Ω↑ ) ∼
+= X and π is again the identity. For (c), the poset (T, ) has
+exactly one maximal element, the root, and as many minimal elements as leaves. A chain is
+isomorphic to its dual. If T has a node with two children then it has at least two leaves, so its
+dual has at least two maximal elements and one minimal element, and an order isomorphism
+must preserve the number of maximal elements.
+This clarifies a tempting formulation: a filesystem and a lexical scope structure are the
+same tree. They share the parent tree and the state space, and they share their global
+28
+
+observational abstraction, but the information flows in opposite directions along it. The two
+systems differ in the lattice of local partitions: the region system has ∼↓p identifying states that
+agree on the subtree of p, and the accumulation system has ∼↑q identifying states that agree
+on the ancestor chain of q, and these two families are not related by any isomorphism of the
+indexing categories when T branches. The common abstraction is the decorated tree with its
+undirected rooted structure, and the orientation of information flow is an additional structure
+that the abstraction does not share. Nor does a shared decorated tree establish equivalence of
+file operations and name-resolution semantics, which differ in A and δ. Moreover, a filesystem
+and a game world arise from the same decorated tree. A hub with two rooms, each carrying
+one local bit, is the region system of a directory with two subdirectories each carrying one file
+attribute, and the two have identical observational structure and different dynamics.
+
+contexts
+local content L(p)
+observation at p
+actions Σ
+authority A
+
+14
+
+Filesystem on (T, L)
+
+Game world on (T, L)
+
+directories
+entry attributes
+listing of subtree
+cd, chmod, rm
+mode bits and ownership
+
+hub and rooms
+room object states
+view of region
+move, take, toggle
+key and door conditions
+
+Surjectivity, Fullness, Faithfulness, and Equivalence
+
+The vocabulary of functors separates several properties that informal talk about mappings
+between systems runs together. A functor F : C → D is full if it is surjective on each hom-set,
+faithful if it is injective on each hom-set, and essentially surjective if every object of D is
+isomorphic to some F (c). Surjectivity on objects is stronger than essential surjectivity and
+independent of the other two.
+Theorem 14.1 (Equivalence criterion; established). A functor F : C → D is an equivalence
+of categories if and only if it is full, faithful, and essentially surjective [21].
+This is the standard benchmark for the stronger equivalence claim. Everything weaker is
+a statement about a subset of these properties, and the next result shows that the weakest,
+surjectivity on objects, implies none of the others.
+Proposition 14.2 (Surjectivity does not imply equivalence; proved here). A functor that
+is surjective on objects need not be full or faithful, and need not be an equivalence.
+Proof. Let D2 be the discrete category with two objects a, b and let 1 be the terminal category.
+The unique functor D2 → 1 is surjective on objects but not full, since Hom(a, b) = ∅ while
+Hom(F a, F b) = {id}. It is not an equivalence, because equivalent categories have the same
+number of isomorphism classes of objects. For faithfulness, let M be the one-object category
+with endomorphisms {1, e} with e2 = e. The functor M → 1 is surjective on objects and
+full, and not faithful because 1 and e have the same image. It is not an equivalence because
+corresponding hom-sets of equivalent categories have the same cardinality.
+29
+
+Proposition 14.3 (No unrestricted faithful collapse; proved here). A functor that identifies
+two distinct parallel arrows is not faithful. In particular the reflection Path(G) → Reach(G)
+of Proposition 2.3 is not faithful whenever G has two distinct routes between the same vertices,
+so no faithful translation of contexts can collapse a distinction between routes.
+Proof. Faithfulness is injectivity on every hom-set, so two distinct arrows with the same
+source and target and the same image violate it.
+Rigidity of posets places a sharp limit on what categorical equivalence can establish for
+context hierarchies.
+Proposition 14.4 (Equivalence of posets is isomorphism; proved here). A functor between
+posets, regarded as categories, is an equivalence if and only if it is an order isomorphism.
+Proof. An order isomorphism is an equivalence. Conversely, an equivalence is full and faithful,
+so it reflects the order, F (p) ≤ F (q) ⇒ p ≤ q. If F (p) = F (q) then p ≤ q and q ≤ p, so
+p = q by antisymmetry and F is injective. In a poset the only isomorphisms are identities, so
+essential surjectivity is surjectivity on objects, and F is a bijective order-reflecting monotone
+map.
+Corollary 14.5 (Morita rigidity for posets; established). Two posets have equivalent
+categories of presheaves if and only if they are isomorphic.
+Proof. Two small categories have equivalent presheaf categories exactly when their Cauchy
+completions are equivalent [6]. A poset has no idempotents other than identities, so its Cauchy
+completion is equivalent to itself, and Proposition 14.4 gives isomorphism.
+Hence nontrivial identification of context hierarchies cannot come from categorical equivalence of posets, and the presheaf semantics of Part III does not blur the distinction between
+different hierarchies. Nontrivial identification must come from functors that coarsen, which
+are neither full nor faithful, or from relations weaker than equivalence, such as simulation,
+bisimulation, and observational equivalence. This explains the shape of the results: they are
+statements of common abstraction together with an analysis of what the abstraction preserves.
+The most useful positive result concerns what a state-surjective, observation-reflecting
+translation does establish.
+Theorem 14.6 (Relative equivalence; proved here). Let Φ = (F, f, η, α) : R → S be a
+translation that is state-surjective and observation-reflecting. Then for every context c the map
+fc : Q(c) → Q0 (F c),
+
+[x]c 7→ [f (x)]F c
+
+is a bijection, and the family (fc ) is a natural isomorphism Q ∼
+= F ∗ Q0 of presheaves on C,
+∗
+0
+0
+op
+where F Q = Q ◦ F .
+Proof. The map is well defined by Theorem 12.3 and injective because Φ is observationreflecting. It is surjective because f is. For u : c → d, fc Q(u)[x]d = [f (x)]F c = Q0 (F u)fd [x]d .
+
+30
+
+Corollary 14.7 (Equivalence relative to retained structure; proved here). If R1 and
+R2 admit state-surjective, observation-reflecting translations Φi : Ri → S with Fi = id on
+a common C, then QR1 ∼
+= QR2 as presheaves on C. The systems are then equivalent as
+observational presheaves, and may still differ in X, A, and δ, as in Example 13.6.
+This is the form in which a common abstraction can establish equivalence without full
+equivalence: equivalence of the canonical presheaves, relative to the distinctions that the
+abstraction retains. The next proposition shows that sharing a common quotient does not
+even yield mutual translation of the systems.
+Proposition 14.8 (Common quotient does not imply mutual translation; proved here). (a)
+There exist systems R1 , R2 with a common state-surjective, observation-reflecting abstraction S such that no translation R1 → R2 is bijective on states and both preserves
+and reflects observations.
+(b) There exist such systems with no translation R1 → R2 at all.
+Proof. (a) Let C = 1 and Ω(∗) = {0, 1}. Let X1 = X2 = {1, 2, 3, 4} with o1 constant 0 on
+{1, 2} and 1 on {3, 4}, and o2 constant 0 on {1} and 1 on {2, 3, 4}. Both map by oi onto S with
+X 0 = {0, 1}, o0 = id, and are surjective and observation-reflecting. A bijection h : X1 → X2
+that both preserves and reflects observations would carry the observation classes {1, 2}, {3, 4}
+onto the classes {1}, {2, 3, 4}, which have different sizes. (b) is Example 13.6.
+Without the bijectivity requirement in (a), mutual translations exist: send the class {1, 2}
+to {1} and {3, 4} into {2, 3, 4}, and conversely, each preserving and reflecting observations.
+The requirement is therefore needed to keep constant-like maps from trivializing the example,
+and part (b) shows that the dynamics supply a genuine obstruction independent of it.
+
+15
+
+Translation Between Mathematical Languages
+
+Set-theoretic, type-theoretic, logical, algebraic, and categorical presentations of mathematical
+structure are connected by translations of different strengths, and the discussion above supplies
+a vocabulary for keeping them apart. A syntactic translation from a theory T to a theory
+T 0 is a compositional map ϕ 7→ ϕ∗ of formulas such that T ` ϕ implies T 0 ` ϕ∗ , and it
+reflects provability when the converse holds. A semantic interpretation is a functor between
+categories of models, typically a reduct. Two theories are definitionally equivalent when they
+have a common definitional extension, and Morita equivalent when, after adding new sorts for
+products, subsorts, and quotients, they are definitionally equivalent [5]. Finally the categories
+of models may be equivalent as categories. These notions are logically independent: a syntactic
+translation need not reflect provability, a semantic interpretation need not be an equivalence,
+and categorical equivalence of models need not come from any translation of syntax with
+preserved proof theory. The following examples show each separation concretely.
+Proposition 15.1 (Classical and intuitionistic arithmetic; established). Let PA be Peano
+arithmetic and HA Heyting arithmetic.
+31
+
+(a) The Gödel–Gentzen negative translation sends each sentence ϕ to a sentence ϕN such
+that PA ` ϕ implies HA ` ϕN [38].
+(b) PA is conservative over HA for Π02 sentences [12].
+(c) HA does not prove every theorem of PA: for a Gödel sentence G of PA, PA ` G ∨ ¬G
+while HA 0 G ∨ ¬G, assuming PA is consistent.
+Proof of (c). Excluded middle gives PA ` G ∨ ¬G. HA has the disjunction property [38]: if
+HA ` A ∨ B then HA ` A or HA ` B. If HA ` G ∨ ¬G then, since PA extends HA, PA ` G
+or PA ` ¬G, contradicting the independence of G.
+The same phenomenon appears algebraically. Classical propositional logic corresponds to
+Boolean algebras and intuitionistic propositional logic to Heyting algebras, and the doublenegation map is the algebraic form of the negative translation.
+Proposition 15.2 (Glivenko map; established). For a Heyting algebra H, the map a 7→ ¬¬a
+is a surjective Heyting algebra homomorphism H → H¬¬ onto the Boolean algebra of regular
+elements, and it is injective if and only if H is Boolean [13].
+This is a surjective homomorphism of structures that is not an equivalence unless H is
+already Boolean, an instance of Proposition 14.2: the translation retains the classical theory
+and discards the intuitionistic distinctions among elements with the same double negation.
+There are also genuine equivalences whose presentations differ. Finitary algebraic theories
+presented as Lawvere theories correspond to finitary monads on Set, with equivalent categories
+of models, although one presentation has operations and equations and the other has none [20].
+Typed lambda calculi with products and exponentials, taken up to their equational theories,
+correspond to cartesian closed categories in an equivalence in which terms are morphisms [18];
+this equivalence does not see evaluation strategy or reduction sequences, since it is stated
+at the level of equality of terms. Rings R and S are Morita equivalent when their module
+categories are equivalent: a field k and the matrix ring M2 (k) are Morita equivalent and not
+isomorphic, and the equivalence preserves module-theoretic invariants such as the number of
+simple modules while losing ring-theoretic invariants such as commutativity. Constructive
+set theory is interpretable in Martin-Löf type theory [3], and the strength of the type theory
+underlying contemporary proof assistants has been compared with set theory augmented
+by inaccessible cardinals [8]; these are results of the form “interpretable in, with a stated
+strength” and not statements of equivalence. In each case the relation among languages is
+specified by what the translation preserves.
+The correspondence of Part III has a syntactic counterpart in which the orientation duality
+of Proposition 13.7 reappears. For a model M and a set V of variables, let X = M V be the
+set of valuations and let contexts be finite subsets Γ ⊆ V with Ω(Γ) = M Γ the restriction
+of valuations. This is a region system in the sense of Example 9.1. Terms in context Γ
+form a family Term(Γ) with weakening maps Term(Γ) → Term(∆) for Γ ⊆ ∆, which run in
+the direction opposite to restriction, and the evaluation of a weakened term on a valuation
+equals the evaluation of the original on its restriction. Syntax is covariant and semantics
+32
+
+is contravariant, and the pairing between them is natural. The orientation of information
+flow is therefore a feature that distinguishes a presentation by terms from a presentation by
+valuations, as it distinguishes a lexical scope from a filesystem.
+Question 15.3 (Interpretations and preservation). To what extent do properties of an
+interpretation between first-order theories, such as conservativity and bi-interpretability,
+correspond to properties of the induced translations of valuation systems, such as being
+observation-reflecting or state-surjective in the sense of Definition 13.1?
+
+16
+
+Universality and Its Limits
+
+Computational universality is a statement that a formalism computes every computable
+function. The strongest form of the observation that universal systems are interchangeable
+is Rogers’ isomorphism theorem: any two acceptable numberings of the partial computable
+functions, which includes the programming systems of any two universal languages, are
+related by a computable bijection of program indices that preserves the function computed
+[36]. Universality therefore yields a translation between any two universal systems, and the
+translation preserves exactly one thing, the input-output function of each program. In the
+terminology above, it is a surjective representation onto a one-observation system, the weakly
+terminal abstraction of Proposition 13.3 specialized to the observation “what function is
+computed”. Nothing else need be preserved, and in general nothing else is.
+Several distinct kinds of structure are lost. Resource behavior depends on the model:
+translating between Turing machines and random-access machines costs a polynomial overhead,
+so complexity classes defined up to polynomial factors are stable, while fine-grained time
+bounds are not, and whether the stability extends to every physically realizable model is open,
+with quantum computation the principal candidate for violating it if the relevant complexity
+classes differ. Expressive power in a language-design sense is finer than computability: one
+language is more expressive than another when a construct cannot be eliminated by local
+rewriting without global reorganization of programs [11]. Definability at higher types separates
+languages that compute the same first-order functions: the parallel-or operator is not definable
+in the language PCF, though it is computable, and adding it yields the language for which
+the standard model is fully abstract [31]. Type systems and proof theories differ for languages
+with the same computable functions, as the contrast between simply typed and untyped
+lambda calculi illustrates.
+Contextual equivalence provides the bridge to Part III. Let X be a set of program fragments,
+let the family U of closing program contexts be a discrete set of observation contexts, and
+let the observation of a fragment M at a program context C[·] be whether C[M ] terminates,
+valued in {0, 1} [25]. Then ∼U is contextual equivalence. A denotational valuation [[·]] : X → D
+is sound when [[M ]] = [[N ]] implies M ∼U N , which says that its image-quotient is U-sound in
+the sense of Section 11, and it is fully abstract when the converse also holds.
+Proposition 16.1 (Full abstraction is the canonical quotient; established). The quotient
+X → X/∼U by contextual equivalence factors uniquely through every sound surjective valuation
+33
+
+X → Z, as X → Z → X/∼U . A sound valuation is fully abstract exactly when its kernel is
+∼U , that is, when it is itself the terminal U-sound quotient of Theorem 11.3.
+Proof. This is Theorem 11.3(b) applied to the discrete family U, together with the observation
+that a sound surjective valuation has kernel contained in ∼U , with equality exactly in the
+fully abstract case.
+The proposition does not claim novelty for the concept of full abstraction, which is classical
+[31]. It records that full abstraction is an instance of the canonical quotient of the preceding
+sections, and that the universal property of Theorem 11.3 is a statement about every sound
+semantics at once.
+Proposition 16.2 (Universality does not fix the observation; established). Let PCF and
+PCF + por denote the typed functional language with the usual arithmetic and fixed-point
+constructs and the same language extended by parallel-or. Both languages are universal for
+the first-order computable functions on the natural numbers, yet their contextual equivalences
+on higher-type terms differ, so the two canonical quotients of Theorem 11.3 are distinct.
+Proof. The parallel-or operator is not definable in PCF [31], and terms of higher type that
+no PCF context can separate are separated by a context that uses it. The family of closing
+contexts of the extended language therefore properly contains that of the base language on
+the shared terms, and the corresponding observational kernel is strictly finer.
+Finally, universality interacts with contexts in a specific way. Closure conversion and
+defunctionalization translate programs in a lexically scoped higher-order language into a
+first-order language with a single level of scope, preserving the function computed [35, 23].
+The nested scope tree of the source disappears as a context structure and reappears as data,
+in the form of explicit environment records passed as arguments.
+Proposition 16.3 (Contexts migrate into data; established). Closure conversion and
+defunctionalization are translations from lexically scoped higher-order programs to first-order
+programs that preserve the function computed [35, 23]. In the output of either translation
+the source’s scope tree is not represented as a context structure of the target, and the nesting
+survives only as the structure of data, namely explicit environment records.
+The consequence for structural comparison is that the two cited translation methods do
+not preserve contexts as contexts, although each preserves an encoding of them; whether
+some other function-preserving translation could retain the context structure explicitly in its
+target is not excluded by the argument. Whether a common structural representation can
+exist even when strong equivalence fails then has a definite answer. Theorem 13.4 supplies
+one for any fixed observation presheaf Ω, namely the set of global sections, and it applies to
+universal languages as to any others. What universality does not supply is a choice of Ω, and
+the structure retained is exactly the structure that Ω carries.
+
+34
+
+Part V
+
+Results and Interpretation
+17
+
+A General Contextual Translation Construction
+
+The preceding sections have introduced the components one at a time. Their assembly into a
+single construction is the following. A contextual representation system R = (C, X, Ω, A, δ)
+supplies contexts and refinement arrows, local information assignments in the presheaf Ω,
+observation and disclosure through the maps oc and their refinements, admissible operations
+through A and δ, and structure-preserving translations through CRS. Each component
+carries assumptions, and the results depend on different subsets of them. Smallness of C
+is needed for Ω to be a presheaf in Set and for Γ(Ω) to be a set. Coherence oc = Ω(u)od
+is needed for every result about kernels, for the canonical presheaf Q, and for the profile
+map. Surjectivity of the observation maps is a normalization that can always be achieved by
+replacing Ω with Q, and it is what makes the observational structure equivalent to a family of
+partitions. Determinism and partiality of δ are needed for behavioral minimization and for
+the simulation condition (D). No assumption at all is placed on A, which is why authority is
+independent of observation. The table records which results use which assumptions.
+Result
+Observational refinement (Thm. 3.3)
+Canonical presheaf (Thm. 11.1)
+Coarsest quotient (Thm. 11.3)
+Terminal observed system (Thm. 13.4)
+Partition representation (Thm. 17.1)
+Tree representation (Thm. 17.2)
+Behavioral minimization (Prop. 11.5)
+Safety transfer (Prop. 18.2)
+
+coherence
+
+surjective oc
+
+δ
+
+A
+
+yes
+yes
+yes
+yes
+yes
+yes
+yes
+yes
+
+no
+no
+no
+no
+yes
+yes
+no
+no
+
+no
+no
+no
+no
+no
+no
+yes
+yes
+
+no
+no
+no
+no
+no
+no
+no
+yes
+
+The first representation theorem shows that the whole observational content of a system,
+up to equivalence of categories, is a family of equivalence relations indexed by the contexts.
+Let Obs be the category whose objects are quadruples (C, X, Ω, o) with coherent observations
+and every oc surjective, and whose morphisms are triples (F, f, η) satisfying (T1) to (T3) and
+(O). Let Part be the category whose objects are triples (C, X, ≈) in which ≈ assigns to each
+context c an equivalence relation ≈c on X with ≈d ⊆ ≈c for every arrow c → d, and whose
+morphisms are pairs (F, f ) with F : C → C 0 a functor and f : X → X 0 a map such that x ≈c y
+implies f (x) ≈0F c f (y).
+Theorem 17.1 (Partition representation; proved here). The functor K : Obs → Part
+sending (C, X, Ω, o) to (C, X, ∼) and (F, f, η) to (F, f ) is an equivalence of categories.
+Proof. K is well defined on objects by Theorem 3.3 and on morphisms by Theorem 12.3. It is
+faithful because ηc is determined by f : surjectivity of oc and (O) force ηc (oc (x)) = o0F c (f (x)).
+35
+
+It is full: given (F, f ) in Part, define ηc (oc (x)) = o0F c (f (x)), which is well defined because
+oc (x) = oc (y) means x ∼c y, hence f (x) ∼0F c f (y), which is o0F c f (x) = o0F c f (y). Naturality
+of η follows from coherence of o and o0 and surjectivity of od , since ηc Ω(u)od (x) = ηc oc (x) =
+o0F c f (x) = Ω0 (F u)o0F d f (x) = Ω0 (F u)ηd od (x). It is essentially surjective: given (C, X, ≈), the
+system with Ω(c) = X/≈c , restriction maps the canonical projections, and oc the quotient
+maps, is coherent and is sent by K to (C, X, ≈).
+The theorem identifies the common abstraction of all coherent observation structures: a
+set with a contravariant monotone assignment of partitions to contexts, that is, a functor
+C op → Eq(X) into the lattice of equivalence relations on X ordered by inclusion. This is the
+canonical presheaf of Theorem 11.1 seen from the side of the state set.
+A second representation theorem treats the two tree-shaped classes of Section 13, and
+answers the question of when a presheaf on a tree is a region system or an accumulation
+system for some decoration. Let T be a finite rooted tree with C ↓ = (T, ) and C ↑ = (T, )op
+as before, and let (T, L) be a decorated tree with all L(p) nonempty. For a presheaf Ω on C ↓ ,
+the restriction maps are Ω(p) → Ω(q) for q  p, and for a node p with children c1 , . . . , ck let
+Q
+ρp : Ω(p) → i Ω(ci ) be the joint restriction. For a presheaf Ω on C ↑ , the restriction maps
+are Ω(q) → Ω(p) for q  p, and for a non-root node q with parent p let rq : Ω(q) → Ω(p) be
+the restriction to the parent. A map of sets has uniform fibers if all its fibers have the same
+cardinality.
+The theorem concerns specified observational models built over a common decorated tree,
+namely the region and accumulation systems of Section 13. It is not a translation between
+filesystem semantics and lexical-scope semantics, which differ further in path resolution,
+shadowing, execution, permissions, and state change, and it should not be read as an
+equivalence of those disciplines.
+Theorem 17.2 (Representation of tree systems; proved here). (a) A presheaf Ω on C ↓
+with Ω(p) 6= ∅ at each leaf p is isomorphic to Ω↓ (T, L) for some decoration L if and
+only if, for every node p with children, the map ρp is surjective with uniform fibers. The
+cardinality of L(p) is then the common fiber size of ρp , and |L(p)| = |Ω(p)| for a leaf.
+(b) A presheaf Ω on C ↑ with Ω(root) 6= ∅ is isomorphic to Ω↑ (T, L) for some decoration L
+if and only if, for every non-root node q, the map rq is surjective with uniform fibers.
+The cardinality of L(q) is then the common fiber size of rq , and |L(root)| = |Ω(root)|.
+Q
+Proof. (a) If Ω = Ω↓ (T, L) then Ω(p) = L(p) × i Ω(ci ) because the nodes nested in p are p
+together with the nodes nested in each child, and ρp is the projection, which is surjective
+with every fiber in bijection with L(p). Conversely, assume the fiber condition. Proceed by
+induction on the height of the subtree. For a leaf p take L(p) = Ω(p) and θp = id. For a
+node p with children choose a set L(p) whose cardinality is the fiber size of ρp , and for each
+Q
+Q
+y ∈ i Ω(ci ) choose a bijection βy : ρ−1
+p (y) → L(p). Define θp : Ω(p) →
+qp L(q) by
+
+θp (z) = βρp (z) (z), θc1 (z|c1 ), . . . , θck (z|ck ) ,
+
+36
+
+where z|ci is the restriction of z to ci . Given a value (`, w1 , . . . , wk ), the element y = (θc−1
+(wi ))i
+i
+is determined by the inductive hypothesis, and z = βy−1 (`) is the unique preimage, so θp
+is bijective. Naturality for q  p follows by induction, because the restriction from p to
+q factors through a child of p and θp contains the components θci of the children. (b) If
+Ω = Ω↑ (T, L) then Ω(q) = L(q) × Ω(p) for the parent p, and rq is the projection, which
+is surjective with fibers in bijection with L(q). Conversely, take L(root) = Ω(root), and
+proceed downward from the root. For a node q with parent p choose L(q) of the fiber
+cardinality of rq , and for each y ∈ Ω(p) choose a bijection βy : rq−1 (y) → L(q). Define
+Q
+θq (z) = (βrq (z) (z), θp (rq (z))) ∈ L(q) × p0 p L(p0 ), which is bijective by the same argument
+and natural because restriction from q to any ancestor is a composite of restrictions to
+parents.
+Corollary 17.3 (Common abstraction of filesystem and lexical scope; proved here). A
+region system and an accumulation system over the same tree T whose decorations have the
+same cardinalities are both recovered from the single datum (T, |L|), the rooted tree with a
+cardinal at each node, by two different functors: the product over nodes nested in a context and
+the product over ancestors of a context. The decorated tree is canonical, since the cardinalities
+are recovered as fiber sizes by Theorem 17.2. The orientation of information flow is not part
+of the common datum, and by Proposition 13.7 it cannot be recovered by an isomorphism of
+context categories when T branches.
+This is the representation proposition for a specified class: tree-shaped coherent systems
+with uniform local structure are decorated trees, in two dual forms. It makes the thesis of
+Section 1 precise for the filesystem and the lexical scope, whose common abstraction is the
+decorated tree and whose differences are the orientation of the product and the dynamics A
+and δ that the abstraction does not carry.
+Canonical abstraction is also functorial in the system, which is what allows it to be used
+for comparison.
+Proposition 17.4 (Functoriality of the canonical quotient; proved here). Let Φ =
+(F, f, η, α) : R → S be a translation, let U be a family of contexts of R, and let U 0 be
+a family of contexts of S with U 0 ⊆ F (U). Then there is a unique map fU : XU → XU0 0 with
+qU0 0 f = fU qU . If Φ is state-surjective and observation-reflecting and F (U) = U 0 , then fU is a
+bijection.
+Proof. If x ∼U y then x ∼c y for all c ∈ U, so f (x) ∼0F c f (y) by Theorem 12.3, hence
+f (x) ∼0c0 f (y) for all c0 ∈ F (U) ⊇ U 0 , and so f (x) ∼0U 0 f (y). This gives well-definedness, and
+uniqueness follows from surjectivity of qU . For the second claim, fU is surjective because f is,
+and if f (x) ∼0U 0 f (y) with U 0 = F (U), then f (x) ∼0F c f (y) for every c ∈ U, hence x ∼c y for
+every c ∈ U by reflection.
+Two problems remain open at the level of the construction. A correspondence between
+two systems, specified as a span R1 ← M → R2 , determines which parts are to be identified,
+and the finest common abstraction identifying them would be the pushout. Whether pushouts
+exist for spans of observation-reflecting translations is not established here.
+37
+
+Question 17.5 (Pushouts of correspondences). Does Part, and hence Obs, have pushouts
+of spans in which one leg is observation-reflecting, and when they exist, do they have a
+description in terms of generated equivalence relations on the amalgamated state set?
+
+18
+
+Preservation and Loss Under Translation
+
+This section assembles the answers to the question of what survives translation, separating
+results proved from conjectures and illustrative correspondences. Each of the properties named
+in the outline admits a precise statement.
+Contextual reachability. A translation preserves reachability and need not reflect it. Say
+a translation is bounded if for every state x and every action a0 ∈ Σ0 with δ 0 (f (x), a0 ) defined,
+there is a ∈ Σ with α(a) = a0 and δ(x, a) defined and f (δ(x, a)) = δ 0 (f (x), a0 ).
+Proposition 18.1 (Reachability; proved here). Let Φ : R → S be a translation. If y is
+reachable from x in R then f (y) is reachable from f (x) in S. If Φ is bounded, then conversely,
+every state z 0 reachable from f (x) in S is of the form f (y) for some y reachable from x in R.
+Boundedness cannot be dropped.
+Proof. The first claim follows from (D) by induction on the length of a run, and the second
+by the same induction using boundedness. For the failure, let R have states {0, 1} and no
+transitions, let S have states {0, 1} and one transition δ 0 (0, a) = 1, and let f = id with the
+remaining components trivial. Condition (D) holds vacuously, the state 1 is reachable from
+f (0) = 0 in S, and 1 is not reachable from 0 in R, so boundedness fails and reachability is
+not reflected.
+Observable distinctions. Theorem 12.3 states that distinctions of the source are not
+created and Proposition 12.4 characterizes when they are reflected: exactly when ηc is
+injective on the image of oc . Theorem 14.6 states that for state-surjective, observationreflecting translations the canonical presheaves are isomorphic, and Corollary 13.5 identifies
+what the canonical abstraction forgets.
+Observationally equivalent contexts. Two contexts c, c0 of a system are observationally
+equivalent if ∼c = ∼c0 , equivalently if Q(c) and Q(c0 ) are canonically isomorphic as quotients
+of X. Contexts that are isomorphic in C are observationally equivalent, by Theorem 3.3
+applied in both directions, and the converse fails: two distinct directories that are aliases
+of one another through a bind mount, or two rooms that a game always keeps in the same
+state, are observationally equivalent without being connected by arrows. The criterion that
+identifies them is equality of kernels, which is the partition representation of Theorem 17.1,
+and passing to the quotient identifies them without changing the observational structure.
+
+38
+
+Authority and prohibition. Condition (A) is lax, and its consequences are one-sided. To
+state them it is necessary to say how a state determines its current context. Call a system
+a
+positioned if it carries a map pos : X → Ob(C), and say that a transition x −
+→ δ(x, a) is
+admissible if a ∈ A(pos(x)). A translation of positioned systems is positioned if F ◦ pos =
+pos0 ◦ f .
+Proposition 18.2 (Authority, prohibition, and safety; proved here). Let Φ : R → S be a
+positioned translation.
+(a) Admissible transitions of R are sent to admissible transitions of S: no permitted behavior
+is lost.
+(b) (Safety transfer.) Let B 0 ⊆ X 0 be a set of bad states and B = f −1 (B 0 ). If no admissible
+run of S from f (x0 ) reaches B 0 , then no admissible run of R from x0 reaches B.
+(c) Prohibitions are not preserved. There exist a positioned translation R → S and a state
+set B 0 such that B = f −1 (B 0 ) is unreachable in R and B 0 is reachable in S.
+Proof. (a) If x −
+→ y is admissible then δ 0 (f (x), α(a)) = f (y) by (D) and α(a) ∈ α(A(pos(x))) ⊆
+0
+A (F pos(x)) = A0 (pos0 (f (x))) by (A) and positionedness. (b) is the contrapositive of the
+lifting of an admissible run of R to an admissible run of S by part (a). (c) Let R have a
+single context c with A(c) = {use}, states {0, 1} and actions {use, admin}, with δ(0, use) = 0
+and δ(0, admin) = 1, and initial state 0. The action admin is not admissible, so the state 1 is
+unreachable by admissible runs. Let S be the same system with A0 (c) = {use, admin} and Φ
+the identity on everything else, which satisfies (A) and (D). The state 1 is reachable in S.
+a
+
+Hence a translation that forgets authority over-approximates behavior and loses precisely
+the safety properties that rest on prohibitions: the coarse image can be used to prove safety
+of the source only if it already proves it, and it fails to prove it when the safety of the source
+depends on what the source forbids. For the general access-matrix model, the question whether
+a right can leak is undecidable [17], so no uniform procedure computes the loss.
+Global reconstruction. For translations that are the identity on a common site, the
+relation between the gluing behavior of source and target is as follows.
+Proposition 18.3 (Reconstruction under translation; proved here). Let Φ : R → S be a
+translation with F = id on a common context category and a covering sieve S.
+(i) If Φ is state-surjective and observation-reflecting then Q ∼
+= Q0 , so Q is a sheaf for S
+exactly when Q0 is.
+(ii) If Φ is observation-reflecting, the induced map Q → Q0 is a monomorphism, so if Q0 is
+separated for S then Q is separated for S.
+(iii) Observation-reflecting, state-injective translations need not reflect gluing: there are R, S
+with Q0 a sheaf for S and Q not.
+
+39
+
+(iv) State-surjective translations that are not observation-reflecting need not reflect separation:
+there are R, S with Q0 a sheaf for S and Q not separated.
+Proof. (i) is Theorem 14.6. (ii) The maps fc : Q(c) → Q0 (c) are injective by reflection and
+natural, and a subpresheaf of a separated presheaf is separated, since two elements with equal
+restrictions to the cover have equal images in the target and hence are equal. (iii) Take R to
+be the system of acyclic orientations of Example 10.4, S the system of all eight orientations
+with the same Ω, and f the inclusion. The map is injective and observation-reflecting, every
+matching family for the cover by singletons is realized in S, and gluing fails in R. (iv) Take
+R to be Example 10.5 and S the system obtained by discarding the coordinate p and the
+corresponding component of Ω(L), with f the projection. The map is surjective and not
+observation-reflecting at L, and Q0 is a sheaf for the cover by {a} and {b} while Q is not
+separated.
+Status. The preservation results above are proved. Conjectures concerning the range of
+languages covered by the construction are collected in Section 19 and in the inventory of
+Appendix D. The computational cost of deciding whether a translation exists between two
+finite systems is not addressed by any result here.
+Question 18.4 (Complexity of translation). What is the computational complexity of
+deciding, for finite systems R and S, whether a translation R → S exists, under each of the
+variants of Definition 12.1?
+
+19
+
+The Limits of Hierarchical Representation
+
+A tree is the most economical structure for nested contexts, supporting induction on structure,
+a unique chain of ancestors, and canonical forms. Several features of the systems examined
+here are not trees, and each one represents information that a hierarchy either discards or
+must reintroduce by additional structure.
+Overlapping scopes and multiple parents. A context with two incomparable containers,
+as in the diamond of Proposition 6.5, has no unique chain of ancestors, so resolution needs
+a policy that linearizes the containers. Python’s attribute lookup for classes uses the C3
+linearization, so that for classes A, B(A), C(A), and D(B,C) the lookup order for D is D, B, C, A,
+object [27]. The linearization is an additional datum, not a consequence of the poset, and it
+can fail to exist: declaring a class with bases A and then B(A) in that order is rejected because
+no linear order is consistent with the constraints. A hierarchy of classes underdetermines
+resolution, and the underdetermination is resolved by structure the hierarchy does not contain.
+Cycles. Mutually dependent modules form a cycle in the import graph. The reflexive
+transitive closure collapses a cycle to an equivalence class, which retains reachability and loses
+the order of entry, yet the behavior of a cyclic import depends on which module is entered
+40
+
+first, since the second sees a partially initialized first. The behavior depends on the route and
+not only on the reachability relation, which is the distinction of Proposition 2.3.
+Non-tree navigation and state-dependent accessibility. Portals and doors connect
+contexts in ways that do not respect any nesting, and the edge from one context to another
+may exist only in some states, so that the unguarded context graph over-approximates by
+Proposition 8.1.
+Dynamically generated contexts. When contexts are created by evaluation of code at
+run time or by procedural generation of levels, the set of contexts is a function of the state,
+and a representation with a fixed small category C is not available. The remedy is to take
+C to be the category of all potential contexts, with an observation that records whether a
+context currently exists, which moves the dynamics into the observation.
+Nonlocal constraints. A constraint relating contexts in different branches, such as global
+uniqueness of names or acyclicity of dependencies, is not expressible along the edges of a tree,
+and Example 10.4 exhibits its effect as a failure of gluing.
+The case of non-tree navigation can be treated exactly. For a rooted graph, the unfolding
+is the tree whose nodes are finite directed paths from the root, with the parent of a path
+being the path with its last edge removed, and the map π sends a path to its last vertex.
+Proposition 19.1 (Unfolding is a bisimulation; established). For a rooted labeled transition
+system (S, s0 , →), the unfolding T with edges labeled by the last transition is a tree-shaped
+system, and the relation {(p, π(p))} is a bisimulation between T and S. In particular the
+unfolding preserves traces and branching behavior [37].
+Proposition 19.2 (Information lost by unfolding; proved here). Let π : T → Γ be the
+unfolding of a rooted graph.
+(a) π is injective on nodes if and only if the part of Γ reachable from the root is a tree.
+(b) If a cycle is reachable, then T is infinite.
+(c) If a vertex is reachable by two distinct routes then its preimage has at least two elements,
+so the sharing of that vertex is not visible in the structure of T .
+Proof. Distinct paths with the same endpoint give distinct nodes with the same image, which
+is (a) and (c). A reachable cycle can be traversed arbitrarily often, giving infinitely many
+paths, which is (b).
+The preservation of bisimilarity in Proposition 19.1 applies to the transition system whose
+configurations include all state, and it does not extend to a representation in which state is
+attached to the nodes of the tree. Placing a local state at each node of the unfolding creates
+independent copies of the state of a shared context. The condition that restores the system is
+descent.
+41
+
+Proposition 19.3 (Descent; proved here). Let R(γ) be a set of local values at each vertex
+Q
+γ of Γ. A state on Γ is a family x ∈ γ R(γ), and its pullback along π assigns x(π(p)) to
+Q
+each node p of T . A family y ∈ p∈T R(π(p)) is a pullback if and only if it is constant on the
+fibers of π.
+The constraint of constancy on fibers relates nodes in different branches of the tree and is
+not expressible by conditions along the edges of the tree. The following example shows that
+omitting it changes behavior.
+Example 19.4 (Shared room reached by two routes). Let Γ have vertices h, a, b, r and edges
+h → a, h → b, a → r, b → r together with the reverse edges, and let the room r carry a bit
+z ∈ {0, 1} initially 0, with an action toggle available at r that flips z and an observation at
+r that reveals z. In the system over Γ with the bit in the configuration, the run that goes
+h → a → r, toggles, returns to h, and goes h → b → r observes z = 1. In the tree T with a
+local bit at each node, the nodes har and hbr carry independent bits, so the same sequence
+of actions observes z = 0 at hbr. The two systems are therefore not bisimilar, although the
+unfolding of the configuration graph of Γ, with the bit in the configuration, is bisimilar to it
+by Proposition 19.1. The discrepancy is exactly the failure of descent.
+Conjecture 19.5 (Descent for dynamics). Let π : T → Γ be the unfolding of a finite rooted
+graph. Let Desc(π) be the category whose objects are contextual representation systems over
+T satisfying descent along π at the level of states, in the sense of Proposition 19.3, and whose
+transition function factors through the quotient of the state set by the fiber identifications,
+with the corresponding compatibility of the observation maps and of the authority assignment
+A with those identifications; morphisms are translations that are identities on contexts. Then
+Desc(π) is equivalent to the category of contextual representation systems over Γ with the
+same morphisms.
+The conjecture is the extension of Proposition 19.3 from states to dynamics. The state-level
+statement is proved, and the dynamics require a precise definition of equivariance that has
+not been supplied here. In summary, a tree representation is useful without being structurally
+complete: it preserves behavior up to bisimulation when state lives in the configuration, and
+it loses identity of repeated contexts, finiteness in the presence of cycles, and the nonlocal
+constraints that must be reintroduced as descent, guards, stacks, or linearizations.
+
+20
+
+Conclusion: Equivalence Relative to Abstraction
+
+The central question was under what conditions heterogeneous formal systems can be represented by a shared structure of contexts, observations, and admissible transformations. The
+development has given the question a determinate answer in four parts. First, a common
+abstraction always exists in a trivial sense and is informative only relative to what it retains,
+since there is a terminal system that retains nothing and a disjoint union that retains everything while identifying nothing (Proposition 13.3). Second, relative to a chosen family
+of observations, a canonical abstraction exists and is characterized by universal properties:
+42
+
+the canonical presheaf of observational distinctions is the coarsest presheaf quotient through
+which observations factor (Theorem 11.1), the quotient of states by a family of contexts is
+the coarsest compatible with the family (Theorem 11.3), and the set of global sections is
+the terminal system observed through a fixed presheaf (Theorem 13.4). Third, translations
+preserve observational distinctions always and reflect them exactly when the observation map
+is injective on its image (Theorem 12.3 and Proposition 12.4), preserve permitted behavior
+while discarding prohibitions (Proposition 18.2), and preserve reachability when bounded
+(Proposition 18.1). Fourth, surjective and even faithful representations establish equivalence
+only of the canonical presheaves (Theorem 14.6), and the examples show that this leaves
+the dynamics, the authority structure, the multiplicity of microstates, and the orientation of
+information flow free to differ (Example 13.6, Proposition 13.7).
+The difference between the existence of a common abstraction and the claim that all
+mathematical languages are equivalent is therefore a difference of quantifiers over structure. A
+common abstraction asserts that some structure is shared. Equivalence asserts that all relevant
+structure is shared, and a theory of what is relevant is what a notion of equivalence supplies:
+categorical equivalence of posets collapses to isomorphism (Proposition 14.4), equivalence of
+presheaf categories does the same (Corollary 14.5), translation between logics may preserve
+provability in one direction without reflecting it (Proposition 15.1), and computational
+universality equates languages only at the level of the function computed (Section 16). The
+statement that survives is the one with which the essay began: distinct mathematical languages
+can possess a canonical common abstraction relative to a specified family of observable
+structures, while their differences are characterized by the information and operations that
+the abstraction necessarily forgets. The statement is not a theorem about all languages;
+it is a method, and its range is the class of systems that can be presented as contextual
+representation systems, which includes the filesystems, lexical scope disciplines, access-control
+models, and transition systems treated here, and whose boundary is not yet known.
+Several directions follow. In categorical semantics, the category CRS and its observational
+reduct Part invite a study of limits and colimits, beginning with Question 17.5, and of
+an internal logic for contextual systems in which the sheaf condition and its failures are
+logical notions. In contextual logic, the independence of knowledge, visibility, and authority
+suggests a modal treatment in which the three assignments are separate modalities, and
+the commutation criterion of Proposition 4.1 becomes an equation between modalities. In
+programming-language theory, the observation that full abstraction is the canonical quotient
+(Proposition 16.1) suggests comparing scope disciplines by the kernel families they induce, and
+the representation theorem for trees (Theorem 17.2) suggests extending decorated trees to
+scope graphs with the guards and linearizations of Section 19. In mathematical representation,
+the relation of the present construction to frameworks for translation among logics, such as
+institutions, is outlined in Appendix E and remains to be worked out, as do Question 15.3
+and the relation to simulation-based accounts of reasoning in Question E.1. Throughout,
+the results are stated with their hypotheses, and the conjectures are marked as such. The
+strongest version of the claim that heterogeneous formal systems are one structure is not
+supported by the mathematics, and the weaker versions are supported to exactly the degree
+43
+
+that the retained structure is specified.
+
+A
+
+Definitions and Notation
+
+A category C consists of objects, arrows u : c → d with composition vu and identities
+idc . A functor F : C → D preserves identities and composition. A natural transformation
+η : F ⇒ G between functors F, G : C → D is a family ηc : F c → Gc with ηd F (u) = G(u)ηc
+for u : c → d. A presheaf on C is a functor C op → Set, and the presheaf category [C op , Set]
+has natural transformations as morphisms. The constant presheaf on a set X is written
+∆X. Epimorphisms and monomorphisms of presheaves are the componentwise surjective and
+injective natural transformations, and every natural transformation factors as an epimorphism
+followed by a monomorphism, the factorization being unique up to unique isomorphism.
+A functor is full if surjective on hom-sets, faithful if injective on hom-sets, and essentially
+surjective if every object is isomorphic to one in the image. An equivalence of categories
+is a functor with a quasi-inverse, and Theorem 14.1 characterizes it. A preorder is skeletal
+if antisymmetric. The Cauchy completion of a small category is obtained by splitting
+idempotents.
+For a presheaf P on C, a sieve on c is a set of arrows into c closed under precomposition,
+a Grothendieck topology selects covering sieves subject to the axioms of maximality, stability
+under pullback, and transitivity, and the sheaf condition for a covering sieve is that every
+matching family has a unique amalgamation. The limit lim P of a presheaf viewed as a
+diagram is the set of compatible families (sc )c with P (u)(sd ) = sc .
+An equivalence relation on X is a reflexive, symmetric, transitive relation, and the set
+Eq(X) of such relations is a complete lattice under inclusion. The kernel of a map g is
+{(x, y) : g(x) = g(y)}. A labeled transition system is (S, Σ, →) with →⊆ S × Σ × S, a
+simulation from S to S 0 is a map or relation sending each transition to a transition, and a
+bisimulation is a relation R such that both R and R−1 are simulations. Partial maps are
+written *, and a partial map g is defined at x if x ∈ dom g.
+
+B Finite Examples and Counterexamples for Visibility, Disclosure, and Access Control
+B.1 Commutation of navigation and disclosure
+Let t = (c, go, c0 ) and S = {0, 1} (or {0, 1}2 below). Entries give the configuration reached,
+and a dash-free “undefined” marks the failure of a composite to be defined.
+
+44
+
+Setting
+
+(c, s)
+
+Nt Df (c, s)
+
+Df Nt (c, s)
+
+global toggle, ρt = id
+per-folder toggle, S = {0, 1}2 , ρt = id
+reset on entry, ρt ≡ 0, toggle
+virtual target, fc0 undefined
+
+(c, 0)
+(c, (0, 0))
+(c, s)
+(c, 0)
+
+(c0 , 1)
+(c0 , (1, 0))
+(c0 , 0)
+(c0 , 1)
+
+(c0 , 1)
+(c0 , (0, 1))
+(c0 , 1)
+undefined
+
+The four rows are the cases of Proposition 4.1: the first satisfies ρt fc = fc0 ρt and the other
+three violate it.
+
+B.2 Authority and the three orders
+Context
+
+Working directory
+
+Spawned by
+
+A
+
+Delegation
+
+u
+l
+s
+
+/home
+/home/sandbox
+/home/bin
+
+(login)
+u
+u
+
+{read, write}
+{read}
+{read, write, admin}
+
+top
+lvu
+none
+
+Containment gives l  u and s  u, spawn gives l and s as children of u, and A is
+monotone for delegation alone.
+
+B.3 State-dependent accessibility
+take
+
+The system S = {A, B} × {0, 1} with initial state (A, 0), transitions (A, 0) −−−→ (A, 1) and
+go
+go
+take
+(A, 1) −→ (B, 1), and q(r, k) = r has context graph with edges A −−−→ A and A −→ B. From
+the initial context A, the quotient admits the run go, which the system does not from (A, 0).
+
+B.4 Shadowing and coherence
+Take states (xp , xq ) ∈ {0, 1}2 for an outer scope p and an inner scope q that rebinds
+the same name. The flat observations op = xp and oq = xq have kernels with classes
+{(0, 0), (0, 1)}, {(1, 0), (1, 1)} at p and {(0, 0), (1, 0)}, {(0, 1), (1, 1)} at q, which are incomparable, so coherence fails for the arrow p → q. The frame observations op = xp and oq = (xp , xq )
+have kernels with two classes at p and four at q, nested as required.
+
+C Worked Translations Among Filesystem, Lexical-Scope, and
+Transition-System Models
+Let T be the rooted tree with root R, children A and B, and a node C whose parent is A, so
+that C  A  R and B  R. Let every local set be L(p) = {0, 1}, so that X = {0, 1}4 has 16
+states with coordinates (xR , xA , xB , xC ).
+
+45
+
+Filesystem as region system. The context category is C ↓ with arrows C → A → R and
+B → R. The observation spaces are the products over nested nodes, and the kernels are as
+follows.
+Context p
+
+Ω↓ (p)
+
+Classes of ∼↓p
+
+Agree on
+
+R
+A
+B
+C
+
+{0, 1}4
+{0, 1}2
+{0, 1}
+{0, 1}
+
+16
+4
+2
+2
+
+R, A, B, C
+A, C
+B
+C
+
+The family {R} is generating, and X{R} = X has 16 classes.
+Lexical scope as accumulation system. The context category is C ↑ with arrows R →
+A → C and R → B, and the observation spaces are the products over ancestors.
+Context q
+
+Ω↑ (q)
+
+Classes of ∼↑q
+
+Agree on
+
+R
+A
+B
+C
+
+{0, 1}
+{0, 1}2
+{0, 1}2
+{0, 1}3
+
+2
+4
+4
+8
+
+R
+R, A
+R, B
+R, A, C
+
+The family {C} alone is not generating, because B is not a restriction of C, and X{C} has
+8 classes, identifying states that differ only in xB . The family {B, C} of innermost scopes
+is generating, and X{B,C} = X has 16 classes, as Theorem 11.3(c) predicts. The two kernel
+families are not related by any isomorphism of the indexing categories, since C ↓ has one
+maximal element and two minimal ones, and C ↑ has two maximal and one minimal.
+Game world as transition system. Let the configurations be S = {R, A, B, C} × {0, 1}4 ,
+with actions downA from R to A, downB from R to B, downC from A to C, up returning to
+the parent, and flip negating the bit of the current room, and let q(r, x) = r. The context
+graph Γq has the edges R  A, R  B, and A  C, which is the tree of T with a return
+edge for every edge. The observation of a player in room r is xr , with discrete refinement
+category, so the tree appears only in the navigation structure.
+What each model retains.
+
+role of the tree
+observation at p
+generating contexts
+state-dependent access
+δ
+
+Filesystem
+
+Lexical scope
+
+Game world
+
+refinement arrows 
+subtree
+root
+mode bits
+cd, chmod, rm
+
+refinement arrows 
+ancestor chain
+leaves
+none
+binding and call
+
+navigation edges
+current room
+none
+guards
+movement, flip
+
+46
+
+The decorated tree (T, |L|) with |L| ≡ 2 is shared by the first two and supplies the state
+space of the third. The translation from the filesystem to the lexical-scope system that is
+the identity on states is a morphism of observational reducts only after reversing the context
+category, and it does not preserve δ.
+
+D Formal Inventory: Propositions, Counterexamples, and
+Open Questions
+The inventory lists every numbered result with its level: established for results taken from
+the literature, proved here for results whose statement or proof is supplied in this essay, and
+conjecture or question for open items. The final column gives the corresponding item of the
+proof spine, T for theorem, P for proposition, D for definition, where the spine item was
+incorporated.
+No.
+
+Result
+
+Level
+
+Content
+
+2.2
+2.3
+
+Prop.
+Prop.
+
+established
+established
+
+3.1
+3.2
+3.3
+3.4
+4.1
+4.2
+4.3
+5.1
+6.1
+6.2
+6.3
+6.4
+6.5
+7.1
+8.1
+8.2
+9.3
+10.1
+10.3
+10.4
+10.5
+11.1
+
+Prop.
+Def.
+Thm.
+Prop.
+Prop.
+Def.
+Thm.
+Prop.
+Def.
+Thm.
+Prop.
+Prop.
+Prop.
+Prop.
+Prop.
+Prop.
+Prop.
+Prop.
+Prop.
+Ex.
+Ex.
+Thm.
+
+proved here
+definition
+proved here
+proved here
+proved here
+definition
+proved here
+proved here
+definition
+proved here
+proved here
+proved here
+proved here
+proved here
+established
+proved here
+proved here
+established
+proved here
+proved here
+proved here
+established, applied
+
+11.2
+11.3
+
+Prop.
+Thm.
+
+proved here
+proved here
+
+rooted trees as posets
+categories from preorders and
+graphs
+no forced monotonicity of K, V, A
+contextual representation system
+observational refinement
+independence of authority
+commutation criterion
+disclosure refinement
+disclosure refinement
+distinctness of cd, subshell, chmod
+scope graph, resolution policy
+determinacy of resolution
+shadowing non-injective
+visibility under nesting
+scope graphs generalize trees
+authority and the three orders
+context graphs over-approximate
+modal return not a graph edge
+flat environments violate coherence
+gluing criterion
+disagreement excludes realization
+obstruction to gluing
+ambiguity, failure of separation
+canonical presheaf, universal property
+global indistinguishability
+coarsest quotient for a family of contexts
+
+47
+
+Spine
+
+D1
+T1
+P2
+P4
+D2
+T3
+D3
+T5
+P6
+P7
+P18
+P18
+T10
+T10 target
+T10 target
+T8
+P9
+
+No.
+
+Result
+
+Level
+
+Content
+
+11.4
+11.5
+12.1
+12.2
+12.3
+
+Prop.
+Prop.
+Def.
+Prop.
+Thm.
+
+proved here
+established
+definition
+proved here
+proved here
+
+12.4
+13.2
+
+Prop.
+Thm.
+
+proved here
+proved here
+
+13.3
+13.4
+13.5
+
+Prop.
+Thm.
+Cor.
+
+proved here
+established, applied
+proved here
+
+13.6
+
+Ex.
+
+proved here
+
+13.7
+14.1
+14.2
+14.3
+14.4
+
+Prop.
+Thm.
+Prop.
+Prop.
+Prop.
+
+proved here
+established
+proved here
+proved here
+proved here
+
+14.5
+14.6
+14.8
+
+Cor.
+Thm.
+Prop.
+
+established
+proved here
+proved here
+
+15.1
+
+Prop.
+
+established
+
+15.2
+15.3
+16.1
+
+Prop.
+Question
+Prop.
+
+established
+open
+established
+
+16.3
+16.2
+17.1
+17.2
+17.4
+
+Prop.
+Prop.
+Thm.
+Thm.
+Prop.
+
+established
+established
+proved here
+proved here
+proved here
+
+17.5
+18.1
+18.2
+18.3
+18.4
+19.1
+19.2
+19.3
+19.4
+
+Question
+Prop.
+Prop.
+Prop.
+Question
+Prop.
+Prop.
+Prop.
+Ex.
+
+open
+proved here
+proved here
+proved here
+open
+established
+proved here
+proved here
+proved here
+
+gluing criterion for Q
+behavioral minimization
+translation
+composition of translations
+translation preserves indistinguishability
+reflection requires injectivity
+common abstraction without equivalence
+terminal system, trivial abstraction
+terminal observed system
+what the canonical abstraction forgets
+same abstraction, no translation
+back
+orientation duality
+equivalence criterion
+surjectivity is not equivalence
+no unrestricted faithful collapse
+equivalence of posets is isomorphism
+Morita rigidity for posets
+relative equivalence
+common quotient, no mutual translation
+classical and intuitionistic arithmetic
+Glivenko map
+interpretations and preservation
+full abstraction as canonical quotient
+contexts migrate into data
+universality is insufficient
+partition representation
+representation of tree systems
+functoriality of the canonical quotient
+pushouts of correspondences
+reachability under translation
+authority, prohibition, safety
+reconstruction under translation
+complexity of translation
+unfolding is a bisimulation
+information lost by unfolding
+descent
+shared room, two routes
+
+48
+
+Spine
+
+D4
+P0
+T11
+P12
+T13
+
+P16
+P17
+T15
+P14
+P20
+
+P16
+
+P19
+
+No.
+
+Result
+
+Level
+
+Content
+
+19.5
+
+Conj.
+
+conjecture
+
+descent for dynamics
+
+Spine
+
+The three levels of claim announced in Section 1 are the three values of the third column.
+No result classified as established is claimed to be new, and the results classified as proved
+here are elementary in their proofs and are offered for their formulation and their use in
+organizing the comparison.
+
+E
+
+Related Frameworks and Bibliographic Notes
+
+The categorical background is standard [21, 6], with an accessible account in [4] and the
+treatment of sheaves and sites in [22]. The programming-language background draws on
+[15, 30], program analysis on [28], and the semantics of objects on [1]. The scope-graph
+formulation of name resolution adopted in Section 6 is that of [29], and the use of presheafvalued observation relative to contexts follows the spirit of sheaf-theoretic treatments of
+contextuality [2]. Action semantics [26] and categorical combinators [9] are alternative
+frameworks for modular semantics of programming languages, and the groupoid interpretation
+of type theory [16] is a categorical semantics in which identity is itself structured. For
+translation among logics, the theory of institutions [14] provides a general framework in which
+a logical system is a functor from signatures to satisfaction relations and translations are
+morphisms of such functors, and relating contextual representation systems to institutions
+is a natural next step noted in Section 20. For access control, the original formulations are
+[19, 10], the undecidability of safety is [17], and the object-capability discipline is discussed
+in [7]. The suggested reading list from which the present development started is a list of
+starting points for a literature review, and the inclusion of a work in it is not a claim that the
+construction proposed here has been established there.
+Comparison with institutions. An institution assigns to each signature a category of
+models and a set of sentences, with a satisfaction relation that is invariant under change of
+signature [14]. Three features of the present framework are representable in that setting,
+and three are not without extra structure. The observational kernel ∼c of a context is
+the theory-indistinguishability relation of the models relative to a fixed set of sentences, so
+the canonical presheaf Q corresponds to the quotient of models by elementary equivalence
+relative to the sentences available at c, and the restriction maps correspond to signature
+inclusions. The terminal observed system is the set of global sections of the presheaf of
+sentence-evaluations. The translation conditions (O) are the satisfaction condition restricted
+to the observed sentences. What an institution does not carry is an order on contexts that is
+independent of signature inclusion, a component of authority separate from satisfaction, and
+a transition function on models; the lax condition (A) and the simulation condition (D) have
+49
+
+no counterpart there, and the failure of the commutation criterion of Section 4 is invisible to
+an institution because navigation is not a morphism of signatures. The framework is therefore
+best described as institution-like in its observational reduct and as a strict extension of it in
+authority and dynamics, and a precise comparison, which would exhibit the observational
+reduct of CRS as a full subcategory of a category of institutions, has not been carried out
+here.
+Comparison with scope graphs and coalgebraic semantics. The scope-graph calculus
+of [29] defines name resolution by reachability under a path policy, which corresponds in this
+essay to the specification of the observation presheaf from a graph, and Proposition 6.5 records
+that scope graphs strictly generalize scope trees. The calculus does not address the comparison
+of resolution disciplines across languages, nor authority or transitions. Coalgebraic treatments
+of behavioral equivalence [37] characterize the coarsest bisimulation of a transition system,
+and Proposition 11.5 is the instance of this for the partial transition function used here; the
+observational quotient XU differs from the behavioral quotient exactly by the distinction
+illustrated in Example 13.6.
+Simulation-based accounts of physical reasoning. A research program in cognitive
+science proposes that intuitive physical judgment is produced by approximate probabilistic
+simulation, in the manner of a game physics engine, restricted to the objects and interactions
+relevant to the question posed [34]. This is an empirical hypothesis about people and is not a
+consequence of anything proved here, and the mathematics of this essay offers no evidence for
+or against it. A formal observation is nevertheless available. A simulator that instantiates
+only the objects relevant to a query computes, for each query, an observation at a restricted
+context, and the requirement that answers to related queries cohere is the coherence condition
+oc = Ω(u) ◦ od . Whether the sets of queries and simulations in such an account form a presheaf
+satisfying the separation and gluing conditions of Section 10, and whether the failure modes
+of that section occur in it, are questions that the experimental literature has not posed in this
+form, and they are recorded as Question E.1.
+Question E.1 (Simulation-based accounts as contextual systems). Can a simulation-based
+account of physical judgment be presented as a contextual representation system whose
+contexts are the sets of objects instantiated for a query, and, if so, do the observation maps
+satisfy separation and gluing, or do the obstruction and ambiguity modes of Section 10 occur?
+
+References
+[1] M. Abadi and L. Cardelli, A Theory of Objects, Springer, 1996.
+[2] S. Abramsky and A. Brandenburger, The sheaf-theoretic structure of non-locality and
+contextuality, New Journal of Physics 13 (2011), 113036.
+
+50
+
+[3] P. Aczel, The type theoretic interpretation of constructive set theory, in Logic Colloquium
+’77, North-Holland, 1978, 55–66.
+[4] S. Awodey, Category Theory, 2nd ed., Oxford University Press, 2010.
+[5] T. W. Barrett and H. Halvorson, Morita equivalence, Review of Symbolic Logic 9 (2016),
+556–582.
+[6] F. Borceux, Handbook of Categorical Algebra 1: Basic Category Theory, Cambridge
+University Press, 1994.
+[7] M. S. Miller, K.-P. Yee, and J. Shapiro, Capability myths demolished, Technical Report
+SRL2003-02, Johns Hopkins University Systems Research Laboratory, 2003.
+[8] M. Carneiro, The type theory of Lean, unpublished manuscript, 2019.
+[9] P.-L. Curien, Categorical Combinators, Sequential Algorithms, and Functional Programming, 2nd ed., Birkhäuser, 1993.
+[10] J. B. Dennis and E. C. Van Horn, Programming semantics for multiprogrammed computations, Communications of the ACM 9 (1966), 143–155.
+[11] M. Felleisen, On the expressive power of programming languages, Science of Computer
+Programming 17 (1991), 35–75.
+[12] H. Friedman, Classically and intuitionistically provably recursive functions, in Higher Set
+Theory, Lecture Notes in Mathematics 669, Springer, 1978, 21–27.
+[13] V. Glivenko, Sur quelques points de la logique de M. Brouwer, Bulletin de la Classe des
+Sciences, Académie Royale de Belgique 15 (1929), 183–188.
+[14] J. A. Goguen and R. M. Burstall, Institutions: abstract model theory for specification
+and programming, Journal of the ACM 39 (1992), 95–146.
+[15] R. Harper, Practical Foundations for Programming Languages, 2nd ed., Cambridge
+University Press, 2016.
+[16] M. Hofmann and T. Streicher, The groupoid interpretation of type theory, in Twenty-Five
+Years of Constructive Type Theory, Oxford University Press, 1998, 83–111.
+[17] M. A. Harrison, W. L. Ruzzo, and J. D. Ullman, Protection in operating systems,
+Communications of the ACM 19 (1976), 461–471.
+[18] J. Lambek and P. J. Scott, Introduction to Higher Order Categorical Logic, Cambridge
+University Press, 1986.
+[19] B. W. Lampson, Protection, Proceedings of the 5th Princeton Conference on Information
+Sciences and Systems, 1971, 437–443; reprinted in ACM Operating Systems Review 8
+(1974), 18–24.
+51
+
+[20] F. W. Lawvere, Functorial semantics of algebraic theories, Proceedings of the National
+Academy of Sciences 50 (1963), 869–872.
+[21] S. Mac Lane, Categories for the Working Mathematician, 2nd ed., Springer, 1998.
+[22] S. Mac Lane and I. Moerdijk, Sheaves in Geometry and Logic, Springer, 1992.
+[23] Y. Minamide, G. Morrisett, and R. Harper, Typed closure conversion, Proceedings of
+POPL 1996, 271–283.
+[24] E. F. Moore, Gedanken-experiments on sequential machines, in Automata Studies, Princeton University Press, 1956, 129–153.
+[25] J. H. Morris, Lambda-calculus models of programming languages, Ph.D. thesis, Massachusetts Institute of Technology, 1968.
+[26] P. D. Mosses, Action Semantics, Cambridge University Press, 1992.
+[27] K. Barrett, B. Cassels, P. Haahr, D. A. Moon, K. Playford, and P. T. Withington, A
+monotonic superclass linearization for Dylan, Proceedings of OOPSLA 1996, 69–82; and
+M. Simionato, The Python 2.3 method resolution order, Python documentation.
+[28] F. Nielson, H. R. Nielson, and C. Hankin, Principles of Program Analysis, Springer, 1999.
+[29] P. Neron, A. Tolmach, E. Visser, and G. Wachsmuth, A theory of name resolution, in
+Programming Languages and Systems (ESOP 2015), Lecture Notes in Computer Science
+9032, Springer, 2015, 205–231.
+[30] B. C. Pierce, Types and Programming Languages, MIT Press, 2002.
+[31] G. D. Plotkin, LCF considered as a programming language, Theoretical Computer Science
+5 (1977), 223–255.
+[32] The Open Group, The Open Group Base Specifications, Issue 7 (IEEE Std 1003.1-2017),
+utility cd.
+[33] Python Software Foundation, The Python Language Reference, section on the execution
+model: naming and binding.
+[34] T. D. Ullman, E. Spelke, P. Battaglia, and J. B. Tenenbaum, Mind games: game engines
+as an architecture for intuitive physics, Trends in Cognitive Sciences 21 (2017), 649–665.
+[35] J. C. Reynolds, Definitional interpreters for higher-order programming languages, Proceedings of the ACM Annual Conference, 1972, 717–740.
+[36] H. Rogers Jr., Gödel numberings of partial recursive functions, Journal of Symbolic Logic
+23 (1958), 331–341.
+[37] D. Sangiorgi, Introduction to Bisimulation and Coinduction, Cambridge University Press,
+2011.
+52
+
+[38] A. S. Troelstra and D. van Dalen, Constructivism in Mathematics: An Introduction,
+vol. 1, North-Holland, 1988.
+[39] R. Alur and P. Madhusudan, Visibly pushdown languages, Proceedings of STOC 2004,
+202–211.
+
+53

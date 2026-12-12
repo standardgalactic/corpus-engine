@@ -1,0 +1,3227 @@
+The Obligations of an Operating System
+Contracts, Conformance, and the Cost of General Use
+
+Flyxion
+Independent Researcher
+November 2026
+
+Abstract
+A machine that starts, draws an interface, and accepts commands has demonstrated something
+real, but the demonstration leaves open most of what a person relies upon when using a
+general-purpose computer. This monograph treats an operating system as the bearer of a large
+and structured collection of obligations. Each obligation names a beneficiary, the assumptions
+under which a guarantee is owed, the behaviour required when those assumptions fail, and
+the evidence capable of supporting a claim that the obligation is met. The formal account
+permits several elementary results to be stated precisely. A repair obtained by narrowing a
+claim does not establish the claim that preceded it. Contracts between components compose
+when their dependencies are well founded and can fail to compose when each component waits
+upon the other. Finite testing cannot refute an unbounded promise of eventual response.
+Conformance within a restricted profile, such as an appliance or a hosted container, does
+not imply conformance within a broader one. The ordinary act of installing and running a
+program is then examined in detail. Dependency resolution in a simple package model is
+shown to be NP-complete, and atomic installation is shown to rest on explicit assumptions
+about storage hardware. Text selection and clipboard transfer are examined next, with
+results on bidirectional selection, lawful transformation, lossy conversion, source termination,
+and mediated access. Processor sharing, memory isolation, reclamation, and deadlock are
+then analysed, showing where finite capacity forces a promise to carry a stated load and
+a stated failure. A study of stored information distinguishes working, durable, historical,
+and authoritative state and relates recovery, freshness, retention, and deletion. Devices are
+then considered, with limits on distinguishing slow from failed hardware and on knowing
+the outcome of interrupted requests. Network and clock obligations are examined through
+coordination over lossy channels, duplicate requests, bounded tables, and synchronization
+error. Graphics and media raise further obligations of timing, composition, trusted display,
+and meaning accessible without sight. Security is treated relative to explicit adversaries, with
+results on mediation, delegation, revocation, verified startup, and threshold approval. The
+study closes with compatibility, showing that conformance to a standard and support for
+a program are independent, and with the form of an honest conformance statement. An
+appendix specifies clipboard transfer under the X selection protocol, states limits on what a
+receiver can know about completion, and reports executable experiments on a virtual display.
+The argument does not claim that small systems are worthless or that any particular number
+of developers is necessary. Its claim is that usefulness at general scale consists of obligations
+that must be individually stated, discharged, and supported by evidence.
+Keywords: operating systems; specification; assume-guarantee contracts; conformance;
+crash consistency; package dependencies; bidirectional text; clipboard; scheduling; memory
+exhaustion; filesystems; deletion; device drivers; networking; clocks; graphics; accessibility;
+security; capabilities; compatibility; evidence
+
+1
+
+Contents
+1 The Distance Between Demonstration and Use
+
+5
+
+2 A Formal Account of Obligation
+2.1 Behaviours . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2.2 Obligations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2.3 Receptiveness and Ownership of Assumptions . . . . . . . . . . . . . . . . . .
+2.4 Weakening and the Repair of Claims . . . . . . . . . . . . . . . . . . . . . . .
+2.5 Grades of Operation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2.6 Safety, Liveness, and What Testing Shows . . . . . . . . . . . . . . . . . . . .
+
+7
+7
+7
+8
+9
+10
+10
+
+3 Composition, Delegation, and Profiles
+3.1 When Component Contracts Compose . . . . . . . . . . . . . . . . . . . . . .
+3.2 Delegation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3.3 Profiles . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3.4 Permission and Tested Support . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+12
+12
+13
+13
+14
+
+4 Evidence
+4.1 Satisfaction and Warrant . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+16
+17
+
+5 Installing and Running a Program
+5.1 The Obligations Involved . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5.2 Dependency Resolution . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5.3 Atomic Installation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5.4 Loading, Confinement, and Change . . . . . . . . . . . . . . . . . . . . . . . .
+
+18
+18
+18
+19
+20
+
+6 Text, Selection, and the Clipboard
+6.1 Ordinary Pasting . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6.2 Characters, Equivalence, and Boundaries . . . . . . . . . . . . . . . . . . . . .
+6.3 Logical Order and Visual Order . . . . . . . . . . . . . . . . . . . . . . . . . .
+6.4 From Gesture to Meaning . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6.5 A Grammar of Operations . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6.6 Representations and Loss . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6.7 The Transfer Protocol . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6.8 Authority over Copied Material . . . . . . . . . . . . . . . . . . . . . . . . . .
+6.9 Conformance Experiments . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+21
+21
+21
+22
+22
+23
+24
+25
+25
+26
+
+2
+
+7 Processes, Memory, and Exhaustion
+7.1 Sharing a Finite Machine . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7.2 Waiting for the Processor . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7.3 Isolation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7.4 Promising Memory . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7.5 Reclaiming Memory . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7.6 Replacement and Thrashing . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7.7 Waiting for One Another . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7.8 Failure under Load . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+27
+27
+27
+28
+28
+29
+30
+30
+30
+
+8 Files, History, and Deletion
+8.1 Four Kinds of State . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8.2 Names, Objects, and Saving . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8.3 Logs and Recovery . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8.4 Authority among Versions . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8.5 Integrity and Freshness . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8.6 History and Its Limits . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8.7 Deletion . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8.8 Backup and Restoration . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+32
+32
+32
+33
+33
+34
+34
+34
+35
+
+9 Devices and Sudden Removal
+9.1 The World outside the Program . . . . . . . . . . . . . . . . . . . . . . . . . .
+9.2 Identification . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+9.3 Drivers as Extensions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+9.4 Silence . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+9.5 Removal during Work . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+9.6 Sleep, Resumption, and Identity . . . . . . . . . . . . . . . . . . . . . . . . .
+9.7 Time-Sensitive Streams . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+9.8 What Support Means . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+36
+36
+36
+37
+37
+37
+38
+38
+39
+
+10 Networks and Clocks
+10.1 Distance and Delay . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+10.2 Agreement over a Lossy Channel . . . . . . . . . . . . . . . . . . . . . . . . .
+10.3 Retries and Duplicates . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+10.4 Capacity for Remembering . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+10.5 Names and Routes . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+10.6 Clocks . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+10.7 Separation and Security . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+40
+40
+40
+41
+41
+41
+42
+43
+
+11 Graphics and Real-Time Media
+11.1 A Picture on Time . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+11.2 Quantity . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+11.3 Latency and Rate . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+11.4 Composition . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+11.5 Trusting What Appears . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+11.6 Graphics Processors . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+44
+44
+44
+44
+45
+45
+46
+
+3
+
+11.7 Synchronizing Sound and Image . . . . . . . . . . . . . . . . . . . . . . . . . .
+11.8 Meaning beside Pixels . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+46
+46
+
+12 Security and Delegated Authority
+12.1 Against Whom . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12.2 Mediation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12.3 Capabilities and Delegation . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12.4 Authentication . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12.5 The Chain from Power On . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12.6 Updates and Keys . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12.7 Hidden Channels . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12.8 After Compromise . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+48
+48
+48
+49
+49
+50
+50
+50
+51
+
+13 Compatibility and Conformance
+13.1 What People Already Have . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13.2 Standards and Observed Behaviour . . . . . . . . . . . . . . . . . . . . . . . .
+13.3 Why Partial Coverage Misleads . . . . . . . . . . . . . . . . . . . . . . . . . .
+13.4 Routes to Existing Software . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13.5 A Conformance Statement . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13.6 A Worked Narrow Profile . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+52
+52
+52
+53
+53
+53
+54
+
+14 Open Problems and Conclusion
+14.1 Limits of This Account . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+14.2 Questions for Further Work . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+14.3 Conclusion . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+55
+55
+55
+55
+
+A A Clipboard Specification for the X Selection Protocol
+A.1 Scope and Purpose . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+A.2 Terms . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+A.3 What Completion Can Show . . . . . . . . . . . . . . . . . . . . . . . . . . .
+A.4 Owner Requirements . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+A.5 Requestor Requirements . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+A.6 Requirements the Experiments Do Not Decide . . . . . . . . . . . . . . . . .
+A.7 Experimental Method . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+A.8 Observations on Two Utilities . . . . . . . . . . . . . . . . . . . . . . . . . . .
+A.9 What the Exercise Measures . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+57
+57
+57
+58
+59
+60
+60
+60
+61
+62
+
+4
+
+Chapter 1
+
+The Distance Between
+Demonstration and Use
+Installing a program is so ordinary that its difficulty is easy to overlook. A person selects a
+name, waits, and starts using the result. Between the first act and the last, software must be
+located over a network that may fail, its origin must be established, its requirements must be
+reconciled with software already present, files must be written to a device that may lose power,
+an executable image must be loaded into memory under rules that older and newer programs
+both understand, and authority must be granted in a measure that lets the program work
+without letting it damage unrelated information. Later the person may update it, remove it,
+or return to the previous version, and expects documents created in the meantime to survive.
+Each expectation is a promise made by some part of the system to someone, usually without
+being written where that person will read it.
+The central difficulty addressed here is that a demonstration exhibits behaviours, whereas
+use depends upon guarantees. A demonstration shows that on a particular machine, with
+particular inputs, at a particular time, a certain sequence of events occurred. A guarantee
+concerns every behaviour compatible with stated assumptions, including behaviours nobody
+chose to exhibit. The gap between these is present in every engineering discipline, but a
+general-purpose operating system widens it unusually far, since its purpose is to host programs
+and devices that its authors did not select. A system that runs one carefully prepared
+application on one known board may be excellent. Its excellence is a fact about that profile of
+use, and the transfer of that fact to arbitrary programs and arbitrary hardware requires a
+separate argument.
+Nothing in this account depends on the identity of the person or tool that wrote the
+code. Source text produced by hand, by a compiler, or by a statistical model is subject to
+the same obligations. Neither does the account assign merit according to size. Dijkstra’s
+description of the THE multiprogramming system showed that a small group could build a
+system whose structure supported systematic reasoning [13], and Project Oberon presented a
+compact system together with its compiler and design rationale [63]. The relevant measure is
+the set of obligations undertaken and the strength of the evidence offered for each. Breadth
+raises the number of obligations and the number of circumstances in which they must hold,
+and it is this growth that makes broad usefulness expensive.
+The intellectual materials are largely established. Preconditions and postconditions go back
+
+5
+
+to Floyd and Hoare [14, 23]; reasoning about components that rely on one another’s behaviour
+was developed by Jones and by Abadi and Lamport [25, 1]; design by contract carried related
+ideas into program construction [34]; and contract-based system design has been treated
+extensively for embedded and cyber-physical systems [5]. Saltzer and Schroeder formulated
+protection principles that remain basic [49], Saltzer, Reed, and Clark explained why some
+guarantees can only be completed at the endpoints of a system [51], and Lampson collected
+design advice drawn from building real systems [30]. The seL4 project established strong
+correctness properties of a microkernel by machine-checked proof under stated assumptions
+[28]. The purpose of the present work is to apply a uniform vocabulary across the whole
+breadth of an operating system, including the parts concerned with human interaction, so
+that what has been promised, delegated, omitted, and demonstrated can be compared.
+
+6
+
+Chapter 2
+
+A Formal Account of Obligation
+2.1
+
+Behaviours
+
+Let Σ be a set of states, where a state records everything relevant to the analysis, both inside
+the system and in its environment. A behaviour is an infinite sequence σ = s0 s1 s2 · · · of states.
+A finite execution is represented by repeating its last state forever. Write B = Σω for the set
+of all behaviours. A property is a subset of B. A system or component M , considered together
+with every environment it might encounter, determines a set Beh(M ) ⊆ B of behaviours
+that can occur. The word environment denotes whatever the component does not control,
+including users, devices, networks, other programs, and physical failures.
+The choice of Σ is a modelling decision with consequences. A model whose states omit the
+volatile cache of a storage device cannot express what happens when that cache is lost, and a
+proof carried out within such a model is silent about the loss. Every formal result therefore
+inherits the limits of its state space.
+
+2.2
+
+Obligations
+
+Definition 2.1 (Obligation). An obligation is a tuple o = (b, A, G, F, E) in which b is a
+beneficiary, meaning the person or component to whom the promise is owed; A ⊆ B is the
+assumption; G ⊆ B is the guarantee; F ⊆ B is the fallback, required of behaviours outside
+the assumption; and E is an evidence requirement, a description of what observations or
+arguments are accepted in support of a claim of satisfaction. The obligation is well formed
+when G ⊆ F .
+The condition G ⊆ F expresses that what is demanded in adverse circumstances is no
+stronger than what is demanded in favourable ones. A system that continues to meet its full
+guarantee after a fault also meets its fallback.
+Definition 2.2 (Permitted behaviours and satisfaction). The permitted behaviours of o are
+
+
+P(o) = (A ∩ G) ∪ (B \ A) ∩ F .
+A system M satisfies o, written M |= o, when Beh(M ) ⊆ P(o).
+
+7
+
+An assumption should constrain the environment and leave the system’s own conduct to
+the guarantee. If A were permitted to say that the system never loses data, an obligation
+not to lose data would hold trivially. In reactive systems the separation is subtle, because
+the environment may respond to what the system does, and treatments of assumption and
+guarantee specifications must therefore take care over which party can falsify an assumption
+[1]. The present account requires that no violation of A be something the system alone can
+bring about. This requirement will be called environmental ownership of the assumption. A
+related defect is vacuity.
+Proposition 2.3 (Vacuity). If A = ∅ and F = B, then every system satisfies o.
+Proof. Here P(o) = (∅ ∩ G) ∪ (B ∩ B) = B, and Beh(M ) ⊆ B for every M .
+The proposition is elementary, but its practical relatives are common. A promise conditioned on correct hardware, well-formed input, sufficient memory, uninterrupted power, and a
+cooperative network may be satisfied by a system that behaves catastrophically whenever any
+of these fails. Such a promise can be true and nearly useless. A reader assessing an obligation
+must therefore examine A and F with the same care as G.
+
+2.3
+
+Receptiveness and Ownership of Assumptions
+
+Satisfaction as defined is inclusion of behaviours, and the empty set is included in everything.
+A description with Beh(M ) = ∅ therefore satisfies every obligation. No machine behaves in
+this way, since the environment can always do something, but a description of one can, and
+so can an inconsistent combination of descriptions. Two further conditions exclude the defect.
+Let each behaviour σ have an input history ι(σ), the record of what the environment does,
+and let W be the set of input histories a component is required to accept. The component is
+receptive to W when W ⊆ ι(Beh(M )) and W is nonempty. Receptiveness stated over whole
+histories is only a necessary condition, because a reactive system must respond to each input
+without knowing the inputs still to come. The stronger condition is naturally expressed as
+a game. The system and the environment extend a finite history by alternate moves. A
+strategy for either side chooses its next move from the history so far, every history admitting
+at least one move for the side whose turn it is. A pair of strategies, started from a given
+history, determines one behaviour. A system is realizable when its behaviours include all those
+generated by some system strategy against every environment strategy.
+Definition 2.4 (Environmentally owned assumption). Call a finite history open for A when
+some continuation of it lies in A. The assumption A is environmentally owned when the initial
+history is open and, from every open history, there is an environment strategy all of whose
+resulting behaviours lie in A, whatever strategy the system uses.
+Proposition 2.5 (Owned assumptions are not vacuous). Let A be environmentally owned
+and let the system follow any strategy from an open history. Then some behaviour consistent
+with that strategy lies in A. If the strategy satisfies o, that behaviour also lies in G.
+Proof. Pair the system strategy with the environment strategy given by ownership. The
+behaviour they generate lies in A. Satisfaction places it in P(o), whose members in A belong
+to G.
+8
+
+An assumption stating that no data are ever lost fails the definition when the system is
+able to delete them, since no choice by the environment can then keep the behaviour in A.
+The condition is deliberately demanding. Some useful assumptions constrain the environment
+only in relation to earlier system conduct, such as a requirement that a device answer each
+well-formed request, and these satisfy the definition because the environment retains a way to
+comply after every system move. The definition depends on the allocation of moves between
+the two sides, which remains a modelling judgment.
+The same distinction applies to obligations taken together. An obligation o is realizable
+when some system strategy, started from the initial history, generates only behaviours in P(o)
+against every environment strategy. A collection O of obligations is jointly realizable when a
+T
+single system strategy does so for PO = o∈O P(o).
+Proposition 2.6 (Separate realizability does not compose). There are two well-formed
+realizable obligations o1 and o2 such that every input history has a behaviour in P(o1 ) ∩ P(o2 ),
+yet {o1 , o2 } is not jointly realizable.
+Proof. Let the system choose a bit y, after which the environment chooses a bit x, and let
+nothing later matter. Take both assumptions to be B. Let each guarantee equal its fallback,
+with o1 permitting the behaviours in which y = x or y = 0, and o2 those in which y = x or
+y = 1. Choosing y = 0 realizes o1 , and choosing y = 1 realizes o2 . The intersection permits
+exactly the behaviours with y = x, one for each choice of x. A system strategy fixes y before
+x is chosen, so the environment may always choose the other bit.
+A profile that lists several obligations therefore needs evidence about their conjunction,
+since a separate demonstration for each may rest on strategies that cannot be followed at once.
+Tensions between retaining history and deleting data, between heavy use of resources and
+bounded response, or between compatibility with old interfaces and removal of unsafe ones
+should be examined in this light. Where a particular conflict proves real, better programming
+does not remove it. Some obligation must be narrowed, or an order of precedence stated for
+the circumstances in which they collide, and either change yields a new obligation in the sense
+of the next section.
+
+2.4
+
+Weakening and the Repair of Claims
+
+Say that o is at least as strong as o0 when P(o) ⊆ P(o0 ), since every system satisfying o then
+satisfies o0 .
+Theorem 2.7 (Narrowing). Let o = (b, A, G, F, E) and o0 = (b, A0 , G0 , F 0 , E), with o well
+formed, A0 ⊆ A, G ⊆ G0 , and F ⊆ F 0 . Then P(o) ⊆ P(o0 ). If in addition there is a behaviour
+σ ∈ (A \ A0 ) ∩ F with σ ∈
+/ G, then the inclusion is proper.
+Proof. Take σ ∈ P(o). If σ ∈ A0 , then σ ∈ A, so σ ∈ G and hence σ ∈ G0 . If σ ∈ A \ A0 ,
+then σ ∈ G ⊆ F ⊆ F 0 by well-formedness. If σ ∈
+/ A, then σ ∈
+/ A0 and σ ∈ F ⊆ F 0 . In each
+0
+case σ ∈ P(o ). For the second statement, the given σ lies outside A0 and inside F ⊆ F 0 , so
+σ ∈ P(o0 ); it lies inside A and outside G, so σ ∈
+/ P(o).
+Corollary 2.8 (Repair by narrowing). Under the hypotheses of both statements in Theorem 2.7,
+there is a system that satisfies o0 and does not satisfy o. Satisfaction of o0 therefore cannot by
+itself establish satisfaction of o.
+9
+
+Proof. Choose an abstract system M with Beh(M ) = {σ} for the behaviour σ of the theorem.
+The separating system here, like those in later arguments about inclusion alone, is a
+bare set of behaviours. Where only receptive or realizable systems are admitted, the same
+conclusion requires exhibiting such a system that includes σ and stays within P(o0 ), which
+must be checked for the model at hand.
+Suppose a system promises to preserve saved documents through any interruption of power,
+a counterexample is found, and the promise is revised to cover only interruptions occurring
+while no write is in progress. The revised system may be better documented, and the revised
+promise may be true. The original promise remains unestablished. Honest revision is a normal
+part of engineering, and the rule adopted here only requires that it be recorded as revision.
+A response to a counterexample counts as a repair of o when evidence is offered for o itself,
+under its original assumption, guarantee, and fallback. A change of A, G, or F creates a new
+obligation with its own identifier and its own evidential history. A change of vocabulary that
+leaves all three sets as they were has no effect on satisfaction.
+
+2.5
+
+Grades of Operation
+
+A single assumption separates only two conditions. Operating systems need finer distinctions
+among normal use, tolerable disturbance, failure followed by recovery, and failure from which
+recovery is not promised.
+Definition 2.9 (Graded obligation). Let A0 ⊆ A1 ⊆ A2 ⊆ A3 = B and let G0 ⊆ G1 ⊆ G2 ⊆
+G3 be properties. Put D0 = A0 and Di = Ai \ Ai−1 for i = 1, 2, 3. The permitted behaviours
+S
+of the graded obligation are 3i=0 (Di ∩ Gi ). The classes D0 through D3 are called nominal,
+degraded, recoverable, and unrecoverable operation.
+Because the Di partition B, every behaviour is judged by exactly one guarantee. The
+nominal guarantee G0 states ordinary function. The degraded guarantee G1 might allow
+reduced speed while preserving all results, as when a processor is slowed by heat. The
+recoverable guarantee G2 permits interruption of service but demands return to a specified
+condition once the disturbance ends. Even the weakest guarantee G3 need not be all of B.
+When a storage device is destroyed, a system cannot recover data held nowhere else, but it
+can still be required to report the loss and to refrain from presenting invented contents as
+authentic.
+
+2.6
+
+Safety, Liveness, and What Testing Shows
+
+A safety property S is one for which every behaviour outside S has a finite prefix that no
+continuation can bring back into S. A liveness property L is one for which every finite sequence
+of states has some continuation in L. Alpern and Schneider showed that every property is the
+intersection of a safety property and a liveness property [2]. A promise that unauthorized
+programs never read a file is of the first kind. A promise that every accepted request eventually
+receives a response is of the second.
+
+10
+
+Proposition 2.10 (Finite observation and liveness). No finite prefix of a behaviour establishes
+the violation of a liveness property.
+Proof. Let w be a finite prefix and L a liveness property. By definition some continuation τ
+satisfies wτ ∈ L. Having observed w, one therefore cannot exclude that the behaviour is wτ ,
+which satisfies L.
+It follows that a promise of eventual response gives a tester nothing to refute. A usable
+obligation replaces “eventually” with a bound, such as a response within d time units under a
+stated load, which turns the promise into a safety property whose violation can be observed.
+The bound becomes part of the claim and may be criticized as too generous.
+Testing is limited in the other direction as well. Let a test campaign consist of a finite set
+T of environment inputs, and suppose that the model permits systems whose responses to
+different inputs are independent.
+Proposition 2.11 (Agreement on tests). If there is an input x ∈
+/ T for which some response
+violates o, then for every system M passing the campaign there is a system M 0 in the model
+that responds as M does on every input in T and violates o.
+Proof. Define M 0 to copy M on all inputs other than x and to give the violating response on
+x. Independence of responses places M 0 in the model.
+The proposition does not make testing futile. Real programs are not arbitrary functions,
+and arguments about their structure, such as uniformity across a class of inputs, can license
+inference from tested cases to untested ones. Such an argument is then part of the evidence
+and must itself be examined.
+Statistical testing supplies a different, conditional kind of support. If n independent trials
+drawn from a fixed distribution all succeed, then any per-trial failure probability p for which
+that outcome would have probability at least α satisfies (1 − p)n ≥ α, so that
+p ≤ 1 − α1/n ≤
+
+ln(1/α)
+.
+n
+
+The second inequality follows from e−x ≥ 1 − x with x = ln(1/α)/n. The bound is a one-sided
+confidence bound at level 1 − α. It speaks only about the sampled distribution. A long run of
+one workload on one machine gives no corresponding bound for another workload, for another
+machine, or for an adversary who chooses inputs precisely because they are rare.
+Some obligations escape the form used here altogether. Confidentiality may require that
+two behaviours differing only in a secret look identical to an observer, which relates behaviours
+to one another and cannot be decided one behaviour at a time. Properties of sets of behaviours,
+called hyperproperties, provide the appropriate generalization [9]. In that setting an obligation
+is a collection H of permitted behaviour sets, and satisfaction means Beh(M ) ∈ H. The
+clipboard, treated in a later chapter, requires this stronger form.
+
+11
+
+Chapter 3
+
+Composition, Delegation, and
+Profiles
+3.1
+
+When Component Contracts Compose
+
+Model the joint operation of components M and N , described over a common state space,
+by Beh(M k N ) = Beh(M ) ∩ Beh(N ). This is the familiar representation of composition as
+conjunction, appropriate when each description leaves unconstrained whatever its component
+does not control.
+Theorem 3.1 (Layered composition). Suppose Beh(M ) ∩ A1 ⊆ G1 and Beh(N ) ∩ A2 ⊆ G2 .
+Let A satisfy A ⊆ A1 and A ∩ G1 ⊆ A2 . Then Beh(M k N ) ∩ A ⊆ G1 ∩ G2 .
+Proof. Let σ belong to Beh(M ) ∩ Beh(N ) ∩ A. Since A ⊆ A1 , the first contract gives σ ∈ G1 .
+Then σ ∈ A ∩ G1 ⊆ A2 , and the second contract gives σ ∈ G2 .
+The conclusion holds even when Beh(M ) ∩ Beh(N ) is empty, in which case it says nothing
+about any machine. For instance, one description may require a signal to remain false
+and another may require it to become true. Each can be receptive taken alone while their
+conjunction admits no behaviour. A composition claim therefore needs a separate argument
+that Beh(M k N ) is receptive to the inputs admitted by A, and for reactive components that
+a joint strategy realizes it. Nonemptiness is the first safeguard and does not suffice, since a
+composition may accept one input history and reject all others.
+The theorem describes a layered dependency, in which a lower component discharges the
+assumption of a higher one. Mutual dependency is different.
+Example 3.2 (Circular waiting). Let p and q be signals, initially false. Component M
+promises that if q is eventually raised then p is eventually raised. Component N promises
+that if p is eventually raised then q is eventually raised. Let M raise p only after observing
+q, and N raise q only after observing p. Each meets its promise. In the composition neither
+signal is ever raised.
+It would be an error to infer from the two contracts that both signals are eventually raised.
+Sound circular rules exist, but they require restrictions, typically that assumptions be safety
+properties and that each component’s guarantee survive at least one step longer than the
+12
+
+assumption on which it depends [25, 1]. In operating systems such cycles occur naturally. A
+memory manager may need storage in order to free memory, while the storage driver needs
+memory in order to write. A specification must show where the cycle is broken, for instance
+by a reserved allocation that is never lent to other uses.
+
+3.2
+
+Delegation
+
+No system discharges every obligation itself. A kernel relies on processors, a container relies
+on a host kernel, and an application relies on remote services. Delegation is legitimate when
+it is visible.
+Definition 3.3 (Delegation structure). Let C be a finite set of components, each with
+obligations. A delegation graph has an edge c → d when the argument that c meets its
+obligations assumes that d meets its own. A component is discharged when its obligations
+are established, either outright if it has no outgoing edges, or on the assumption that all its
+successors meet theirs.
+Proposition 3.4 (Grounded delegation). If the delegation graph is finite and acyclic, and
+every component is discharged, then every component meets its obligations.
+Proof. A finite acyclic graph admits an ordering in which each component appears after all of
+its successors. Proceed by induction along this ordering. A component without successors
+meets its obligations outright. Any other component meets them because it is discharged and
+all its successors have been shown to meet theirs.
+Example 3.2 shows why acyclicity cannot simply be dropped. The terminal components
+of the graph are where trust ultimately rests: hardware assumptions, a verified element,
+or a supplier accepted without further argument. Naming them is a principal service of a
+specification. A hosted system whose scheduling, memory protection, and device access come
+from another kernel may meet all the obligations it claims, provided the claim says that those
+were delegated.
+
+3.3
+
+Profiles
+
+Definition 3.5 (Profile). A profile is a tuple Π = (H, W, O, δ), where H describes the
+admitted hardware, W the admitted software and tasks, O is a finite set of obligations whose
+assumptions incorporate H and W , and δ assigns to each obligation the status provided or
+delegated together with, in the second case, the supplier and the assumed contract. Anything
+outside O is excluded. A system conforms to Π when it satisfies every provided obligation and
+each delegated one holds under the stated supplier assumption.
+Definition 3.6 (Coverage). Profile Π0 covers Π when for every obligation o of Π there is an
+obligation o0 of Π0 with P(o0 ) ⊆ P(o).
+Theorem 3.7 (Asymmetry of conformance). If Π0 covers Π and all obligations of Π0 are
+satisfied by M , then all obligations of Π are satisfied by M . The converse implication fails
+whenever some behaviour permitted jointly by the obligations of Π is forbidden by some
+obligation of Π0 .
+13
+
+Proof. For each o in Π choose the corresponding o0 . Then Beh(M ) ⊆ P(o0 ) ⊆ P(o). For the
+converse, let σ be permitted by every obligation of Π and forbidden by some obligation of
+Π0 . An abstract system with the single behaviour σ conforms to the first set and fails the
+second.
+By Theorem 2.7, a well-formed obligation with a larger assumption and no weaker
+guarantee and fallback covers its narrower counterpart. Passing from a fixed appliance to a
+general desktop enlarges H and W and adds obligations, and success on the former carries no
+implication for the latter. Table 3.1 illustrates the form of comparison. Its entries describe
+typical designs of each kind and would need to be established separately for any actual
+product.
+Concern
+
+ROM BASIC
+home
+computer
+
+Standalone
+Forth system
+
+Hosted Linux
+container
+
+Fixed
+appliance
+
+General
+desktop
+
+Start into a
+usable
+environment
+Isolation
+between
+programs
+Device
+support
+Installing
+outside
+software
+Graphical
+interaction
+Update and
+rollback
+
+provided
+
+provided
+
+delegated in
+part
+
+provided
+
+provided
+
+excluded
+
+usually
+excluded
+
+delegated to
+host
+
+varies
+
+expected
+
+fixed set
+
+fixed or user
+written
+manual
+loading or
+compilation
+optional
+
+delegated to
+host
+provided by
+package tools
+
+fixed set
+
+open ended
+
+usually
+excluded
+
+expected
+
+excluded by
+default
+image
+replacement
+
+task specific
+
+expected
+
+varies
+
+expected
+
+manual
+loading
+machine
+specific
+usually
+excluded
+
+usually
+excluded
+
+Table 3.1: Illustrative allocation of concerns across five profiles.
+
+3.4
+
+Permission and Tested Support
+
+A claim that a system supports any language or any peripheral combines two ideas. Let
+X be the set of extensions that the published interfaces permit someone to build without
+altering unrelated parts of the system, and let T ⊆ X be those that have actually been built
+and examined. Enlarging X is a matter of interface design. A language runtime may need
+executable memory, threads, asynchronous notification, dynamic loading, and calls into foreign
+code. A device driver may need discovery, bus access, interrupts, controlled direct memory
+access, timing guarantees, power management, and a defined response to sudden removal.
+Enlarging T requires work for each member and renewed work when either side changes. No
+interface can supply the protocol of an undocumented device, although it can require that an
+unrecognized device be left isolated and reported as unsupported.
+The growth of circumstances is combinatorial. With k independent features each present
+or absent there are 2k configurations. Testing selected combinations, such as every pair of
+14
+
+features, reduces the burden greatly and detects many interaction faults, but reliance on it
+assumes that the remaining faults do not require larger combinations. Real configuration
+spaces include versions, timings, and failures, none of which is binary.
+
+15
+
+Chapter 4
+
+Evidence
+A statement that a system satisfies an obligation is a claim, distinct from the fact it asserts.
+A useful record has the form c = (v, o, k, e, t), giving the exact version v of the artifact, the
+obligation o, the kind of support k, the material e, and the time t. The kinds distinguished
+here appear in Table 4.1.
+Status
+
+Meaning
+
+What remains open
+
+Proposed
+
+An obligation or mechanism has
+been formulated.
+Semantics and assumptions are
+documented.
+An executable realization exists.
+
+Its precise meaning and feasibility.
+
+Specified
+Implemented
+Tested
+Verified
+Operationally validated
+
+Identified behaviours have been
+examined.
+A property is proved within an
+explicit model.
+Evidence supports suitability under
+stated real conditions.
+
+Existence of a realization.
+Whether its behaviour meets the
+specification.
+Behaviours not examined.
+Fidelity of the model and its
+assumptions.
+Other conditions and later changes.
+
+Table 4.1: Statuses of a claim. They do not form a single ladder.
+A component can be verified and never deployed, or deployed for years without proof. A
+status attaches to one claim about one version and does not spread to neighbouring claims or
+to a whole architecture. When the version changes, earlier evidence transfers only through an
+argument that the change cannot affect it. Independent reproduction strengthens a record,
+because it exposes assumptions that the original authors satisfied without noticing. Empirical
+study has also shown that defects are unevenly distributed in operating system code, with
+device drivers prominent among the sources in the versions of Linux and OpenBSD examined
+by Chou and colleagues [8]. The finding is historical, and it indicates why evidence about a
+core cannot stand in for evidence about its extensions.
+
+16
+
+4.1
+
+Satisfaction and Warrant
+
+The relation M |= o concerns what a system can do. It is independent of whether anyone is
+entitled to assert it, and the component E of an obligation plays no part in it. Warrant is a
+second relation. Let Mv be the system determined by version v, let Γ be the set of modelling
+assumptions on which a method of evidence relies, and write e `E,Γ (Mv |= o) when the
+material e meets the evidence requirement E.
+Definition 4.1 (Sound evidence requirement). The requirement E is sound relative to Γ for
+o when, for every v and e, if e `E,Γ (Mv |= o) and Γ holds, then Mv |= o.
+A system may satisfy an obligation for which no warrant exists. Material may also be
+accepted under a requirement that is unsound, or under assumptions that are false, while
+the system violates the obligation. Only a sound requirement, accepted material, and true
+assumptions together deliver satisfaction. A proof within an explicit model can be sound
+in this sense, with Γ carrying the fidelity of the model. A finite test campaign is ordinarily
+sound only if Γ includes an argument extending tested cases to untested ones, and statistical
+evidence supports a differently worded claim that includes its confidence level and sampled
+distribution.
+Proposition 4.2 (Transfer under refinement). If Mv |= o and Beh(Mv0 ) ⊆ Beh(Mv ), then
+Mv0 |= o.
+Proof. Inclusion is transitive: Beh(Mv0 ) ⊆ Beh(Mv ) ⊆ P(o).
+Evidence for an old version can thus support a new one when refinement is itself established.
+Receptiveness must be shown again, because removing behaviours can remove the ability to
+accept inputs. The proposition concerns obligations on individual behaviours and does not
+extend in general to hyperproperties.
+
+17
+
+Chapter 5
+
+Installing and Running a Program
+5.1
+
+The Obligations Involved
+
+The act decomposes into retrieval, authentication, resolution of requirements, durable installation, loading, confinement, and later change. At retrieval the beneficiary is the person
+requesting the program, the assumption may allow an unreliable network, and the guarantee
+is that either the requested bytes arrive or the failure is reported. At authentication the
+guarantee is that accepted bytes were approved by a stated authority. Digital signatures can
+support this under cryptographic and key-custody assumptions. They show who approved an
+artifact and that it has not changed since, and they show nothing about whether it is correct
+or harmless. An authorized operation need not be correct, and a correct operation need not
+be authorized.
+
+5.2
+
+Dependency Resolution
+
+Definition 5.1 (Package repository). A repository is a finite set R of packages. Each package
+r has a finite set of dependency clauses, each a subset of R, and there is a set K of unordered
+conflict pairs. A set I ⊆ R is a healthy installation when every dependency clause of every
+member of I meets I, and I contains no conflict pair. The installability problem asks, for a
+given r, whether some healthy installation contains r.
+Theorem 5.2 (Hardness of installability). The installability problem is NP-complete.
+Proof. Membership in NP holds because a proposed set I can be checked in time polynomial
+in the size of the repository. For hardness, reduce from satisfiability of formulas in conjunctive
+normal form. Given clauses C1 , . . . , Cm over variables x1 , . . . , xn , create packages ti and fi
+for each variable, a package cj for each clause, and a root package r. Declare {ti , fi } a conflict
+pair for each i. Give r the singleton dependency clauses {cj } for all j. Give cj a single
+dependency clause containing ti for each literal xi in Cj and fi for each literal ¬xi in Cj .
+Packages ti and fi have no dependencies. The construction takes polynomial time.
+If an assignment satisfies the formula, let I contain r, every cj , and ti or fi according
+to whether xi is true or false. No conflict occurs, and each cj has its dependency met by a
+true literal. Conversely, let I be healthy with r ∈ I. Then every cj lies in I, so I contains a
+package for some literal of Cj . Set xi true if ti ∈ I and false otherwise. The conflicts ensure
+18
+
+that fi ∈ I implies ti ∈
+/ I, so every literal package in I denotes a true literal. Hence every
+clause is satisfied.
+The complexity of real package distributions has been studied along these lines [32].
+Worst-case hardness does not mean that ordinary instances are slow, and practical solvers
+often handle them well. It does mean that a resolver needs a stated behaviour when it cannot
+decide within its resources, and that a resolver which silently returns an unhealthy set violates
+its guarantee. Real systems add version constraints, optional components, user preferences,
+and the wish to disturb existing software as little as possible, each of which must be specified.
+
+5.3
+
+Atomic Installation
+
+Suppose durable storage holds a root reference designating a collection of objects that
+constitutes the installed software. Let the old collection be U and the intended new collection
+be V . Consider the protocol: write all new objects of V into locations not reachable from the
+current root; issue a durability barrier; overwrite the root reference to designate V ; issue a
+second barrier; report success.
+The following assumption Ast is made. A crash may occur at any step. Writes issued
+before a completed barrier are durable. Writes not yet covered by a completed barrier may
+persist or be lost in any order and may be partial, except that the single root overwrite
+is atomic. No write alters locations other than those it addresses, and durable data is not
+otherwise corrupted.
+Theorem 5.3 (Old or new). Under Ast , recovery by following the durable root yields the
+complete collection U or the complete collection V . If success was reported before the crash,
+recovery yields V .
+Proof. Before the first barrier completes, the root overwrite has not been issued, so the durable
+root designates U . Writes made so far address locations unreachable from that root and leave
+U intact. After the first barrier completes, all new objects of V are durable. Between the issue
+of the root overwrite and the completion of the second barrier, atomicity implies that the
+durable root designates either U or V ; both are complete, since no step writes over objects of
+U . After the second barrier completes, the root designating V is durable. Success is reported
+only after that point.
+The proof is short because Ast does the difficult work. A device that acknowledges a
+barrier before data is durable falls outside the assumption, and the theorem then says nothing.
+Real filesystems differ in the ordering and atomicity they provide, and Pillai and colleagues
+found that applications often depended on behaviour that some filesystems did not guarantee
+[39]. Machine-checked treatment of crash behaviour, as in the FSCQ filesystem [7], shows
+what it takes to carry such reasoning through an implementation. A complete obligation also
+specifies the fallback when storage returns corrupted data: detection by checksums, refusal to
+execute, restoration from another copy where one exists, and an honest report where none
+does. The old collection must eventually be reclaimed, and reclamation requires an argument
+that nothing still uses it.
+
+19
+
+5.4
+
+Loading, Confinement, and Change
+
+An installed file becomes a running program only if the processor can execute its instructions
+and the system presents the interfaces it expects: executable format, calling conventions,
+system services, shared libraries, locale data, fonts, and device access. Established standards
+such as POSIX record many of these expectations [24]. A new system may adopt them,
+reproduce them through a compatibility layer, run an existing system in a virtual machine, or
+ask authors to port their software. Each choice assigns the work differently, and none obtains
+the existing software catalogue without cost.
+The running program then needs authority. The principle of least privilege asks that it
+hold no more than its task requires [49]. A photograph editor may need the files a person
+selects without needing every file the person owns. The specification must state how authority
+is granted, how the person can see it, how it is revoked, and what revocation achieves.
+Withdrawing access prevents later reads through the system; it cannot make a program or
+remote service forget data already copied.
+Update and removal complete the cycle. Returning the root reference from V to U restores
+the old software, but if the new version converted a person’s documents into a format that
+the old version cannot read, restoring code does not restore use. Either the conversion must
+be reversible, or the earlier documents must be retained under an explicit policy that respects
+storage limits and deliberate deletion, or the person must be told before conversion that
+return is not supported. Table 5.1 collects the examination into questions that any claim of
+program installation should answer.
+Stage
+
+Fault to introduce
+
+Required observation
+
+Retrieval
+
+Disconnect the network midway.
+
+Authentication
+Resolution
+Installation
+
+Alter one byte or use a revoked key.
+Request mutually conflicting packages.
+Cut power at each write boundary.
+
+Capacity
+Confinement
+Rollback
+
+Fill storage before and during writing.
+Attempt access that was not granted.
+Return after documents have changed.
+
+Failure is reported; no partial artifact is
+accepted.
+The artifact is refused.
+No unhealthy installation is produced.
+Recovery yields the old or the new
+collection.
+The prior installation remains usable.
+Access is denied.
+The stated document policy holds.
+
+Table 5.1: Fault experiments for one ordinary action.
+
+20
+
+Chapter 6
+
+Text, Selection, and the Clipboard
+6.1
+
+Ordinary Pasting
+
+A person copies a sentence containing Arabic and English words from a web page, pastes it
+into a message, corrects one word, and sends it. The action appears to require little more
+than moving a sequence of bytes. It requires agreement about what the characters are, where
+one user-perceived character ends and the next begins, in what order they are stored and
+displayed, which of several representations the destination wants, whether the source is still
+able to supply it, and whether any other program was entitled to see it on the way. The
+clipboard is a small mechanism at which obligations concerning composition, preservation,
+internationalization, accessibility, and protection meet, which makes it a demanding first test
+of the method.
+
+6.2
+
+Characters, Equivalence, and Boundaries
+
+The Unicode Standard assigns code points to abstract characters, and a text is stored as
+a sequence of code points in some encoding [59]. Distinct sequences may be canonically
+equivalent, meaning that the standard requires them to be treated as the same text for
+most purposes. The letter e with an acute accent may be stored as the single code point
+U+00E9 or as U+0065 followed by the combining mark U+0301. Normalization forms select
+a representative from each equivalence class [56]. A search that compares stored code points
+without regard to equivalence can fail to find a word that is visibly present.
+Proposition 6.1 (Normalization and concatenation). The set of strings in Normalization
+Form C is not closed under concatenation.
+Proof. The one-element strings U+0065 and U+0301 are each in Normalization Form C.
+Their concatenation has the composed equivalent U+00E9, which Form C requires, so the
+concatenation is not in that form.
+The consequence for editing is direct. An application that normalizes each fragment on
+arrival cannot assume that the joined document is normalized. It must treat the neighbourhood
+of every insertion and deletion, or else state that it preserves code points exactly and performs
+
+21
+
+equivalence at comparison time. Either policy can satisfy an obligation; an unstated mixture
+is likely to satisfy neither.
+What a person regards as one character may span several code points. Unicode defines
+grapheme clusters as a default approximation to such units [57]. A cursor obligation might
+require that ordinary movement never stop inside a cluster, while permitting an explicit mode
+that exposes combining marks. For vowel marks in Arabic a writer may wish to delete a
+single mark without deleting its base letter, so the unit appropriate to movement and the unit
+appropriate to deletion can differ. The specification should name the unit for each operation.
+
+6.3
+
+Logical Order and Visual Order
+
+Text in scripts written from right to left is ordinarily stored in logical order, the order in
+which it is read, and rearranged for display by the Unicode Bidirectional Algorithm [58]. The
+full algorithm handles nesting, numbers, neutral characters, and explicit controls. A single
+boundary already shows why selection is difficult.
+Definition 6.2 (Two-run line). In a left-to-right paragraph, a two-run line consists of m ≥ 1
+left-to-right characters followed in logical order by n ≥ 1 right-to-left characters. Its display
+places logical position k at visual position π(k) = k for k ≤ m and π(k) = 2m + n + 1 − k for
+m < k ≤ m + n.
+Theorem 6.3 (Split selections). In a two-run line, the image under π of a logical interval
+{i, . . . , j} is not a visual interval exactly when i ≤ m < j < m + n.
+Proof. An interval lying within one run maps to an interval, since π preserves order on the
+first run and reverses it on the second. Suppose i ≤ m < j. The image is the union of
+{i, . . . , m} and {2m + n + 1 − j, . . . , m + n}. The second set begins strictly after position
+m + 1 precisely when 2m + n + 1 − j > m + 1, that is, when j < m + n. In that case visual
+position m + 1 lies between the two sets and belongs to neither. When j = m + n the two
+sets are adjacent and their union is an interval.
+Writing capital letters for right-to-left characters, the logical string abcDEF is displayed as
+abcFED. Selecting logical positions two through four marks bc and D, which are separated on
+screen. An editor may highlight two regions and copy a logically contiguous string, or highlight
+one visual region and copy characters that were not logically contiguous. The two designs
+answer different intentions. A conforming editor states which it provides, keeps highlighting
+consistent with what will be copied, and copies logical text so that the destination can perform
+its own layout. Arabic letters also change shape according to their neighbours; the shaped
+glyph is a product of rendering, and replacing stored characters with presentation forms
+damages later search and editing.
+
+6.4
+
+From Gesture to Meaning
+
+An input system should separate a physical event from its interpretation. Let D be the events
+of a device, L a set of logical events, Q a set of modes, and C a set of commands, including
+the insertion of text. A device adapter is a function a : D∗ → L∗ , and an interpreter is a
+transition function τ : Q × L → Q × C ∗ , extended to sequences in the usual way.
+22
+
+Proposition 6.4 (Device substitution). Let a1 and a2 be adapters on devices D1 and D2 .
+If a1 (u) = a2 (v), then from the same initial mode the gesture sequences u and v produce the
+same commands and the same final mode.
+Proof. Commands and final mode are determined by the initial mode and the logical sequence,
+which is the same in both cases.
+The statement is immediate once the architecture has this shape, and the shape is the
+obligation. A keyboard, a switch device used by a person with limited movement, a speech
+recognizer, or a MIDI controller [35] can then reach the same operations through different
+adapters. The proposition promises nothing about comfort, speed, or error rate. A device
+that needs forty actions to express what another expresses in one has formal access and may
+lack practical access, so accessibility obligations need bounds on effort and timing as well as
+reachability. Guidelines developed for web content give examples of testable criteria of this
+sort [64]. Timing also matters inside the adapter, since a chord and two rapid presses may be
+distinguished only by a threshold that some people cannot meet and must be able to change.
+Keyboard layouts for Arabic and other scripts, and the composition methods used for
+Chinese and Japanese, are interpreters with state. Uncommitted composition text raises its
+own questions: what happens when focus moves, whether a password field disables candidate
+learning, and whether a screen reader announces provisional characters.
+
+6.5
+
+A Grammar of Operations
+
+Modal editors in the tradition of vi combine operators, such as delete or copy, with motions
+or text objects, such as a word or a paragraph [37]. Let each motion produce a selection of
+a type θ, and let each operator declare which types it accepts. If Oθ is the set of operators
+accepting θ and Mθ the set of motions producing it, the number of meaningful pairs is
+[
+
+(Oθ × Mθ ) .
+
+θ
+
+With m operators, n motions, and universal compatibility, a person who learns m + n items
+can express mn commands. The economy depends on compatibility being real. To say when
+it is, a selection needs a semantics.
+Definition 6.5 (Selection interface). Let X be a set of documents and V a set of values. A
+selection interface is a pair of functions get : X → V and put : X × V → X. It is lawful when
+for all x and v
+put(x, get(x)) = x
+and
+get(put(x, v)) = v.
+These are two of the laws studied for lenses in bidirectional programming [15]. The first
+says that putting back what was taken changes nothing, and the second says that what was
+put can be taken out again. A lawful interface is very well behaved when in addition a later
+replacement overrides an earlier one,
+put(put(x, v), w) = put(x, w).
+
+23
+
+Proposition 6.6 (Transformation in place). For a lawful selection interface and any f : V →
+V , define f ] (x) = put(x, f (get(x))). Then get ◦ f ] = f ◦ get, and the identity on V lifts to
+the identity on X.
+Proof. The second law gives get(f ] (x)) = f (get(x)). For the identity, the first law gives
+put(x, get(x)) = x.
+Proposition 6.7 (Successive transformations). For a very well behaved interface and all
+f, g : V → V , g ] ◦ f ] = (g ◦ f )] .
+Proof. Let y = f ] (x), so that get(y) = f (get(x)). Then
+g ] (y) = put put(x, f (get(x))), g(f (get(x))) = put x, (g ◦ f )(get(x)) ,
+
+
+
+
+which is (g ◦ f )] (x).
+Together with the identity, this makes lifting respect sequences of transformations. The
+added law can reasonably fail. An editor that records each replacement in a revision history,
+or reflows surrounding text according to intermediate contents, distinguishes two successive
+edits from their combined effect. Such an interface may remain lawful for single operations
+while a macro cannot safely be optimized by fusing its steps.
+A phrase “wherever semantics permit” can now be given content: an operator defined on
+V applies to any lawful interface into V . A plain text span may satisfy both laws under a fixed
+boundary policy. A spreadsheet region with formulas satisfies them only if V specifies whether
+it holds formulas, computed values, or both, and how relative references move. A recorded
+audio region may fail the second law when insertion resamples or blends the boundary. Such
+failures need not forbid the operation, but they remove the guarantee and must be declared.
+Interfaces whose selected region can disappear or merge with its surroundings after an edit
+need further conditions on how a selection is located again.
+
+6.6
+
+Representations and Loss
+
+A source can usually offer the same material in several forms, such as plain text, marked-up
+text, an image, or an application’s private structure. A conversion is a function f : X → Y .
+Theorem 6.8 (What a conversion preserves). Let X be nonempty. A function g with
+g ◦ f = idX exists if and only if f is injective. For a question q : X → Z with Z nonempty, a
+function h : Y → Z with q = h ◦ f exists if and only if f (x) = f (x0 ) implies q(x) = q(x0 ).
+Proof. If g ◦ f is the identity and f (x) = f (x0 ), applying g gives x = x0 . If f is injective, send
+each y in the image to its unique preimage and every other y to a fixed element of X. For
+the second statement, necessity follows by applying h to equal values. For sufficiency, define
+h(f (x)) = q(x), which is well defined by the condition, and choose h arbitrarily outside the
+image.
+Converting styled text to plain text is not injective, yet it preserves the answer to the
+question of which words occur in which order, provided the conversion handles hidden content
+and generated numbering as stated. A transfer obligation should therefore name the questions
+24
+
+each representation preserves. The source should offer its richest faithful form and at least one
+widely understood form, and the destination should be able to ask for plain text deliberately.
+Received data is untrusted input. A private format or active markup supplied by one program
+must not gain authority by being parsed inside another.
+
+6.7
+
+The Transfer Protocol
+
+Definition 6.9 (Offer). An offer is a tuple (s, k, T, ρ, x) consisting of a source s, an epoch
+number k that increases with every new copy, a set T of representation types, a partial
+function ρ giving the data already materialized for types in T , and an expiry condition x.
+In an eager transfer ρ is defined on all of T at copy time. In a deferred transfer some data
+is produced only on request, as in the selection conventions of the X Window System, where
+the owner of a selection converts it when asked [46].
+Proposition 6.10 (Deferred data and source termination). Suppose the information needed
+to produce type t is held only by s, that different values of this information can require different
+data of type t, and that ρ(t) is undefined when s terminates. Then no protocol can guarantee
+a later paste of type t for every possible content of that information.
+Proof. Take two executions that differ only in the information held by s, with different correct
+values for type t, and identical in everything held elsewhere. After s terminates, the rest of
+the system is in the same state in both executions and so delivers the same result, which is
+wrong in at least one.
+A design may materialize eagerly, ask the source to hand over data before exiting, keep
+a service that holds a copy, or declare that deferred offers end with their source. Eager
+materialization of many large formats consumes memory and time and may retain secrets
+longer than necessary. A crash leaves no chance for a final handover, so a promise covering
+crashes needs data to have left the source beforehand. Large transfers need progress reporting,
+cancellation, bounds on memory, and delivery that cannot silently truncate. Every chunk
+delivered to one paste must belong to one epoch; if a new copy arrives midway, the old transfer
+must either finish from a retained snapshot or fail visibly.
+
+6.8
+
+Authority over Copied Material
+
+Suppose any running program may read the clipboard at any time. A person copies a password.
+A program unrelated to the task observes it. Two executions that differ only in the password
+then give that program different observations, which violates confidentiality toward it. This is
+an instance of the requirement, formalized as noninterference, that secret differences should
+not affect what an unauthorized observer sees [18].
+Let z be the clipboard content, r a program, and suppose that the state apart from z is
+common to two executions receiving the same sequence of external events, including the same
+user gestures.
+Theorem 6.11 (Mediated reading). Assume that every transition is deterministic given the
+state and external event; that no transition lets the content z influence any part of the state
+25
+
+other than z itself unless a grant issued by a user gesture authorizes a read; that offer metadata
+visible to others is independent of the content; and that the observations of r depend only on
+the state apart from z. If no grant to any program is issued during two executions starting in
+states that differ only in z, then r makes identical observations in both.
+Proof. By induction on the number of transitions, the two states agree on everything other
+than z. This holds initially. At each step the external event is the same, and without a grant
+the new values of all other parts of the state do not depend on z, so agreement persists. The
+observations of r are functions of those other parts.
+The theorem’s second assumption is strong. It excludes, for example, a transfer service
+whose response time or memory use reveals the length of a secret, and it forbids a type list
+that differs between passwords and other text where that difference is itself sensitive. It also
+says nothing after a grant. A program authorized once may retain or forward what it read,
+and once granted programs can communicate, others may learn it indirectly. Expiry limits
+future reads from the clipboard and cannot erase copies elsewhere.
+Mediation complicates legitimate tools. A clipboard history, a remote desktop, a screen
+reader, or an automation script may need access without a fresh gesture each time. These
+require standing grants that are visible, revocable, and bounded, with history excluding
+items marked secret by a trusted source. The Wayland protocol, for instance, ties clipboard
+access to keyboard focus in its core design, while extensions serve other uses [61]. Whether a
+particular policy is adequate depends on the threat model. The general collision is between
+ambient composition, which makes tools easy to connect, and least privilege, which requires
+each connection to be justified.
+
+6.9
+
+Conformance Experiments
+
+Concern
+
+Experiment
+
+Required observation
+
+Equivalence
+
+Match according to the stated policy.
+
+Boundaries
+Direction
+Round trip
+
+Search for composed text in decomposed
+storage.
+Delete beside combining marks.
+Select across a direction boundary.
+Copy and paste at the same place.
+
+Termination
+Epoch
+Authority
+Substitution
+
+Kill the source before pasting.
+Copy again during a large paste.
+Poll from an unfocused program.
+Use a second input device.
+
+The declared unit is removed.
+Highlight agrees with copied text.
+Document unchanged where lawfulness is
+claimed.
+Complete data or an explicit failure.
+No mixture of two copies.
+No content or sensitive metadata.
+Same operations within stated effort
+bounds.
+
+Table 6.1: Fault and conformance experiments for text transfer.
+The experiments in Table 6.1 cross the boundaries usually drawn between kernel, display
+server, toolkit, application, and assistive technology. A claim about pasting is therefore a
+claim about a delegation graph. Each component may pass its own tests while the person
+loses a vowel mark, receives half a file, or exposes a password. The evidence must follow the
+action from the gesture to its result.
+26
+
+Chapter 7
+
+Processes, Memory, and Exhaustion
+7.1
+
+Sharing a Finite Machine
+
+A program is a description of computation. A process is an executing instance of a program
+together with its address space and the resources and authority it holds, and a thread is a
+sequence of execution that a scheduler may run on a processor. A person who keeps a call
+open while a large file is compressed expects the sound to continue, the keyboard to respond,
+the compression to finish, and the failure of either program to leave the other intact. These
+expectations concern time, space, and isolation. Processors and memory are finite, so each
+guarantee holds only under a stated load, and the specification must also say what happens
+when the load exceeds it.
+
+7.2
+
+Waiting for the Processor
+
+Consider n ≥ 1 threads on one processor that remain ready to run. A round-robin scheduler
+serves them in a fixed cyclic order, each for at most a quantum of length q > 0, with a
+switching cost of at most c ≥ 0 before each turn.
+Proposition 7.1 (Bounded waiting). If the set of ready threads is fixed, then after any turn
+of a thread ends, its next turn begins within (n − 1)q + nc time units.
+Proof. Before the thread runs again, each of the other n − 1 threads takes one turn, costing
+at most q + c. One further switch of cost at most c starts the next turn of the original thread.
+The total is at most (n − 1)(q + c) + c = (n − 1)q + nc.
+The bound grows with n. A response promise therefore requires a limit on the number of
+competing threads or a reservation that shields some of them. It also omits interrupts and
+periods during which preemption is disabled, which a complete assumption must bound. A
+short quantum improves the bound while spending a larger fraction of time on switching:
+when every turn uses its full quantum and switch cost, the fraction of useful time is q/(q + c).
+A strict priority scheduler always runs a ready thread of the highest priority.
+Proposition 7.2 (Starvation). Under strict priority scheduling on one processor, if a thread
+of higher priority remains ready from some time onward, no thread of lower priority runs
+after that time.
+27
+
+Proof. At every later decision a thread of higher priority is ready, so the scheduler never
+selects the lower one.
+This behaviour can be exactly what an urgent control task requires, and it can make a
+background obligation such as saving data impossible to meet. Priorities also interact with
+locks. A high-priority thread may wait for a lock held by a low-priority thread that cannot
+run because threads of intermediate priority occupy the processor. Priority inheritance and
+ceiling protocols bound this inversion under their stated assumptions [52].
+Deadlines call for a different analysis. Let periodic task i release a job every Pi time units,
+requiring at most Ci units of execution before the next release, and define the utilization
+P
+U = i Ci /Pi .
+Theorem 7.3 (Utilization and deadlines). For independent, preemptible periodic tasks on one
+processor, with integer periods, first releases at time zero, deadlines equal to periods, and no
+switching cost, all deadlines can be met when each job needs its full Ci only if U ≤ 1. Under
+earliest-deadline-first scheduling the condition U ≤ 1 is also sufficient.
+Proof. For necessity, let h be the least common multiple of the periods. The jobs with
+P
+deadlines at or before h require i (h/Pi )Ci = hU units of execution, and at most h units are
+available. Sufficiency is the classical result of Liu and Layland [31].
+Shared locks, several processors, energy management, and variable execution times fall
+outside these hypotheses. Establishing the values Ci on modern hardware is itself difficult,
+because caches and other shared structures make execution time depend on what else is
+running.
+
+7.3
+
+Isolation
+
+Let V be a set of virtual page numbers, Φ a set of physical frames, and for each process i
+let ti : V * Φ be its partial translation function, with wi ⊆ V the pages it may write. An
+isolation invariant for processes that share nothing by agreement requires that ti (wi ) and the
+image of tj be disjoint whenever i 6= j. If every processor access by process i passes through ti
+with write permission enforced, then no processor write by i changes a frame that j can reach.
+The condition on processor accesses leaves other routes open. A device performing direct
+memory access bypasses the processor’s translation unless its accesses are separately restricted.
+A cached translation that survives after a frame is reassigned violates the intent of the new
+mapping, particularly across several processors. A freed frame given to another process
+without clearing discloses old contents. The kernel itself may write anywhere. Shared memory,
+which composition often requires, replaces disjointness with an explicit grant that names the
+parties, their rights, and the conditions of revocation. Isolation of memory also says nothing
+by itself about information inferred from timing.
+
+7.4
+
+Promising Memory
+
+Let physical and backing storage together provide K pages for process data, and let process i
+be promised the right to hold up to di distinct pages at once.
+28
+
+P
+
+Theorem 7.4 (Limits of overcommitment). If i di > K and the processes may use their
+promised pages with independent, non-reproducible contents, then no policy can guarantee that
+all processes simultaneously hold what they were promised.
+Proof. In the execution where every process fills all its pages with independent contents and
+retains them, more than K pages of information must be held in a store of capacity K pages.
+Since there are more possible contents than states of the store, two different contents lead to
+the same state, and at least one cannot be recovered.
+Deduplication and compression gain capacity when contents are repetitive, which is an
+assumption about the workload. A system may nevertheless allow promises to exceed capacity,
+because many programs reserve more than they use. The honest form of the obligation then
+makes allocation conditional and specifies the failure. A reservation can be refused when
+requested, or granted and later broken. In the first case a program can respond at a known
+point. In the second the failure may arrive during an ordinary memory access, where recovery
+is much harder.
+
+7.5
+
+Reclaiming Memory
+
+Freeing a modified page may require writing it to storage, and the write may require temporary
+memory for request descriptors and metadata. Define a reclamation operation as one that
+acquires at most r temporary frames, finishes in finite time once it holds them provided
+storage responds, returns the temporary frames, and frees at least one previously occupied
+frame.
+Proposition 7.5 (Exhaustion deadlock). If r ≥ 1, no frame is free, no reclamation is in
+progress, every reclamation needs a temporary frame to start, and only reclamation can free a
+frame, then no frame is ever freed.
+Proof. Freeing a frame requires a reclamation, which requires a free frame, and none exists.
+The state is therefore preserved.
+Theorem 7.6 (Reserved reclamation). Reserve R ≥ r frames for the exclusive use of
+reclamation, admit at most bR/rc operations concurrently, and assume that storage eventually
+completes every request. Then every admitted operation finishes, and while reclaimable frames
+remain and operations continue to be started, further frames are freed.
+Proof. The admitted operations together need at most rbR/rc ≤ R temporary frames, all of
+which are available to them, so none waits for memory held outside the reserve or by another
+admitted operation. Each completes by assumption, returns its temporary frames to the
+reserve, and frees an occupied frame. The reserve is thus whole for later operations.
+The theorem locates the broken cycle: ordinary allocation may never consume the reserve.
+Its assumptions must be checked along the whole path. An encrypted file stored over a
+network may need memory in a filesystem, a cipher, a protocol stack, and a driver, each of
+which must draw within a computed bound. A storage device that stops responding removes
+the final assumption, and the fallback needs a time limit and an alternative.
+
+29
+
+7.6
+
+Replacement and Thrashing
+
+When frames are scarce, a policy chooses which page to remove. More memory does not
+improve every policy. For first-in, first-out replacement and the reference string 1, 2, 3, 4, 1, 2,
+5, 1, 2, 3, 4, 5, starting empty, three frames incur nine page faults and four frames incur ten.
+This anomaly was described by Belady and colleagues [4]. Capacity claims about a policy
+therefore require analysis of that policy.
+A process uses, over any recent interval, some set of pages called its working set [11].
+When the combined working sets exceed available frames, a machine may spend most of its
+time moving pages while every process remains formally alive. A liveness promise is satisfied
+and the person finds the computer unusable. The obligation needs a measurable bound,
+such as input response within a stated time, and an action when the bound cannot be kept:
+suspending a process, refusing new work, or terminating something.
+
+7.7
+
+Waiting for One Another
+
+Coffman and colleagues identified conditions that together accompany deadlock over resources:
+exclusive use, holding while waiting, no forced removal, and circular waiting [10]. Preventing
+the last is a common discipline.
+Theorem 7.7 (Ordered acquisition). Assign each lock a distinct rank, and require every
+thread to acquire locks only in increasing order of rank. Then no cycle of threads, each waiting
+for a lock held by the next, can arise.
+Proof. Suppose threads T0 , . . . , Tn−1 form such a cycle, with Ti waiting for lock `i held by
+Ti+1 , indices taken modulo n. Thread Ti+1 holds `i while requesting `i+1 , so the rank of `i is
+less than the rank of `i+1 . Following the cycle gives that the rank of `0 is less than itself.
+The rule does not exclude waiting for messages, memory, device completion, or a thread
+that never releases its lock. Each extension of the waiting relation needs its own argument.
+
+7.8
+
+Failure under Load
+
+When demand cannot be met, some promise is broken, and the design determines whose.
+Selecting a process for termination by memory size may remove precisely the editor holding
+unsaved work. A specification should state limits for each source of demand, covering memory,
+processor time, process count, open files, storage, and queued messages; protect the capacity
+needed to observe and repair the system; give programs notice where possible; define the
+order of sacrifice; and report afterwards what ended and what may have been lost. Limits
+applied to one process can be evaded by creating many, so they must attach to a group that
+its members cannot leave. Work performed by a shared service on behalf of a client should
+be charged to that client, or the service becomes a route around every limit. Table 7.1 gives
+corresponding experiments.
+
+30
+
+Concern
+
+Experiment
+
+Required observation
+
+Response
+Starvation
+
+Saturate the processor.
+Keep high-priority work ready.
+
+Isolation
+Allocation
+
+Probe foreign and freed memory.
+Exhaust memory gradually and suddenly.
+
+Reclamation
+Storage stall
+Containment
+
+Reclaim with no ordinary frame free.
+Delay write completion indefinitely.
+Create processes without limit.
+
+Protected tasks meet stated bounds.
+Stated minimum service or declared
+exclusion.
+No unauthorized read or write.
+The declared failure occurs and is
+reported.
+Progress while storage responds.
+The timed fallback is taken.
+The group limit holds and repair remains
+possible.
+
+Table 7.1: Fault experiments for processors and memory.
+
+31
+
+Chapter 8
+
+Files, History, and Deletion
+8.1
+
+Four Kinds of State
+
+A person writes for an hour, saves, continues, loses power, and later asks for a paragraph
+removed the previous week, while expecting that a private letter deleted yesterday is gone.
+These expectations refer to different things. Working state is held by running programs and
+may vanish when they or the machine stop. Durable state is what survives a stated class
+of interruptions. Historical state is what permits earlier states, or facts about them, to be
+recovered. Authoritative state is the version that a stated rule designates as the one on which
+further decisions act. One stored object may belong to several of these. A backup can be
+durable and historical without being authoritative, and an unsaved document can be the
+only current account of a person’s intentions without being durable at all. An obligation
+concerning information should say which it means.
+
+8.2
+
+Names, Objects, and Saving
+
+A filesystem relates names to stored objects. Distinct names may refer to one object, a name
+may be changed while a program holds the object open, and a path may be redirected between
+the moment it is checked and the moment it is used. Authority granted for a name is therefore
+different from authority granted for an object.
+A common way to replace a document is to write the new contents under a temporary
+name, request that those contents be made durable, rename the temporary file over the old
+name, and request that the directory be made durable. POSIX requires that when a rename
+replaces an existing name, that name remain visible to other threads throughout the operation,
+referring to either the old file or the new one [24]. Visibility to running processes and survival
+after power loss are separate properties, and the latter depends on the synchronization requests,
+on what the filesystem actually preserves [39], and on whether the device honours what it
+is asked to do. The protocol instantiates the argument of Theorem 5.3, with the directory
+entry playing the part of the root reference. A complete contract also states what becomes of
+permissions, ownership, extended attributes, other names for the old object, and temporary
+files left by a crash.
+
+32
+
+8.3
+
+Logs and Recovery
+
+A system may record changes in a log before applying them to their final locations, an approach
+developed extensively in transaction processing [20, 36] and in log-structured filesystems [47].
+Let a state be a function from locations to values, and let a record be an assignment x := v
+whose value does not depend on the current state. For a finite log L write L(s) for the result
+of applying its records in order to s.
+Theorem 8.1 (Replay). Let L be a log of assignments, and let s and s0 agree on every
+location that L does not write. Then L(s) = L(s0 ). In particular, if s0 arose from s by any
+partial, reordered, or repeated application of records of L, then L(s0 ) = L(s).
+Proof. A location written by L receives in both results the value of the last record in L that
+writes it. A location not written by L keeps its initial value, on which s and s0 agree. Applying
+records of L in any manner changes only locations that L writes, which gives the second
+statement.
+Recovery may therefore be interrupted and restarted. The conclusion depends on durable,
+intact records, on knowing where the committed log ends, on updates that change nothing
+beyond their stated locations, and on records that can safely be repeated. An instruction
+such as “add one to the balance” lacks the last property and needs additional bookkeeping. A
+torn write may damage neighbouring data, which breaks the model. A transaction spanning
+several records further needs a commit record and a rule that uncommitted changes are never
+exposed or are undone.
+
+8.4
+
+Authority among Versions
+
+Two programs read version k of a document, each edits its copy, and each writes the whole
+result.
+Proposition 8.2 (Lost update). If writes replace the whole document unconditionally, and
+neither writer incorporates the other’s change, then after both writes complete one change is
+absent from the current document.
+Proof. The writes occur in some order, and the later replaces the entire result of the earlier
+with a document derived from version k that does not contain the earlier change.
+A conditional write succeeds only when the current version still equals the version the
+writer read, and the comparison and replacement occur as one indivisible step. The second
+writer is then refused. It must reread, merge, preserve both versions, or ask the person.
+Refusal prevents silent loss and does not resolve disagreement. An automatic merge needs a
+statement of which intentions it preserves, since two edits to different lines can still contradict
+each other. Devices that work while disconnected require this analysis, and ordering their
+changes by clock time assumes that clocks agree to a stated tolerance.
+
+33
+
+8.5
+
+Integrity and Freshness
+
+A checksum can reveal accidental change. A tree of cryptographic digests, following Merkle,
+lets one short root value commit to a large collection [33]; under collision resistance and with
+a trusted copy of the root, substituted contents are detected. Detection does not repair. A
+further property is freshness.
+Proposition 8.3 (Replay of old state). Suppose a verifier retains nothing that changes
+between two states and has no trusted external source of such information. If both an earlier
+and a later stored image were valid when produced and validity is decided from the image and
+the verifier’s fixed data, the verifier cannot both accept the earlier image whenever it is current
+and reject it whenever it has been superseded and then restored.
+Proof. Consider a history that ends after the earlier image and another that continues to the
+later image, after which the earlier one is restored. The verifier’s fixed data and the presented
+image are identical at the end of the first history and after the restoration. Its decision is
+therefore the same, although the image is current only in the first.
+Protection against rollback needs a monotonic counter, a remote record, a remembered
+digest held by a person, or another trusted source that changes. Each introduces a delegation
+with its own failure, and the recovery policy must permit deliberate restoration from backup
+without treating it as an attack.
+
+8.6
+
+History and Its Limits
+
+Theorem 8.4 (Finite storage). A store with finitely many states cannot guarantee exact
+recovery of every past version when the number of possible histories grows without bound.
+Proof. Choose a length at which the possible histories outnumber the states of the store. Two
+histories then leave the store in the same state, and any recovery procedure returns the same
+answer for both, so it is wrong about at least one.
+Retention must therefore be selective, or capacity must grow. A policy may keep every
+version for a day and one per week thereafter, or discard raw records while retaining summaries.
+By the theorem on what a conversion preserves, a summary answers a later question exactly
+when histories with equal summaries have equal answers. Questions invented after compaction
+carry no such assurance. Compaction should record what was discarded and which questions
+remain supported, and a summary must not be presented as the record it replaced.
+
+8.7
+
+Deletion
+
+Removing a name may leave the object reachable through another name, a snapshot, an open
+handle, or shared storage, and leaving reachability may leave the data physically present.
+Proposition 8.5 (Recovery and erasure). No design can both guarantee that a value remains
+recoverable from the system’s retained information and guarantee that it cannot be recovered
+from that information.
+34
+
+Proof. The two guarantees assert, for the same value and the same information and the
+same permitted means of recovery, both the existence and the nonexistence of a successful
+recovery.
+The contradiction is obvious once the terms are fixed, and policy consists in fixing them
+differently. Recovery may be promised for a period, after which erasure is promised. Recovery
+may require an authority that is destroyed at the end of that period. In cryptographic erasure,
+data is stored only in encrypted form and deletion destroys the key [6]. The guarantee assumes
+sound encryption and the destruction of every copy of the key, including copies in memory,
+backups, and recovery services, and the absence of plaintext elsewhere. It cannot reach copies
+already exported. Overwriting a logical location does not establish physical erasure on devices
+that relocate writes, so the contract must name the mechanism supplied by the device and
+the evidence that it works.
+A deletion obligation should state the copies covered, the observers against whom recovery
+is prevented, the time by which this holds, and what remains, such as sizes, names, or audit
+entries. Replicas that were offline need a rule that stops them from restoring a deleted item
+on reconnection.
+
+8.8
+
+Backup and Restoration
+
+A replica that immediately copies every change also copies mistaken deletion and corruption.
+Backup is defined by the failures it survives. Copies in one device, building, account, or
+software version share causes of failure, and a probability calculation that multiplies their
+failure rates assumes an independence that those shared causes remove. The decisive evidence
+is restoration: recovering onto separate equipment, within a stated time and with a stated
+greatest age of lost work, and checking that applications can use the result. Table 8.1 lists
+experiments.
+Concern
+
+Experiment
+
+Required observation
+
+Saving
+Replay
+Concurrency
+Integrity
+Rollback
+Retention
+Deletion
+
+Cut power at every step of replacement.
+Interrupt recovery repeatedly.
+Write twice from one version.
+Alter stored data and metadata.
+Present an older valid image.
+Exceed historical capacity.
+Search copies after the deadline.
+
+Restoration
+
+Rebuild on separate equipment.
+
+Complete old or new document.
+The same final state.
+No silent loss.
+Detection and the stated fallback.
+Detection where freshness is promised.
+Disposal follows the declared policy.
+Covered observers cannot recover the
+data.
+Usable data within stated bounds.
+
+Table 8.1: Fault experiments for stored information.
+
+35
+
+Chapter 9
+
+Devices and Sudden Removal
+9.1
+
+The World outside the Program
+
+A person plugs in a drive, an instrument, a camera, or a keyboard and expects it either to
+work or to be reported plainly as unsupported, and expects that pulling it out again will
+not freeze the machine. A device is a component outside the processor and memory that
+exchanges data or control signals with the system, and a driver is the software that translates
+between a device’s protocol and the interfaces the rest of the system uses. The device has
+its own state, its own firmware, and its own faults. The system observes it only through
+messages, registers, and interrupts, so every statement about the device rests on assumptions
+about what those signals mean.
+
+9.2
+
+Identification
+
+On many buses a device describes itself. The Universal Serial Bus, for example, provides
+descriptors through which a device states its vendor, product, and classes of function [60].
+Shared class definitions allow one driver to serve many keyboards or storage devices, which is
+a large economy. A description remains a claim made by the device.
+Proposition 9.1 (Self-description). If identification depends only on data supplied by a device,
+then two devices supplying identical data are identified identically, whatever else they do.
+Proof. Identification is a function of the supplied data, and the data are equal.
+An object that looks like a storage stick may declare itself a keyboard and type commands.
+An obligation about trust therefore cannot rest on the declared class alone. It may require the
+person’s approval before a new input device can act, restrict what a newly attached device
+may reach, or rely on an authentication mechanism with its own key assumptions. For an
+unrecognized device the fallback is to give it no driver authority, report what was observed,
+and leave other devices undisturbed.
+
+36
+
+9.3
+
+Drivers as Extensions
+
+Drivers are where the open set of hardware meets the system. Studies have found them to be
+a large and varied part of Linux, with behaviour that does not always fit simple models of
+what a driver does [26]. A driver with unrestricted kernel authority can corrupt any other
+component, so its failure falls within every other obligation. Isolation may place drivers in
+restricted processes, in protected regions within a kernel, or in virtual machines. The Nooks
+system showed that wrapping existing kernel extensions in protection domains could prevent
+many failures from bringing down the system, at a cost in performance and without protection
+against every fault [53]. Restarting a driver restores service only if the device can be returned
+to a known state and clients can recover their outstanding work. Generating drivers from
+formal descriptions of device and system behaviour has also been investigated [48], and its
+guarantees depend on the accuracy of those descriptions.
+Direct memory access needs separate treatment. A device given permission to write
+memory can overwrite whatever its permission covers. Where hardware translates and
+restricts device addresses, the obligation is that each device reach only buffers currently
+assigned to its requests, and that permission be withdrawn, including from cached translations,
+before a buffer is reused. Without such hardware the device and its driver belong among the
+trusted terminal components of the delegation graph. Interrupts need bounds as well, since a
+faulty device that signals continuously can consume the processor.
+
+9.4
+
+Silence
+
+Theorem 9.2 (Slow and failed devices). Assume there is no upper bound on a healthy device’s
+response time, and that the system learns of the device only through its responses. Then no
+deterministic detector can, in every execution, both declare each permanently silent device
+failed after finite time and never declare a healthy device failed.
+Proof. Consider an execution in which the device never responds to a request. A detector of
+the first kind declares failure at some time t. Consider a second execution identical through
+time t in which a healthy device responds after t, as the assumption allows. The detector
+observes the same history and declares failure at t in this execution too.
+A timeout resolves the difficulty by adopting a bound. The bound is an assumption about
+devices, and a healthy device that exceeds it will be treated as failed. The specification must
+state the value, who may change it, and what happens to a late response, which must not be
+mistaken for the answer to a newer request.
+
+9.5
+
+Removal during Work
+
+Theorem 9.3 (Unknown outcome). Suppose a write request is sent to a device, and the
+connection is lost before any acknowledgement arrives. If both executions in which the device
+applied the write and executions in which it did not are possible with the same observations at
+the host, then the host cannot determine at that time which occurred.
+Proof. Any determination is a function of the host’s observations. These are equal in the two
+executions, so the determination is equal and is wrong in one of them.
+37
+
+An interface that offers only success and failure forces a false report. A request needs a
+third outcome, unknown. After reconnection the host may be able to resolve it by reading
+versioned data, provided the returning device can be recognized as the same one and its
+contents were not changed elsewhere. Retrying is safe for operations whose repetition has no
+further effect, such as writing a given value to a given block while no later write intervenes.
+It is unsafe for operations such as dispensing, printing, or appending unless the device itself
+recognizes request identifiers.
+Every submitted request should receive exactly one final report to its client, whether
+success, failure, or unknown. The report and the release of the buffer are separate events:
+memory may be reused only after the device can no longer access it. Removal creates races
+among a completion arriving, a client cancelling, a new request being submitted, and the
+driver being unloaded. A common discipline moves each device through the states present,
+closing, and gone.
+Proposition 9.4 (Draining). Let no request be accepted outside the state present, let the
+transition to closing occur once and be ordered with every acceptance, and let each accepted
+request be finally reported within finite time. If finitely many requests are accepted before
+closing, there is a later time at which none is outstanding.
+Proof. After the transition no further request joins the outstanding set. Each of the finitely
+many members leaves it in finite time, and the largest of those times serves.
+Releasing the driver’s data at that time is safe only if no interrupt handler, timer, or other
+reference can still reach it, which is a further condition to establish.
+
+9.6
+
+Sleep, Resumption, and Identity
+
+Suspension may remove power from a device and erase its configuration. Resumption must
+restore what the driver depends upon, notice that a device was removed or exchanged while
+the system slept, and treat held authority accordingly. A display, a network link, and an audio
+interface may return in a different order. Names assigned by order of discovery are therefore
+unstable, and identifiers supplied by devices may be absent or duplicated. A permission
+attached to “the second camera” can pass silently to another object. The contract should say
+what identity a permission follows.
+
+9.7
+
+Time-Sensitive Streams
+
+Audio and instrument input expose the cost of delay. Suppose playback consumes samples
+at a constant rate f from a buffer that holds at most N samples, and software refills it to
+capacity at service instants, treating the supply as a continuous quantity and ignoring the
+discreteness of individual samples.
+Proposition 9.5 (Underrun). Starting full, the buffer never lacks a sample when one is due
+if the interval between successive refills is at most N/f . If some interval exceeds N/f , samples
+are missing during it.
+
+38
+
+Proof. A full buffer supplies exactly N/f units of playback. An interval no longer than this
+ends before the supply is exhausted, and the refill restores the initial condition. A longer
+interval requires more than N samples with no addition.
+A larger buffer tolerates longer scheduling delays and lets newly produced samples wait as
+long as N/f before being heard, ignoring other stages. For an instrument being played, that
+delay is part of the function. The bound on the refill interval is a processor obligation, so the
+audio promise depends on the scheduler, on interrupt handling, on power management, and
+on memory that is not paged out at the wrong moment.
+
+9.8
+
+What Support Means
+
+A report that a device is supported should name the hardware revision, firmware, driver
+version, host, functions exercised, and conditions tested. A printer that prints may not report
+an empty tray, and a graphics processor that displays a desktop may not render a game,
+decode video, or survive suspension. Support is a collection of claims, and each change to
+firmware or driver reopens those it can affect. Table 9.1 gives experiments.
+Concern
+
+Experiment
+
+Required observation
+
+Identity
+Unknown device
+
+Present false or duplicate descriptors.
+Attach hardware with no driver.
+
+Malformed input
+Memory access
+Silence
+
+Send invalid lengths and values.
+Attempt access outside assigned buffers.
+Delay a response past the bound.
+
+Removal
+
+Disconnect at each request stage.
+
+Resumption
+Streaming
+
+Exchange devices during sleep.
+Add load during playback.
+
+No unearned authority.
+Reported as unsupported; others
+unaffected.
+Rejected without corruption.
+Blocked, or trust declared.
+Timed fallback; late reply ignored
+safely.
+One final report each; no stale memory
+use.
+Permissions do not transfer silently.
+Latency and underrun bounds hold.
+
+Table 9.1: Fault experiments for devices.
+
+39
+
+Chapter 10
+
+Networks and Clocks
+10.1
+
+Distance and Delay
+
+A person sends a payment, loses the connection before a reply appears, and does not know
+whether to send it again. Another opens a laptop after a week in a bag and finds that a secure
+site is refused because the clock is wrong. Networks join machines that fail separately and
+learn of one another only through messages. A channel here is a means of sending messages
+that may lose, delay, duplicate, or reorder them, and each theorem states which of these
+it permits. An operating system supplies addresses, routes, connections, and clocks, and it
+should report truthfully what these can establish.
+
+10.2
+
+Agreement over a Lossy Channel
+
+Two parties wish to act together or not at all. Each decides by a deterministic rule from its
+initial input and the messages it has received, and the protocol proceeds through a bounded
+number of numbered rounds, in each of which finitely many messages are sent and any that
+are delivered arrive before the next round begins. If no message arrives, neither party can
+know the other’s wishes.
+Theorem 10.1 (Coordinated action). Suppose any message may be lost. No such protocol
+guarantees both that the two parties always make the same decision and that, when both wish
+to act and every message is delivered, both act, while also requiring that neither act if no
+message is delivered.
+Proof. Consider executions in which both wish to act. In the execution with full delivery
+both act. Remove delivered messages one at a time, always removing a delivered message sent
+latest in the protocol’s order of rounds, so that its loss can affect only what its recipient sees.
+The sender of that message cannot distinguish the two executions and so decides as before.
+Agreement then forces the recipient to decide as before as well. Repeating the step finitely
+often reaches the execution with no delivery, in which both therefore act, contrary to the last
+requirement.
+The result is a classical one, discussed in early work on distributed transactions [19].
+Practical protocols weaken a requirement: they accept a period of uncertainty, rely on durable
+40
+
+records that allow eventual resolution when communication returns, or tolerate a small
+probability of disagreement under a stated loss model. An interface should expose which of
+these holds. A reliable byte stream such as that provided by TCP retransmits and orders data
+within a connection [44]. Its acknowledgement shows that the peer’s transport accepted bytes,
+which is weaker than showing that the application processed them or stored them durably.
+This is an instance of the end-to-end argument [51].
+
+10.3
+
+Retries and Duplicates
+
+A client that retries until acknowledged risks having a request applied more than once. A
+receiver can remember request identifiers and refuse repetitions.
+Proposition 10.2 (Forgetting and duplication). Suppose copies of a request may be delayed
+without bound, and a receiver’s decision depends only on the message and its retained state. If
+after processing a request the receiver returns to exactly the state it had before, then a delayed
+copy arriving in that state is processed again.
+Proof. The state and message are the same as on the first arrival, so the decision is the
+same.
+At-most-once processing therefore needs state that persists as long as duplicates can arrive,
+or a bound on message lifetime, or request numbering that lets a single retained number
+exclude all earlier requests. The record and the effect must also be committed together, since
+a crash between them yields either a repeated effect or a lost one.
+
+10.4
+
+Capacity for Remembering
+
+Connections, partial messages, address mappings, and translation entries all occupy tables.
+Proposition 10.3 (Table occupancy). Let entries arrive every 1/λ time units starting at
+time zero, each requiring a distinct place and remaining exactly T time units. If λT > N , a
+table of N places cannot hold them all.
+Proof. Since λT > N , we have N/λ < T . The first N + 1 entries arrive by time N/λ, and at
+that time none has departed. They require N + 1 places.
+Expiry controls accumulation and does not by itself protect capacity against a sender who
+creates entries faster than they expire. The design must choose what to refuse or evict, whom
+to charge, and how established work is protected. Encoding some state in a value returned by
+the peer can postpone allocation, with limits that depend on the protocol. Computing expiry
+only when an entry is examined saves periodic work and still requires a rule for reclaiming
+places that nobody examines.
+
+10.5
+
+Names and Routes
+
+A route associates an address prefix with a next step. Where several prefixes match a
+destination, Internet forwarding selects the longest [41].
+41
+
+Proposition 10.4 (Unique longest match). If a table contains at most one entry for each
+prefix, then each address has at most one longest matching entry.
+Proof. Two prefixes of equal length matching one address both consist of that many leading
+bits of the address, so they are the same prefix.
+This fixes the answer that any lookup structure must return, so a faster structure can be
+tested against a simple exhaustive search, on random tables and on adversarial ones. Correct
+forwarding further involves multiple tables and policies, changes during traffic, and agreement
+between route choice and filtering. Name resolution adds cached answers that expire and
+answers whose authenticity requires separate evidence. A network change can leave old names,
+routes, and connections referring to a network no longer present.
+
+10.6
+
+Clocks
+
+A wall clock estimates civil time and may be corrected forward or backward. A monotonic
+clock measures elapsed time without moving backward. Durations and timeouts should use
+the latter, and the contract must say whether it advances during suspension.
+Proposition 10.5 (Drift). If a clock’s error has magnitude at most ε at synchronization and
+its rate differs from true time by at most %, then after true elapsed time t the magnitude of its
+error is at most ε + %t.
+Proof. The change in error over the interval has magnitude at most %t. Apply the triangle
+inequality.
+Synchronization can estimate the offset from another clock. A client sends a request
+at local time t1 , a server reads its clock u when the request arrives, and the reply returns
+immediately, arriving at local time t2 . Let the server clock exceed the client clock by a
+constant θ.
+Theorem 10.6 (Round-trip bound). With nonnegative delays d1 outward and d2 back, the
+estimate θ̂ = u − (t1 + t2 )/2 satisfies |θ̂ − θ| ≤ (t2 − t1 )/2.
+Proof. We have u = t1 + d1 + θ and t2 = t1 + d1 + d2 . Substitution gives θ̂ − θ = (d1 − d2 )/2,
+whose magnitude is at most (d1 + d2 )/2.
+The bound assumes an honest server, no processing delay, and negligible drift during
+the exchange. The Network Time Protocol treats these matters in much greater detail [42].
+If every timestamp has error at most δ, two timestamps differing by more than 2δ order
+their events correctly; closer ones may not. Lamport’s logical clocks assign numbers so that
+whenever one event can have causally preceded another, its number is smaller [27]. The
+converse does not follow, since unrelated events also receive comparable numbers.
+
+42
+
+10.7
+
+Separation and Security
+
+When replicas cannot communicate, a service cannot in general both answer every request
+and keep a single consistent view, a trade-off made precise by Gilbert and Lynch [17]. A
+system should state which operations continue offline, which wait, and how divergent work is
+reconciled. Local work that does not need a remote party should not fail merely because one
+is unreachable.
+Authenticated transport such as TLS can protect a channel to an authenticated peer
+under its stated assumptions [43]. Checking certificate validity depends on trusted keys and
+on time. A badly wrong clock may prevent the connection used to obtain correct time, so the
+recovery path needs separate design. Protocol tolerance also needs care: accepting malformed
+messages can entrench them as unwritten requirements and create disagreements between
+implementations [45]. Table 10.1 gives experiments.
+Concern
+
+Experiment
+
+Required observation
+
+Loss
+Duplication
+Capacity
+
+Drop only acknowledgements.
+Replay a delayed request after restart.
+Create entries faster than expiry.
+
+Routing
+Change
+Time
+Separation
+Authentication
+
+Compare with exhaustive search.
+Switch networks during transfer.
+Step the wall clock backward.
+Edit on both sides of a partition.
+Present an invalid peer identity.
+
+Uncertainty reported or safely resolved.
+No repeated effect where promised.
+Declared refusal; protected work
+continues.
+Identical choices.
+Resumption or explicit failure.
+Timeouts and ordering remain as stated.
+No silent loss on reconnection.
+Connection refused.
+
+Table 10.1: Fault experiments for networks and clocks.
+
+43
+
+Chapter 11
+
+Graphics and Real-Time Media
+11.1
+
+A Picture on Time
+
+A person moves a pointer, draws a line, plays a game, or watches someone speak, and expects
+the picture to follow the hand and the voice to match the lips. A desktop that appears in a
+photograph has produced one correct frame, meaning one complete image for display. Use
+requires a continuing sequence of frames, each correct, delivered in time, composed from
+programs that may not trust one another, and accessible to people who do not see them.
+
+11.2
+
+Quantity
+
+An uncompressed image of width w and height h pixels at b bytes per pixel, delivered r times
+a second, amounts to whbr bytes per second. For w = 3840, h = 2160, b = 4, and r = 60, the
+figure is 1,990,656,000 bytes per second, before any layer is read in order to compose another.
+Meeting such rates ordinarily relies on dedicated hardware, shared buffers that avoid copies,
+and redrawing only what has changed. Each technique adds obligations concerning ownership,
+synchronization, and the correctness of what was left unchanged.
+
+11.3
+
+Latency and Rate
+
+Let a frame pass through stages taking fixed times a1 , . . . , ak , each stage handling one frame
+at a time, with unlimited buffering between stages.
+Proposition 11.1 (Pipeline). The time for one frame to traverse an empty pipeline is
+and the long-run rate of completed frames cannot exceed 1/ maxi ai .
+
+P
+
+i ai ,
+
+Proof. An unobstructed frame spends each ai in turn. All frames pass through the slowest
+stage one at a time, and it completes at most one every maxi ai time units.
+A high frame rate is thus compatible with a long delay between action and appearance. A
+claim about responsiveness should measure from the physical input to the change in emitted
+light and report the distribution, including the worst observed cases, since occasional late
+frames are what a person notices.
+
+44
+
+Suppose a display refreshes every P time units, rendering of a frame begins at a refresh,
+takes time t > 0, and the result is shown at the first refresh not earlier than its completion,
+when the next rendering begins.
+Proposition 11.2 (Refresh quantization). Successive frames are shown dt/P eP apart.
+Proof. The first refresh not earlier than completion occurs after m periods, where m is the
+least integer with mP ≥ t.
+Under this discipline, missing a deadline by a small amount doubles the interval. Additional
+buffers and variable refresh change the trade-off among rate, delay, and smoothness. Changing
+the displayed buffer while it is being scanned out can show parts of two frames, called tearing;
+exchanging buffers only between scans prevents this, provided no writer alters the buffer being
+scanned.
+
+11.4
+
+Composition
+
+A compositor combines the surfaces of several programs into the image sent to a display. In
+the model of Porter and Duff [40], a pixel with premultiplied colour c and coverage α ∈ [0, 1]
+placed over a pixel (d, β) gives
+
+
+(c, α) ⊕ (d, β) = c + (1 − α)d, α + (1 − α)β .
+Proposition 11.3 (Grouping of layers). In exact arithmetic the operation ⊕ is associative,
+and it is not commutative.
+Proof. For a third pixel (e, γ), both groupings give colour c + (1 − α)d + (1 − α)(1 − β)e
+and coverage α + (1 − α)β + (1 − α)(1 − β)γ. For opaque pixels with c 6= d, the result of
+(c, 1) ⊕ (d, 1) is c while the reverse order gives d.
+A compositor may therefore prepare a group of adjacent layers in advance but may not
+reorder them. Rounding in finite precision breaks exact associativity, so equality in tests
+needs a tolerance. The formula also assumes a colour representation in which this mixing
+has the intended meaning. Converting between displays with different ranges of colour may
+map distinct colours to one, and by the theorem on what a conversion preserves, the original
+cannot then be recovered from the converted image alone.
+
+11.5
+
+Trusting What Appears
+
+Proposition 11.4 (Imitation). If an unprivileged program can produce any image and receive
+any input that a trusted prompt can, and nothing perceptible to the person lies outside its
+control, then the person cannot distinguish the program’s imitation from the prompt.
+Proof. Everything the person perceives and can do is the same in the two cases.
+A request for a password or a grant of authority needs a trusted path: an indicator, input
+sequence, or separate device that other programs cannot imitate or intercept, and which the
+person understands how to check [66]. Full-screen modes complicate this. Screen capture,
+45
+
+observation of other windows, synthetic input, and control of focus are powers over every
+program on the display. Recording tools and assistive technology need some of them, so they
+require explicit and revocable grants, visible while in use.
+
+11.6
+
+Graphics Processors
+
+A graphics processor executes programs supplied by applications, uses memory, shares time
+among clients, and depends on firmware and a driver. It therefore reopens the obligations of
+the preceding chapters: isolation between clients, clearing of reused memory, bounds on how
+long one submission may occupy the device, and recovery from a hang. A reset may discard
+device state, so the interface must tell applications what was lost and the system must restore
+the display. Programming interfaces such as Vulkan are defined by long specifications and
+accompanied by conformance tests [38]. Passing a suite establishes the tested behaviour for
+a named driver and device. Existing games and creative programs additionally depend on
+performance, on shader compilation, and on behaviour that programs have come to expect. A
+basic framebuffer that shows a desktop discharges few of these obligations.
+
+11.7
+
+Synchronizing Sound and Image
+
+Audio and display hardware may run from separate clocks. Let their rates relative to true
+time differ by a constant % > 0, and let playback proceed from each clock without correction.
+Proposition 11.5 (Accumulating skew). Starting aligned, the skew exceeds any tolerance
+τ > 0 after elapsed time greater than τ /%.
+Proof. The skew after time t is %t, which exceeds τ when t > τ /%.
+A long session therefore requires correction by repeating or dropping frames, resampling
+sound, or adjusting a rate. The obligation should state the tolerance, which clock leads, and
+how correction behaves when frames are late, devices change, or the machine resumes from
+sleep.
+
+11.8
+
+Meaning beside Pixels
+
+A screen reader needs to know that a region is a button, what it is called, whether it is
+selected, and in what order it relates to other things. This calls for a structured description,
+as in the roles and states of accessible web applications [62], kept consistent with what is
+displayed and operable through the input adapters described earlier. A program that draws
+its own controls without such a description may be visually complete and unusable. Settings
+for contrast, text size, reduced motion, and captions must pass through toolkits, applications,
+and the compositor, which again makes the claim one about a delegation graph. Table 11.1
+gives experiments.
+
+46
+
+Concern
+
+Experiment
+
+Required observation
+
+Latency
+
+Measure input to emitted light under
+load.
+Vary rendering time near a refresh.
+Compare with a reference renderer.
+Draw a copy of a trusted prompt.
+Record without a grant.
+Hang the graphics processor.
+Play for several hours.
+Operate without vision or pointer.
+
+Distribution within stated bounds.
+
+Presentation
+Composition
+Imitation
+Capture
+Reset
+Synchrony
+Accessibility
+
+Declared pacing; no undeclared tearing.
+Agreement within tolerance.
+Trusted path remains distinguishable.
+Access refused.
+Others recover; losses reported.
+Skew within tolerance.
+Tasks completed within stated bounds.
+
+Table 11.1: Fault and conformance experiments for graphics and media.
+
+47
+
+Chapter 12
+
+Security and Delegated Authority
+12.1
+
+Against Whom
+
+A person lets a program print a document, gives a backup service access to photographs,
+installs an update, and later discovers that one of these parties cannot be trusted. Security
+obligations differ from the others in assuming an adversary, a party that chooses inputs and
+timing in order to cause a violation. A threat model states what the adversary can observe,
+alter, and compute, which components it may already control, and which outcomes are to be
+prevented. In the notation used here it is part of the assumption A. A statement that a system
+is secure without such a model identifies no set of behaviours. The statistical bound given
+earlier also fails to apply, since an adversary does not sample inputs from a fixed distribution.
+
+12.2
+
+Mediation
+
+A reference monitor is a mechanism through which every access to a protected object passes,
+which cannot be altered by those it restricts, and which is small enough to be examined [3].
+Let a system state include protected data h, and let I be a set of states regarded as acceptable.
+Theorem 12.1 (Independent enforcement). Suppose the initial state lies in I, every state
+transition is carried out by a monitor, and the monitor performs a proposed transition from a
+state in I only if the result lies in I. Then every reachable state lies in I, whatever produced
+the proposals.
+Proof. By induction on the number of transitions. The initial state lies in I, and a transition
+performed from a state in I yields a state in I by the monitor’s condition.
+Proposals may come from buggy code, hostile code, or a statistical model. This indicates
+where a learned component can be placed: it may suggest, rank, or detect, while an invariant
+that must hold is checked by a mechanism whose argument does not depend on the suggestion
+being good. The theorem protects only what I expresses. A permitted transition may still
+be harmful, mistaken, or unwanted, a monitor that rejects everything satisfies the premise
+and no useful liveness obligation, and an incorrect monitor supplies nothing. Any machine
+learning introduced into a system should be justified by a stated requirement and compared
+with simpler methods on error, cost, and behaviour under adversarial input. Nothing in the
+preceding chapters presumes that a system needs a language model.
+48
+
+12.3
+
+Capabilities and Delegation
+
+An access control list records, with each object, who may do what. A capability is instead
+an unforgeable token that both designates an object and conveys rights over it, an idea with
+early roots in work on multiprogramming [12]. Let ρ(c) be the set of rights of capability c,
+and let delegation create from c a child c0 with ρ(c0 ) ⊆ ρ(c).
+Proposition 12.2 (Attenuation). If capabilities over an object arise only from an initial
+capability c0 by delegation, then every capability c so derived satisfies ρ(c) ⊆ ρ(c0 ).
+Proof. Induct on the length of the derivation, using transitivity of inclusion.
+The result bounds what a holder can pass on through the system’s own tokens. A holder
+that is able to communicate can still act on another’s behalf, performing requests and returning
+results. The confused deputy is a related failure, in which a program with its own authority is
+induced to use it for a requester who lacks it [21]. A compiler permitted to write a billing
+record may be asked to place its output at that record’s name. Passing the requester’s
+capability for the output, so that designation and authority travel together, removes this form
+of confusion.
+Proposition 12.3 (Revocation). Let each capability record its parent, and let every use
+succeed only if no capability on the chain from the presented one to the root is marked revoked,
+marks being permanent and the check and the use indivisible. Then after c is marked, no use
+through c or any descendant of c succeeds.
+Proof. The chain of a descendant of c contains c. Every use ordered after the marking observes
+it and fails.
+If checking and use are separable, a use already checked may complete after revocation.
+Long-lived mappings, open handles, device buffers, and cached decisions are places where the
+check is performed once and the use continues. Remote services add delay and the possibility
+of unreachability. Revocation says nothing about results already obtained. For general access
+control models in which rights can create further rights, the question of whether a given right
+can ever be acquired is undecidable [22], which favours restricted schemes whose consequences
+can be analysed. People also need to understand grants. A correct mechanism presented
+through a hundred indistinct prompts invites approval without reading.
+
+12.4
+
+Authentication
+
+Authentication establishes that a request comes from a holder of some secret, device, or
+characteristic registered for an identity. It leaves open whether the holder is the intended
+person, whether that person understood the request, and whether the request is permitted.
+A secret derived from a physical measurement must be reproducible well enough by the
+legitimate party, hard enough for others to obtain or imitate, and replaceable after disclosure.
+Each property requires measurement against a threat model, with rates of false acceptance
+and false rejection. Recovery for a person who has lost every credential is part of the same
+obligation and is often the weakest path.
+
+49
+
+12.5
+
+The Chain from Power On
+
+Suppose execution begins in an immutable first stage, and each stage transfers control only to
+a successor whose signature it has verified under an approved key.
+Proposition 12.4 (Verified chain). If the first stage is as intended, signatures cannot be
+forged, and every approved stage verifies correctly and is not subverted while running, then
+every stage that receives control has been approved.
+Proof. The first stage is given. An approved and unsubverted stage transfers control only to
+a successor it has correctly verified, which is therefore approved. Induct on position in the
+chain.
+Approved code may contain defects, and an old approved version may be restored unless
+freshness is enforced. A stage can be subverted after verification through its inputs, which
+returns the matter to isolation and mediation.
+
+12.6
+
+Updates and Keys
+
+Requiring signatures from k distinct keys among n distributes authority.
+Theorem 12.5 (Threshold approval). Assume signatures cannot be forged. Under a k-of-n
+rule, an adversary holding fewer than k keys cannot approve a release unaided, and honest
+holders can approve one whenever no more than n − k keys are unavailable.
+Proof. Approval needs k distinct valid signatures, more than the adversary can produce. If at
+most n − k keys are unavailable, at least k remain.
+The count helps only to the extent that keys fail independently. Keys kept on one machine,
+controlled by one person, or exercised by one automated process behave as a single key. The
+scheme also depends on how keys are replaced. The Update Framework addresses these
+matters by separating roles, expiring statements, and planning for key compromise [50]. A
+signature binds a key to bytes. Establishing that the bytes came from the reviewed source
+requires further evidence, such as builds that others can reproduce exactly, and Thompson
+showed that trust cannot be removed by reading source alone when the tools that translate it
+may be compromised [54].
+
+12.7
+
+Hidden Channels
+
+Isolation stated in terms of explicit reads can be defeated through shared timing, caches, and
+speculative execution, as the Spectre attacks demonstrated [29]. A claim of separation should
+say which channels it covers. Resource limits belong to security as well, because an adversary
+that cannot read anything may still prevent anyone else from working.
+
+50
+
+12.8
+
+After Compromise
+
+Proposition 12.6 (Self-report). If a compromised component can produce every report that
+an intact one can, then no verifier relying only on those reports can distinguish the two.
+Proof. There is a compromised execution presenting the verifier with the same reports as an
+intact execution.
+Recovery therefore starts from something the compromise could not alter: read-only media,
+a separately protected key, or another machine. The obligation covers how compromise is
+noticed, how authority is withdrawn, which data can be trusted back to what time, how
+secrets are replaced, and what the person is told. Table 12.1 gives experiments, each of which
+supports a claim only against the adversary actually represented.
+Concern
+
+Experiment
+
+Required observation
+
+Mediation
+Deputy
+
+All routes enforce the policy.
+Requester gains no authority.
+
+Revocation
+Prompts
+
+Seek access by every route.
+Ask a privileged service to misuse a
+name.
+Revoke during and after use.
+Observe people deciding on grants.
+
+Boot and update
+Keys
+Exhaustion
+Recovery
+
+Alter, replay, and under-sign releases.
+Lose and compromise signing keys.
+Flood each shared service.
+Start from a compromised installation.
+
+Effect within the stated bound.
+Consequences understood at a stated
+rate.
+All unapproved releases refused.
+Declared recovery succeeds.
+Protected functions remain.
+Trusted state restored as declared.
+
+Table 12.1: Fault experiments for security obligations.
+
+51
+
+Chapter 13
+
+Compatibility and Conformance
+13.1
+
+What People Already Have
+
+A person changing systems brings documents, programs, devices, habits, and arrangements
+with other people. A new system that is internally excellent may still be unable to open a
+project, print a page, or run the one program a job requires. Compatibility is the obligation
+to preserve specified uses across a change of system. Established standards and mature implementations record a great deal of experience about such uses, including many contingencies
+that a fresh design has not yet met. A new mechanism should say which deficiency it addresses,
+which existing obligations it preserves, and which new ones it introduces. Reusing Linux,
+BSD, or other infrastructure is a legitimate way to inherit discharged obligations, together
+with their assumptions and defects.
+
+13.2
+
+Standards and Observed Behaviour
+
+Fix a program p. Let ObsM (p) be the set of behaviours that p can observe when run on
+system M , let S(p) be the set a specification permits, and let D(p) be the set under which
+p performs its task. A system conforms for p when ObsM (p) ⊆ S(p) and supports p when
+ObsM (p) ⊆ D(p).
+Theorem 13.1 (Conformance and support). If S(p) is not contained in D(p), then some
+abstract system conforms for p and does not support it. If D(p) is not contained in S(p), then
+some abstract system supports p and does not conform.
+Proof. For the first statement choose a behaviour in S(p) \ D(p) and a system whose only
+observable behaviour is that one. For the second choose from D(p) \ S(p) in the same way.
+The first case arises when a program relies on an ordering, a timing, a path, or an error
+that the standard leaves open and one popular system happens to provide. Maintainers of
+large interfaces have observed that with enough users, almost any observable behaviour comes
+to be depended upon [65]. Passing a conformance suite is real evidence about S, restricted to
+the cases tested. Evidence about D comes from running the programs through their tasks,
+including failure and recovery.
+
+52
+
+13.3
+
+Why Partial Coverage Misleads
+
+Suppose a platform defines n interfaces, a new system implements m of them, and a program
+requires a set of k ≤ n. It can work only if all k are implemented.
+Proposition 13.2 (Joint requirements). If the required set is chosen uniformly from
+all sets
+ n
+of size k and m ≥ k, the probability that every member is implemented equals m
+/
+k
+k , and
+k
+this is at most (m/n) .
+Proof. Favourable sets are the m
+k subsets of the implemented interfaces. The ratio equals
+Qk−1
+i=0 (m − i)/(n − i), and each factor is at most m/n since m ≤ n.
+
+
+In a hypothetical case with nine tenths of the interfaces implemented and fifty required,
+the bound is below one program in a hundred. Real usage is far from uniform: some interfaces
+are needed by nearly everything and others by little, so well-chosen subsets do much better
+than the model suggests. Measurement of Linux interface use has been used to study exactly
+this ordering [55]. The model shows why a percentage of interfaces cannot be read as a
+percentage of working programs. Presence of an interface also differs from correct behaviour
+under error, concurrency, and load.
+
+13.4
+
+Routes to Existing Software
+
+A system may implement an established interface directly, translate it in a compatibility layer,
+run the original system in a virtual machine, or require software to be ported. Table 13.1
+compares where each places the work.
+Route
+
+Work required
+
+Principal remaining questions
+
+Direct implementation
+
+Reproduce interfaces and
+relied-upon behaviour.
+Translate between differing models.
+
+Coverage, fidelity, and continuing
+change.
+Unmatched semantics and
+performance.
+Integration, device access, resources,
+and maintenance of both.
+Labour, divergence from originals,
+and unavailable source.
+
+Compatibility layer
+Virtual machine
+Porting
+
+Provide virtual hardware and host
+another system.
+Change and build each program and
+its dependencies.
+
+Table 13.1: Routes to existing software.
+A virtual machine can deliver broad software support quickly, and it should be reported as
+delegation to the hosted system. Data compatibility is separate from program compatibility.
+A person should be able to export information in documented forms, with stated losses, and
+verify the result elsewhere before depending on it.
+
+13.5
+
+A Conformance Statement
+
+The preceding apparatus yields a document that a project of any size can publish. It identifies
+the exact version; names the profile with its hardware, software, and tasks; lists each obligation
+53
+
+with its beneficiary, assumption, guarantee, and fallback; states what is delegated and to
+whom; attaches to each claim a status, the evidence, and its date; records known violations;
+and lists what is excluded. Another person should be able to obtain the same artifact and
+repeat the examinations. Claims that cannot yet be expressed this precisely may still be
+explored, marked as proposals.
+
+13.6
+
+A Worked Narrow Profile
+
+Consider a bootable medium whose sole task is to copy files from the internal drive of a
+computer to a second drive. Its hardware assumption lists processor families, firmware modes,
+storage controllers, and filesystems. Its first obligation is that no operation write to the source.
+Others require that each requested file be copied with verified contents or reported as failed;
+that removal of either drive yield a truthful report; that an encrypted or unrecognized volume
+be identified as such without modification; that names in any supported writing system
+survive; and that the task be operable through at least the stated input and accessibility
+methods. Updates, networking, general program installation, and graphics acceleration are
+excluded.
+This is a small system and can be a valuable one. Even here, mounting a damaged
+filesystem may cause writes unless prevented, equal contents read twice do not show that the
+first reading was correct, and a failing drive tests every timeout. The profile can be pursued
+on existing infrastructure, and Table 13.2 indicates a staged record.
+Stage reached
+
+What may be claimed
+
+Starts in an emulator
+Starts on named machines
+Completes copies
+Survives introduced faults
+Reproduced independently
+Used in the field
+
+Startup under that emulator and configuration.
+Startup on those machines.
+The tested files, filesystems, and devices.
+The stated behaviour under those faults.
+The same claims without reliance on the authors’ setup.
+Experience within the observed population and period.
+
+Table 13.2: Claims licensed at successive stages of a narrow project.
+None of these rows supports a claim of general-purpose use. Reaching that claim means
+adding the obligations of every preceding chapter across an open set of hardware, programs,
+and people.
+
+54
+
+Chapter 14
+
+Open Problems and Conclusion
+14.1
+
+Limits of This Account
+
+The formal apparatus is modest. It supplies no method for discovering the right obligations,
+which depend on people, tasks, and consequences that a set of behaviours does not choose by
+itself. It states soundness of evidence abstractly without supplying methods for establishing it,
+handles information flow by pointing to a stronger framework, and models storage, packages,
+composition, text layout, and scheduling in simplified form. Many of its results are elementary
+consequences of definitions; their value lies in fixing what may be inferred. Typography
+and font fallback, search and annotation, power and thermal management, virtualization,
+administration of many users, and maintenance over decades receive little or no treatment.
+Meeting every obligation written here would still leave unrecorded expectations.
+
+14.2
+
+Questions for Further Work
+
+Several problems appear especially open. Obligations written by different people must be
+combined and their conflicts exposed. Evidence should survive a software change when the
+change cannot affect it, which requires dependable knowledge of what a change can affect.
+Authority needs to be granted in ways that people understand while tools remain easy to
+connect. A common grammar of selection and transformation must be tested across text,
+sound, images, and structured data. The cost of keeping a system adequate as hardware,
+standards, and adversaries change has to be measured instead of guessed. Narrow experiments
+on clipboard transfer, input interpretation, or recoverable storage can address individual
+questions without being presented as an operating system.
+
+14.3
+
+Conclusion
+
+A demonstration shows that something happened. An operating system in use is relied
+upon to make certain things happen, and to fail in tolerable ways, under circumstances that
+nobody arranged for the occasion. The difference appears in each ordinary act examined here:
+installing a program, pasting a sentence, running short of memory, deleting a letter, removing
+a drive, reconnecting to a network, watching a video, and granting permission. Each act
+crosses several components and rests on assumptions that someone must state and examine.
+55
+
+For any advertised capability, one can ask who relies on it, what is assumed, what is
+promised, what happens outside the assumptions, which parts are delegated, and which
+observations or proofs support the claim for the version in question. The questions apply
+equally to a student’s kernel, a commercial platform, and software produced with automated
+assistance. A small project that answers them for a narrow profile has accomplished something
+that others can assess and build upon. The breadth of a general-purpose system is the breadth
+of the questions that remain after the demonstration has ended.
+
+56
+
+Appendix A
+
+A Clipboard Specification for the X
+Selection Protocol
+A.1
+
+Scope and Purpose
+
+This appendix carries one narrow facility from the general account of Chapter 2 to requirements
+that a program can be observed to violate. The facility is the transfer of copied material
+between programs through the CLIPBOARD selection of the X Window System, governed
+by the Inter-Client Communication Conventions Manual, abbreviated ICCCM [46]. It covers
+neither editing, nor the choice of what to copy, nor drag and drop, nor the Wayland protocol,
+nor any property of a physical keyboard, screen, or graphics device. Its length relative to its
+scope is part of its point. A reader who regards copying and pasting as finished once a short
+string has moved from one window to another will find here fifteen requirements about that
+one movement, several of which two long-established utilities do not meet in the experiments
+reported below, and several others that the experiments cannot decide.
+
+A.2
+
+Terms
+
+A server is the program that manages the display and relays messages. A client is a program
+connected to it. A window is a server resource that can receive notifications, and a property is
+a named, typed value stored on a window. An atom is a number that the server associates
+with a name. A selection is a named token, here CLIPBOARD, that at most one window
+owns at a time. The owner is the client holding that token, and a requestor is a client that
+asks the owner for data by naming a target, which denotes a representation or an operation,
+and a property in which the answer is to be placed. The owner answers with a notification
+that names the property, or names none to signal refusal. The target TARGETS asks for the
+list of supported targets, TIMESTAMP for the server time at which ownership was acquired,
+and MULTIPLE for several conversions listed as pairs of target and property in one request.
+Data too large for a single property is sent by incremental transfer. The owner first places
+a property of type INCR whose value is a lower bound on the number of bytes. The requestor
+deletes it. The owner then writes successive pieces to the same property, each after the
+previous one has been deleted, and ends by writing a piece of length zero.
+
+57
+
+A cooperating requestor continues to delete pieces until the transfer ends. The profile of
+this appendix is fixed by a deadline T and a payload size N . The experiments use T = 3
+seconds, measured from each request or from the last piece received, and N = 4 mebibytes,
+that is, 4 × 220 bytes. Both are parameters of the claim, and a result at one pair of values
+does not establish a result at another.
+
+A.3
+
+What Completion Can Show
+
+Two limits shape the requirements, because they determine what a receiver is able to know.
+Let a payload be a finite string of bytes. A receiver sees a sequence of bytes followed by an
+end signal, and must declare the transfer complete or failed.
+Proposition A.1 (End of stream does not certify completion). Suppose a source may
+terminate after writing any prefix of its payload, the end signal is the same whether it closes
+the stream deliberately or terminates, and the receiver observes nothing else that differs between
+these cases. If some two possible payloads are w and wv with v nonempty, then no receiver
+accepts every complete transfer and rejects every truncated one.
+Proof. In one execution the payload is w and the source writes all of it and closes the stream.
+In another the payload is wv and the source terminates after writing w. The receiver observes
+w followed by the same end signal in both, so it gives the same verdict, although the first
+transfer is complete and the second is truncated.
+The Wayland data transfer interface passes bytes through a pipe that the receiver reads
+until its end [61]. Where no length, digest, or other completion evidence accompanies those
+bytes, and no other notification reaches the receiver in time, the proposition applies. A claim
+of detected truncation over such a channel must therefore name the additional evidence.
+Proposition A.2 (What a length establishes). Suppose a transfer ends with a marker and
+was preceded by an announced number b. If b is only a lower bound on the payload length,
+rejecting transfers shorter than b leaves undetected a source that sends a prefix of length at
+least b of a longer payload and then sends the marker. If b equals the payload length and
+received bytes are an unaltered prefix of the payload, rejecting every length other than b detects
+every truncation.
+Proof. For the first claim, the prefix and marker are exactly what a source would send whose
+whole payload is that prefix, for which b is also a lower bound. For the second, a prefix of a
+string of length b equals the string exactly when its length is b.
+Neither case detects alteration of the bytes. The incremental mechanism of the ICCCM
+supplies the weaker kind of announcement, so a conforming requestor under this appendix can
+be required to reject a short transfer but cannot be promised to recognize every incomplete
+one. Requirement R-03 is stated with that limit.
+Proposition A.3 (Stalled readers). Let an owner serve one incremental transfer at a time
+and never abandon a transfer. Then it cannot guarantee that a second requestor is answered
+within T when a first may stop reading indefinitely.
+
+58
+
+Proof. If the first requestor stops after receiving one of several pieces, its transfer never ends.
+The owner never begins another, so the second requestor receives no answer within T or any
+other time.
+Abandoning the first transfer after a delay shorter than T would satisfy the second reader
+but would break an unconditional promise to finish the first. The requirements below promise
+completion only to a cooperating requestor, and require independent progress for others.
+
+A.4
+
+Owner Requirements
+
+Table A.1 states the obligations of an owner. The assumption throughout is that the server
+behaves according to its protocol, that the machine does not fail, and that the owner’s source
+material is at most N bytes of UTF-8 text. The final column records whether the requirement
+restates a rule of the ICCCM or is an additional choice of this specification, which a program
+that never adopted this specification has not promised to meet.
+Id
+
+Required behaviour
+
+Origin
+
+C-01
+C-02
+
+A request for TIMESTAMP yields one nonzero time of acquisition.
+The list returned for TARGETS includes TARGETS, TIMESTAMP, and
+MULTIPLE.
+Every listed target that requests data without side effects can be converted.
+A target that cannot be converted is refused.
+Within MULTIPLE, supported conversions are delivered and each failed pair is
+marked with the null atom.
+The target UTF8_STRING yields the copied bytes without normalization or other
+change.
+Where offered, UTF8_STRING and the UTF-8 plain-text media type yield
+identical bytes.
+A cooperating requestor receives all N bytes by incremental transfer.
+A transfer already in progress completes with its original content after another
+client takes ownership, and new requests reach the new owner.
+After the owner terminates and no other client takes ownership, a request is
+refused within T .
+A requestor that stops reading does not prevent another from receiving its data
+within T per step.
+The disappearance of a requestor during a transfer leaves the owner able to serve
+later requests.
+
+ICCCM
+ICCCM
+
+C-03
+C-04
+C-05
+C-06
+C-07
+C-08
+C-09
+C-10
+C-11
+C-12
+
+Added
+ICCCM
+ICCCM
+Added
+Added
+Added
+ICCCM
+Platform
+Added
+Added
+
+Table A.1: Owner requirements. “Platform” marks behaviour supplied by the server.
+C-01, C-02, C-04, C-05, and C-09 make mandatory, within this profile, conduct that the
+ICCCM describes for owners. C-03 gives the target list the meaning a requestor relies upon.
+C-06 chooses preservation over normalization, which the discussion of Normalization Form C in
+Chapter 6 shows to be a choice that must be declared. C-07 applies only to an owner offering
+both representations. C-10 depends on the server returning ownership to no client when the
+owner’s connection ends, so a failure there would belong to a different component. It does not
+promise that copied material survives its source. A profile that makes that promise needs
+a service that takes a copy beforehand, such as a clipboard manager under the convention
+59
+
+published for that purpose [16], and needs separate requirements for what is copied, when,
+and with what bound.
+
+A.5
+
+Requestor Requirements
+
+A requestor must satisfy three further requirements. Under R-01, when the owner completes
+a transfer of N bytes, the requestor reports success and delivers exactly those bytes. Under
+R-02, when the owner terminates during an incremental transfer, the requestor ends within a
+bounded time and does not report success. Under R-03, when the end marker arrives after
+fewer bytes than the announced lower bound, the requestor does not report success. R-02 and
+R-03 are additions of this specification. A command-line requestor reports success by exiting
+with status zero; bytes already written to its output do not by themselves constitute that
+report, but a program consuming the output must then examine the status. The experiments
+allow 4T for R-02 before judging that the requestor has not ended. A requirement of eventual
+termination with no stated bound could not be refuted by this or any finite observation.
+
+A.6
+
+Requirements the Experiments Do Not Decide
+
+Four obligations that a person would reasonably want are outside the reach of the accompanying
+tests. Confidentiality toward unrelated clients, which the theorem on mediated reading in
+Chapter 6 formalizes, is not offered by the core selection mechanism described here, in which
+a request needs no user gesture. The test programs themselves are unrelated clients that read
+the copied text. A profile claiming confidentiality must add and specify another mechanism,
+and a test finding no leak from one program would still say nothing about every program.
+Persistence after the source exits depends on the clipboard manager mentioned above and
+is not tested. Absence of information leaking through timing or resource use quantifies over
+observations that a short test does not enumerate. Finally, nothing here observes a physical
+device, so effort bounds for users of different input equipment, behaviour across suspension and
+resumption, and agreement between what is highlighted and what is copied remain untested.
+These are listed as unsupported. They are not counted as passing.
+
+A.7
+
+Experimental Method
+
+The accompanying directory clipboard-tests contains the experiments. A runner starts a
+virtual X server that draws to memory, so no physical display is involved. For each owner
+requirement it starts a fresh owner, performs the requests from a separate requestor, and
+records a pass, a failure with the observation that produced it, an inapplicable requirement,
+or an inconclusive experiment. The small payload mixes composed and decomposed accented
+letters, Arabic letters with vowel marks, and Latin text; the large payload repeats it to N
+bytes. Zero bytes are excluded, since programs that treat text as a null-terminated string
+would stop at the first one, and that question deserves a requirement of its own.
+A test that cannot fail provides no evidence. The runner therefore applies twelve deliberately defective variants of a reference owner, such as one that normalizes the text, mixes
+a later buffer into an earlier transfer, or exits when a requestor disappears. Each variant is
+
+60
+
+directed at one of the owner requirements other than C-10, which concerns the server. In the
+recorded run the unmodified reference owner and requestor met every applicable requirement,
+and each of the twelve defective variants was reported as failing its target requirement. This
+shows that the tests can detect those defects. It does not show that they detect all defects,
+and the reference programs and the tests were written together, so their agreement is weak
+evidence that either interprets the ICCCM correctly. The requestor experiments for R-02 and
+R-03 use further defective owners; no deliberately defective variant of the reference requestor
+was built. Neither utility offered the second representation named in C-07, so that experiment
+was exercised only on the reference programs. The ordering needed for C-12 is forced with a
+server lock so that the outcome does not depend on scheduling.
+
+A.8
+
+Observations on Two Utilities
+
+The same experiments were applied to the command-line utilities xclip, version 0.13 (Ubuntu
+package 0.13-3), and xsel, version 1.2.1 (package 1.2.1-1), on the Xvfb server of package version
+21.1.12 under Ubuntu 24.04, with client test programs using python-xlib 0.33. Table A.2
+records the outcome. Three complete runs of the final suite gave identical verdicts.
+Id
+
+xclip
+
+xsel
+
+C-01
+C-02
+
+Passes.
+Passes.
+
+C-03
+C-04
+C-05
+C-06
+C-07
+C-08
+C-09
+C-10
+C-11
+C-12
+
+Fails: no single nonzero time.
+Fails: TIMESTAMP and MULTIPLE not
+listed.
+Passes.
+Fails: an unknown target is answered.
+Fails: supported item not delivered.
+Passes.
+Not applicable.
+Passes.
+Passes.
+Passes.
+Fails: second reader not answered.
+Fails: later request refused.
+
+Fails: listed target INCR refused.
+Passes.
+Fails: failed pair not marked.
+Passes.
+Not applicable.
+Passes.
+Fails: earlier transfer does not complete.
+Passes.
+Passes.
+Fails: later request refused.
+
+R-01
+R-02
+R-03
+
+Passes.
+Fails: still running after 4T .
+Fails: success with 65,536 of 4,194,304 bytes.
+
+Passes.
+Fails: still running after 4T .
+Fails: success with 65,536 of 4,194,304 bytes.
+
+Table A.2: Outcomes for the named package versions in the stated profile.
+These outcomes require careful reading. The utilities are small command-line tools that
+have made no claim to conform to this specification, and failures of added requirements are
+differences between their behaviour and a choice made here. The failure of xsel on C-03 turns
+on listing INCR, which names a transfer mechanism, among the targets; a specification could
+reasonably exempt it. The results for C-10 and C-12 differ in kind: in the former a refusal
+is correct because the source is gone, while in the latter the source was expected to remain
+and a refusal shows that the clipboard no longer has an owner. A separate check found that
+the process of each utility had exited with status one. R-03 was produced by a deliberately
+defective owner that announced the full size and ended after one piece. No claim is made
+61
+
+about other versions, about graphical applications or toolkits, about desktop environments
+with clipboard managers, or about how often any of these conditions arises in ordinary use.
+The tests observe behaviour and do not diagnose its cause in source code.
+
+A.9
+
+What the Exercise Measures
+
+The facility examined here is a small part of the transfer problem of Chapter 6, which is itself
+one part of one ordinary act. Specifying it required definitions for a dozen protocol terms, two
+numerical parameters, three limits on what any receiver or owner can do, fifteen requirements,
+and a list of obligations left unsupported. The tests required their own defective programs
+before their passes meant anything, and their results hold for particular versions on a virtual
+display. An operating system for general use contains a very large number of interfaces, many
+of them far less settled than this one, and their obligations interact. The exercise does not
+measure the total effort, and no figure for it is inferred here. It shows concretely what stands
+between the observation that pasting works and a supported statement of what is meant by
+that.
+
+62
+
+Bibliography
+[1] M. Abadi and L. Lamport, “Conjoining Specifications,” ACM Transactions on Programming Languages and Systems, vol. 17, no. 3, pp. 507–535, 1995.
+[2] B. Alpern and F. B. Schneider, “Defining Liveness,” Information Processing Letters,
+vol. 21, no. 4, pp. 181–185, 1985.
+[3] J. P. Anderson, Computer Security Technology Planning Study, ESD-TR-73-51, vol. 2.
+Electronic Systems Division, U.S. Air Force, October 1972.
+[4] L. A. Belady, R. A. Nelson, and G. S. Shedler, “An Anomaly in Space-Time Characteristics
+of Certain Programs Running in a Paging Machine,” Communications of the ACM, vol. 12,
+no. 6, pp. 349–353, 1969.
+[5] A. Benveniste et al., “Contracts for System Design,” Foundations and Trends in Electronic
+Design Automation, vol. 12, nos. 2–3, pp. 124–400, 2018.
+[6] D. Boneh and R. J. Lipton, “A Revocable Backup System,” in Proceedings of the 6th
+USENIX Security Symposium, 1996, pp. 91–96.
+[7] H. Chen, D. Ziegler, T. Chajed, A. Chlipala, M. F. Kaashoek, and N. Zeldovich, “Using
+Crash Hoare Logic for Certifying the FSCQ File System,” in Proceedings of the 25th
+Symposium on Operating Systems Principles, 2015, pp. 18–37.
+[8] A. Chou, J. Yang, B. Chelf, S. Hallem, and D. Engler, “An Empirical Study of Operating
+Systems Errors,” in Proceedings of the 18th ACM Symposium on Operating Systems
+Principles, 2001, pp. 73–88.
+[9] M. R. Clarkson and F. B. Schneider, “Hyperproperties,” Journal of Computer Security,
+vol. 18, no. 6, pp. 1157–1210, 2010.
+[10] E. G. Coffman, M. J. Elphick, and A. Shoshani, “System Deadlocks,” ACM Computing
+Surveys, vol. 3, no. 2, pp. 67–78, 1971.
+[11] P. J. Denning, “The Working Set Model for Program Behavior,” Communications of the
+ACM, vol. 11, no. 5, pp. 323–333, 1968.
+[12] J. B. Dennis and E. C. Van Horn, “Programming Semantics for Multiprogrammed
+Computations,” Communications of the ACM, vol. 9, no. 3, pp. 143–155, 1966.
+[13] E. W. Dijkstra, “The Structure of the ‘THE’-Multiprogramming System,” Communications of the ACM, vol. 11, no. 5, pp. 341–346, 1968.
+63
+
+[14] R. W. Floyd, “Assigning Meanings to Programs,” in Mathematical Aspects of Computer Science, Proceedings of Symposia in Applied Mathematics, vol. 19. American
+Mathematical Society, 1967, pp. 19–32.
+[15] J. N. Foster, M. B. Greenwald, J. T. Moore, B. C. Pierce, and A. Schmitt, “Combinators
+for Bidirectional Tree Transformations: A Linguistic Approach to the View-Update
+Problem,” ACM Transactions on Programming Languages and Systems, vol. 29, no. 3,
+article 17, 2007.
+[16] freedesktop.org, Clipboard Manager Specification. Available at https://wiki.
+freedesktop.org/www/ClipboardManager/.
+[17] S. Gilbert and N. Lynch, “Brewer’s Conjecture and the Feasibility of Consistent, Available,
+Partition-Tolerant Web Services,” ACM SIGACT News, vol. 33, no. 2, pp. 51–59, 2002.
+[18] J. A. Goguen and J. Meseguer, “Security Policies and Security Models,” in Proceedings
+of the IEEE Symposium on Security and Privacy, 1982, pp. 11–20.
+[19] J. Gray, “Notes on Data Base Operating Systems,” in Operating Systems: An Advanced
+Course. Springer, 1978, pp. 393–481.
+[20] J. Gray, “The Transaction Concept: Virtues and Limitations,” in Proceedings of the 7th
+International Conference on Very Large Data Bases, 1981, pp. 144–154.
+[21] N. Hardy, “The Confused Deputy (or Why Capabilities Might Have Been Invented),”
+ACM SIGOPS Operating Systems Review, vol. 22, no. 4, pp. 36–38, 1988.
+[22] M. A. Harrison, W. L. Ruzzo, and J. D. Ullman, “Protection in Operating Systems,”
+Communications of the ACM, vol. 19, no. 8, pp. 461–471, 1976.
+[23] C. A. R. Hoare, “An Axiomatic Basis for Computer Programming,” Communications of
+the ACM, vol. 12, no. 10, pp. 576–580, 1969.
+[24] IEEE and The Open Group, IEEE Std 1003.1-2024: The Open Group Base Specifications,
+Issue 8, 2024.
+[25] C. B. Jones, “Tentative Steps Toward a Development Method for Interfering Programs,”
+ACM Transactions on Programming Languages and Systems, vol. 5, no. 4, pp. 596–619,
+1983.
+[26] A. Kadav and M. M. Swift, “Understanding Modern Device Drivers,” in Proceedings of
+the 17th International Conference on Architectural Support for Programming Languages
+and Operating Systems, 2012, pp. 87–98.
+[27] L. Lamport, “Time, Clocks, and the Ordering of Events in a Distributed System,”
+Communications of the ACM, vol. 21, no. 7, pp. 558–565, 1978.
+[28] G. Klein et al., “seL4: Formal Verification of an OS Kernel,” in Proceedings of the 22nd
+ACM Symposium on Operating Systems Principles, 2009, pp. 207–220.
+
+64
+
+[29] P. Kocher et al., “Spectre Attacks: Exploiting Speculative Execution,” in Proceedings of
+the IEEE Symposium on Security and Privacy, 2019, pp. 1–19.
+[30] B. W. Lampson, “Hints for Computer System Design,” in Proceedings of the Ninth ACM
+Symposium on Operating Systems Principles, 1983, pp. 33–48.
+[31] C. L. Liu and J. W. Layland, “Scheduling Algorithms for Multiprogramming in a HardReal-Time Environment,” Journal of the ACM, vol. 20, no. 1, pp. 46–61, 1973.
+[32] F. Mancinelli, J. Boender, R. Di Cosmo, J. Vouillon, B. Durak, X. Leroy, and R.
+Treinen, “Managing the Complexity of Large Free and Open Source Package-Based
+Software Distributions,” in Proceedings of the 21st IEEE/ACM International Conference
+on Automated Software Engineering, 2006, pp. 199–208.
+[33] R. C. Merkle, “A Digital Signature Based on a Conventional Encryption Function,” in
+Advances in Cryptology: CRYPTO ’87. Springer, 1988, pp. 369–378.
+[34] B. Meyer, “Applying ‘Design by Contract’,” Computer, vol. 25, no. 10, pp. 40–51, 1992.
+[35] MIDI Manufacturers Association, MIDI 1.0 Detailed Specification, Document Version
+4.2.1, 1996. Available at https://midi.org/midi-1-0-detailed-specification.
+[36] C. Mohan, D. Haderle, B. Lindsay, H. Pirahesh, and P. Schwarz, “ARIES: A Transaction
+Recovery Method Supporting Fine-Granularity Locking and Partial Rollbacks Using
+Write-Ahead Logging,” ACM Transactions on Database Systems, vol. 17, no. 1, pp. 94–162,
+1992.
+[37] B. Moolenaar et al., Vim Reference Manual. Available at https://vimhelp.org/.
+[38] The Khronos Group, Vulkan Specification. Available at https://registry.khronos.
+org/vulkan/.
+[39] T. S. Pillai, V. Chidambaram, R. Alagappan, S. Al-Kiswany, A. C. Arpaci-Dusseau, and
+R. H. Arpaci-Dusseau, “All File Systems Are Not Created Equal: On the Complexity of
+Crafting Crash-Consistent Applications,” in Proceedings of the 11th USENIX Symposium
+on Operating Systems Design and Implementation, 2014, pp. 433–448.
+[40] T. Porter and T. Duff, “Compositing Digital Images,” in Computer Graphics (Proceedings
+of SIGGRAPH ’84), vol. 18, no. 3, 1984, pp. 253–259.
+[41] V. Fuller and T. Li, Classless Inter-Domain Routing (CIDR): The Internet Address
+Assignment and Aggregation Plan, RFC 4632, 2006.
+[42] D. Mills, J. Martin, Ed., J. Burbank, and W. Kasch, Network Time Protocol Version 4:
+Protocol and Algorithms Specification, RFC 5905, 2010.
+[43] E. Rescorla, The Transport Layer Security (TLS) Protocol Version 1.3, RFC 8446, 2018.
+[44] W. Eddy, Ed., Transmission Control Protocol (TCP), RFC 9293, 2022.
+[45] M. Thomson and D. Schinazi, Maintaining Robust Protocols, RFC 9413, 2023.
+65
+
+[46] D. Rosenthal, Inter-Client Communication Conventions Manual, Version 2.0, S. W.
+Marks, Ed. X Consortium Standard, 1994.
+[47] M. Rosenblum and J. K. Ousterhout, “The Design and Implementation of a LogStructured File System,” ACM Transactions on Computer Systems, vol. 10, no. 1,
+pp. 26–52, 1992.
+[48] L. Ryzhyk, P. Chubb, I. Kuz, E. Le Sueur, and G. Heiser, “Automatic Device Driver
+Synthesis with Termite,” in Proceedings of the 22nd ACM Symposium on Operating
+Systems Principles, 2009, pp. 73–86.
+[49] J. H. Saltzer and M. D. Schroeder, “The Protection of Information in Computer Systems,”
+Proceedings of the IEEE, vol. 63, no. 9, pp. 1278–1308, 1975.
+[50] J. Samuel, N. Mathewson, J. Cappos, and R. Dingledine, “Survivable Key Compromise
+in Software Update Systems,” in Proceedings of the 17th ACM Conference on Computer
+and Communications Security, 2010, pp. 61–72.
+[51] J. H. Saltzer, D. P. Reed, and D. D. Clark, “End-to-End Arguments in System Design,”
+ACM Transactions on Computer Systems, vol. 2, no. 4, pp. 277–288, 1984.
+[52] L. Sha, R. Rajkumar, and J. P. Lehoczky, “Priority Inheritance Protocols: An Approach to Real-Time Synchronization,” IEEE Transactions on Computers, vol. 39, no. 9,
+pp. 1175–1185, 1990.
+[53] M. M. Swift, B. N. Bershad, and H. M. Levy, “Improving the Reliability of Commodity
+Operating Systems,” in Proceedings of the 19th ACM Symposium on Operating Systems
+Principles, 2003, pp. 207–222.
+[54] K. Thompson, “Reflections on Trusting Trust,” Communications of the ACM, vol. 27,
+no. 8, pp. 761–763, 1984.
+[55] C.-C. Tsai, B. Jain, N. A. Abdul, and D. E. Porter, “A Study of Modern Linux API
+Usage and Compatibility: What to Support When You’re Supporting,” in Proceedings of
+the 11th European Conference on Computer Systems, 2016, pp. 1–16.
+[56] The Unicode Consortium, Unicode Standard Annex #15: Unicode Normalization Forms.
+Available at https://www.unicode.org/reports/tr15/.
+[57] The Unicode Consortium, Unicode Standard Annex #29: Unicode Text Segmentation.
+Available at https://www.unicode.org/reports/tr29/.
+[58] The Unicode Consortium, Unicode Standard Annex #9: Unicode Bidirectional Algorithm.
+Available at https://www.unicode.org/reports/tr9/.
+[59] The Unicode Consortium, The Unicode Standard. Available at https://www.unicode.
+org/versions/latest/.
+[60] USB Implementers Forum, Universal Serial Bus Specification, Revision 2.0, 2000.
+
+66
+
+[61] The Wayland Project, The Wayland Protocol. Available at https://wayland.
+freedesktop.org/docs/html/.
+[62] World Wide Web Consortium, Accessible Rich Internet Applications (WAI-ARIA) 1.2.
+W3C Recommendation, 2023. Available at https://www.w3.org/TR/wai-aria-1.2/.
+[63] N. Wirth and J. Gutknecht, Project Oberon: The Design of an Operating System and
+Compiler. Addison-Wesley, 1992.
+[64] World Wide Web Consortium, Web Content Accessibility Guidelines (WCAG) 2.2. W3C
+Recommendation, 2023. Available at https://www.w3.org/TR/WCAG22/.
+[65] T. Winters, T. Manshreck, and H. Wright, Software Engineering at Google: Lessons
+Learned from Programming Over Time. O’Reilly Media, 2020.
+[66] K.-P. Yee, “User Interaction Design for Secure Systems,” in Information and Communications Security: 4th International Conference, ICICS 2002. Springer, 2002, pp. 278–290.
+
+67

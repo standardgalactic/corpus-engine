@@ -1,0 +1,27 @@
+is a user-facing utility that proposes semantic equivalence between objects in Spherepop OS by generating or events. Its sole responsibility is to express equivalence explicitly. It does not infer, guess, or commit semantics on behalf of the kernel.
+
+occupies a narrow position in the system: * It is not a kernel component. * It does not mutate authoritative state. * It does not perform semantic inference. * It operates entirely through event proposals. The kernel remains the sole interpreter of equivalence.
+
+accepts a set of object identifiers $\{o_1, o_2, \dots, o_n\}$ supplied explicitly by the user. These identifiers must already exist in the replayed kernel state. No implicit creation of objects is permitted.
+
+In the simplest mode, proposes a single equivalence: This induces equivalence between two objects. Representative selection is deferred entirely to the kernel.
+
+For a set of objects $\{o_1, \dots, o_n\}$, generates a sequence of events forming a spanning tree over the set. The exact ordering of merges is deterministic and stable, but semantically irrelevant due to merge confluence.
+
+In region mode, proposes a single: where $S$ is a finite set of objects and $o_r \in S$ is the chosen representative. Region collapse is explicit and irreversible once committed.
+
+Given: * a fixed event log prefix * a fixed invocation of the utility must generate an identical proposal stream bit-for-bit. No randomness, timestamps, or environment-dependent behavior may influence output.
+
+operates only on replayed kernel state. It does not consult external databases, caches, or metadata channels when deciding which events to propose. All decisions are traceable to: * user-supplied identifiers * the replayed equivalence relation
+
+By default, operates in preview mode: * A speculative overlay is constructed. * Proposed merge events are applied to the overlay. * The resulting derived state is displayed. No authoritative events are committed unless the user explicitly submits the proposal.
+
+may emit derived views including: * before/after equivalence classes * rewritten relations * representative changes These views are observational only and have no semantic force.
+
+must fail fast under the following conditions: * an object identifier does not exist * a proposed merge is redundant * the target set is empty Silent no-ops are forbidden.
+
+does not: * infer equivalence from structure * auto-merge based on heuristics * reorder or optimize the event log * collapse objects without explicit instruction These behaviors are incompatible with semantic clarity.
+
+Every invariant enforced by derives directly from kernel invariants: * equivalence is event-induced * merge confluence is guaranteed by the kernel * representative normalization is kernel-owned merely expresses intent.
+
+Possible future extensions include: * interactive merge previews * structured justification annotations (as metadata) * batch refactoring workflows All extensions must preserve replay determinism and non-interference.

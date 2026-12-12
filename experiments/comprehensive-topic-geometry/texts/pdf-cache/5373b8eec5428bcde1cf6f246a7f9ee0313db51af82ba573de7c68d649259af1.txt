@@ -1,0 +1,1518 @@
+Xylomorphic Computation:
+Thermodynamic Closure as a Stability Condition
+for Large-Scale Computational Infrastructure
+Flyxion
+Independent Researcher
+https://github.com/standardgalactic/computation/
+
+2025
+A BSTRACT
+
+1. I NTRODUCTION
+Contemporary discourse on the energy costs of largescale computation suffers from a systematic accounting
+error. Computational heat is classified as waste, data
+center siting is treated as a purely logistical problem,
+and proposals to relocate infrastructure to orbital or lunar environments are evaluated as if computation were
+a location-independent abstraction. None of these assumptions survive thermodynamic scrutiny.
+Computation is a physical process. Its terminal state
+is entropy production. Whether that entropy is expelled
+as an externality or reintegrated as a productive input is
+not incidental to infrastructure design but definitional of
+its long-run behavior. A system that continuously expels
+entropy accumulates growing external dependencies. A
+system that reintegrates entropy reduces those dependencies over successive cycles. These two classes exhibit
+qualitatively different behavior under scaling, and the
+distinction can be made mathematically precise.
+This paper develops that distinction. We define the
+xylomorphic endofunctor on a category of infrastructure
+states, characterize the conditions under which iterates
+converge to a stable attractor, introduce the order parameter λ as the unique resource invariant compatible
+with this structure, and connect the discrete iteration to
+a continuum PDE system via a variational principle.
+The word xylomorphic derives from the Greek xylon
+(wood) and morphē (form), invoking the way arboreal
+systems produce structural material that sustains further
+growth. In computational terms, a xylomorphic infrastructure is one whose operational outputs autoregressively feed back as inputs to its own substrate formation.
+
+We introduce xylomorphic computation, a framework in which
+computational infrastructures recursively generate their own
+enabling substrates from operational residues, modeled formally on collectively autocatalytic sets. The central contribution is the xylomorphic order parameter λ, defined as the per-cycle
+contraction ratio of exogenous entropy dependence under the
+xylomorphic endofunctor X = Print ◦ Digest ◦ Shed. Admissible morphisms are defined precisely via mass-energy balance,
+entropy non-increase modulo accounted influx, and compatibility with the xylomorphic cycle, closing the foundational
+gap in prior categorical treatments. We prove that λ is the
+unique multiplicative resource monotone compatible with the
+monoidal compositional structure, establish it as a spectral
+quantity via the linearized operator, and show it is invariant
+under all admissible base changes in a fibered category of physical domains. The Xylomorphic Stability Theorem proves that
+thermodynamic stability under scaling is achieved if and only
+if λ < 1; the Banach fixed-point theorem gives the unique
+attractor I ∗ with geometric convergence rate. The xylomorphic dynamics are derived as the gradient flow of an explicit
+free-energy functional S(ρ, θ, m); existence of weak solutions
+is established by a full four-step Galerkin argument (Cauchy–
+Lipschitz, Grönwall energy bound, Aubin–Lions compactness,
+strong–weak passage to limit); an explicit linearized mode
+matrix gives a computable sufficient stability criterion. Three
+governing dimensionless groups—thermal reintegration number Ti, degradation-to-repair ratio Dr, and diffusion-to-reaction
+ratio Da—restate all stability conditions in engineering terms.
+A worked homogeneous example computes λ in closed form
+and identifies the critical heat-capture fraction αc at which the
+system crosses from contractive to expansive. The framework
+is extended to account for seasonal thermal demand, exergy
+quality of heat, endogenous degradation, informational locality, and semantic efficiency, yielding the effective order parameter λeff and a polar siting sufficiency theorem that formalizes
+the physical invariants underlying high-latitude deployment.
+Six implementable design principles translate the formal results into engineering constraints. The framework is stated
+in falsifiable terms, and the Proof-of-Useful-Work-and-Heat
+protocol is derived as an operational sufficient condition for
+Lyapunov descent of S and hence a certification of the contractive regime.
+
+Contributions. We prove that λ is (i) the unique multiplicative resource monotone under monoidal composition, (ii) the spectral radius of the linearized xylomorphic operator, (iii) invariant under all admissible base
+changes in a fibered category over physical domains,
+and (iv) the exponential contraction factor of the dominant decay mode of the explicit continuum flow. The
+paper extends the baseline framework to account for
+seasonal thermal demand, exergy quality, endogenous
+1
+
+degradation, informational locality, and semantic efficiency, deriving the effective order parameter λeff and a
+polar siting sufficiency theorem. Six design principles
+translate the formal results into engineering constraints.
+All main results are stated in falsifiable terms.
+
+3. F ORMAL F RAMEWORK
+3.1. Infrastructure State Categories
+Let Inf be a symmetric monoidal category whose objects are infrastructure states I and whose morphisms
+are admissible transformations. Parallel composition
+I1 ⊗ I2 models co-located systems; the unit I is the null
+system. We assume entropy dependence is additive:
+E( I1 ⊗ I2 ) = E( I1 ) + E( I2 ).
+The exogenous entropy dependence of state I is
+
+2. B ACKGROUND
+2.1. Thermodynamics of Computation
+The irreducible thermodynamic cost of computation
+was established by Landauer [1961]: erasing one bit of
+information dissipates at least k B T ln 2 of heat. Bennett
+[1982] extended this to a comprehensive treatment of
+reversible computation. Lloyd [2000] derived ultimate
+physical bounds on operations per unit energy. These
+results ground the framework: entropy production is
+irreducible, and what happens to it is central to infrastructure evaluation at scale.
+
+E( I ) :=
+
+Z Z t+τ
+Ω
+
+t
+
+Jexo ( x, t) dt dx,
+
+where Jexo is the external entropy influx density over
+domain Ω and horizon τ.
+3.2. Admissible Morphisms
+The categorical structure of Inf requires a precise
+account of what morphisms are permitted, since the
+uniqueness of λ and the monotone properties of E both
+depend on this.
+
+2.2. Energy Accounting and Rebound Effects
+Global data center consumption is estimated at
+200–500 TWh annually [Shehabi et al., 2016, Masanet
+et al., 2020, IEA, 2024]. Rebound effects [Jevons, 1865,
+Sorrell, 2009] are persistent: Jones et al. [2021] find that
+ICT efficiency improvements frequently fail to reduce
+net energy demand. Strubell et al. [2019] and Gao et
+al. [2022] document embodied and operational costs of
+large-scale training.
+
+Definition 1 (Admissible Morphism). A morphism f :
+I1 → I2 in Inf is admissible if it satisfies three conditions.
+(i) Mass-energy balance. f induces a measurable map
+on the underlying physical state that preserves material
+inventory up to accounted outputs: for all subdomains
+ω ⊆ Ω,
+Z
+Z
+Z
+
+2.3. Waste Heat Recovery and Edge Infrastructure
+
+where s f ≥ 0 is the explicitly accounted exogenous material input associated with f . Morphisms with s f = 0
+are closed.
+(ii) Entropy non-increase modulo accounted influx. The
+exogenous entropy dependence satisfies
+
+ρ2 dµ ≤
+
+ω
+
+Rambo and Azevedo [2014] surveyed data center heat
+recovery for district heating, finding payback periods of
+three to seven years. Stockholm Data Parks [2020] documents operational municipal-scale implementations.
+Satyanarayanan [2017] established the case for edge computing as a latency-reduction and energy-conservation
+strategy. Yuan et al. [2024] demonstrated GPU-based
+spacecraft heating reduces payload mass by approximately 50%, a constrained instance of thermal reintegration.
+
+ρ1 dµ +
+
+ω
+
+s f dµ,
+
+ω
+
+E( I2 ) ≤ E( I1 ) + δ f ,
+where δ f ≥ 0 is the additional exogenous entropy influx
+explicitly attributable to f . Morphisms with δ f = 0 are
+entropy-preserving. Admissible morphisms with δ f > 0
+model physical interventions such as hardware replacement or external heat injection.
+(iii) Compatibility with the xylomorphic cycle. For any
+admissible f : I1 → I2 , the following diagram commutes
+up to entropy-preserving natural transformations:
+
+2.4. Autocatalytic Sets
+Collectively autocatalytic sets (CAS) were introduced
+by Kauffman [1993]: no element self-catalyzes in isolation, but the set as a whole closes its production rules.
+We adapt this structure: a xylomorphic system is one in
+which operational residues collectively catalyze formation of the substrates required for continued operation.
+
+Shed
+
+I1
+f
+
+I2
+
+Shed( I1 )
+Shed( f )
+
+Shed
+
+Shed( I2 )
+
+2.5. Categorical Resource Theory
+and analogously for Digest and Print.
+
+The use of symmetric monoidal categories to model
+resource composition follows Baez and Stay [2010]. The
+monad-algebra construction on infrastructure state categories follows Mac Lane [1998]. Convergence results
+for entropy-respecting operators use arguments from
+Risken [1989] and standard fixed-point theory.
+
+Condition (i) prevents morphisms from introducing
+unlimited material from outside the accounting boundary. Condition (ii) ensures that E is a genuine resource
+monotone: it cannot decrease by fiat, only by productive
+reintegration. Condition (iii) ensures the xylomorphic
+2
+
+then X ( f ) : X ( I1 ) → X ( I2 ) is admissible, since massenergy balance and entropy non-increase are preserved
+under the composition of Shed( f ), Digest(Shed( f )),
+and Print(Digest(Shed( f ))).
+We interpret X as a discrete-time evolution operator
+in the category: one application maps the current infrastructure state through a full cycle of residue production, feedstock conversion, and substrate formation.
+X-algebras ( I ∗ , α) are fixed points of this evolution—selfreproducing states in which the cycle outputs are fully
+reabsorbed. The existence and uniqueness of such a fixed
+point is precisely what Theorems 10 and 11 establish in
+terms of λ. Figure 1 is therefore not merely illustrative:
+the triangle encodes the factorization of X into physically interpretable stages, and the self-loop denotes the
+iteration X n whose long-run behavior is characterized
+by λ.
+
+X : Inf → Inf
+
+Inf
+S HED
+
+P RINT
+X = Print ◦ Digest ◦ Shed
+
+Res
+
+D IGEST
+
+Sub
+
+Figure 1: The xylomorphic cycle as a categorical diagram.
+S HED, D IGEST, and P RINT are functors between residue, substrate, and infrastructure categories; their composition X is an
+endofunctor on Inf. The self-loop (dashed) denotes iteration
+of X; an X-algebra ( I, α) is a fixed point α : X ( I ) → I.
+
+Definition 3 (Order Parameter). λ ≥ 0 is defined by
+E( X ( I )) ≤ λ E( I ).
+Three regimes follow: contractive (λ < 1), critical
+(λ = 1), expansive (λ > 1). We now show λ is not
+merely defined but characterized by the structure.
+
+cycle is natural with respect to infrastructure transformations, which is necessary for the invariance results of
+Section 4.
+Under this definition, E is non-increasing under closed
+entropy-preserving morphisms, and the quantity λ satisfying E( X ( I )) ≤ λE( I ) is well-defined and consistent
+across all objects of Inf connected by admissible morphisms. The unique multiplicative resource monotone
+result (Theorem 5) then follows without implicit assumption.
+Three physically grounded functors implement the
+operational cycle. Shed : Inf → Res maps each state
+to the residues it produces (waste heat, degraded components, packaging). Digest : Res → Sub converts
+residues into usable feedstock (reclaimed materials, recovered heat). Print : Sub → Inf turns feedstock back
+into infrastructure components.
+
+4. U NIQUENESS , S PECTRAL C HARACTER , AND I N VARIANCE OF λ
+4.1. Monoidal Resource Semantics and Uniqueness
+Definition 4 (Resource Monotone). M : Ob(Inf) →
+R≥0 is a resource monotone if it is non-increasing under
+admissible morphisms, additive (M( I1 ⊗ I2 ) = M( I1 ) +
+M( I2 )), and normalized (M (I) = 0). It is multiplicative if
+there exists λ M ≥ 0 with M ( X ( I )) = λ M M ( I ) for all I.
+Theorem 5 (Uniqueness of λ). Every continuous, additive,
+multiplicative resource monotone on A satisfies M = c E for
+some constant c > 0, and its multiplicative factor equals λ.
+Proof. By additivity, M and E are both linear on the
+free commutative monoid generated by indecomposable states { Ik }. Setting ak := M ( Ik ) and bk := E( Ik ),
+multiplicativity requires ∑k nk a0k = λ M ∑k nk ak for all
+non-negative integer tuples (nk ), where a0k = M ( X ( Ik )).
+This forces the ratios ak /bk to be constant across generators, yielding M = cE and λ M = λ.
+
+Definition 2 (Xylomorphic Endofunctor). X := Print ◦
+Digest ◦ Shed : Inf → Inf.
+One application of X is one complete autoregressive
+cycle. An X-algebra ( I, α) with α : X ( I ) → I satisfying
+the standard coherence conditions is an infrastructure
+state that coherently reabsorbs its own cycle outputs.
+
+Thus λ is not an ad hoc parameter but the canonical invariant forced by the monoidal resource structure:
+the unique scalar compatible with additive composition,
+monotone decrease under morphisms, and multiplicative scaling under the xylomorphic cycle.
+
+3.3. Functorial Semantics of the Xylomorphic Cycle
+The operators Shed, Digest, and Print are not merely
+named stages but structure-preserving maps between resource categories. Each respects the monoidal structure:
+Shed( I1 ⊗ I2 ) ∼
+= Shed( I1 ) ⊗ Shed( I2 ) (residues from parallel systems compose), and analogously for Digest and
+Print.
+Their composition X is therefore a symmetric
+monoidal endofunctor on Inf. It preserves admissible
+morphisms: if f : I1 → I2 is admissible (Definition 1),
+
+4.2. Spectral Characterization
+Assume X is Fréchet differentiable on A, with derivative DX I at I.
+Proposition 6 (Spectral Interpretation). The order parameter satisfies λ ≥ sup I ∈A ρ( DX I ), where ρ(·) is the spectral
+radius. If sup I ρ( DX I ) < 1, then X is globally contractive.
+3
+
+Proof. Direct application of the Banach fixed-point theorem on the complete metric space (A, d).
+
+Instability arises from eigenmodes of the infrastructure dynamics that amplify exogenous dependence. The
+spectral interpretation makes λ directly computable
+from the linearization of X and connects the categorical result to functional-analytic contraction theory.
+
+The condition L < 1 coincides with λ < 1 when d
+is dominated by E. Thus the Banach theorem provides
+existence, uniqueness, and a convergence rate that is
+absent from the bare inequality argument.
+
+4.3. Fibered Infrastructure and Invariance
+Let Dom be a category of physical domains with morphisms π : Ω0 → Ω representing coarse-grainings, embeddings, or coordinate transformations. We define a
+fibered category p : Inf → Dom, with pullback functors
+π ∗ : InfΩ → InfΩ0 .
+
+5.2. Lyapunov Functional
+Taking L( I ) = E( I ), the contractive condition yields
+L( X ( I )) − L( I ) ≤ −(1 − λ)L( I ) directly. All trajectories in the contractive regime therefore converge monotonically in L to I ∗ .
+
+Definition 7 (Fiberwise Naturality). X is fiberwise natural
+if for all π : Ω0 → Ω the diagram π ∗ ◦ X = X ◦ π ∗
+commutes.
+
+5.3. The Xylomorphic Stability Theorem
+Theorem 11 (Xylomorphic Stability). Let λ be the order parameter of X. In the contractive regime (λ < 1),
+E( X n ( I )) ≤ λn E( I ) → 0, the unique attractor I ∗ of Theorem 10 coincides with the minimizer of E on A, and the
+useful-work output satisfies Wuse [ X ( I )] ≥ Wuse [ I ]. In the
+expansive regime (λ > 1), E( X n ( I )) ≥ λn E( I ) → ∞, and
+no X-algebra stabilizes the system under finite resources. Thermodynamic stability under scaling is achieved if and only if
+λ < 1.
+
+Theorem 8 (Invariance of λ). If X is fiberwise natural and
+E is compatible with pullback (EΩ0 (π ∗ I ) = EΩ ( I ) ◦ π), then
+EΩ0 ( X (π ∗ I )) ≤ λ EΩ0 (π ∗ I )
+with the same λ as on Ω.
+Proof. By naturality, X (π ∗ I ) = π ∗ ( X ( I )). Applying the
+entropy compatibility and the defining inequality for λ
+on Ω: EΩ0 ( X (π ∗ I )) = EΩ ( X ( I )) ◦ π ≤ λEΩ ( I ) ◦ π =
+λEΩ0 (π ∗ I ).
+
+Corollary 12 (Ergodic Interpretation). Define γ :=
+lim supn→∞ n1 log E( X n ( I )). By Fekete’s lemma applied to
+the subadditive sequence log E( X n ( I )), γ = log λ. Stability
+corresponds to negative Lyapunov exponent γ < 0.
+
+The contractive, critical, and expansive regimes are
+therefore invariant under spatial refinement, coarsegraining, embedding into larger host systems, and restriction to subsystems. Contractivity is also local-toglobal: if a cover {Ωi } of Ω has local infrastructure states
+each satisfying λi < 1 uniformly, then the glued global
+state satisfies λ < 1 by additivity of E over the cover.
+Moreover, the effective order parameter under coarsegraining satisfies λeff ≤ λ: instability cannot be hidden
+by aggregation, and contractive systems remain contractive at every scale.
+
+Remark 13 (Necessity vs. Sufficiency). The condition
+λ < 1 is necessary for asymptotic thermodynamic stability under scaling, but it is not sufficient for productive or socially meaningful infrastructure. A system can
+satisfy λ < 1 while computing trivial outputs or deliberately inflating computation to generate heat for its
+own sake. The additional parameter Ψ (semantic efficiency, Section 11) distinguishes genuinely productive
+from degenerate contractive systems. The λ-theorem
+characterizes the class of sustainable infrastructures; selecting the productive subset within that class requires
+joint optimization over (λ, Ψ).
+
+5. S TABILITY T HEOREMS
+5.1. Metric Structure and the Banach Fixed-Point Theorem
+Let A ⊂ Ob(Inf) with metric
+
+5.4. Functorial Stability Criterion
+
+d( I1 , I2 ) := αk E( I1 ) − E( I2 )k + βkΦ( I1 ) − Φ( I2 )k,
+
+Theorem 14 (Functorial Stability). X admits a terminal
+X-algebra if and only if λ < 1.
+
+where Φ( I ) is a vector of intensive structural observables
+(material inventories, thermal coupling coefficients) and
+α, β > 0. Assume (A, d) is complete.
+
+Proof. If a terminal algebra I ∗ exists, perturbations must
+decay, implying λ < 1. Conversely, λ < 1 yields a
+Lyapunov functional and, by completeness, a unique
+fixed point, which defines the terminal algebra.
+
+Definition 9 (Lipschitz Xylomorphic Operator). X :
+A → A is Lipschitz with constant L if d( X ( I1 ), X ( I2 )) ≤
+L d( I1 , I2 ) for all I1 , I2 .
+Theorem 10 (Banach-Type Stability). If X is Lipschitz
+with constant L < 1, then there exists a unique fixed point
+I ∗ ∈ A, and every trajectory converges at geometric rate:
+d( In , I ∗ ) ≤ Ln d( I0 , I ∗ ).
+
+Self-sustaining infrastructure is therefore equivalent
+to the existence of a terminal algebra in Inf, determined
+entirely by the action of X on the unique resource monotone.
+4
+
+field. The field ρ measures local availability of material or infrastructure feedstock reusable in subsequent
+cycles. The field θ measures thermal residue above ambient baseline available for productive reintegration. The
+field m measures accumulated structural deficit (wear,
+radiation damage, deferred repair burden).
+We define the xylomorphic free energy
+
+5.5. Continuous-Time Formulation and Agentic Forcing
+The first-order expansion of E(t + ∆t) ≤ λE(t) gives
+dE
+≤ −k E(t) + Fagent (t),
+dt
+
+log λ
+
+k = − ∆t ,
+
+where Fagent (t) ≥ 0 is the forcing term from agentic demand. In the contractive regime, k > 0 and
+Rt
+E(t) ≤ E(0)e−kt + 0 e−k(t−s) Fagent (s) ds is bounded for
+any bounded Fagent . In the expansive regime, E(t) inherits the growth structure of Fagent .
+
+Z h
+
+aρ ρ log ρ + a2θ θ 2 + a2m m2
+Ω
+κ
++ 2ρ |∇ρ|2 + κ2θ |∇θ |2 + κ2m |∇m|2
+
+S(ρ, θ, m) :=
+
+i
++ γρm ρm − γρθ ρθ + V ( x )ρ dx,
+
+Theorem 15 (Thermodynamic Selection). Under any sustained monotone increase in computational demand, systems
+with λ < 1 admit asymptotically stable trajectories; systems
+with λ ≥ 1 are transient.
+
+with aρ , aθ , am , κρ , κθ , κm > 0, γρm , γρθ > 0, and V
+bounded below. The ρ log ρ term enforces positivity
+and penalizes pathological concentration. The quadratic
+θ 2 and m2 terms penalize unreintegrated heat and unresolved degradation. The gradient terms penalize
+sharp spatial discontinuities. The mixed term γρm ρm
+penalizes coexistence of useful substrate with unresolved damage; −γρθ ρθ rewards thermal reinvestment.
+The exogenous
+R entropy dependence decomposes as
+E(ρ, θ, m) = Ω (bθ θ + bm m − bρ ρ) dx with bθ , bm , bρ > 0,
+so S = E + Φ for an explicit regularization term Φ.
+
+When Fagent ( E, t) is sublinear in E (k F k ≤ a(t) + bEγ ,
+γ < 1), the system admits a globally bounded attractor
+for k > 0. When Fagent is superlinear (γ > 1), finite-time
+blow-up can occur even when λ < 1 locally, establishing a second-order stability condition: contractivity is
+necessary but not sufficient when demand growth is
+endogenously amplified.
+6. VARIATIONAL F ORMULATION AND C ONTINUUM
+D YNAMICS
+
+6.3. Gradient Flow PDE System
+Choosing dissipative mobilities Mρ , Mθ , Mm > 0, the
+conjugate potentials are
+
+6.1. From Discrete Cycles to Continuum Limits
+The constructions above are formulated at the level of
+infrastructure states and the endofunctor X. For largescale infrastructure operating continuously in time and
+space, we consider the limit in which xylomorphic cycles
+occur at high frequency with locally distributed effects.
+In this regime, the discrete iteration In+1 = X ( In ) admits
+an effective continuum description in terms of spatially
+resolved fields and time-continuous evolution.
+Formally, infrastructure states are represented by field
+variables (ρ, θ, m) over a domain Ω; the action of X is
+approximated by a minimizing movement scheme for a
+free-energy functional S ; and the iteration X n converges,
+under appropriate scaling of cycle time, to a gradient
+flow of S . The continuum PDE system derived below
+should be understood as the infinitesimal generator of
+the xylomorphic dynamics. The order parameter λ appears as the finite-time contraction factor of this flow:
+λτ ( I0 ) = E( I (τ ))/E( I0 ). Crucially, no new assumptions
+are introduced. The contraction results of Theorem 11,
+the uniqueness of λ (Theorem 5), and its invariance (Theorem 8) remain valid in the continuum limit. The PDE
+system makes stability computable: it reduces to spectral
+properties of the linearized operator and to a Lyapunov
+dissipation condition for the explicit functional S .
+
+µρ = aρ (1 + log ρ) − κρ ∆ρ + γρm m − γρθ θ + V − bρ ,
+µθ = aθ θ − κθ ∆θ − γρθ ρ + bθ ,
+µm = am m − κm ∆m + γρm ρ + bm ,
+and the gradient flow is
+∂t ρ = ∇ · ( Mρ ρ∇µρ ) + ηθ − ξρm + sρ ,
+
+(1)
+
+∂t θ = ∇ · ( Mθ ∇µθ ) − (η + χ)θ + qcomp − qcap ,
+
+(2)
+
+∂t m = ∇ · ( Mm ∇µm ) + rdeg − ζρm.
+
+(3)
+
+The term ηθ in (1) represents heat-assisted substrate generation; −ξρm is productive substrate lost to unresolved
+maintenance; −(η + χ)θ is thermal digestion plus environmental dissipation; qcomp is heat generated by computation; qcap is heat productively captured; rdeg is the
+degradation source; and −ζρm is repair enabled by available substrate. This gives a concrete continuum realization of the abstract cycle Shed → Digest → Print.
+6.4. Nondimensionalization and Regime Identification
+To identify dominant physical regimes and connect
+stability conditions to engineering parameters, introduce
+reference scales ρ0 , θ0 , m0 for field amplitudes, ` for spatial extent, and τ0 for cycle time. Define dimensionless
+fields ρ̄ = ρ/ρ0 , θ̄ = θ/θ0 , m̄ = m/m0 on the rescaled
+domain. Three dimensionless groups govern the dynamics.
+
+6.2. State Variables and Free-Energy Functional
+An infrastructure state on Ω is represented by the
+triple (ρ, θ, m), where ρ( x, t) ≥ 0 is the usable substrate
+density, θ ( x, t) ≥ 0 is the excess thermal field, and
+m( x, t) ≥ 0 is the degradation or maintenance deficit
+5
+
+The thermal reintegration number
+Ti :=
+
+Proof. Multiply each equation (1)–(3) by the corresponding µ-field, integrate over Ω, and apply integration by
+parts with the no-flux conditions. The mobility terms
+yield non-positive bulk dissipation; the source contribution is R(t).
+
+η θ0 τ0
+ρ0
+
+measures heat-assisted substrate generation relative to
+the reference substrate density per cycle. When Ti  1,
+thermal residues efficiently seed new substrate and the
+system is strongly reintegrative. When Ti  1, thermal
+coupling is negligible.
+The degradation-to-repair ratio
+Dr :=
+
+The condition R(t) ≤ 0 is precisely the operational
+content of the PoUWH protocol (Section 10).
+6.5. Existence of Weak Solutions
+Theorem 17 (Existence). Assume all coefficients are strictly
+positive, V is bounded below, source terms lie in L2 (Ω ×
+2 < a a /ρ∗ and
+(0, T )), and the cross-coupling satisfies γρθ
+ρ θ
+
+rdeg
+ζ ρ0 m0
+
+2 < a a /ρ∗ for the anticipated operating point ρ∗ . Given
+γρm
+ρ m
+nonnegative initial data (ρ0 , θ0 , m0 ) with ρ0 log ρ0 ∈ L1 (Ω)
+and θ0 , m0 ∈ L2 (Ω), there exists at least one global weak
+solution (ρ, θ, m) on any finite interval [0, T ].
+
+compares the degradation source to the repair rate enabled by available substrate. When Dr > 1, degradation
+outpaces repair, the maintenance deficit m grows, and
+exogenous dependence increases. When Dr < 1, repair
+dominates and m contracts.
+The diffusion-to-reaction ratio
+Da :=
+
+Proof. We proceed in four steps.
+Step 1: Galerkin approximation. Let {e j }∞
+j=1 be an or-
+
+Mρ aρ τ0
+`2
+
+thonormal basis of L2 (Ω) consisting of Neumann Laplacian eigenfunctions. Define VN = span{e1 , . . . , e N } and
+approximate solutions ρ N , θ N , m N ∈ C1 ([0, T ]; VN ) by
+projecting the weak form of equations (1)–(3) onto VN .
+The resulting finite-dimensional ODE system has locally
+Lipschitz nonlinearities (the ρ N log ρ N term is locally
+Lipschitz away from zero; positivity of ρ N is maintained
+by the structure of the ρ log ρ potential, which forces
+µρ → +∞ as ρ → 0+ ). By the Cauchy–Lipschitz theorem, local solutions (ρ N , θ N , m N ) exist on some interval
+[0, TN ].
+Step 2: Uniform energy bound. Multiply the ρ N equation
+by µρ,N , the θ N equation by µθ,N , and the m N equation
+by µm,N , integrate over Ω, and sum. After integration by
+parts with no-flux boundary conditions, the dissipation
+identity gives
+
+compares spatial smoothing to the cycle timescale. When
+Da  1, the system is effectively well-mixed; when
+Da  1, reaction dynamics dominate and spatial structure persists.
+The spectral stability condition of Proposition 18 translates directly: the contractive regime λ < 1 requires
+Dr < 1,
+
+Ti <
+
+ξ ρ0 τ0
+,
+θ0
+
+2
+γρθ
+<
+
+aρ aθ
+.
+ρ∗
+
+The first condition requires repair to outpace degradation. The second prevents thermal coupling from producing runaway substrate growth. The third bounds
+cross-coupling below the threshold that would destroy
+local convexity of S .
+For orbital systems, Ti ≈ 0 because qcap ≈ 0, and
+Dr  1 because radiation-induced degradation far exceeds any available repair capacity. Both conditions independently imply λ ≥ 1, reinforcing the structural
+non-closure result of Section 8.
+
+d
+S( IN (t)) ≤ R N (t)
+dt
+≤ C1 S( IN (t)) + C2 ,
+where C1 , C2 ≥ 0 depend only on the coefficient bounds,
+source norms, and the coercivity constants of S . By
+Grönwall’s lemma,
+
+Theorem 16 (Continuum Dissipation). Under no-flux
+boundary conditions and the source condition R(t) ≤ 0,
+where
+Z 
+R(t) =
+µρ (ηθ − ξρm + sρ )
+
+sup S( IN (t)) ≤ (S( IN (0)) + C2 T ) eC1 T =: C0 < ∞,
+t∈[0,T ]
+
+Ω
+
++ µθ (qcomp − qcap − (η + χ)θ )
+
++ µm (rdeg − ζρm) dx,
+
+where C0 is independent of N since S( IN (0)) → S( I0 )
+and S( I0 ) < ∞ by the assumptions on initial data. This
+bound extends local solutions to the full interval [0, T ],
+so TN = T for all N.
+Step 3: Compactness. The energy bound gives the uniform estimates: ρ N is bounded in L∞ (0, T; L1 (Ω)) (from
+the ρ log ρ term) and in L2 (0, T; H 1 (Ω)) (from the |∇ρ|2
+term), and θ N , m N are bounded in L∞ (0, T; L2 (Ω)) ∩
+L2 (0, T; H 1 (Ω)).
+Bounding time derivatives in
+
+the free energy is a strict Lyapunov functional:
+d
+S≤−
+dt
+
+Z
+Ω
+
+
+Mρ ρ|∇µρ |2 + Mθ |∇µθ |2 + Mm |∇µm |2 dx.
+
+Equality holds iff ∇µρ = ∇µθ = ∇µm = 0 and all reactionsource balances vanish.
+6
+
+L2 (0, T; ( H 1 )0 ) via the projected weak form, the Aubin–
+Lions compactness lemma yields subsequences (relabeled) ρ N → ρ, θ N → θ, m N → m strongly in
+L2 (0, T; L2 (Ω)) and weakly in L2 (0, T; H 1 (Ω)).
+Step 4: Passage to the limit. Linear terms (diffusion,
+linear reactions) pass to the limit by weak convergence.
+The quadratic nonlinearities ρ N m N and ρ N θ N converge
+strongly in L1 since one factor converges strongly in L2
+and the other is bounded in L2 (Vitali’s convergence theorem). The ρ N log ρ N term converges by the Dunford–
+Pettis theorem (uniform integrability from the energy
+bound). The dissipation identity is preserved in the limit
+by lower semicontinuity of S and weak lower semicontinuity of the dissipation integral.
+
+6.7. Variational Characterization of the Attractor
+Theorem 19 (Variational Characterization). X ( I ∗ ) = I ∗
+if and only if I ∗ minimizes S .
+Proof. The minimizing movement scheme identifies the
+discrete iterate with a forward Euler step of the gradient
+flow. A fixed point has no descent direction; convexity
+of S implies it is the global minimum.
+The condition λ < 1 is equivalent to strict Lyapunov
+descent: S( X ( I )) − S( I ) ≤ −eS( I ) for some e > 0. Positive definiteness of ∇2 S( I ∗ ) implies local exponential
+stability d( I (t), I ∗ ) ≤ Ce−κt d( I (0), I ∗ ).
+7. T HE H EAT M ISCLASSIFICATION
+7.1. Degenerate Computation
+All electrical energy consumed by any device is ultimately converted into heat. For any physical system,
+E = W + Q, where W is structured work and Q is dissipated heat. A resistive heater satisfies W ≈ 0, Q ≈ E:
+it converts electricity into entropy without intermediate informational work. A data center implements a
+sequence of logically structured operations before dissipation: E → Wcomp → Q. The terminal thermodynamic
+state is identical. The distinction is whether structured
+computation precedes entropy production.
+This implies a classification inversion. The resistive
+heater is a degenerate computer with Wcomp = 0, a device that produces entropy without extracting informational work. A computational system producing heat
+as a byproduct is strictly more integrated: it extracts
+informational work en route to the same terminal state.
+
+Solutions are nonnegative when initial data are nonnegative, by truncation arguments. Uniqueness holds
+conditional on additional regularity ρ ∈ L∞ , θ, m ∈
+L2 (0, T; W 1,∞ ), by standard Grönwall estimates.
+6.6. Linear Stability and the Mode Matrix
+For a homogeneous steady state I ∗ = (ρ∗ , θ ∗ , m∗ ),
+writing (ρ, θ, m) = I ∗ + (ρ̃, θ̃, m̃) and projecting onto
+Fourier modes eik· x yields the mode matrix A(k) ∈ R3×3
+with entries
+A11 (k ) = − Mρ aρ |k|2 − Mρ ρ∗ κρ |k |4 − ξm∗ ,
+A12 (k ) = Mρ ρ∗ γρθ |k|2 + η − ξρ∗ ,
+A13 (k ) = − Mρ ρ∗ γρm |k |2 − ξρ∗ ,
+A21 (k ) = Mθ γρθ |k |2 ,
+A22 (k ) = − Mθ aθ |k |2 − Mθ κθ |k |4 − (η + χ),
+
+7.2. Separation Inefficiency
+Let Hdemand denote the thermal demand of a terrestrial system and Qcomp the heat produced by a co-located
+computation. The additional energy required for dedicated heating is E0H = max(0, Hdemand − Qcomp ). Relocating computation off-world forces Qcomp → 0 within
+the terrestrial system, maximizing E0H and increasing total energy demand. Orbital compute does not eliminate
+heat; it decouples useful computation from useful heat,
+requiring both to be produced separately.
+
+A23 (k ) = 0,
+A31 (k ) = − Mm γρm |k|2 − ζm∗ ,
+A32 (k ) = 0,
+A33 (k ) = − Mm am |k|2 − Mm κm |k|4 − ζρ∗ .
+Proposition 18 (Spectral Stability Criterion). If η + χ > 0,
+2 < a a /ρ∗ , γ2
+ξm∗ > 0, ζρ∗ > 0, η ≤ ξρ∗ , γρθ
+ρ θ
+ρm <
+∗
+aρ am /ρ , and all diffusion coefficients are strictly positive,
+then there exists c0 > 0 such that max Re σ ( A(k)) ≤ −c0
+for all nonzero k. The steady state I ∗ is linearly stable and
+λτ < 1 for all large enough τ.
+
+7.3. Boundary Error
+The classification of computational heat as waste is a
+system boundary choice, not a physical necessity. When
+the boundary includes thermal demand, computational
+heat is a productive output. The xylomorphic framework corrects this boundary error by requiring the system scope to include all productive uses of operational
+outputs.
+
+Proof. The diagonal damping terms provide negative
+diagonal dominance at small |k|, and the −|k |4 terms
+dominate at large |k|. The cross-coupling bounds prevent the mixed terms from overcoming local convexity.
+The sign condition η ≤ ξρ∗ prevents runaway substrate
+generation. A continuity argument on the compactified
+k-domain yields the uniform bound.
+
+7.4. System Boundary and Observable Closure
+This boundary choice can be made mathematically
+explicit. Let ∂Ω denote the operational boundary of an
+infrastructure system. Define the boundary entropy flux
+operator
+Z
+
+The k = 0 (homogeneous) mode matrix is upper triangular with diagonal entries −(η + χ), −ξm∗ , −ζρ∗ , all
+strictly negative under the stated conditions, confirming
+that instability, if any, must arise from spatial structure.
+
+B( I ) :=
+
+Jout dS,
+
+∂Ω
+
+7
+
+Table 1: λ-regime classification.
+
+where Jout is the outward entropy flux at the boundary. Under a narrow system boundary, B( I ) is classified
+as waste and exits the accounting entirely: Jexo is augmented by B( I ), increasing E( I ).
+Definition 20 (Thermodynamic Closure). A system is
+thermodynamically closed at the boundary if B( I ) is reintegrated into admissible morphisms of Inf, i.e., if the
+boundary flux is routed to productive sinks within the
+system rather than expelled.
+
+Degradation-to-repair ratio Dr
+
+Thermodynamic closure at the boundary is precisely
+the condition that allows λ < 1: when B( I ) is reintegrated, Jexo decreases per cycle, and the definition of the
+order parameter is satisfied as a strict inequality. When B
+is expelled, it contributes additively to Jexo in the next cycle, maintaining or increasing E( I ) and pushing toward
+λ ≥ 1. The central claim of this paper—that computational heat is misclassified as waste—is therefore not a
+rhetorical analogy but a precise statement about boundary choice and its consequences for the order parameter.
+8. O RBITAL C OMPUTATION
+8.1. Structural Non-Closure
+Orbital and cislunar data center proposals are thermodynamically non-xylomorphic by construction. Without a surrounding medium capable of convective or
+conductive heat exchange, thermal output must be rejected radiatively according to the Stefan–Boltzmann
+law Prad = εσAT 4 . At typical semiconductor operating temperatures, the radiating surface area required
+to reject compute-scale loads is mass-prohibitive. Thermal management dominates system design, and radiator
+structures contribute no useful work.
+This prevents the Digest stage of X from being realized: heat is expelled rather than reabsorbed. Material
+degradation from high-energy particle flux introduces
+additional exogenous inputs without compensating reintegration. No X-algebra ( I, α) exists under realistic orbital constraints.
+In the continuum model, orbital systems correspond
+to the degenerate limit qcap ≈ 0 with elevated rdeg . The
+contractive couplings are suppressed while the degradation source grows; the source contribution R(t) fails to
+remain nonpositive; and Lyapunov descent breaks.
+
+Architecture
+
+λ
+
+Regime
+
+Edge + heat recovery
+Industrial heat
+loops
+Conventional
+DC
+Proof-of-Work
+mining
+Orbital / cislunar
+
+<1
+
+Contractive
+
+<1
+
+Contractive
+
+≈1
+
+Critical
+
+≥1
+
+Expansive
+
+>1
+
+Expansive
+
+3
+Orbital
+Expansive
+( λ > 1)
+
+2
+
+11
+
+0
+
+PoW
+mining
+Conv.
+DC
+
+0
+
+Industrial loops
+Contractive
+Edge+heat
+( λ < 1)
+1
+Timax
+
+2
+
+3
+
+Thermal reintegration number Ti
+Figure 2: Stability phase diagram in (Ti, Dr) space. The contractive regime (blue, shaded) requires Dr < 1 and Ti < Timax .
+Circular markers indicate contractive architectures; the square
+marks the critical boundary; triangles mark expansive systems.
+Orbital systems lie in the far expansive corner (Ti ≈ 0, Dr  1).
+
+8.2. Latency and Integration Constraints
+Earth–Moon light-travel time (∼ 1.3 s) and Earth–
+LEO round-trip latency (2–4 ms) are incompatible with
+the sub-millisecond interconnect requirements of tightly
+coupled distributed training [Wertz et al., 2011]. Orbital
+systems are structurally limited to inference and loosely
+coupled workloads, which do not address the primary
+drivers of contemporary compute demand.
+8.3. The Cost-Compression Fallacy
+Arguments that sufficiently reduced launch costs and
+abundant solar power could make the economics viable
+misidentify the binding constraint. λ is determined by
+the structure of dissipation, not by energy input cost.
+Even at zero launch cost, E( X ( I )) ≥ E( I ) holds by the
+absence of entropy reintegration. Cheaper inputs do not
+change the fact that the system accumulates exogenous
+dependence under iteration.
+
+Proposition 21. For any orbital data center under physically
+realistic constraints, λ ≥ 1.
++ ≥ J
+Proof sketch. qcap = 0 implies Jexo
+exo ; radiation damage introduces incremental replacement at rate r > 0 per
+cycle. Each cycle therefore adds to E( I ).
+
+9. A C OMPUTABLE E XAMPLE
+
+By Theorem 15, orbital systems are transient under
+any sustained demand increase. This is strictly stronger
+than the observation that orbital compute is expensive:
+even at zero launch cost and free solar energy, the absence of entropy reintegration maintains λ ≥ 1.
+
+To demonstrate that λ is a computable quantity that
+takes specific values and crosses a phase transition as
+parameters vary, we work through a spatially homogeneous, constant-coefficient instance of the continuum
+system. Setting all spatial gradients to zero (∇ρ = ∇θ =
+8
+
+Table 2: Computed λτ for three parameter sets at τ = 1.
+
+∇m = 0 and all mobility-induced fluxes to zero), with
+constant sources, the PDE system reduces to the ODE
+system
+ρ̇ = ηθ − ξρm + sρ ,
+θ̇ = −(η + χ)θ + qcomp − qcap ,
+
+α
+
+rdeg
+
+θ∗
+
+Dr
+
+λτ
+
+1.0
+0.5
+0.0
+
+0.5
+0.5
+2.5
+
+0
+0.25
+0.50
+
+0.35
+0.50
+2.5
+
+0.43
+0.71
+1.28
+
+ṁ = rdeg − ζρm.
+1.4 Expansive (λ > 1)
+
+Steady state. Setting all time derivatives to zero gives
+
+1.2
+λτ
+
+qcomp − qcap
+,
+η+χ
+rdeg
+ρ∗ m∗ =
+,
+ζ
+ηθ ∗ + sρ
+ρ∗ =
+.
+ξm∗
+θ∗ =
+
+0.8
+0.6
+
+Contractive (λ < 1)
+
+0.4
+0
+
+0.2
+
+0.4
+
+0.6
+
+0.8
+
+1
+
+Heat capture fraction α
+
+From the second and third equations, m∗ =
+rdeg ξ/(ζ (ηθ ∗ + sρ )), giving an explicit closed-form
+steady state once θ ∗ is known.
+
+Figure 3: λτ as a function of heat capture fraction α at rdeg =
+0.5, τ = 1 (solid curve, unit-coefficient example). Squares mark
+the three computed values from Table 2. The critical fraction
+αc ≈ 0.36 separates the contractive (blue, shaded) from the
+expansive (red, shaded) regime.
+
+Computing λ. The exogenous entropy dependence is
+E(ρ, θ, m) = |Ω|(bθ θ + bm m − bρ ρ) (the spatial integral
+reduces to a product with volume since the fields are
+homogeneous). Over a cycle horizon τ, with the system
+near steady state, the linearized flow gives E( I (τ )) =
+E( I ∗ ) + e−ωmin τ ( E( I0 ) − E( I ∗ )), so
+λτ =
+
+αc
+
+1
+
+∗ ∗
+The minimum
+√ eigenvalue−is1/2ωmin = min(2, m ,∗ ρ ) =
+min(2, 0.5 1 − α, (1 − α)
+). At α = 0: ρ = 1,
+m∗ = 0.5, E( I ∗ ) = bθ · 0.5 + bm · 0.5 − bρ · 1 = 0, and
+λτ ≈ e−0.5·1 ≈ 0.61, so the unforced system is already
+contractive here. The regime λτ > 1 appears when
+Dr ≥ 1, reached by increasing rdeg above ζρ0 m0 : at
+rdeg = 2.5, the maintenance deficit grows faster than
+repair, m∗ is large, E( I ∗ ) is elevated, and λτ > 1. Table 2 records computed values for three representative
+parameter sets.
+The example demonstrates that λ is directly computable from measurable operational parameters—
+heat capture fraction, degradation rate, and substrate
+inventory—and that the transition from contractive to
+expansive regime is sharp and predictable. A system’s
+λτ can in principle be estimated from lifecycle assessment data using the same three dimensionless groups
+identified in the previous section.
+
+E( I (τ ))
+E( I ∗ )
+= e−ωmin τ + (1 − e−ωmin τ )
+,
+E( I0 )
+E( I0 )
+
+where ωmin > 0 is the slowest decay rate of the linearized ODE. For the zero-mode matrix A(0) with entries read off above, the eigenvalues are −(η + χ), −ξm∗ ,
+−ζρ∗ , so ωmin = min(η + χ, ξm∗ , ζρ∗ ).
+Phase transition. Consider varying the heat capture
+fraction α := qcap /qcomp ∈ [0, 1], which parameterizes
+the degree of thermal reintegration. At α = 0 (no capture), θ ∗ is maximized: bθ θ ∗ is large, pushing E( I ∗ ) up.
+At α = 1 (full capture), θ ∗ = 0 and the thermal contribution to E vanishes. The crossover λτ = 1 occurs at the
+critical capture fraction
+
+10. P ROOF - OF -U SEFUL -W ORK - AND -H EAT
+
+( η + χ ) bρ ρ ∗
+αc = 1 −
+,
+bθ qcomp + bρ (η qcomp /(η + χ) + sρ )/(ξm∗ /ζ )
+
+The Proof-of-Useful-Work-and-Heat (PoUWH) protocol requires each computational task to satisfy two
+simultaneous conditions: a minimum useful work yield
+(10 GFLOP per task applied to a productive objective)
+and a minimum heat yield that re-enters a productive
+thermal process (1 kWh per 10 GFLOP). Compliance
+is verified through smart metering and cryptographic
+attestation of thermal output routing [EU, 2023].
+In the continuum formulation, PoUWH is expressed
+as the operational constraints qcap ≥ α qcomp and ζρm ≥
+β rdeg for thresholds α, β > 0. Together these force the
+source contribution R(t) ≤ 0, ensuring Lyapunov de-
+
+at leading order in the coupling coefficients. For α > αc ,
+λτ < 1 and the system is contractive. For α < αc , λτ > 1
+and it is expansive.
+As a specific numerical instance, take η = χ = ξ =
+ζ = 1, sρ = 0, qcomp = 1, rdeg = 0.5, bθ = bm = bρ = 1,
+|Ω| = 1, and τ = 1. Then θ ∗ = (1 − α)/2, m∗ =
+rdeg /(ζρ∗ ) with ρ∗ = ηθ ∗ /(ξm∗ ) = θ ∗ ρ∗ /rdeg , which
+p
+gives ρ∗ = (rdeg /θ ∗ )1/2 /ξ 1/2 =
+0.5/(1 − α)/2 =
+p
+p
+√
+∗
+1/(1 − α) and m = 0.5/ 1/(1 − α) = 0.5 1 − α.
+9
+
+scent of S by Theorem 16.
+
+11.2. Exergy-Weighted Thermal Field
+Not all thermal energy is equally useful. Low-grade
+heat at temperatures only marginally above ambient
+cannot drive industrial processes or meaningful heating, even when volumetrically abundant. Introduce the
+exergy-weighted field
+
+Proposition 22 (PoUWH as Regime Enforcement).
+PoUWH certification is equivalent to enforcing λ < 1 under admissible transformations. Compliance is a dynamical
+stability certificate, not merely an energy-efficiency metric.
+
+Tamb ( x, t)
+,
+Tsrc ( x, t)
+
+Infrastructure satisfying PoUWH routes heat into
+productive use, reducing Jexo by substituting captured
+thermal output for externally sourced heating demand,
+and contracting exogenous dependence per cycle. Conversely, any λ < 1 infrastructure admits a PoUWH accounting that makes the contraction explicit.
+
+and replace the thermal coupling terms in the free energy
+and PDE system by
+
+11. E XTENDED S TABILITY U NDER E NVIRONMENTAL ,
+E XERGETIC , AND N ETWORK C ONSTRAINTS
+
+Proposition 24 (Exergy Constraint). If θex → 0 uniformly,
+then Tieff → 0 and the system enters the expansive regime
+regardless of total heat output.
+
+θex ( x, t) := χex ( x, t) θ ( x, t),
+
+−γρθ ρθ → −γρθ ρθex ,
+
+The baseline formulation treats thermal capture,
+degradation, and spatial coupling as stationary or exogenous. Real infrastructure violates all three assumptions:
+thermal demand is seasonal, heat quality varies with ambient conditions, informational locality imposes spatial
+constraints, degradation depends on operating conditions, and computation without purposeful output can
+satisfy λ < 1 while remaining socially trivial. We incorporate each effect as an endogenous perturbation of the
+existing dynamics and derive a refined stability criterion
+that subsumes all of them.
+
+11.3. Network Locality and Latency Penalty
+Geographic specialization toward thermodynamically
+favorable regions conflicts with informational locality
+constraints. Introduce a spatial cost functional encoding
+latency costs:
+
+Lnet [ρ] :=
+
+Thermal reintegration depends on local demand. Replace the capture term qcap with the demand-modulated
+process
+
+0
+
+Ω
+
+clat ( x ) ρ( x, t) dx +
+
+ν
+2
+
+Z
+Ω
+
+|∇ρ|2 dx,
+
+Theorem 25 (Coupled Thermodynamic–Informational
+Stability). The gradient flow of Stot admits a stable attractor if and only if λ < 1 and Lnet is bounded below along
+trajectories.
+This induces a natural workload stratification: batch
+computation with large thermal residues and high Ti
+should minimize S and concentrate in thermodynamically favorable regions, while latency-sensitive inference
+should minimize Lnet and remain proximate to population centers. Neither type globally dominates; the
+optimum is a spatial partition ρ = ρcore + ρedge in which
+each component minimizes a different component of
+Stot .
+
+Proposition 23 (Seasonal Contractivity). The infrastructure is contractive over a cycle [0, T ] if
+Z T
+
+Z
+
+where clat ( x ) penalizes deployment remote from latencysensitive demand centers. Define the augmented free
+
+α( x, t) = αmax ( x ) σ Hdemandenergy
+( x, t) −SHtotsat:(=x,St)+, Lnet .
+
+where σ is a smooth saturating function and Hdemand ,
+Hsat are local thermal demand and saturation capacity. The effective reintegration number becomes timedependent:
+η θ0 τ0
+Tieff (t) :=
+α ( t ).
+ρ0
+
+1
+T
+
+ηθ → ηθex .
+
+Proposition 24 formalizes the requirement that reintegration must be thermodynamically usable, not merely
+energetically present. Cold-climate siting increases χex
+by increasing Tamb margin; it is therefore not geographic
+latitude per se but the Carnot-efficiency of thermal capture that governs this parameter.
+
+11.1. Seasonally Modulated Thermal Reintegration
+
+qcap ( x, t) = α( x, t) qcomp ( x, t),
+
+χex ( x, t) = 1 −
+
+Tieff (t) dt < Ticrit ,
+
+11.4. Endogenous Degradation
+The baseline model treats rdeg as an exogenous input.
+In practice, degradation depends on utilization intensity,
+thermal stress, and environmental stressors. Replace it
+by
+
+where Ticrit is the threshold from Section 4.
+Systems may therefore alternate between locally contractive and expansive phases; the cycle-averaged condition determines global stability, not any instantaneous
+measurement. Summer periods with Hdemand ≈ 0 contribute α ≈ 0, which suppresses Tieff and can drive
+λeff ≥ 1 if not compensated by thermal storage or temporal load migration.
+
+rdeg ( x, t) = r0 + rθ θ ( x, t) + ru u( x, t) + renv ( x, t),
+where u is utilization intensity and renv encodes radiation, chemical corrosion, or thermal cycling.
+10
+
+Proposition 26 (Degradation-Induced Instability). If rdeg
+grows superlinearly in θ or u, then Dr > 1 can occur even
+when baseline parameters satisfy Dr < 1, driving a transition
+λ < 1 → λ ≥ 1.
+
+Theorem 30 (Polar Siting Sufficiency). Let Ω be polaradmissible. If infrastructure is deployed with thermal capture
+efficiency α( x, t) ≥ α0 > 0 and repair capacity satisfying
+Dr < 1 at baseline, then λeff < 1.
+
+This is directly relevant to orbital systems, where renv
+is large (radiation-induced fault rates orders of magnitude above terrestrial baselines) and no repair capacity
+exists. Endogenizing degradation makes the expansive
+character of orbital infrastructure a derived consequence
+rather than an assumed input.
+
+Proof. Persistent thermal demand gives α( x, t) ≥ α0
+RT
+uniformly, so T1 0 Tieff dt ≥ α0 Ti. The exergy bound
+χex ≥ χ0 > 0 ensures θex remains bounded away from
+zero. With Dr < 1 and renv ≤ rmax subcritical, degradation does not dominate repair even under endogenous loading. The spectral stability condition of Proposition 18 then implies λ < 1 locally, and temporal aggregation yields λeff < 1.
+
+11.5. Semantic Efficiency and the Rebound Objection
+A contractive system with λ < 1 may satisfy thermodynamic closure while computing trivial outputs or deliberately inflating computation to generate marketable
+heat. To address this, define the semantic efficiency
+Ψ :=
+
+Corollary 31 (Failure Modes). Polar siting fails to guarantee contractivity when any of the admissibility conditions is
+violated: seasonal Hdemand → 0 drives Tieff → 0; χex → 0
+renders thermal output unusable; large renv (e.g., radiation
+at orbital altitudes) drives Dr > 1; or clat exceeding workload tolerance prevents functional deployment regardless of
+thermodynamic advantage.
+
+Winfo
+,
+Qcomp + Eemb /τ
+
+where Winfo is task-weighted informational work and
+Eemb /τ is the amortized embodied energy of hardware
+over cycle time τ. Infrastructure is then classified by the
+pair (λ, Ψ): the productive and stable quadrant requires
+both λ < 1 and Ψ > 0; a system with λ < 1 and Ψ ≈ 0
+is thermally closed but degenerate; one with λ ≥ 1 and
+Ψ > 0 is productive but unsustainable.
+
+Theorem 30 therefore strengthens rather than replaces
+the geographic intuition: cold-region siting is a sufficient
+condition for contractivity precisely because it simultaneously increases χex (cold ambient raises the Carnot
+margin), sustains Hdemand (persistent heating need), and
+reduces baseline hardware stress. It is not geography
+but the underlying physical invariants that matter; geography is one reliable way to satisfy them.
+
+Remark 27. Thermodynamic closure (λ < 1) is a necessary but not sufficient condition for socially meaningful
+computation. The parameter Ψ is required to distinguish
+genuinely productive from degenerate xylomorphic systems.
+
+12. D ESIGN P RINCIPLES FOR C ONTRACTIVE I NFRAS TRUCTURE
+
+Theorems 28 and 30 translate into six implementable
+constraints that together constitute a design standard for
+xylomorphic infrastructure.
+The first principle requires guaranteed thermal reintegration: a fixed fraction of generated heat must be
+productively captured at all times, inft α( x, t) ≥ α0 > 0.
+Physical coupling to persistent thermal sinks—district
+heating networks, greenhouse heating, industrial drying,
+desalination preheat—is the primary engineering implementation. When α0 exceeds the threshold implied by
+Ticrit , thermal reintegration alone is sufficient to maintain
+λeff < 1 in the absence of dominant degradation.
+The second principle requires exergy preservation:
+thermal outputs must maintain sufficient temperature
+differential to remain usable, χex ( x, t) ≥ χ0 > 0. Below
+the minimum exergy threshold χmin , no feasible capture
+fraction α can produce λeff < 1. This means server hardware must operate at temperatures that provide a usable
+differential above ambient, and siting must ensure the
+receiving thermal sink can absorb heat at that grade.
+The third principle requires degradation–repair balance: maintenance capacity must exceed degradation
+across all operating conditions, supt Dr(t) < 1. Robustness requires a positive margin: there exists e > 0 such
+that Dr(t) ≤ 1 − e uniformly. This bounds allowable
+
+11.6. Refined Stability Criterion and Polar Siting
+Define the effective order parameter over horizon
+[0, T ]:
+E( Xt ( I ))
+λeff := sup
+,
+E( I )
+t∈[0,T ]
+incorporating seasonal modulation, exergy weighting,
+endogenous degradation, and network costs.
+Theorem 28 (Extended Xylomorphic Stability). An infrastructure is dynamically stable over [0, T ] if and only if
+λeff < 1, with λeff determined jointly by seasonal thermal
+coupling, exergy constraints, network locality, and endogenous degradation.
+We now identify the geographic conditions under
+which high-latitude siting guarantees this condition.
+Definition 29 (Polar-Admissible Region). A domain Ω
+is polar-admissible if it satisfies: persistent thermal demand (inft Hdemand > 0 a.e.), positive exergy margin
+(inft χex ≥ χ0 > 0), bounded environmental degradation (renv ≤ rmax subcritical for Dr), and admissible network embedding (clat ≤ cmax for the intended workload
+class).
+11
+
+utilization intensity and environmental stressors and implies that remote or extreme-environment deployments
+must carry proportionally greater repair and replacement infrastructure.
+The fourth principle requires workload stratification.
+Computation must be partitioned into ρ = ρedge + ρcore ,
+where ρcore minimizes thermodynamic cost and concentrates in thermally favorable regions, while ρedge minimizes latency cost and remains proximate to demand.
+There exists a decomposition minimizing Stot such that
+ρcore ⊂ Ωpolar and ρedge ⊂ Ωurban . Global contractivity
+is achieved through spatial specialization rather than
+uniform deployment.
+The fifth principle requires temporal load matching. If
+computation is uncorrelated with thermal demand and
+no storage exists, then λeff ≥ 1 over sufficiently long
+cycles. Load must therefore either track Hdemand directly,
+route excess heat into seasonal thermal storage, or be
+migrated to regions whose demand is complementary.
+The sixth principle provides a measurement and certification criterion. Define the empirical contraction ratio
+λ̂τ :=
+
+Definition 1 explicitly allows the system boundary to
+change via infrastructure transformations, and λ captures the effect of boundary choice on long-run stability. Second, the categorical structure enables the invariance result of Theorem 8: λ is preserved under arbitrary changes of domain, coarse-graining, and system decomposition, a coordinate-independence property that has no direct analogue in classical entropy production theory. Third, the monoidal composition rule
+E( I1 ⊗ I2 ) = E( I1 ) + E( I2 ) provides a compositional
+calculus for distributed infrastructure that classical thermodynamics does not supply. The uniqueness theorem
+(Theorem 5) then derives λ as the only multiplicative
+invariant consistent with this compositional structure,
+which grounds the order parameter in resource theory
+rather than in any particular physical model.
+13.2. Scope of the Framework
+The λ-classification applies to any infrastructure
+whose operation produces residues, not only digital
+computation. Natural analogues exist in industrial ecology [Georgescu-Roegen, 1971, Ayres, 1998] and biological metabolic networks [Kauffman, 1993, Odum, 1994].
+The endofunctor construction applies whenever Shed,
+Digest, and Print functors can be defined on appropriate
+residue and substrate categories.
+
+E( I (t + τ ))
+.
+E( I (t))
+
+An infrastructure is xylomorphically certified if λ̂τ < 1 for
+all admissible horizons τ ∈ [τ0 , T ]. This provides the
+operational test for policy compliance: PoUWH certification enforces the source condition R(t) ≤ 0, which
+is a sufficient condition for λ̂τ < 1 by Theorem 16, and
+therefore for xylomorphic certification.
+Failure of any single principle can drive λeff ≥ 1. The
+principles are jointly necessary: a system that reintegrates heat but operates below exergy threshold fails on
+the second; one that satisfies thermal and exergy conditions but neglects repair balance fails on the third; one
+that achieves all physical conditions but routes latencysensitive workloads to remote sites fails on the fourth.
+The framework thereby defines xylomorphic systems not
+as a geographic class but as a structural class: computational infrastructure in which every operational cycle
+contributes to the physical renewal of the substrate that
+sustains it.
+
+13.3. Empirical Estimation of λ and Falsifiability
+The theory makes quantitative predictions and is
+therefore falsifiable. Given measured data on an operating infrastructure over a cycle horizon τ, the order
+parameter is estimated directly as
+λ̂τ =
+
+Ê( I (τ ))
+,
+Ê( I0 )
+
+where Ê( I0 ) is the exogenous entropy influx in the reference period (external energy purchases, fresh material
+inputs, off-site heat rejection) and Ê( I (τ )) is the same
+quantity in the subsequent period. A consistent lifecycle assessment protocol, aligned with EU [2023], suffices to estimate both. The three dimensionless groups
+Ti, Dr, and Da can then be inferred from heat capture
+measurements, hardware replacement logs, and spatial
+monitoring of field gradients.
+The framework is falsified by any of the following
+observations. First, if a system is empirically measured
+to satisfy λ̂τ < 1 over multiple consecutive cycles yet
+exhibits unbounded growth in E under sustained agentic demand, the contractive-implies-stable claim (Theorem 11) is refuted. Second, if Dr < 1 and Ti is bounded
+as required, yet the linearized mode matrix A(k) exhibits
+positive real eigenvalues, the spectral stability criterion
+(Proposition 18) is refuted. Third, if an orbital infrastructure is constructed that demonstrably satisfies λ̂τ < 1 via
+some reintegration pathway not captured by the model—
+for example, large-scale in-space manufacturing closing
+the material cycle—the orbital instability proposition
+
+13. D ISCUSSION
+13.1. Relation to Classical Thermodynamic Systems
+A reviewer may observe that the stability condition
+λ < 1 resembles entropy production bounds in classical
+open-systems thermodynamics, and ask what the categorical structure adds beyond established results. The
+distinction is structural rather than merely formal.
+Classical open-systems thermodynamics [Prigogine,
+1977] characterizes steady states in terms of minimum
+entropy production at fixed boundary conditions and
+identifies dissipative structures that self-organize in the
+presence of external forcing. The present framework differs in three respects. First, the boundary conditions
+are not fixed: the admissible morphism structure of
+12
+
+is refuted and the framework must be extended. The
+theory does not assert that orbital closure is physically
+impossible; it asserts that no current or proposed orbital
+architecture achieves it.
+
+principle; weak solutions exist by a complete Galerkin
+argument; and a computable spectral stability criterion
+is given via the linearized mode matrix.
+The framework is extended in Section 11 to account
+for seasonal thermal demand modulation, exergy quality constraints, endogenous degradation, informational
+locality, and the distinction between thermodynamic
+closure and semantic productivity. The effective order
+parameter λeff subsumes all these effects into a single
+invariant, and Theorem 30 identifies polar siting as a
+sufficient—but not uniquely necessary—route to contractivity, characterized by the physical invariants of persistent thermal demand, positive exergy margin, bounded
+environmental degradation, and admissible network embedding. Six design principles in Section 12 translate
+the formal conditions into engineering constraints that
+together define the xylomorphic certification standard.
+Orbital data center proposals satisfy λ ≥ 1 under all
+physically realistic configurations, making them dynamically divergent rather than merely expensive. The misclassification of computational heat as waste is a system
+boundary error; when thermal demand is included in the
+system scope, computation that produces heat en route
+to informational work is strictly more integrated than
+dedicated heating. The PoUWH protocol is derived as
+an operational sufficient condition for Lyapunov descent
+of the xylomorphic free energy, certifying membership
+in the contractive regime. Stable large-scale computation
+under growing agentic demand requires infrastructure
+whose entropy cycles are closed, whose heat is productive rather than expelled, and whose degradation is continually outpaced by repair.
+
+13.4. Limitations and Future Work
+The explicit functional S employs a mean-field approximation to spatial heterogeneity; real infrastructures
+exhibit heterogeneous coupling coefficients, and accounting for this would require stochastic homogenization or
+spatially varying coefficient fields. The cross-coupling
+terms are symmetric; asymmetric coupling (heat assists
+substrate formation but not vice versa) would modify the
+off-diagonal entries of A(k) without altering the structural argument. Endogenous degradation (Section 11)
+has been incorporated at the level of a linear dependence on θ and u; highly nonlinear degradation regimes,
+such as cascade failure or radiation-induced single-event
+upsets, may require additional state variables. Future
+work should characterize convergence rates under nonstationary agentic forcing (Theorem 15 establishes transience but not the time to divergence), determine the
+dependence of λτ on the horizon τ under non-stationary
+conditions, develop standardized lifecycle accounting
+protocols for empirical estimation of λ̂τ at data center
+scale, and quantify the (λ, Ψ) joint distribution over existing infrastructure to identify which systems already
+satisfy xylomorphic certification.
+13.5. Relation to Ecological Economics
+The framework extends the insight of GeorgescuRoegen [1971] and Odum [1994] that economic and computational systems are thermodynamic processes subject
+to entropy constraints, and the industrial ecology literature’s emphasis on circular material flows [Ayres, 1998].
+Existing waste heat recovery installations [Rambo and
+Azevedo, 2014, Stockholm Data Parks, 2020] and edge
+deployments [Satyanarayanan, 2017] demonstrate the
+practical viability of contractive architectures at scale.
+The formal contribution is a convergence theorem that
+elevates these engineering practices to a rigorous stability condition.
+
+R EFERENCES
+Ayres, R. U. Eco-thermodynamics: Economics and the
+second law. Ecological Economics, 26(2):189–209, 1998.
+Baez, J. C. and Stay, M. Physics, topology, logic and
+computation: A rosetta stone. In New Structures for
+Physics, pages 95–172. Springer, 2010.
+Bennett, C. H. The thermodynamics of computation—
+a review. International Journal of Theoretical Physics,
+21(12):905–940, 1982.
+
+14. C ONCLUSION
+We have introduced xylomorphic computation as a
+formal framework for large-scale computational infrastructure, centered on the order parameter λ. This parameter is the unique multiplicative resource monotone
+compatible with the monoidal structure of infrastructure
+composition, the spectral radius of the linearized xylomorphic operator, and invariant under all admissible
+domain changes. The Xylomorphic Stability Theorem
+and Banach fixed-point result establish λ < 1 as the necessary and sufficient condition for stable attractors with
+geometric convergence; the Thermodynamic Selection
+Theorem proves expansive systems are transient under
+agentic demand growth. The discrete iteration is connected to an explicit continuum PDE via a variational
+
+European Union. Energy efficiency directive (EU)
+2023/1791, 2023. https://eur-lex.europa.eu/eli/dir/
+2023/1791.
+Gao, P. et al. The carbon footprint of artificial intelligence.
+Nature Climate Change, 12:822–829, 2022.
+Georgescu-Roegen, N. The Entropy Law and the Economic
+Process. Harvard University Press, 1971.
+International Energy Agency. Electricity 2024: Analysis
+and forecast to 2026. Technical report, IEA, 2024.
+Jevons, W. S. The Coal Question. Macmillan, 1865.
+13
+
+Jones, N., Cullen, J., and Cullen, J. M. Rebound effects in energy efficiency investments. Energy Policy,
+152:112182, 2021.
+Kauffman, S. A. The Origins of Order. Oxford University
+Press, 1993.
+Landauer, R. Irreversibility and heat generation in the
+computing process. IBM Journal of Research and Development, 5(3):183–191, 1961.
+Lloyd, S. Ultimate physical limits to computation. Nature, 406:1047–1054, 2000.
+Mac Lane, S. Categories for the Working Mathematician,
+2nd ed. Springer, 1998.
+Masanet, E., Shehabi, A., Lei, N., Smith, S., and Koomey,
+J. Recalibrating global data center energy-use estimates. Science, 367(6481):984–990, 2020.
+O’Dwyer, K. J. and Malone, D. Bitcoin mining and its
+energy footprint. In ISSC/CIICT 2014, 2014.
+Odum, H. T. Ecological and General Systems. University
+Press of Colorado, 1994.
+Prigogine, I. Time, Structure, and Fluctuations. Nobel
+Lecture, 1977.
+Rambo, C. and Azevedo, I. Using data centers for district
+heating: A review. Energy and Buildings, 81:123–134,
+2014.
+Risken, H. The Fokker–Planck Equation. Springer, 1989.
+Satyanarayanan, M. The emergence of edge computing.
+Computer, 50(1):30–39, 2017.
+Shehabi, A. et al. United states data center energy usage
+report. Technical report, Lawrence Berkeley National
+Laboratory, 2016.
+Sorrell, S. Jevons’ paradox revisited. Energy Policy,
+37(4):1456–1469, 2009.
+Stockholm Data Parks. Sustainable data centers: Using
+waste heat for district heating, 2020. https://www.
+stockholmdataparks.com/.
+Strubell, E., Ganesh, A., and McCallum, A. Energy and
+policy considerations for deep learning in NLP. arXiv
+preprint arXiv:1906.02629, 2019.
+Wertz, J. R., Everett, D. F., and Puschell, J. J., editors.
+Space Mission Engineering: The New SMAD. Microcosm
+Press, 2011.
+Yuan, Z., Liu, J., Song, G., and Zhu, T. Heat: Satellite’s
+meat is GPU’s poison. arXiv preprint, 2024.
+
+14

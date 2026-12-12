@@ -1,0 +1,356 @@
+Foundations of the Amplistwistor Program:
+Conceptual, Logical, and Formal Descriptions
+Flyxion
+December 5, 2025
+Abstract
+This essay describes the goals, motivations, and formalization strategy underlying
+the Amplistwistor Program. Our objective is to explain, in accessible language and
+with increasing levels of formal rigor, what amplistwistors are meant to model, why
+they matter for a mathematical description of cortical computation, and how we intend
+to translate these concepts into first-order logic, Lean, and finally into SpherePOP, a
+domain-specific calculus for semantic computation.
+The document proceeds in four layers: a common-language conceptual overview,
+a first-order logical reconstruction, a Lean specification intended for mechanized verification, and a SpherePOP implementation sketch. Each layer expresses the same
+underlying ideas but with progressively stricter constraints and clearer commitments.
+
+1
+
+Introduction: What We Are Trying to Achieve
+
+The work described here aims to build a rigorous and fully formal model of a central idea:
+that cortical computation can be described as a combination of local nonlinear transformations (amplistwistors) and global geometric or spectral constraints (eigenmodes, resonances,
+and field interactions).
+While previous essays have developed the mathematics of amplitwistors, semigroup methods, and eigenmode structures, we now seek to build an integrated formal program. The goal
+is to translate intuitive neurocomputational ideas into:
+(a) a clear conceptual narrative understandable without mathematical training,
+(b) a first-order logical theory describing the essential commitments,
+(c) a Lean formalization supporting mechanized reasoning,
+(d) a SpherePOP model expressing these concepts in executable semantics.
+1
+
+The overarching aim is to create a pathway from intuition to formal verification to executable semantics, ensuring that each conceptual claim can be expressed, checked, and
+instantiated at multiple levels of rigor.
+
+2
+
+A Common-Language Explanation of the Amplistwistor Framework
+
+The central intuition is simple. When the brain processes information, each small region of
+cortexa cortical columnperforms a transformation on incoming neural activity. This transformation is neither a simple linear amplification nor a rigid rotation; instead it mixes scaling,
+twisting, warping, and projecting. We call these transformations amplistwistors because they
+generalize Needhams idea of the “amplitwist” into a multidimensional nonlinear operator.
+Two scales are essential:
+• Local scale: each column applies an amplitwistor to its local field.
+• Global scale: the cortical manifold imposes resonant and geometric constraints.
+Composition across these scales yields a powerful representational and computational
+architecture analogous to deep learning systems but supported by geometric and spectral
+structure rather than discrete symbolic manipulation.
+This essay focuses on formalizing these intuitions.
+
+3
+
+First-Order Logical Description of the Framework
+
+We now express the core commitments using first-order logic (FOL). This is not yet an
+axiomatization but a skeleton from which the Lean library will grow.
+
+3.1
+
+Basic Ontology
+
+We assume three fundamental sorts:
+Column,
+
+3.2
+
+Field,
+
+Transformation.
+
+Primitive Functions
+state : Column → Field,
+apply : Transformation × Field → Field,
+compose : Transformation × Transformation → Transformation.
+2
+
+We also include a global resonance relation:
+Resonant(c1 , c2 ),
+meaning columns c1 and c2 share an eigenmode constraint.
+
+3.3
+
+Axioms
+
+Axiom 1 (Local Update).
+∀c ∈ Column ∃T ∈ Transformation : state(c)0 = apply(T, state(c)).
+Axiom 2 (Compositionality).
+∀T1 , T2 ∃T3 : T3 = compose(T1 , T2 ).
+Axiom 3 (Nonlinearity). There exists some T that is not affine.
+Axiom 4 (Global Coherence).
+Resonant(c1 , c2 ) ⇒ state(c1 )0 depends on state(c2 ).
+These axioms define a minimal dynamical spine upon which further structure will be
+added in Lean.
+
+4
+
+Amplitwistor Operators and Their Action on RSVP
+Field Dynamics
+
+The SpherePop operad offers a combinatorial syntax for describing spherical emissions,
+merges, and interference patterns. To connect this syntax to the continuous dynamics of
+RSVP fields, we require a semantic algebra acting on the field space.
+
+3
+
+4.1
+
+RSVP Fields as Semantic State Space
+
+RSVP fields consist of a scalar Φ, a vector field v, and an entropy field S defined on a domain
+M . Their evolution obeys a system of nonlinear PDEs:
+∂t Φ = D1 ∆Φ + α1 (Φ × v) − β1 SΦ + ηΦ ,
+
+(1)
+
+∂t v = D2 ∇Φ + α2 (∇ × v) − β2 Sv + ηv ,
+
+(2)
+
+∂t S = γ1 |∇ · v| + γ2 Φ2 − γ3 S + ηS .
+
+(3)
+
+The state space is therefore:
+X = H k (M ; R) × H k (M ; R3 ) × H k (M ; R).
+
+4.2
+
+Pop-Induced Field Transformations
+
+A nullary SpherePop operation p induces:
+Tp (Φ, v, S) = (Φ + δΦp , v + δvp , S + δSp ).
+
+4.3
+
+Amplitwistor Structure
+
+An amplitwistor at a point x consists of:
+Ax = (αx , τx , πx ),
+where:
+1. αx is a scalar amplitude modulation,
+2. τx is a twisting or rotation in Tx M ,
+3. πx is a nonlinear projection or contraction.
+These act pointwise:
+
+A(Φ, v, S)(x) = αx (Φ(x)), τx (v(x)), πx (S(x)) .
+A pop p induces the integrated action:
+Z
+Tp (f ) =
+Ap,x (f ) Kp (x) dx.
+M
+
+4
+
+4.4
+
+Cascades and Operadic Composition
+
+If P1 , . . . , Pn are SpherePop processes with semantic transforms T1 , . . . , Tn , then:
+Tcascade = T1 ◦ T2 ◦ · · · ◦ Tn .
+
+4.5
+
+Interaction With RSVP PDEs
+
+Between pop times tk :
+
+d
+(Φ, v, S)(t) = FRSVP (Φ, v, S)(t),
+dt
+
+and at each pop:
+
+−
+(Φ,
+v,
+S)(t
+)
+.
+(Φ, v, S)(t+
+)
+=
+T
+p
+k
+k
+k
+
+5
+
+Discrete Field Evolution and Numerical Realizations
+
+Any operational semanticswhether in Lean or SpherePOPmust discretize the continuous
+fields. We justify the structures used in the Lean implementation.
+
+5.1
+
+Finite Grid Approximation
+
+A discretization of M yields grid functions uh approximating continuous fields u. Standard
+convergence guarantees apply under sufficient regularity.
+
+5.2
+
+Discrete Laplacians
+
+The five-point stencil:
+(∆h u)ij = ui−1,j + ui+1,j + ui,j−1 + ui,j+1 − 4uij
+approximates ∆u with O(h2 ) error.
+
+5.3
+
+Gaussian Pops
+
+The discrete kernel:
+
+d2
+Kσ (d) = exp − 2
+2σ
+
+
+approximates a Greens function at scale σ.
+
+5
+
+
+
+5.4
+
+Euler Integration
+
+The update:
+uk+1
+= ukij + dt · κ(∆h uk )ij
+ij
+implements a discrete semigroup step.
+
+5.5
+
+Compositional Semantics
+
+Diffusion and pop events compose cleanly:
+u 7→ Tp (u) 7→ TEuler (dt)(Tp (u)).
+This realizes discrete amplitwistor cascades.
+
+6
+
+Hybrid Operadic–Semigroup Algebras
+
+We now articulate the combined algebraicanalytic structure governing amplistwistor cascades.
+Let T (t) denote RSVP semigroup evolution and P denote a pop operator. Hybrid evolution has the form:
+T (t2 − t1 ) P1 T (t1 − t0 ) P0 T (t0 ).
+Sequential operadic composition mirrors causal temporal evolution. Parallel composition
+mirrors linear superposition of Greens-function responses.
+The key point: amplistwistors are geometrically grounded operators, not syntactic placeholders.
+
+7
+
+Correspondence With Cortical Traveling Waves
+
+Empirical studies show that cortical computation is mediated by traveling waves, eigenmodes, and hierarchical temporal processing. Amplistwistor cascades reproduce these signatures:
+• Pop events excite eigenmodes.
+• Low-frequency modes propagate across long distances.
+• High-frequency modes encode transient responses.
+• Cascades along eigenmodes mirror hierarchical processing.
+This structural correspondence aligns RSVP theory with ECoG, MEG, ultrafast fMRI,
+and language-latency studies.
+6
+
+8
+
+Convergence and Stability of Discrete Semigroups
+
+We summarize the convergence properties of Euler stepping and Gaussian pops.
+
+8.1
+
+Local Truncation Error
+
+For discrete operator ThEuler (dt):
+kT (dt)u − ThEuler (dt)uh k = O(dt2 + h2 ).
+
+8.2
+
+Stability
+
+CFL condition:
+
+h2
+.
+4κ
+
+dt ≤
+
+8.3
+
+Gaussian Pops and Greens Functions
+Kσ (d) = G(x, y; t) + O(h2 ).
+
+8.4
+
+Trotter–Kato Approximation
+lim
+
+
+
+h→0, dt→0
+
+8.5
+
+bt/dtc
+Sh (dt)
+= T (t) ◦ Pt .
+
+Spectral Convergence
+|αn(h) − αn | = O(h2 ),
+
+9
+
+|e−κλn t − (1 − dtλn )t/dt | = O(dt).
+
+Spectral Decomposition of Cascades
+
+Eigenmodes of ∆M or LG provide a natural basis for understanding amplitwistor cascades.
+A Gaussian pop decomposes as:
+Kσ (x, y) =
+
+X
+
+αn ψn (x)ψn (y).
+
+n
+
+Low modes: broad, slow, integrative. High modes: local, fast, ephemeral.
+Sequential cascades correspond to deeper traversals in eigenmode space.
+
+7
+
+10
+
+Synthesis and Implications for Multiscale Computation
+
+Amplistwistor cascades unify discrete operadic structure with continuous field evolution.
+They reproduce:
+• hierarchical temporal processing,
+• structured wave propagation,
+• spectral signatures of cognition,
+• compositional semantic computation.
+They provide a rigorous mathematical framework for neural computation that integrates:
+1. operadic syntax,
+2. differential geometry,
+3. semigroup theory,
+4. spectral analysis,
+5. discrete numerical realization.
+Future work includes nonlinear extensions, stochasticity, Lean formalization, and SpherePOP execution layers.
+
+8

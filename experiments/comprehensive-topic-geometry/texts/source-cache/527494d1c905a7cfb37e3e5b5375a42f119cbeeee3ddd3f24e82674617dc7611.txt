@@ -1,0 +1,65 @@
+Let $M$ be a smooth manifold representing the semantic plenum. A semantic field is $\Phi: M \to \R^k$ encoding distributed activation. A semantic sphere $\sigma$ is a compact region $B \subset M$ with boundary $\partial B$, internal field $\Phi|_B$, and boundary conditions determining local coherence. The plenum is modeled as a triplet of interacting fields: \[ \mathcal{P} = (\Phi, \mathbf{v}, S) \] where $\Phi$ is scalar potential (semantic density), $\mathbf{v}$ is vector flux (policy flow), and $S$ is entropy density. Compact latent domains permit spherical boundary topologies, with stereographic compactification mapping $\R^n$ to $S^n$. Spherical harmonics form an orthogonal basis for function approximation on compact domains.
+
+Following Jaynes <cit.>, entropy maximization under constraints yields: \[ p_\sigma(x) = \frac{e^{-\beta E(x)}}{Z} \] Semantic updates minimize free energy: \[ F = \E_{p_\sigma}[E] - TS \] identical to variational free energy <cit.>. Entropy production is: \[ \dot{\Sigma} = \int_{\mathcal{M}} \left( \mathbf{v} \cdot \nabla S + \|\nabla \Phi\|^2 \right) \, d\mu \]
+
+Sparse policy spaces exhibit critical thresholds in sparsity pressure $\Lambda$ where active policy count collapses discontinuously, analogous to Donoho–Tanner phase boundaries <cit.>: \[ \lambda_c \approx \sqrt{2 \log n} \frac{\sigma}{\|X^\top X\|} \]
+
+A sphere is a 5-tuple: \[ \sigma := \{\Phi,\partial\Phi,M,H,T\} \] where $\Phi$ is internal semantic field, $\partial\Phi$ its boundary, $M$ memory trace, $H$ entropy history, and $T$ type signature. Two spheres interact only if boundaries satisfy contact coherence: \[ \partial\Phi_{\sigma_1} \cap \partial\Phi_{\sigma_2} \neq \varnothing \quad \wedge \quad \|\nabla \Phi_{\sigma_1} - \nabla \Phi_{\sigma_2}\| < \epsilon \] A sphere has signature: \[ \sigma : (T_{\mathrm{in}}\to T_{\mathrm{out}})[E\le\beta,D\le\delta,\deg\le k] \] restricting transitions by entropy, depth, and degree.
+
+Policies are defined by the grammar: \begin{align*} \pi ::= {}& \mathrm{pop}(\sigma) \mid \mathrm{merge}(\sigma_1,\sigma_2) \mid \mathrm{collapse}(\sigma) \\ &\mid \mathrm{bind}(\sigma_1\!\to\!\sigma_2) \mid \mathrm{rewrite}(\sigma,r) \\ &\mid \mathrm{mask}(\sigma,m) \mid \mathrm{allocate}(\sigma,b) \end{align*} A policy has type: \[ \pi : \sigma \Rightarrow \sigma' \; [\Delta S \le b_\pi,\; \| \pi \|_0 \le \Lambda_\pi] \end{definition}
+
+Pop (Expansion). \[ \sigma\oplus \xrightarrow{\pi} \sigma' \quad\text{iff}\quad E(\sigma')\le E(\sigma)+\varepsilon \] Grows the sphere by following positive curvature in $\Phi$: \[ \Delta_{\text{explore}} \propto \Pi_{\text{active}}(\mathbf{v} \cdot \nabla \Phi) \] Merge (Fusion). \[ \sigma_1\circledast\sigma_2\xrightarrow{\pi}\sigma_3 \quad\text{iff}\quad \begin{cases} \text{boundary\_compatible}(\sigma_1,\sigma_2)\\ G(\sigma_3,\pi)<G(\sigma_1,\pi)+G(\sigma_2,\pi)\\ E(\sigma_3)\le E(\sigma_1)+E(\sigma_2)-\delta \end{cases} \] with $\delta_{\text{sync}} = I(\sigma_1; \sigma_2) - I_{\min} > 0$. Collapse (Pruning). \[ \sigma\ominus\xrightarrow{\pi}\sigma' \quad\text{iff}\quad I(\sigma')\ge I_{\min},\; E(\sigma')<E(\sigma) \] via $\Pi_{\text{retain}} = \arg\max_{\pi} \left[ I(\pi; \sigma) - \Lambda \|\pi\|_1 \right]$. Rewrite (Transport). Entropy-neutral transport: $E(\sigma')\approx E(\sigma)\pm\epsilon$ via diffeomorphism $r \in \mathrm{Diff}_\epsilon(\Phi)$. Mask (Attention). \[ \Phi_{\sigma'} = m \odot \Phi_\sigma, \quad S_{\sigma'} = \int m(x)\,\rho_S(x)\,dx \] Bind (Causal Interface). Constructs policy channel: \[ \mathcal{B}: \partial \Phi_{\sigma_1} \rightarrow \partial \Phi_{\sigma_2} \] preserving bounded entropy distortion.
+
+Judgment form: \[ (\sigma,\Gamma)\xrightarrow{\pi}(\sigma',\Gamma') \] Core rules: \[ \textsc{Pop} \quad \frac{ \|\nabla \Phi_\sigma\| > 0 \quad \Delta S \le b_{\pi} } {(\sigma,\Gamma) \xrightarrow{\pi=\mathrm{pop}} (\sigma', \Gamma)} \] \[ \textsc{Merge} \quad \frac{ \partial \Phi_{\sigma_1} \sim \partial \Phi_{\sigma_2} \quad \Delta S \le b_{\pi} } {(\sigma_1 \circledast \sigma_2, \Gamma) \xrightarrow{\pi=\mathrm{merge}} (\sigma_3, \Gamma)} \]
+
+If $\sigma$ is well-typed and $S(\sigma)<B$, then either $\sigma$ is final or $\exists \pi$ such that $(\sigma,\Gamma)\xrightarrow{\pi}(\sigma',\Gamma')$. If $\sigma$ is well-typed and $(\sigma,\Gamma)\xrightarrow{\pi}(\sigma',\Gamma')$, then $\sigma'$ is well-typed. For policy trace $\pi_1,\ldots,\pi_n$ with local budgets $\Delta E(\pi_i)\le b_i$: \[ E(\sigma_n)\le E(\sigma_0)+\sum_{i=1}^n b_i \] Each rule consumes budget $b_i$ bounding $\Delta E_i$. By induction on trace length: \[ E(\sigma_n) = E(\sigma_0) + \sum_{i=1}^n \Delta E_i \le E(\sigma_0) + \sum_{i=1}^n b_i \le E(\sigma_0) + B \]
+
+\[ \pi^* = \arg\min_\pi \big[G(\sigma,\pi)+\Lambda\norm{\pi}_1+\gamma C(\pi)\big] \] where $C(\pi) = \int |\nabla S \cdot \pi(x)| \, dx$. Parameterized as vectors $a$: \[ a^* = \arg\min_a \frac{1}{2}\|y-Xa\|_2^2 + \Lambda \|a\|_1 \quad \text{s.t. } \kappa \|a\|_1 \le B \] Solution via proximal coordinate descent: \[ a_j \leftarrow S_{\tau}\left(\frac{1}{L_j} X_j^\top (y - Xa + X_j a_j)\right) \]
+
+There exists critical $\Lambda_c$ such that: \[ \Lambda > \Lambda_c \Rightarrow \|\pi^*\|_0 \approx 0 \quad \text{(collapse)} \] \[ \Lambda < \Lambda_c \Rightarrow \|\pi^*\|_0 > 0 \quad \text{(sparse inference)} \] with correlation length $\xi \sim |\Lambda - \Lambda_c|^{-\nu}$, $\nu \approx 1.2$.
+
+* Objects: well-typed spheres $\sigma$ * Morphisms: typed policies $\pi:\sigma \to \sigma'$ satisfying $\Delta S(\pi)\le b_\pi$ * Composition: sequential policy application * Identity: null policy with zero entropy cost
+
+$(\mathcal{E}, \otimes=\circledast, I, \alpha, \lambda, \rho, \sigma)$ forms a symmetric monoidal category where $I$ is the empty sphere.
+
+\[ \mathcal{E}(\sigma,\sigma') = \inf_{\pi:\sigma\to\sigma'} \Delta S(\pi) \in \mathbb{R}_{\ge 0}\cup\{+\infty\} \] \[ \mathcal{E}(\sigma_0,\sigma_2) \le \mathcal{E}(\sigma_0,\sigma_1) + \mathcal{E}(\sigma_1,\sigma_2) \]
+
+For $\pi: \sigma \otimes \tau \to \sigma \otimes \tau$: \[ \mathrm{Tr}_\tau(\pi): \sigma \to \sigma \] satisfies Joyal–Street–Verity trace axioms when feedback entropy is bounded.
+
+Discretize $\Phi$ on $n$ points with basis $\{\psi_k\}$. Extend to unitary $U\in\mathbb{C}^{n\times n}$ and define: \[ B_{ij}=|U_{ij}|^2 \] Then $B$ is unistochastic and describes semantic mass redistribution: \[ p' = Bp,\qquad p_i=|\Phi_i|^2 \] A sphere transition is physically realizable under EBSSC if and only if its probability transport is unistochastic.
+
+Objects are local semantic observables $U,V,W$. A covering family $\{U_i \to U\}$ satisfies: \[ \bigcup_i U_i \models U \quad \text{and} \quad \Delta S\!\left(\coprod_i U_i \to U\right) \le B_{\mathrm{cover}} \]
+
+A functor $\mathcal{F} : \mathcal{S}^{\mathrm{op}} \to \mathbf{EBSSC}$ satisfying: * Locality: compatible local realizations glue uniquely * Gluing: consistent sections extend globally * Entropy preservation: $E(\sigma_U) \le \sum_i E(\sigma_{U_i}) + \beta_{\mathrm{glue}}$
+
+Global sphere $\sigma_U$ exists iff: * Pairwise compatibility on overlaps * Cocycle coherence on triple overlaps * Entropy admissibility: $\sum_i \Delta S_{U_i} + \sum_{i<j} \Delta S_{ij} < B$
+
+* Parse → typed AST * Type/Budget check → verify entropy bounds * Policy optimize → sparse solver * Sheaf lowering → presheaf IR * Coherence lift → $\infty$-groupoid * Unistochastic lift → quantum embedding * Execution schedule → runtime with invariants
+
+\[ E_t \le E_0 + B, \qquad S_t \le S_{\max} \] If a trace type-checks and compiles to SheafIR, execution satisfies: \[ E_t \le E_0 + B, \quad S_t \le S_{\max}, \quad \Delta I_t \ge -\epsilon_I \]
+
+For dimension $n$, dictionary size $m$, sparsity $s$, trace length $T$: \[ \text{Per-step cost: } O(sn + nd) \] \[ \text{Full execution: } O(T(sn + nd)) \]
+
+Spheres are field excitations, policies are sparse forcing terms, and entropy budgets are physical conservation laws.
+
+Policy application induces: \[ \partial_t \begin{pmatrix} \Phi\\ \vec{v}\\ S \end{pmatrix} = \mathcal{L} \begin{pmatrix} \Phi\\ \vec{v}\\ S \end{pmatrix} + \mathbf{u}_\pi \]
+
+\[ \mathcal{F}[\Phi,\vec{v},S] = \int_\Omega \left( \frac{1}{2}|\nabla \Phi|^2 + \frac{\alpha}{2}\|\vec{v}\|^2 + \beta S + \Lambda \|\vec{v}\|_1 \right)dx \]
+
+Physics EBSSC Form Max entropy Optimal reconstruction $\delta S = 0$ Free energy $G(\sigma,\pi)$ $F = E - TS$ Fisher geometry Sphere metric $g_{ij} = \E[\partial_i \log p \partial_j \log p]$ Unitary dynamics Policy lifts $U^\dagger U = I$ Born rule Semantic flow $p_i = |U_{ij}|^2$ Second law Merge entropy $\Delta S > 0$
+
+Semantic capacity: \[ I_{\max}(\sigma) \le 2\pi R E_\sigma \] Propagation speed: \[ d_{\max}(t) \le c_s t \] Entropy ceiling: \[ \frac{dS_{\text{tot}}}{dt} \le \kappa \Lambda_{\text{global}} \] Reasoning depth: \[ N \le \frac{B}{\Delta E_{\min}} \] Memory decay: \[ H(t) \le H_0 e^{-\epsilon t} \]
+
+Critical sparsity exhibits: \[ \xi \sim |\Lambda - \Lambda_c|^{-\nu}, \quad \nu \approx 1.2 \]
+
+Claim Prediction Falsified if Sparsity scaling $\|\pi\|_0 \sim n^\alpha, \alpha < 1$ $\alpha \approx 1$ Entropy bound $S(t) \le S_0 + \kappa \Lambda t$ $S(t) \sim t^{1+\delta}$ Lightcone $d \le c_s t$ instantaneous spread Criticality $\xi \sim |\Lambda - \Lambda_c|^{-\nu}$ no threshold Memory decay $H(t) \sim e^{-\epsilon t}$ power-law retention
+
+* Neural sparsity scaling: measure active neurons vs. layer width * Knowledge entropy auditing: track embedding entropy over time * Influence radius: perturb embeddings and track correlation spread * Critical sparsity sweep: identify coherence threshold in transformers * Memory decay fitting: exponential vs. power-law retention curves
+
+EBSSC makes foundational claims about cognition: * Thought as bounded process: Cognition is resource-constrained field manipulation * Meaning as curvature: Well-formed concepts are low-curvature, entropy-stable regions * Understanding as compression: Understanding = minimal generative policy * Agency as sparse control: Agency is policy selection under sparsity pressure * Cognitive arrow of time: Reasoning accumulates irreversible commitments
+
+EBSSC enforces: * Causal transparency (full provenance) * Bounded drift (entropy limits) * Sparse explanations (minimal policy support) * Energy accountability (no hidden phase transitions)
+
+Semantics Physics Computation Meaning Free energy Optimization Concepts Fields State vectors Inference Action Policy selection Understanding Entropy reduction Compression
+
+EBSSC builds on: * Free-energy principle <cit.> * Sparse coding and LASSO <cit.> * Information geometry <cit.> * Category theory for physics <cit.> * Entropic dynamics <cit.> * Unistochastic quantum correspondence <cit.>

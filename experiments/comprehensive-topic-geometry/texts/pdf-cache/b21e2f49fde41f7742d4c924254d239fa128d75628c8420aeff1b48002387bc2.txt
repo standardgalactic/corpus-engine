@@ -1,0 +1,8506 @@
+Open Threads Ledger
+Where the Essays Need References, Proofs, and Detail
+Flyxion
+Independent Researcher
+September 26, 2026
+
+Abstract
+A static scan of 602 essays (6,013,351 words), each represented by its most recent draft,
+drawn from 36 public repositories, identifies places where the writing asserts empirical results
+without citation, names prior work without citing it, states formal results without proof, or leaves
+sections skeletal. The median document carries 0.00 citations per thousand words, and 291
+documents longer than 1,500 words cite nothing. The report ranks documents by gap density
+and lists each flagged location by file and line, so the work can be divided among contributors or
+handed to automated passes one bounded task at a time.
+
+1
+
+Purpose
+
+Most of these documents are active projects that were published as they were written. What they
+lack is mostly not argument but apparatus: references for claims that rest on outside work, proofs
+for stated results, and development of sections that were outlined and left short. That kind of
+work divides well. A contributor who knows a literature can supply citations for one essay without
+understanding the whole corpus, and an automated pass does far better with a list of specific gaps
+than with an instruction to improve a document in general. This report is that list.
+
+2
+
+Method
+
+A document is any .tex file containing a document class declaration. Files it pulls in with input
+or include commands are expanded in place, so chapter-based monographs are scanned as one
+document. Only the most recent draft of each essay is scanned. Drafts are grouped when their paths
+match once draft and version markers are removed (draft-01/, draft 03, -v2, (3)) or when they
+share a title. The draft kept is the one whose content was edited last according to the repository
+history, following moves and exact copies back to the edit that produced them. When drafts were
+committed together, the highest draft number wins unless another draft is clearly more developed
+(half again as large, counting each citation as forty words), since references tend to be added in the
+last version. 229 earlier drafts were set aside this way; each is listed with the essay it belongs to.
+Documents under 800 words are skipped. Six kinds of gap are flagged:
+Uncited claims
+Sentences with empirical wording (studies show, has been shown, recent work, evidence suggests,
+1
+
+a percentage of a population) and no citation command in the same sentence.
+Named works
+Mentions of the form Author et al., Author (1999), or an arXiv number with no citation command.
+Unfinished markers
+TODO, TBD, FIXME, placeholder, to be written, citation needed, and similar.
+Unproved statements
+Theorem, lemma, proposition, corollary or claim environments with no proof following them.
+Conjectures are excluded.
+Short sections
+Sections or subsections with fewer than 60 words of prose once mathematics is removed, excluding
+headings that only introduce subsections.
+Bibliography mismatches
+Citation keys with no bibliography entry, and bibliography entries never cited. When the bibliography file cannot be matched to the citations, key checks are skipped.
+The gap score is the weighted number of flags per thousand words (uncited claims 3, markers 2,
+named works 1.5, unproved statements and short sections 1), plus 4 for a document over 1,500
+words with no citations, 2 for fewer than one citation per thousand words, and up to 10 for
+missing bibliography keys. The score ranks where to look first. It does not measure quality, and the
+pattern matching produces some false positives, especially for short sections in heavily subdivided
+monographs.
+
+3
+
+Summary
+Essays (latest drafts only)
+Earlier drafts set aside
+Words
+Median citations per 1,000 words
+Documents over 1,500 words with no citations
+Uncited claims
+Named works without a citation
+Statements without a proof
+Unfinished markers
+Short sections
+Documents with missing bibliography keys
+
+2
+
+602
+229
+6,013,351
+0.00
+291
+447
+421
+1,673
+72
+11,370
+13
+
+By repository
+Repository
+
+Docs
+
+Words
+
+Cites/1k
+
+Uncited
+
+Unproved
+
+alphabet
+research-projects
+kitbash
+antivenom
+library
+spherepop
+calculus
+computation
+8b-is/8b-public-documents
+standardgalactic
+cosmology
+TARTAN
+gamma-waves
+Centerfuge
+guardrails
+abraxas
+laboratory
+syllabus
+typing-tutor
+arabic-flashcards
+robotics
+arcanum
+8b-is/claimshift
+cognition-research
+HYDRA
+userspace
+human
+memory
+video-player
+paracosm
+diagnostic-coordinates
+caldera-reactor
+standardgalactic.github.io
+animal-social
+haplopraxis
+ecological-models
+
+122
+117
+66
+66
+46
+43
+31
+21
+10
+9
+7
+7
+6
+6
+5
+5
+4
+3
+2
+2
+2
+2
+2
+2
+2
+2
+2
+2
+1
+1
+1
+1
+1
+1
+1
+1
+
+1,442,606
+1,097,019
+646,463
+671,867
+444,000
+428,300
+348,015
+156,595
+143,181
+73,029
+51,916
+68,934
+29,515
+14,824
+40,291
+31,236
+51,263
+31,962
+5,700
+15,348
+36,100
+8,013
+6,053
+10,303
+21,836
+22,007
+13,248
+31,844
+2,654
+41,989
+1,857
+4,674
+4,554
+9,076
+3,245
+3,834
+
+1.27
+1.78
+2.94
+1.63
+2.20
+0.43
+2.43
+1.97
+0.85
+1.18
+1.35
+0.45
+17.28
+0.20
+0.22
+4.03
+0.00
+0.03
+11.40
+0.00
+0.00
+3.87
+2.81
+0.00
+3.53
+0.00
+0.83
+0.13
+0.00
+0.00
+0.00
+0.86
+0.00
+0.44
+3.39
+13.04
+
+110
+93
+70
+66
+31
+11
+27
+5
+11
+2
+2
+4
+1
+1
+0
+3
+1
+0
+0
+0
+3
+0
+0
+1
+1
+1
+1
+0
+0
+2
+0
+0
+0
+0
+0
+0
+
+314
+393
+95
+96
+131
+177
+184
+50
+18
+29
+21
+30
+1
+1
+28
+0
+0
+4
+1
+8
+18
+39
+2
+2
+19
+8
+0
+0
+0
+4
+0
+0
+0
+0
+0
+0
+
+Where to start
+Three kinds of task are well suited to outside help. Uncited claims and named works are the most
+bounded: each is one sentence that needs one source, and a contributor can check the claim while
+finding it. Missing bibliography keys are mechanical repairs. Unproved statements need someone
+with the relevant mathematics and are best offered one document at a time. Short sections are the
+
+3
+
+least suited to outside work, since expanding them depends on the author’s intent.
+
+4
+
+Documents in detail
+
+The 40 highest-scoring documents follow, each with its flagged locations. Long lists are truncated;
+the full list for every document is in the markdown output of the scanner. Flagged sentences are
+shown as plain text with mathematics replaced by [math].
+
+4.1 Scalar Extraction in Platform Capitalism: A Field-Theoretic, Economic, and
+Algorithmic Theory of Ex. . .
+alphabet/economics/Scalar-Extraction-v02.tex
+
+score 37.7, 1,651 words, 0 citations (0.0/1k), 6 bibliography entries, 6 never cited.
+Latest of 2 drafts, last edited 2025-11-12; kept because it has the highest draft number among drafts
+committed together.
+No citations. The document cites nothing; a reference pass is the first task.
+Unfinished markers (1)
+• economics/Scalar-Extraction-v02.tex:203 Placeholder: Potential field diagram of visibility
+well formation
+Statements without a proof (11)
+• economics/Scalar-Extraction-v02.tex:163 lemma
+• economics/Scalar-Extraction-v02.tex:192 lemma
+• economics/Scalar-Extraction-v02.tex:219 theorem
+• economics/Scalar-Extraction-v02.tex:236 theorem
+• economics/Scalar-Extraction-v02.tex:278 theorem
+• economics/Scalar-Extraction-v02.tex:298 theorem
+• economics/Scalar-Extraction-v02.tex:336 corollary
+• economics/Scalar-Extraction-v02.tex:431 corollary
+• economics/Scalar-Extraction-v02.tex:489 theorem
+• economics/Scalar-Extraction-v02.tex:500 proposition
+• economics/Scalar-Extraction-v02.tex:618 theorem
+Short sections (46)
+• economics/Scalar-Extraction-v02.tex:88 subsection "Modeling Assumptions" (54 words)
+• economics/Scalar-Extraction-v02.tex:100 subsection "Symbol Reference Table" (52 words)
+• economics/Scalar-Extraction-v02.tex:121 section "Part I — Foundations of Extraction"
+(24 words)
+• economics/Scalar-Extraction-v02.tex:179 section "Visibility Conservation and Its Violation" (52 words)
+
+4
+
+• economics/Scalar-Extraction-v02.tex:208 section "Lyapunov Stability of Non-Extractive
+Regimes" (0 words)
+• economics/Scalar-Extraction-v02.tex:211 section "Stability and Bifurcation" (42 words)
+• economics/Scalar-Extraction-v02.tex:252 subsection "GSP Auction Extraction" (14 words)
+• economics/Scalar-Extraction-v02.tex:269 section "Part III — Cognitive and Affective Extraction" (19 words)
+• economics/Scalar-Extraction-v02.tex:289 section "Part IV — Adversarial Extraction and
+Attack Surfaces" (6 words)
+• economics/Scalar-Extraction-v02.tex:292 section "Sybil Harvesting Attack" (32 words)
+• economics/Scalar-Extraction-v02.tex:306 section "Entropy Flooding" (13 words)
+• economics/Scalar-Extraction-v02.tex:329 section "Part V — Constitutional Design" (15
+words)
+and 34 more
+
+Earlier drafts set aside (1)
+• alphabet/Scalar-Extraction.tex edited 2025-11-12, 1,769 words, 0 citations
+
+4.2 Master Portfolio: Interdisciplinary Projects in Physics, Computation, and Semantics
+gamma-waves/monograph/draft-04/monograph.tex
+
+score 37.3, 5,470 words, 26 citations (4.75/1k), 0 bibliography entries.
+Latest of 5 drafts, last edited 2025-09-06; kept because it has the highest draft number among drafts
+committed together.
+The bibliography file could not be matched to the citations, so key checks were skipped.
+Short sections (204)
+• monograph/draft-04/monograph.tex:85 section "Summary" (46 words)
+• monograph/draft-04/monograph.tex:88 section "Abstract" (47 words)
+• monograph/draft-04/monograph.tex:91 section "Dependencies" (41 words)
+• monograph/draft-04/monograph.tex:101 subsection "Summary" (26 words)
+• monograph/draft-04/monograph.tex:104 subsection "Categorical Representation" (31 words)
+• monograph/draft-04/monograph.tex:111 subsection "Fixed-Point Operators" (20 words)
+• monograph/draft-04/monograph.tex:118 subsection "Homotopy and Sheaf Integration" (30
+words)
+• monograph/draft-04/monograph.tex:146 subsection "Summary" (23 words)
+• monograph/draft-04/monograph.tex:149 subsection "Pseudocode: Semantic Module Integration" (0 words)
+• monograph/draft-04/monograph.tex:161 subsection "Complexity Considerations" (27 words)
+• monograph/draft-04/monograph.tex:167 subsection "Summary" (25 words)
+• monograph/draft-04/monograph.tex:170 subsection "Derived Functors" (21 words)
+and 192 more
+
+Earlier drafts set aside (4)
+5
+
+• gamma-waves/monograph/draft-03/monograph.tex edited 2025-09-06, 3,749 words, 0 citations
+• gamma-waves/monograph/draft-02/monograph.tex edited 2025-09-06, 3,462 words, 0 citations
+• gamma-waves/monograph/draft-01/monograph.tex edited 2025-09-06, 3,562 words, 0 citations
+• gamma-waves/monograph/monograph.tex edited 2025-09-06, 6,568 words, 25 citations
+
+4.3
+
+Entropy, Fields, and Civilization: A Theoretical Perspective on RSVP Dynamics
+
+research-projects/theoretical-perspective.tex
+
+score 32.9, 1,338 words, 4 citations (2.99/1k), 11 bibliography entries, 8 never cited.
+Short sections (44)
+• theoretical-perspective.tex:59 subsection "Historical and Philosophical Context" (54 words)
+• theoretical-perspective.tex:62 subsection "Motivation and Scope" (51 words)
+• theoretical-perspective.tex:71 section "Foundational Definitions" (46 words)
+• theoretical-perspective.tex:90 subsection "RSVP Field Equations" (20 words)
+• theoretical-perspective.tex:102 subsection "Energy-Momentum Conservation" (0 words)
+• theoretical-perspective.tex:107 subsection "Entropy Continuity" (18 words)
+• theoretical-perspective.tex:114 subsection "Derived Geometry and BV Formalism" (28
+words)
+• theoretical-perspective.tex:121 subsection "Gauge Symmetry and Master Action" (3 words)
+• theoretical-perspective.tex:127 subsection "Noether Current and Conservation Law" (0
+words)
+• theoretical-perspective.tex:150 subsection "Dimensional Consistency Check" (18 words)
+• theoretical-perspective.tex:158 section "Entropy and Emergent Phenomena" (50 words)
+• theoretical-perspective.tex:183 subsection "Lattice and Spectral Solvers" (11 words)
+and 32 more
+
+4.4 Fixed-Point Causality: Physics, Consciousness, and Computation in the Relativistic Scalar–Vector Pl. . .
+research-projects/fixed-point-causality.tex
+
+score 31.9, 1,538 words, 0 citations (0.0/1k), 12 bibliography entries, 12 never cited.
+No citations. The document cites nothing; a reference pass is the first task.
+Short sections (46)
+• fixed-point-causality.tex:61 subsection "Historical Context: from expansion and representation to evaluation" (43 words)
+• fixed-point-causality.tex:64 subsection "From Recursion to Continuation: the grammar of
+closure" (28 words)
+• fixed-point-causality.tex:72 subsection "Outline and Contributions" (37 words)
+
+6
+
+• fixed-point-causality.tex:77 subsection "Definition: causality as invariance under evaluation" (24 words)
+• fixed-point-causality.tex:84 subsection "Lazy continuation and proximal stationarity" (15
+words)
+• fixed-point-causality.tex:96 subsection "Ontological and epistemic reading" (10 words)
+• fixed-point-causality.tex:99 subsection "Comparative paradigms" (37 words)
+• fixed-point-causality.tex:114 subsection "Remarks on computation and undecidability"
+(19 words)
+• fixed-point-causality.tex:119 subsection "Motivation and structure of the plenum" (18
+words)
+• fixed-point-causality.tex:122 subsection "Governing equations" (33 words)
+• fixed-point-causality.tex:154 subsection "Variational formulation" (17 words)
+• fixed-point-causality.tex:162 subsection "Entropic potential and gauge invariance" (11
+words)
+and 34 more
+
+4.5
+
+RSVP-meditations.tex
+
+research-projects/RSVP-meditations.tex
+
+score 30.4, 12,481 words, 0 citations (0.0/1k), 24 bibliography entries, 24 never cited.
+No citations. The document cites nothing; a reference pass is the first task.
+Short sections (354)
+• RSVP-meditations.tex:109 section "The Scalar Field $\Phi$" (54 words)
+• RSVP-meditations.tex:126 section "The Vector Field $\mathbf{v}$" (34 words)
+• RSVP-meditations.tex:140 section "The Entropy Field $S$" (28 words)
+• RSVP-meditations.tex:230 section "Canonical Momenta" (20 words)
+• RSVP-meditations.tex:246 section "Legendre Transform and Hamiltonian" (19 words)
+• RSVP-meditations.tex:283 section "Euler–Lagrange Equations" (22 words)
+• RSVP-meditations.tex:314 section "Overdamped Regime" (22 words)
+• RSVP-meditations.tex:351 section "Entropy Dynamics Derived" (32 words)
+• RSVP-meditations.tex:423 section "Interpretation" (34 words)
+• RSVP-meditations.tex:445 section "Operators as the Substrate of Mind" (26 words)
+• RSVP-meditations.tex:466 section "Consequences" (25 words)
+• RSVP-meditations.tex:476 section "Level Repulsion" (40 words)
+and 342 more
+
+4.6 Spherepop: A Language for Geometric Computation Unified Rigorous Specification
+spherepop/processing/essay.tex
+
+score 28.7, 1,981 words, 0 citations (0.0/1k), 0 bibliography entries.
+No citations. The document cites nothing; a reference pass is the first task.
+
+7
+
+Statements without a proof (9)
+• processing/essay.tex:133 lemma
+• processing/essay.tex:137 lemma
+• processing/essay.tex:421 theorem
+• processing/essay.tex:425 theorem
+• processing/essay.tex:429 corollary
+• processing/essay.tex:535 theorem
+• processing/essay.tex:539 theorem
+• processing/essay.tex:647 theorem
+• processing/essay.tex:923 proposition
+Short sections (36)
+• processing/essay.tex:101 subsection "Syntax of Types and Terms" (32 words)
+• processing/essay.tex:111 subsection "Contexts, Universes, and Definitional Equality" (45
+words)
+• processing/essay.tex:128 subsection "Substitution and Weakening" (25 words)
+• processing/essay.tex:142 subsection "Free Variables and Alpha-Equivalence" (22 words)
+• processing/essay.tex:152 subsection "Context Validity" (5 words)
+• processing/essay.tex:166 subsection "Judgment Forms" (16 words)
+• processing/essay.tex:177 subsection "Structural Rules" (0 words)
+• processing/essay.tex:187 subsection "Definitional Equality Rules" (0 words)
+• processing/essay.tex:203 subsection "Dependent Product $\Pi$" (0 words)
+• processing/essay.tex:211 subsection "Dependent Pair $\Sigma$" (11 words)
+• processing/essay.tex:218 subsection "Dependent Pair Projections" (0 words)
+• processing/essay.tex:229 subsection "Products and Functions" (0 words)
+and 24 more
+
+4.7
+
+kes-cheatsheet.tex
+
+8b-is/8b-public-documents/working/kes-cheatsheet.tex
+
+score 27.9, 859 words, 0 citations (0.0/1k), 0 bibliography entries.
+Statements without a proof (8)
+• working/kes-cheatsheet.tex:814 corollary
+• working/kes-cheatsheet.tex:819 corollary
+• working/kes-cheatsheet.tex:869 corollary
+• working/kes-cheatsheet.tex:874 corollary
+• working/kes-cheatsheet.tex:913 corollary
+• working/kes-cheatsheet.tex:918 corollary
+• working/kes-cheatsheet.tex:1003 corollary
+• working/kes-cheatsheet.tex:1008 corollary
+Short sections (16)
+• working/kes-cheatsheet.tex:86 section "1.\enspace Core KES State" (0 words)
+8
+
+• working/kes-cheatsheet.tex:128 section "2.\enspace RSVP Field Dynamics" (32 words)
+• working/kes-cheatsheet.tex:192 section "3.\enspace Accessibility \& Temporal Structure"
+(51 words)
+• working/kes-cheatsheet.tex:239 section "4.\enspace Prompting as Field Projection" (15
+words)
+• working/kes-cheatsheet.tex:287 section "5.\enspace Provenance \& Identity" (37 words)
+• working/kes-cheatsheet.tex:329 section "6.\enspace Expansion Operators" (9 words)
+• working/kes-cheatsheet.tex:377 section "7.\enspace Sheaf \& Cohomology Structure" (58
+words)
+• working/kes-cheatsheet.tex:428 section "8.\enspace Spherepop / KES Connection" (38
+words)
+• working/kes-cheatsheet.tex:459 section "9.\enspace Economic Projection" (27 words)
+• working/kes-cheatsheet.tex:510 section "10.\enspace Markov Failure Case" (23 words)
+• working/kes-cheatsheet.tex:541 section "11.\enspace Spectral Text Structure" (27 words)
+• working/kes-cheatsheet.tex:581 section "12.\enspace Category Structure" (44 words)
+and 4 more
+
+4.8 Non-Markovian Generative Influence: A Unified Framework for Cognition, Cosmology, and Spectroscopy
+kitbash/cosmology/generative_memory.tex
+
+score 27.3, 879 words, 65 citations (73.95/1k), 20 bibliography entries, 3 never cited.
+Short sections (24)
+• cosmology/generative_memory.tex:47 subsection "Mathematical Formalism" (30 words)
+• cosmology/generative_memory.tex:66 subsection "Description" (32 words)
+• cosmology/generative_memory.tex:69 subsection "Mathematical Formalism" (51 words)
+• cosmology/generative_memory.tex:104 subsection "Background" (57 words)
+• cosmology/generative_memory.tex:126 subsection "Mathematical Formalism" (13 words)
+• cosmology/generative_memory.tex:139 subsection "Background" (44 words)
+• cosmology/generative_memory.tex:153 subsection "Mathematical Formalism" (7 words)
+• cosmology/generative_memory.tex:161 subsection "Background" (24 words)
+• cosmology/generative_memory.tex:175 subsection "Mathematical Formalism" (7 words)
+• cosmology/generative_memory.tex:179 subsection "Background" (10 words)
+• cosmology/generative_memory.tex:182 subsection "Description" (39 words)
+• cosmology/generative_memory.tex:199 subsection "Mathematical Formalism" (2 words)
+and 12 more
+
+4.9 Reflexive Field Dynamics: A Lagrangian Theory of Mind DOI: To be assigned
+upon publication
+library/physics/monograph/incomplete.tex
+
+score 26.2, 1,830 words, 21 citations (11.48/1k), 0 bibliography entries.
+The bibliography file could not be matched to the citations, so key checks were skipped.
+
+9
+
+Statements without a proof (3)
+• physics/monograph/incomplete.tex:252 proposition
+• physics/monograph/incomplete.tex:428 corollary
+• physics/monograph/incomplete.tex:432 corollary
+Short sections (45)
+• physics/monograph/incomplete.tex:90 section "Overview of the Framework" (47 words)
+• physics/monograph/incomplete.tex:128 section "Philosophical Statement" (29 words)
+• physics/monograph/incomplete.tex:131 section "Formal Model" (26 words)
+• physics/monograph/incomplete.tex:140 section "Field Equations Derivation" (49 words)
+• physics/monograph/incomplete.tex:159 section "Energy Functional Interpretation" (23 words)
+• physics/monograph/incomplete.tex:167 section "Covariant Entropy Current" (11 words)
+• physics/monograph/incomplete.tex:174 section "Energy–Momentum Tensor" (14 words)
+• physics/monograph/incomplete.tex:181 section "Spectral Analysis" (23 words)
+• physics/monograph/incomplete.tex:184 section "Entropy Flow and Negentropic Coherence"
+(25 words)
+• physics/monograph/incomplete.tex:192 section "Theorem" (27 words)
+• physics/monograph/incomplete.tex:205 section "Computational Link" (15 words)
+• physics/monograph/incomplete.tex:208 section "Transition" (44 words)
+and 33 more
+
+4.10
+
+The Ecology of Neoteny - draft 03.tex
+
+alphabet/The Ecology of Neoteny - draft 03.tex
+
+score 22.4, 10,123 words, 93 citations (9.19/1k), 24 bibliography entries, 5 never cited.
+Latest of 3 drafts, last edited 2026-02-25; kept because it has the highest draft number among drafts
+committed together.
+Uncited claims (3)
+• The Ecology of Neoteny - draft 03.tex:104 Empirical evidence from cognitive economics,
+cooperative game theory, and ageing research is incorporated to show that social systems can
+maintain innovation a. . .
+• The Ecology of Neoteny - draft 03.tex:3269 The framework is falsified if robust longitudinal evidence shows:
+• The Ecology of Neoteny - draft 03.tex:3465 Metrics tracked over 200 time-steps: Gini
+coefficient of reward distribution, power-concentration index (fraction of total reward held by
+top 1\% of nodes), an. . .
+Statements without a proof (9)
+• The Ecology of Neoteny - draft 03.tex:466 theorem
+• The Ecology of Neoteny - draft 03.tex:668 proposition
+• The Ecology of Neoteny - draft 03.tex:773 proposition
+• The Ecology of Neoteny - draft 03.tex:807 corollary
+
+10
+
+• The Ecology of Neoteny - draft 03.tex:834 proposition
+• The Ecology of Neoteny - draft 03.tex:1013 proposition
+• The Ecology of Neoteny - draft 03.tex:1104 proposition
+• The Ecology of Neoteny - draft 03.tex:1283 proposition
+• The Ecology of Neoteny - draft 03.tex:1492 proposition
+Short sections (108)
+• The Ecology of Neoteny - draft 03.tex:179 subsection "The Maladaptation of Universal
+Neoteny" (42 words)
+• The Ecology of Neoteny - draft 03.tex:195 subsection "Universal Income as Entropic
+Buffer" (59 words)
+• The Ecology of Neoteny - draft 03.tex:211 subsection "The Geozotic Lottery (Preliminary Statement)" (38 words)
+• The Ecology of Neoteny - draft 03.tex:219 subsection "Selective Cognitive Freedom"
+(35 words)
+• The Ecology of Neoteny - draft 03.tex:233 subsection "Civilisation as Extended Ontogeny"
+(54 words)
+• The Ecology of Neoteny - draft 03.tex:292 subsection "Information Production Under
+Unequal Fields" (43 words)
+• The Ecology of Neoteny - draft 03.tex:338 subsection "Jensen Inequality and Quantitative Penalty" (38 words)
+• The Ecology of Neoteny - draft 03.tex:376 subsection "From Investment Variance to Reward Curvature" (43 words)
+• The Ecology of Neoteny - draft 03.tex:472 subsection "Macro-Thermodynamic Interpretation" (46 words)
+• The Ecology of Neoteny - draft 03.tex:506 subsection "The Moral Gradient" (43 words)
+• The Ecology of Neoteny - draft 03.tex:520 subsection "Reciprocal Dissipation" (40 words)
+• The Ecology of Neoteny - draft 03.tex:535 subsection "Entropic Responsibility" (26 words)
+and 96 more
+
+Earlier drafts set aside (2)
+• alphabet/The Ecology of Neoteny - draft 02.tex edited 2026-02-25, 4,772 words, 37
+citations
+• alphabet/The Ecology of Neoteny.tex edited 2026-02-25, 5,568 words, 37 citations
+Cited keys missing from the bibliography (20) aghion2014, aghion2015, atkinson2011,
+atkinson2015, beggs2003, chaitin1969, csikszentmihalyi1990, dalziel2018,
+evans2010, georgescu1971, kolmogorov1965, lieb2001, mora2011, newman2005,
+piketty2014, stanley1971, strogatz2018, sutton2018, turing1952, wilson1971
+
+4.11 Adaptive Trust Dynamics: Complete Corpus [0.5em] First Cycle (Essays 1–20) $
+$ Renewal Sequence (E. . .
+spherepop/processing/adaptive-trust/corpus.tex
+
+score 22.2, 2,472 words, 0 citations (0.0/1k), 0 bibliography entries.
+11
+
+No citations. The document cites nothing; a reference pass is the first task.
+Short sections (40)
+• processing/adaptive-trust/corpus.tex:106 subsection "Essay 1.2: The Semantic Singularity: When Recursive Interpretation Exceeds Diss. . . " (59 words)
+• processing/adaptive-trust/corpus.tex:121 subsection "Essay 1.3: Curvature Contraction
+in Ethical Futarchies: A Field-Theoretic Appro. . . " (52 words)
+• processing/adaptive-trust/corpus.tex:136 subsection "Essay 1.4: Attentional Cladistics
+Revisited: Evolutionary Thresholds in Multi-A. . . " (36 words)
+• processing/adaptive-trust/corpus.tex:151 subsection "Essay 1.5: Sheaf-Theoretic Coherence in Distributed Cognition: Bridging RSVP an. . . " (45 words)
+• processing/adaptive-trust/corpus.tex:166 subsection "Essay 1.6: The Paradox of Permeability: Trust Hysteresis in Geozotic Power Syst. . . " (38 words)
+• processing/adaptive-trust/corpus.tex:181 subsection "Essay 1.7: Bounded Immersion in
+Mythic Computation: Entropy Limits on Narrative. . . " (40 words)
+• processing/adaptive-trust/corpus.tex:196 subsection "Essay 1.8: Punitive Signals in
+Socio-Symbolic Fields: A RSVP Intervention for G. . . " (42 words)
+• processing/adaptive-trust/corpus.tex:211 subsection "Essay 1.9: Amplitwist Operators
+in Neurogeometric Design: From Trust to Percept. . . " (39 words)
+• processing/adaptive-trust/corpus.tex:226 subsection "Essay 1.10: The Termite–Neuron–
+Forest Triad: Marginalized Intelligences in Ec. . . " (40 words)
+• processing/adaptive-trust/corpus.tex:241 subsection "Essay 1.11: Recursive Amplification in Semantic Infrastructure: Throttling for . . . " (43 words)
+• processing/adaptive-trust/corpus.tex:256 subsection "Essay 1.12: Field-Theoretic Patriarchy: Colonial Roots and Radical RSVP Solutio. . . " (42 words)
+• processing/adaptive-trust/corpus.tex:271 subsection "Essay 1.13: Operator Ecology in
+Generative Cinema: Coherence Beyond Chokepoints" (39 words)
+and 28 more
+
+4.12 POLYXAN–RSVP STARSPACE A Formal Specification for a Xanadu–RSVP Social
+Hyperstructure with Multi-. . .
+research-projects/polyxan-starspace-specification.tex
+
+score 20.0, 1,645 words, 0 citations (0.0/1k), 0 bibliography entries.
+No citations. The document cites nothing; a reference pass is the first task.
+Short sections (23)
+• polyxan-starspace-specification.tex:79 subsection "Content Atoms" (41 words)
+• polyxan-starspace-specification.tex:101 subsection "Spans" (14 words)
+• polyxan-starspace-specification.tex:112 subsection "Typed Links" (50 words)
+• polyxan-starspace-specification.tex:133 section "Polycompiler and Media Quines" (56
+words)
+• polyxan-starspace-specification.tex:190 section "Galaxy-Shard Architecture" (57 words)
+• polyxan-starspace-specification.tex:249 subsection "Global Reset Transformation" (30
+words)
+12
+
+• polyxan-starspace-specification.tex:267 subsection "Autoblink Constraint" (28 words)
+• polyxan-starspace-specification.tex:285 subsection "Fields and Densities" (38 words)
+• polyxan-starspace-specification.tex:301 subsection "Action Functional" (53 words)
+• polyxan-starspace-specification.tex:345 subsection "Coupling to Graph Nodes" (35 words)
+• polyxan-starspace-specification.tex:368 subsection "Content Category" (28 words)
+• polyxan-starspace-specification.tex:380 subsection "Polycompiler as Endofunctor" (34
+words)
+and 11 more
+
+4.13 Irreversibility as Architecture: Physics, Computation, and the Limits of Transformation
+research-projects/Irreversibility as Architecture.tex
+
+score 19.9, 5,741 words, 0 citations (0.0/1k), 41 bibliography entries, 41 never cited.
+No citations. The document cites nothing; a reference pass is the first task.
+Short sections (103)
+• Irreversibility as Architecture.tex:176 subsection "Conservation Structure" (43 words)
+• Irreversibility as Architecture.tex:191 subsection "Dynamical Equations" (32 words)
+• Irreversibility as Architecture.tex:204 subsection "Redshift Without Expansion" (46
+words)
+• Irreversibility as Architecture.tex:220 subsection "Structure Formation as Metastability" (45 words)
+• Irreversibility as Architecture.tex:237 subsection "Thermodynamic Interpretation" (39
+words)
+• Irreversibility as Architecture.tex:254 subsection "Comparison With Standard Cosmology" (32 words)
+• Irreversibility as Architecture.tex:267 subsection "Interpretive Consequences" (59 words)
+• Irreversibility as Architecture.tex:297 subsection "Configuration Space as a Mapping
+Stack" (55 words)
+• Irreversibility as Architecture.tex:324 subsection "Deformation Theory of Field Configurations" (40 words)
+• Irreversibility as Architecture.tex:339 subsection "Entropy Functional as a Derived
+Action" (33 words)
+• Irreversibility as Architecture.tex:356 subsection "Why This Matters Physically" (39
+words)
+• Irreversibility as Architecture.tex:362 subsection "Seed Models" (36 words)
+and 91 more
+
+4.14 PlenumHub: A Formal Semantic Compute Substrate for Modular Knowledge
+Systems
+research-projects/PlenumHub/monograph.tex
+
+score 19.5, 3,229 words, 4 citations (1.24/1k), 0 bibliography entries.
+
+13
+
+The bibliography file could not be matched to the citations, so key checks were skipped.
+Statements without a proof (8)
+• PlenumHub/monograph.tex:288 lemma
+• PlenumHub/monograph.tex:321 theorem
+• PlenumHub/monograph.tex:346 theorem
+• PlenumHub/monograph.tex:825 theorem
+• PlenumHub/monograph.tex:933 corollary
+• PlenumHub/monograph.tex:1164 theorem
+• PlenumHub/monograph.tex:1168 theorem
+• PlenumHub/monograph.tex:1172 theorem
+Short sections (55)
+• PlenumHub/monograph.tex:113 subsection "Paper Organization" (56 words)
+• PlenumHub/monograph.tex:122 subsection "The Pathologies of Current Systems" (51 words)
+• PlenumHub/monograph.tex:135 subsection "Knowledge as Field States" (32 words)
+• PlenumHub/monograph.tex:146 subsection "Design Requirements" (43 words)
+• PlenumHub/monograph.tex:166 subsection "Why Classical Substrates Fail" (43 words)
+• PlenumHub/monograph.tex:188 subsection "Category Theory Foundations" (42 words)
+• PlenumHub/monograph.tex:200 subsection "Information Theory and Entropy" (37 words)
+• PlenumHub/monograph.tex:216 subsection "Type Theory Foundations" (24 words)
+• PlenumHub/monograph.tex:226 subsection "Topology and Homotopy" (43 words)
+• PlenumHub/monograph.tex:236 subsection "Algebraic Structures" (25 words)
+• PlenumHub/monograph.tex:249 subsection "Knowledge as a Physical Quantity" (16 words)
+• PlenumHub/monograph.tex:262 subsection "Transformations as Symmetry Operators" (7 words)
+and 43 more
+
+4.15 Mind at Work: Detecting Agentic Intelligence through the Effective Assembly
+Index and Praxicon Fram. . .
+alphabet/essay/drafts/mind_at_work.tex
+
+score 19.1, 944 words, 35 citations (37.08/1k), 0 bibliography entries.
+The bibliography file could not be matched to the citations, so key checks were skipped.
+Short sections (18)
+• essay/drafts/mind_at_work.tex:37 subsection "Competing Approaches" (54 words)
+• essay/drafts/mind_at_work.tex:46 subsection "EAIMR Definition" (52 words)
+• essay/drafts/mind_at_work.tex:62 subsection "Praxicon Definition" (36 words)
+• essay/drafts/mind_at_work.tex:68 subsection "Information-Theoretic Foundations" (39 words)
+• essay/drafts/mind_at_work.tex:95 subsection "Graph-Theoretic Formalism" (18 words)
+• essay/drafts/mind_at_work.tex:102 subsection "Category-Theoretic Angle" (21 words)
+• essay/drafts/mind_at_work.tex:108 subsection "Neural Tissue" (24 words)
+• essay/drafts/mind_at_work.tex:113 subsection "Termite Mound" (23 words)
+• essay/drafts/mind_at_work.tex:118 subsection "Forest Ecosystem" (21 words)
+14
+
+• essay/drafts/mind_at_work.tex:123 subsection "Negative Case: Crystal Growth" (15 words)
+• essay/drafts/mind_at_work.tex:129 subsection "Neuroscience" (16 words)
+• essay/drafts/mind_at_work.tex:132 subsection "AI and Robotics" (48 words)
+and 6 more
+
+4.16 Culture and Structural Power: Mute Compulsion as a General Theory of Social
+Reproduction
+antivenom/Culture-and-structural-power.tex
+
+score 18.3, 4,714 words, 0 citations (0.0/1k), 20 bibliography entries, 20 never cited.
+No citations. The document cites nothing; a reference pass is the first task.
+Statements without a proof (23)
+• Culture-and-structural-power.tex:150 lemma
+• Culture-and-structural-power.tex:271 proposition
+• Culture-and-structural-power.tex:307 lemma
+• Culture-and-structural-power.tex:330 proposition
+• Culture-and-structural-power.tex:394 proposition
+• Culture-and-structural-power.tex:451 lemma
+• Culture-and-structural-power.tex:490 proposition
+• Culture-and-structural-power.tex:507 lemma
+• Culture-and-structural-power.tex:689 proposition
+• Culture-and-structural-power.tex:719 proposition
+• Culture-and-structural-power.tex:786 proposition
+• Culture-and-structural-power.tex:919 proposition
+• Culture-and-structural-power.tex:983 proposition
+• Culture-and-structural-power.tex:1003 lemma
+• Culture-and-structural-power.tex:1036 proposition
+and 8 more
+
+Short sections (54)
+• Culture-and-structural-power.tex:831 subsection "State Space and Actions" (16 words)
+• Culture-and-structural-power.tex:842 subsection "Constraint Field" (16 words)
+• Culture-and-structural-power.tex:857 subsection "Survival Operator" (4 words)
+• Culture-and-structural-power.tex:868 subsection "Admissible Actions" (8 words)
+• Culture-and-structural-power.tex:875 subsection "Mute Compulsion Condition" (23 words)
+• Culture-and-structural-power.tex:890 subsection "Slack Parameter" (13 words)
+• Culture-and-structural-power.tex:904 subsection "Boundary Dynamics" (13 words)
+• Culture-and-structural-power.tex:916 subsection "Structural Robustness" (16 words)
+• Culture-and-structural-power.tex:933 subsection "Event Histories" (23 words)
+• Culture-and-structural-power.tex:947 subsection "Entropy Functional" (14 words)
+• Culture-and-structural-power.tex:956 subsection "Incremental Entropy" (14 words)
+• Culture-and-structural-power.tex:970 subsection "Reproduction Operator" (4 words)
+and 42 more
+
+15
+
+4.17
+
+principia_ratio_entropica_vol2.tex
+
+Centerfuge/principia_ratio_entropica_vol2.tex
+
+score 17.3, 1,042 words, 0 citations (0.0/1k), 0 bibliography entries.
+Short sections (18)
+• principia_ratio_entropica_vol2.tex:66 section "Definitiones." (46 words)
+• principia_ratio_entropica_vol2.tex:74 section "Axiomata." (30 words)
+• principia_ratio_entropica_vol2.tex:86 section "Propositio II. \; Reflectio est regressus ad
+minimam discrepantiam signorum." (54 words)
+• principia_ratio_entropica_vol2.tex:99 section "Definitiones." (34 words)
+• principia_ratio_entropica_vol2.tex:107 section "Axiomata." (27 words)
+• principia_ratio_entropica_vol2.tex:113 section "Propositio I. \; Libertas est compositio
+memoriae et voluntatis sub lege intent. . . " (48 words)
+• principia_ratio_entropica_vol2.tex:119 section "Propositio II. \; Affectus est derivatio
+cognitionis, memoria est integratio." (56 words)
+• principia_ratio_entropica_vol2.tex:132 section "Definitiones." (33 words)
+• principia_ratio_entropica_vol2.tex:140 section "Axiomata." (22 words)
+• principia_ratio_entropica_vol2.tex:146 section "Propositio I. \; Machinae perficiuntur
+per recursum, non per vim computationis . . . " (44 words)
+• principia_ratio_entropica_vol2.tex:152 section "Propositio II. \; TARTAN et CLIO simul
+efficiunt agentiam, quae minimum temperi. . . " (53 words)
+• principia_ratio_entropica_vol2.tex:165 section "Definitiones." (19 words)
+and 6 more
+
+4.18 RSVP Cosmology [12pt] Field Equations, Admissibility, and the Geometry of
+Distinction
+cosmology/monograph.tex
+
+score 17.2, 4,058 words, 4 citations (0.99/1k), 3 bibliography entries, 1 never cited.
+Named works without a citation (3)
+• monograph.tex:640 [Galactic spin as a persistence-cone observable] Sheng et al.
+• monograph.tex:839 Empirical status: Sheng et al.
+• monograph.tex:863 Hoellinger and Leclercq (2024) demonstrate its feasibility in a research
+context, not an operational one.
+Statements without a proof (1)
+• monograph.tex:734 proposition
+Short sections (56)
+• monograph.tex:238 section "What a Cosmological Theory Is For" (0 words)
+• monograph.tex:242 subsection "The Ontological Commitment" (0 words)
+16
+
+• monograph.tex:243 subsection "Why This Is Not Merely Relabeling" (0 words)
+• monograph.tex:247 subsection "Relation to \emph{The Smoothness Paradox}" (0 words)
+• monograph.tex:248 subsection "Relation to \emph{Quadratic Gravity as a Derived Interface
+Theory}" (0 words)
+• monograph.tex:249 subsection "Organization of the Remaining Parts" (0 words)
+• monograph.tex:330 subsection "Against the Particles-in-Spacetime Picture" (0 words)
+• monograph.tex:331 subsection "What Survives from General Relativity" (0 words)
+• monograph.tex:368 subsection "The Role of the Entropy Field in the Action" (33 words)
+• monograph.tex:436 subsection "Phase Space and Constraints" (0 words)
+• monograph.tex:437 subsection "Relation to the Admissibility Apparatus of Chapter~4" (0
+words)
+• monograph.tex:470 subsection "Admissibility as a Constraint on the Plenum’s Own Dynamics,
+Not an External Pos. . . " (0 words)
+and 44 more
+
+4.19
+
+principia_ratio_entropica_vol3.tex
+
+Centerfuge/principia_ratio_entropica_vol3.tex
+
+score 17.1, 1,051 words, 0 citations (0.0/1k), 0 bibliography entries.
+Short sections (18)
+• principia_ratio_entropica_vol3.tex:67 section "Definitiones." (40 words)
+• principia_ratio_entropica_vol3.tex:75 section "Axiomata." (30 words)
+• principia_ratio_entropica_vol3.tex:81 section "Propositio I. \; Omnis machina per reflexum sibi ipsi fit similis." (46 words)
+• principia_ratio_entropica_vol3.tex:87 section "Propositio II. \; Pars pauca bene coagmentata valet plus quam multitudo inordin. . . " (39 words)
+• principia_ratio_entropica_vol3.tex:100 section "Definitiones." (40 words)
+• principia_ratio_entropica_vol3.tex:108 section "Axiomata." (29 words)
+• principia_ratio_entropica_vol3.tex:114 section "Propositio I. \; Coniunctio TARTAN et
+CLIO efficit agentiam quærentem minimum t. . . " (39 words)
+• principia_ratio_entropica_vol3.tex:120 section "Propositio II. \; Perfectio machinae cognitivae est proprietas recursiva, non p. . . " (40 words)
+• principia_ratio_entropica_vol3.tex:133 section "Definitiones." (36 words)
+• principia_ratio_entropica_vol3.tex:141 section "Axiomata." (23 words)
+• principia_ratio_entropica_vol3.tex:147 section "Propositio I. \; Ars est calculus visibilis
+negentropiae." (41 words)
+• principia_ratio_entropica_vol3.tex:172 section "Definitiones." (41 words)
+and 6 more
+
+4.20 RSVP Study Guide: A Comprehensive Framework for Relativistic Scalar Vector
+Plenum
+kitbash/physics/working/draft-01/RSVP_Study_Guide.tex
+
+score 17.1, 4,879 words, 202 citations (41.4/1k), 46 bibliography entries.
+17
+
+Latest of 6 drafts, last edited 2025-08-26; kept because it has the highest draft number among drafts
+committed together.
+Short sections (81)
+• physics/working/draft-01/RSVP_Study_Guide.tex:44 section "Relation to Earlier Works"
+(35 words)
+• physics/working/draft-01/RSVP_Study_Guide.tex:47 section "Structure" (41 words)
+• physics/working/draft-01/RSVP_Study_Guide.tex:56 section "Transition to Modern Physics"
+(52 words)
+• physics/working/draft-01/RSVP_Study_Guide.tex:60 section "Cauchy’s Foundational Contributions" (42 words)
+• physics/working/draft-01/RSVP_Study_Guide.tex:67 section "Weierstrass, Riemann, Hilbert"
+(49 words)
+• physics/working/draft-01/RSVP_Study_Guide.tex:71 section "Clausius, Boltzmann, Prigogine" (45 words)
+• physics/working/draft-01/RSVP_Study_Guide.tex:79 section "Entropic Gravity Critiques"
+(40 words)
+• physics/working/draft-01/RSVP_Study_Guide.tex:81 section "Whittle’s Pedagogical Cosmology" (20 words)
+• physics/working/draft-01/RSVP_Study_Guide.tex:83 section "Philosophical Influences"
+(33 words)
+• physics/working/draft-01/RSVP_Study_Guide.tex:104 section "Non-Expanding Universe"
+(33 words)
+• physics/working/draft-01/RSVP_Study_Guide.tex:257 section "Definition and Purpose"
+(39 words)
+• physics/working/draft-01/RSVP_Study_Guide.tex:267 section "Coupled Partial Differential Equations (PDEs)" (26 words)
+and 69 more
+
+Earlier drafts set aside (5)
+• kitbash/physics/RSVP_Study_Guide (3).tex edited 2025-08-26, 4,879 words, 208 citations
+• kitbash/physics/RSVP_Study_Guide (2).tex edited 2025-08-26, 4,880 words, 197 citations
+• kitbash/physics/RSVP_Study_Guide (1).tex edited 2025-08-26, 2,457 words, 156 citations
+• kitbash/physics/working/RSVP_Study_Guide.tex edited 2025-08-26, 10,074 words, 199
+citations
+• kitbash/physics/working/RSVP_Study_Guide - incomplete.tex edited 2025-08-26, 6,215
+words, 60 citations
+Cited keys missing from the bibliography (1) Bredon1997].
+
+18
+
+\end{description
+
+4.21 User Friendliness as an Ecological Danger: The Predatory Enshittification of
+Digital Interfaces
+library/monograph/draft-09/monograph.tex
+
+score 16.9, 6,868 words, 135 citations (19.66/1k), 0 bibliography entries.
+Latest of 8 drafts, last edited 2025-08-31; kept because it has the highest draft number among drafts
+committed together.
+The bibliography file could not be matched to the citations, so key checks were skipped.
+Uncited claims (1)
+• monograph/draft-09/monograph.tex:161 ch:hidden-costs provides empirical evidence, while
+app:rsvp formalizes the dynamics using RSVP.
+Short sections (113)
+• monograph/draft-09/monograph.tex:106 section "RSVP in Brief" (46 words)
+• monograph/draft-09/monograph.tex:160 section "Summary" (41 words)
+• monograph/draft-09/monograph.tex:168 section "Operational Metrics" (53 words)
+• monograph/draft-09/monograph.tex:213 section "RSVP Interpretation" (58 words)
+• monograph/draft-09/monograph.tex:229 section "From Metrics to Governance" (17 words)
+• monograph/draft-09/monograph.tex:233 section "Summary" (21 words)
+• monograph/draft-09/monograph.tex:246 section "Introduction" (56 words)
+• monograph/draft-09/monograph.tex:270 section "RSVP View" (51 words)
+• monograph/draft-09/monograph.tex:288 section "Implications for Design" (36 words)
+• monograph/draft-09/monograph.tex:298 section "Summary" (17 words)
+• monograph/draft-09/monograph.tex:306 section "Introduction" (38 words)
+• monograph/draft-09/monograph.tex:314 section "Mobile Apps" (55 words)
+and 101 more
+
+Earlier drafts set aside (7)
+• library/monograph/draft-07/monograph.tex edited 2025-08-31, 6,035 words, 123 citations
+• library/monograph/draft-06/monograph.tex edited 2025-08-31, 6,763 words, 111 citations
+• library/monograph/draft-05/monograph.tex edited 2025-08-31, 4,493 words, 123 citations
+• library/monograph/draft-04/monograph.tex edited 2025-08-31, 3,937 words, 115 citations
+• library/monograph/draft-03/monograph.tex edited 2025-08-31, 3,376 words, 103 citations
+• library/monograph/draft-02/monograph.tex edited 2025-08-31, 5,762 words, 100 citations
+• library/monograph/draft-01/monograph.tex edited 2025-08-31, 5,787 words, 100 citations
+
+19
+
+4.22
+
+Scope Memeplexes: The Enshittification Crisis as an Interface War
+
+standardgalactic/Scope Memeplexes.tex
+
+score 16.7, 7,335 words, 0 citations (0.0/1k), 49 bibliography entries, 49 never cited.
+No citations. The document cites nothing; a reference pass is the first task.
+Uncited claims (1)
+• Scope Memeplexes.tex:54 Recent work by Barenholtz and colleagues characterizes cognition
+as a recursively self-healing autoregressive process operating over symbol sequences.
+Short sections (105)
+• Scope Memeplexes.tex:175 section "Appendices" (0 words)
+• Scope Memeplexes.tex:180 subsection "A.1 Cognitive State Space" (59 words)
+• Scope Memeplexes.tex:207 subsection "A.2 Replication Dynamics" (21 words)
+• Scope Memeplexes.tex:235 subsection "B.1 Action Alphabets" (14 words)
+• Scope Memeplexes.tex:251 subsection "B.2 Expressive Capacity" (19 words)
+• Scope Memeplexes.tex:265 section "Appendix C: Kullback–Leibler Divergence of Interaction
+Codes" (20 words)
+• Scope Memeplexes.tex:284 subsection "D.1 Dimensionality" (9 words)
+• Scope Memeplexes.tex:304 subsection "D.2 Control Bandwidth" (10 words)
+• Scope Memeplexes.tex:315 section "Appendix E: Autoregressive Repair Dynamics" (19 words)
+• Scope Memeplexes.tex:336 section "Appendix F: Ecological Stability Condition" (19 words)
+• Scope Memeplexes.tex:362 subsection "G.0 Introduction" (41 words)
+• Scope Memeplexes.tex:388 subsection "G.2 Text Buffer and Edit Semantics" (36 words)
+and 93 more
+
+4.23 The Geometry of Spherepop 0.4em A Recursive Geometry of Coherence in the
+RSVP Framework 0.4em With . . .
+spherepop/processing/geometry/monograph.tex
+
+score 16.6, 7,655 words, 0 citations (0.0/1k), 0 bibliography entries.
+Latest of 2 drafts, last edited 2025-10-25; kept because it has the most recent edit.
+No citations. The document cites nothing; a reference pass is the first task.
+Uncited claims (1)
+• processing/geometry/monograph.tex:599 (2013), extended to quantum analogs as explored
+in recent works on geometric quantization for shifted symplectic stacks.
+Named works without a citation (3)
+• processing/geometry/monograph.tex:243 In our formalism, a spherepop is a local morphism
+of derived stacks f : Sphr → P, where Sphr is a shifted derived sphere with symplectic inheritance
+in the sen. . .
+20
+
+• processing/geometry/monograph.tex:558 Differences from Traditional AI Safety Approaches
+While frameworks like those in Russell (2019) emphasize static proofs, Spherepop advocates
+dynam. . .
+• processing/geometry/monograph.tex:599 This formulation aligns with the shifted symplectic structures discussed in Pantev et al.
+Statements without a proof (37)
+• processing/geometry/monograph.tex:90 proposition
+• processing/geometry/monograph.tex:97 proposition
+• processing/geometry/monograph.tex:112 lemma
+• processing/geometry/monograph.tex:124 proposition
+• processing/geometry/monograph.tex:131 theorem
+• processing/geometry/monograph.tex:154 proposition
+• processing/geometry/monograph.tex:254 proposition
+• processing/geometry/monograph.tex:265 lemma
+• processing/geometry/monograph.tex:275 proposition
+• processing/geometry/monograph.tex:291 theorem
+• processing/geometry/monograph.tex:411 theorem
+• processing/geometry/monograph.tex:421 corollary
+• processing/geometry/monograph.tex:430 theorem
+• processing/geometry/monograph.tex:437 proposition
+• processing/geometry/monograph.tex:470 proposition
+and 22 more
+
+Short sections (37)
+• processing/geometry/monograph.tex:105 subsection "From Counting to Continuity" (48
+words)
+• processing/geometry/monograph.tex:116 subsection "Syntax as Topology" (59 words)
+• processing/geometry/monograph.tex:135 subsection "Aesthetic and Pedagogical Notes" (34
+words)
+• processing/geometry/monograph.tex:158 subsection "Recursive Disalignment" (51 words)
+• processing/geometry/monograph.tex:180 subsection "How Safety Mechanisms Reproduce
+Mistrust" (52 words)
+• processing/geometry/monograph.tex:233 subsection "Conclusion: Precaution as a SelfFulfilling Disalignment" (33 words)
+• processing/geometry/monograph.tex:245 subsection "Pop Derivative" (47 words)
+• processing/geometry/monograph.tex:258 subsection "Merge Product and Entropy Constraint"
+(41 words)
+• processing/geometry/monograph.tex:269 subsection "Pop Integral" (22 words)
+• processing/geometry/monograph.tex:279 subsection "Geometry of a Pop" (48 words)
+• processing/geometry/monograph.tex:282 subsection "Merge and Dissolve" (30 words)
+• processing/geometry/monograph.tex:285 subsection "Curvature Flow and the Pop Derivative" (19 words)
+and 25 more
+
+21
+
+Earlier drafts set aside (1)
+• spherepop/processing/monograph.tex edited 2025-10-25, 1,699 words, 0 citations
+
+4.24
+
+From RSVP Fields to Mechanistic Self-Aware Machines
+
+gamma-waves/projects/draft-05/essay.tex
+
+score 16.3, 1,958 words, 112 citations (57.2/1k), 0 bibliography entries.
+Latest of 6 drafts, last edited 2025-09-06; kept because it has the highest draft number among drafts
+committed together.
+The bibliography file could not be matched to the citations, so key checks were skipped.
+Named works without a citation (2)
+• projects/draft-05/essay.tex:259 Pseudocode language=Python, basicstyle= , breaklines=true,
+columns=flexible def F(mech_op, field, patch). . .
+• projects/draft-05/essay.tex:406 Proofreading Operator as Selective Entropy Update Inspired by Liang et al.
+Short sections (29)
+• projects/draft-05/essay.tex:34 subsection "Prerequisites" (46 words)
+• projects/draft-05/essay.tex:44 subsection "Category Theory" (32 words)
+• projects/draft-05/essay.tex:47 subsection "Sheaf Theory" (26 words)
+• projects/draft-05/essay.tex:50 subsection "Entropy and Criticality" (23 words)
+• projects/draft-05/essay.tex:53 subsection "Mechanistic AI and Self-Assembly" (34 words)
+• projects/draft-05/essay.tex:182 subsection "Prerequisites" (19 words)
+• projects/draft-05/essay.tex:215 subsection "Mechanistic Mapping" (50 words)
+• projects/draft-05/essay.tex:230 subsection "Prerequisites" (40 words)
+• projects/draft-05/essay.tex:256 subsection "Prerequisites" (25 words)
+• projects/draft-05/essay.tex:259 subsection "Pseudocode" (7 words)
+• projects/draft-05/essay.tex:277 subsection "Numerical Example" (3 words)
+• projects/draft-05/essay.tex:280 section "Complementary Structures: Monads, Sheaves,
+and Cohomology" (42 words)
+and 17 more
+
+Earlier drafts set aside (5)
+• gamma-waves/projects/draft-04/essay.tex edited 2025-09-06, 1,946 words, 111 citations
+• gamma-waves/projects/draft-03/essay.tex edited 2025-09-06, 1,919 words, 111 citations
+• gamma-waves/projects/draft-02/essay.tex edited 2025-09-06, 1,478 words, 56 citations
+• gamma-waves/projects/draft-01/essay.tex edited 2025-09-06, 1,125 words, 0 citations
+• gamma-waves/projects/essay.tex edited 2025-09-06, 2,262 words, 113 citations
+
+4.25
+
+upwork_solicitations.tex
+
+antivenom/economics/upwork_solicitations.tex
+
+22
+
+score 16.2, 1,707 words, 0 citations (0.0/1k), 0 bibliography entries.
+No citations. The document cites nothing; a reference pass is the first task.
+Uncited claims (5)
+• economics/upwork_solicitations.tex:92 Upon acquiring and completing the project, I will
+give you 20–50\% of the earnings.
+• economics/upwork_solicitations.tex:115 I will pay 10 percent of earnings on Upwork per
+month and have a long term relationship with you.
+• economics/upwork_solicitations.tex:135 And then you can get 10\% of the money from
+there and you can send the rest of the money to my PayPal or Payoneer.
+• economics/upwork_solicitations.tex:180 And after getting a good task on Upwork, I will
+handle that task, and after that, I will share your 40\% of monthly income for using your Upwork.
+• economics/upwork_solicitations.tex:284 I’ll pay you \$200 per month for two months,
+and then 20\% of the Upwork account’s earnings after 3 months.
+Named works without a citation (1)
+• economics/upwork_solicitations.tex:174 But anyway, this is all related to violation activities according to Upwork’s policy.
+Short sections (1)
+• economics/upwork_solicitations.tex:229 subsection "Message 5" (37 words)
+
+4.26 Constraint Geometry and Semantic Dynamics: [6pt] A Unified Field Theory of
+Hierarchical Inference, . . .
+kitbash/cosmology/constraint_geometry.tex
+
+score 16.0, 5,928 words, 8 citations (1.35/1k), 24 bibliography entries, 18 never cited.
+Statements without a proof (12)
+• cosmology/constraint_geometry.tex:357 proposition
+• cosmology/constraint_geometry.tex:364 corollary
+• cosmology/constraint_geometry.tex:679 proposition
+• cosmology/constraint_geometry.tex:686 proposition
+• cosmology/constraint_geometry.tex:900 proposition
+• cosmology/constraint_geometry.tex:1061 theorem
+• cosmology/constraint_geometry.tex:1121 theorem
+• cosmology/constraint_geometry.tex:1263 proposition
+• cosmology/constraint_geometry.tex:1275 proposition
+• cosmology/constraint_geometry.tex:1356 proposition
+• cosmology/constraint_geometry.tex:1372 proposition
+• cosmology/constraint_geometry.tex:1745 proposition
+
+23
+
+Short sections (83)
+• cosmology/constraint_geometry.tex:197 section "State Spaces and Structural Hypotheses"
+(37 words)
+• cosmology/constraint_geometry.tex:208 section "Observations as Constraints" (26 words)
+• cosmology/constraint_geometry.tex:219 section "Completeness of Constraint Systems" (18
+words)
+• cosmology/constraint_geometry.tex:227 section "Entropy and Uncertainty" (28 words)
+• cosmology/constraint_geometry.tex:234 section "Domains of Application and Scope" (39
+words)
+• cosmology/constraint_geometry.tex:242 section "Roadmap" (38 words)
+• cosmology/constraint_geometry.tex:269 section "Trees and Hierarchical Structure" (56
+words)
+• cosmology/constraint_geometry.tex:348 section "Constraint Operators and Entropy Reduction" (45 words)
+• cosmology/constraint_geometry.tex:375 section "Introduction" (44 words)
+• cosmology/constraint_geometry.tex:406 section "The BUILD Algorithm" (45 words)
+• cosmology/constraint_geometry.tex:415 section "Incomplete and Probabilistic Systems"
+(34 words)
+• cosmology/constraint_geometry.tex:424 section "Incremental Inference and Entropy Descent" (40 words)
+and 71 more
+
+4.27
+
+Flower Wars Compendium and Dramatis Personae
+
+alphabet/Flower Wars - Compendium.tex
+
+score 15.9, 3,242 words, 0 citations (0.0/1k), 0 bibliography entries.
+No citations. The document cites nothing; a reference pass is the first task.
+Short sections (32)
+• Flower Wars - Compendium.tex:145 subsection "Malinal" (59 words)
+• Flower Wars - Compendium.tex:172 subsection "Ixtlil" (46 words)
+• Flower Wars - Compendium.tex:181 subsection "Yaotl" (44 words)
+• Flower Wars - Compendium.tex:188 subsection "Cuauhtémoc" (40 words)
+• Flower Wars - Compendium.tex:195 subsection "Minor and Collective Roles" (40 words)
+• Flower Wars - Compendium.tex:257 subsection "The Coastline" (59 words)
+• Flower Wars - Compendium.tex:273 subsection "Scene I — Tlacaelel’s Home, Night" (50
+words)
+• Flower Wars - Compendium.tex:277 subsection "Scene II — Toltec Ruins, Dawn" (53 words)
+• Flower Wars - Compendium.tex:281 subsection "Scene III — Causeway into Tenochtitlan,
+Morning" (39 words)
+• Flower Wars - Compendium.tex:285 subsection "Scene IV — Emperor’s Garden" (43 words)
+• Flower Wars - Compendium.tex:289 subsection "Scene V — Great Temple Training Chamber"
+(37 words)
+• Flower Wars - Compendium.tex:293 subsection "Scene VI — Council Chamber" (26 words)
+and 20 more
+
+24
+
+4.28 Wordless Imageless Thought [0.35em] A Field-Theoretic Interpretation of
+Aphantasia, Anendophasia, a. . .
+alphabet/aphantasia-essay.tex
+
+score 15.6, 1,913 words, 0 citations (0.0/1k), 16 bibliography entries, 16 never cited.
+No citations. The document cites nothing; a reference pass is the first task.
+Uncited claims (1)
+• aphantasia-essay.tex:99 A modern resurgence began with case and cohort studies showing
+intact cognition without imagery.
+Named works without a citation (2)
+• aphantasia-essay.tex:98 From Imagery Debates to Aphantasia Galton (1880) first documented vast variability in mental imagery vividness.
+• aphantasia-essay.tex:106 Extended and Enactive Cognition Clark (1997) and others argue
+cognitive processes extend into body and environment.
+Statements without a proof (1)
+• aphantasia-essay.tex:248 theorem
+Short sections (19)
+• aphantasia-essay.tex:98 subsection "From Imagery Debates to Aphantasia" (49 words)
+• aphantasia-essay.tex:106 subsection "Extended and Enactive Cognition" (46 words)
+• aphantasia-essay.tex:179 subsection "H-Theorem Analog" (36 words)
+• aphantasia-essay.tex:188 subsection "TikZ Schematic: Manifold and Projections" (18 words)
+• aphantasia-essay.tex:214 subsection "Cox’s Mimetic Hypothesis" (37 words)
+• aphantasia-essay.tex:217 subsection "RSVP Formalization" (39 words)
+• aphantasia-essay.tex:228 subsection "Embodied Stigmergy" (24 words)
+• aphantasia-essay.tex:234 subsection "Central Pattern Generators (CPGs)" (24 words)
+• aphantasia-essay.tex:237 subsection "Amplitwistor Modes" (49 words)
+• aphantasia-essay.tex:252 subsection "Phase Synchronization (Kuramoto Order)" (22 words)
+• aphantasia-essay.tex:291 section "CLIO: Cognitive Loop via In-Situ Optimization" (45 words)
+• aphantasia-essay.tex:321 subsection "Coupled Internal–External Fields" (21 words)
+and 7 more
+
+4.29 The RSVP–Polyxan Universe: A Unified Theory of Meaning, Curvature, and
+Verification
+research-projects/to_process/main.tex
+
+score 15.5, 87,387 words, 13 citations (0.15/1k), 0 bibliography entries.
+The bibliography file could not be matched to the citations, so key checks were skipped.
+
+25
+
+Uncited claims (2)
+• to_process/chapters/chapter_037.tex:6 Up to this point the coupled RSVP–Polyxan universe has been shown to possess:
+• to_process/chapters/chapter_100.tex:43 Every semantic structure [math] , whether a
+mind, a model, a theory, or a civilization, has been shown to obey a strict, monotone convergence
+law: \[ X_t . . .
+Statements without a proof (181)
+• to_process/chapters/chapter_002.tex:241 theorem
+• to_process/chapters/chapter_003.tex:161 proposition
+• to_process/chapters/chapter_003.tex:472 proposition
+• to_process/chapters/chapter_004.tex:95 proposition
+• to_process/chapters/chapter_006.tex:134 theorem
+• to_process/chapters/chapter_006.tex:140 theorem
+• to_process/chapters/chapter_010.tex:125 theorem
+• to_process/chapters/chapter_010.tex:254 theorem
+• to_process/chapters/chapter_012.tex:249 theorem
+• to_process/chapters/chapter_012.tex:264 theorem
+• to_process/chapters/chapter_014.tex:283 proposition
+• to_process/chapters/chapter_016.tex:58 proposition
+• to_process/chapters/chapter_016.tex:100 theorem
+• to_process/chapters/chapter_016.tex:126 theorem
+• to_process/chapters/chapter_016.tex:150 proposition
+and 166 more
+
+Short sections (993)
+• to_process/chapters/chapter_001.tex:121 section "Intrinsic Invariants of the Semantic
+Geometry" (42 words)
+• to_process/chapters/chapter_002.tex:31 section "The RSVP Field Content" (40 words)
+• to_process/chapters/chapter_002.tex:104 subsection "Variation with respect to $\Phi$"
+(7 words)
+• to_process/chapters/chapter_002.tex:116 subsection "Variation with respect to $\mathbf{v}$"
+(14 words)
+• to_process/chapters/chapter_002.tex:136 subsection "Variation with respect to $S$" (11
+words)
+• to_process/chapters/chapter_002.tex:151 section "Stress–Energy and Back-Reaction" (31
+words)
+• to_process/chapters/chapter_002.tex:182 subsection "Diffeomorphism invariance" (23
+words)
+• to_process/chapters/chapter_002.tex:191 subsection "Internal symmetries" (42 words)
+• to_process/chapters/chapter_003.tex:278 subsection "Precompactness of trajectories" (37
+words)
+• to_process/chapters/chapter_003.tex:355 subsection "Static vacua" (29 words)
+• to_process/chapters/chapter_003.tex:370 subsection "Linearized equations" (34 words)
+• to_process/chapters/chapter_004.tex:58 subsection "Contact ideal" (29 words)
+and 981 more
+
+26
+
+4.30 Coherence Before Engagement: An Architecture for Persistent Meaning in
+Digital Systems
+alphabet/Coherence Before Engagement.tex
+
+score 15.3, 9,896 words, 0 citations (0.0/1k), 28 bibliography entries, 28 never cited.
+No citations. The document cites nothing; a reference pass is the first task.
+Uncited claims (5)
+• Coherence Before Engagement.tex:146 Extensive empirical work has documented the consequences of these design choices.
+• Coherence Before Engagement.tex:223 Empirical studies of wiki governance document persistent tensions between openness and control.
+• Coherence Before Engagement.tex:304 For example, a claim that requires both textual explanation and empirical evidence cannot be considered complete until both modalities are
+populated.
+• Coherence Before Engagement.tex:458 A transformation [math] attaches empirical evidence, yielding [math] such that [math] is defined.
+• Coherence Before Engagement.tex:1235 Third, empirical studies are required to evaluate
+learning outcomes, trust formation, and discourse quality in deployed systems.
+Statements without a proof (21)
+• Coherence Before Engagement.tex:920 proposition
+• Coherence Before Engagement.tex:1550 corollary
+• Coherence Before Engagement.tex:1554 corollary
+• Coherence Before Engagement.tex:1700 theorem
+• Coherence Before Engagement.tex:1706 corollary
+• Coherence Before Engagement.tex:1710 corollary
+• Coherence Before Engagement.tex:1838 proposition
+• Coherence Before Engagement.tex:1854 theorem
+• Coherence Before Engagement.tex:1863 corollary
+• Coherence Before Engagement.tex:1867 corollary
+• Coherence Before Engagement.tex:2031 corollary
+• Coherence Before Engagement.tex:2035 corollary
+• Coherence Before Engagement.tex:2185 theorem
+• Coherence Before Engagement.tex:2201 theorem
+• Coherence Before Engagement.tex:2208 corollary
+and 6 more
+
+Short sections (96)
+• Coherence Before Engagement.tex:682 subsection "Preliminaries" (53 words)
+• Coherence Before Engagement.tex:967 subsection "Summary" (44 words)
+• Coherence Before Engagement.tex:1049 subsection "Tracking Divergence" (49 words)
+• Coherence Before Engagement.tex:1058 subsection "Coordinated Attacks and Structural
+Resistance" (54 words)
+
+27
+
+• Coherence Before Engagement.tex:1069 subsection "Emergent Norms" (55 words)
+• Coherence Before Engagement.tex:1079 subsection "Summary" (43 words)
+• Coherence Before Engagement.tex:1182 subsection "Summary" (52 words)
+• Coherence Before Engagement.tex:1273 section "Appendices" (0 words)
+• Coherence Before Engagement.tex:1278 subsection "Primitive Sets" (1 words)
+• Coherence Before Engagement.tex:1297 subsection "Semantic Object Definition" (9 words)
+• Coherence Before Engagement.tex:1314 subsection "Well-Formedness" (32 words)
+• Coherence Before Engagement.tex:1338 subsection "Semantic State Space" (11 words)
+and 84 more
+
+4.31
+
+Calculus - diagrams.tex
+
+calculus/Calculus - diagrams.tex
+
+score 15.3, 6,474 words, 1 citations (0.15/1k), 33 bibliography entries, 32 never cited.
+Statements without a proof (15)
+• Calculus - diagrams.tex:483 theorem
+• Calculus - diagrams.tex:642 theorem
+• Calculus - diagrams.tex:685 theorem
+• Calculus - diagrams.tex:860 theorem
+• Calculus - diagrams.tex:1032 theorem
+• Calculus - diagrams.tex:1146 theorem
+• Calculus - diagrams.tex:1155 theorem
+• Calculus - diagrams.tex:1218 theorem
+• Calculus - diagrams.tex:1237 theorem
+• Calculus - diagrams.tex:1303 theorem
+• Calculus - diagrams.tex:1328 theorem
+• Calculus - diagrams.tex:1341 theorem
+• Calculus - diagrams.tex:1381 theorem
+• Calculus - diagrams.tex:1964 theorem
+• Calculus - diagrams.tex:2548 theorem
+Short sections (71)
+• Calculus - diagrams.tex:403 section "Abstraction as Reduction of Irrelevant Degrees of
+Freedom" (59 words)
+• Calculus - diagrams.tex:497 section "From One Variable to Many" (45 words)
+• Calculus - diagrams.tex:522 section "Directional Derivatives and Linear Structure" (59
+words)
+• Calculus - diagrams.tex:618 section "Functions Between Manifolds and the Jacobian" (32
+words)
+• Calculus - diagrams.tex:673 section "The Hessian and Second-Order Structure" (49 words)
+• Calculus - diagrams.tex:778 section "Change of Variables and Structural Invariance" (42
+words)
+• Calculus - diagrams.tex:852 section "Equilibria and Linearisation" (47 words)
+• Calculus - diagrams.tex:933 section "Motion Under Constraint" (55 words)
+28
+
+• Calculus - diagrams.tex:984 section "The Structural Unity of Calculus" (26 words)
+• Calculus - diagrams.tex:1021 section "Measure and Volume in Higher Dimensions" (15
+words)
+• Calculus - diagrams.tex:1030 section "Iterated Integrals and Fubini’s Theorem" (32 words)
+• Calculus - diagrams.tex:1045 section "Coordinate Transformations and the Jacobian Determinant" (28 words)
+and 59 more
+
+4.32 Computation, Constraint, and Resource Geometry in the Flash–Reluctance
+Engine
+cosmology/working/resource-geometry.tex
+
+score 15.3, 5,495 words, 0 citations (0.0/1k), 39 bibliography entries, 39 never cited.
+No citations. The document cites nothing; a reference pass is the first task.
+Statements without a proof (1)
+• working/resource-geometry.tex:1043 theorem
+Short sections (72)
+• working/resource-geometry.tex:182 subsection "Definition of the State Manifold" (42 words)
+• working/resource-geometry.tex:193 subsection "The Dynamical Flow" (49 words)
+• working/resource-geometry.tex:214 subsection "The Tangent Space" (47 words)
+• working/resource-geometry.tex:223 subsection "Decomposition of the Vector Field" (43
+words)
+• working/resource-geometry.tex:232 subsection "Fiber Structure" (23 words)
+• working/resource-geometry.tex:236 subsection "State Accessibility" (17 words)
+• working/resource-geometry.tex:245 subsection "The Engine as a Continuation System" (50
+words)
+• working/resource-geometry.tex:291 subsection "Resource Density" (27 words)
+• working/resource-geometry.tex:295 subsection "Thermal Flux Network" (43 words)
+• working/resource-geometry.tex:299 subsection "Effective Competition" (55 words)
+• working/resource-geometry.tex:311 subsection "The Resource Metric" (7 words)
+• working/resource-geometry.tex:318 subsection "Thermal Entropy and Resource Potential"
+(38 words)
+and 60 more
+
+4.33 Memeplexes as Collectively Autocatalytic Sets of Theory-Laden Facts — with
+RSVP embedding, hypergra. . .
+typing-tutor/essay/memeplexes.tex
+
+score 15.3, 1,510 words, 0 citations (0.0/1k), 0 bibliography entries.
+No citations. The document cites nothing; a reference pass is the first task.
+
+29
+
+Short sections (14)
+• essay/memeplexes.tex:79 section "Theory-Ladenness and Epistemic Closure" (53 words)
+• essay/memeplexes.tex:91 section "Spectral and Stability Analysis" (47 words)
+• essay/memeplexes.tex:102 section "RSVP Embedding and Functional Microfoundation" (59
+words)
+• essay/memeplexes.tex:253 section "Hypergraph Catalysis and Nonlinear Spectra" (55 words)
+• essay/memeplexes.tex:265 section "Practical Simulation and Empirical Detection" (51 words)
+• essay/memeplexes.tex:276 section "Comparative Summary" (29 words)
+• essay/memeplexes.tex:309 section "Appendix: Mathematical Framework (Expanded)" (3
+words)
+• essay/memeplexes.tex:312 section "A1. Kinetic Derivation from Autocatalytic Closure" (35
+words)
+• essay/memeplexes.tex:326 section "A2. Entropy Balance and Boundary Flux" (50 words)
+• essay/memeplexes.tex:356 section "A3. Spectral and Lyapunov Stability" (35 words)
+• essay/memeplexes.tex:379 section "A4. Global Sector Stability" (36 words)
+• essay/memeplexes.tex:399 section "A5. Threshold Bounds via Harmonic Means" (19 words)
+and 2 more
+
+4.34
+
+Mind at Work: Detecting Agency through Assembly and Action
+
+alphabet/essay/draft-03/monograph.tex
+
+score 15.1, 12,229 words, 282 citations (23.06/1k), 64 bibliography entries, 40 never cited.
+Latest of 9 drafts, last edited 2025-09-11; kept because it has the highest draft number among drafts
+committed together.
+Uncited claims (3)
+• essay/draft-03/monograph.tex:63 Aphantasia affects 2-4\% of the population, impairing
+voluntary visualization, while anendophasia involves silent inner worlds without verbal thought.
+• essay/draft-03/monograph.tex:155 Aphantasia affects 2-4\% of the population, impairing
+voluntary visualization, while anendophasia involves silent inner worlds without verbal thought.
+• essay/draft-03/monograph.tex:464 Aphantasia affects 2-4\% of the population, impairing
+voluntary visualization, while anendophasia involves silent inner worlds without verbal thought.
+Short sections (53)
+• essay/draft-03/monograph.tex:88 subsection "Prerequisites: Probabilistic Models and Generative Distributions" (45 words)
+• essay/draft-03/monograph.tex:180 subsection "Prerequisites: Probabilistic Models and Generative Distributions" (45 words)
+• essay/draft-03/monograph.tex:183 subsection "EAIMR Definition" (58 words)
+• essay/draft-03/monograph.tex:190 subsection "Praxicon Definition" (37 words)
+• essay/draft-03/monograph.tex:196 subsection "Information-Theoretic Foundations" (31 words)
+• essay/draft-03/monograph.tex:203 subsection "Graph-Theoretic Formalism" (21 words)
+• essay/draft-03/monograph.tex:215 subsection "Neural Tissue" (46 words)
+• essay/draft-03/monograph.tex:218 subsection "Termite Mound" (30 words)
+
+30
+
+• essay/draft-03/monograph.tex:221 subsection "Forest Ecosystem" (22 words)
+• essay/draft-03/monograph.tex:224 subsection "Negative Case: Crystal Growth" (14 words)
+• essay/draft-03/monograph.tex:245 section "Conceptual Deepening" (52 words)
+• essay/draft-03/monograph.tex:257 subsection "Neuroscience" (24 words)
+and 41 more
+
+Earlier drafts set aside (8)
+• alphabet/essay/draft-02/monograph.tex edited 2025-09-11, 4,604 words, 46 citations
+• alphabet/essay/draft-02/monograph.tex edited 2025-09-11, 4,604 words, 46 citations
+• alphabet/essay/draft-01/monograph.tex edited 2025-09-11, 8,546 words, 154 citations
+• alphabet/essay/drafts/monograph (8).tex edited 2025-09-11, 8,546 words, 154 citations
+• alphabet/essay/drafts/monograph (7).tex edited 2025-09-11, 1,995 words, 89 citations
+• alphabet/essay/drafts/monograph (6).tex edited 2025-09-11, 3,214 words, 54 citations
+• alphabet/essay/drafts/monograph (5).tex edited 2025-09-11, 2,218 words, 50 citations
+• alphabet/essay/monograph.tex edited 2025-09-11, 3,982 words, 94 citations
+Cited keys missing from the bibliography (27) adami2012use, anderson2007how,
+barandiaran2009defining, barsalou2008grounded, camazine2001self,
+cover2006elements, cronin2016beyond, deleuze1987thousand,
+dennett1987intentional, harnad1990symbol, hazen2007functional,
+jaynes2003probability, kolmogorov1965three, levin2019computational,
+mantovani2010reviewing, newell1990unified, ortega1961meditations,
+panunzi2018imagact, pastra2011praxicon, peigneux2004imaging,
+shannon1948mathematical, simondon2017mode, tononi2004information,
+turner2000extended, vannuscorps2023effector, walker2013algorithmic,
+whitehead1929process
+
+4.35 The Categorical Structure of Alignment:\ Representation, Motivation, and the
+Preservation of Normat. . .
+research-projects/categorical-structure-of-alignment-v1.tex
+
+score 15.0, 12,103 words, 161 citations (13.3/1k), 30 bibliography entries, 5 never cited.
+Latest of 2 drafts, last edited 2026-03-13; kept because it has the highest draft number among drafts
+committed together.
+Uncited claims (1)
+• categorical-structure-of-alignment-v1.tex:1248 A growing body of empirical evidence
+confirms that semantic mastery does not constrain action:
+Statements without a proof (1)
+• categorical-structure-of-alignment-v1.tex:1565 theorem
+Short sections (57)
+
+31
+
+• categorical-structure-of-alignment-v1.tex:50 subsection "Intelligence as Compression"
+(22 words)
+• categorical-structure-of-alignment-v1.tex:53 subsection "Curiosity as Benevolence"
+(19 words)
+• categorical-structure-of-alignment-v1.tex:56 subsection "Learning Human Values" (22
+words)
+• categorical-structure-of-alignment-v1.tex:59 subsection "Representation Equals Motivation" (19 words)
+• categorical-structure-of-alignment-v1.tex:62 section "Semantic Categories and the Colimit of Human Norms" (27 words)
+• categorical-structure-of-alignment-v1.tex:68 section "Why Representational Colimits
+Do Not Imply Motivational Alignment" (9 words)
+• categorical-structure-of-alignment-v1.tex:74 section "Obstruction Theory and the Representation–
+Motivation Gap" (10 words)
+• categorical-structure-of-alignment-v1.tex:80 section "Case Studies: Why Curiosity and
+“Interestingness” Do Not Protect Us" (23 words)
+• categorical-structure-of-alignment-v1.tex:84 section "Comparison to Alignment Theory" (28 words)
+• categorical-structure-of-alignment-v1.tex:95 section "What Schmidhuber Gets HalfRight" (12 words)
+• categorical-structure-of-alignment-v1.tex:99 section "Why Optimism Without Mechanism Is Dangerous" (14 words)
+• categorical-structure-of-alignment-v1.tex:151 subsection "Transition" (19 words)
+and 45 more
+
+Earlier drafts set aside (1)
+• research-projects/categorical-structure-of-alignment.tex edited 2026-03-13, 20,457
+words, 120 citations
+Cited keys missing from the bibliography (46) Bybee2010, Clark2013, Goldberg2006,
+Hohwy2013, LakoffJohnson1980, Talmy2000, amodei2016, biber2011, blodgett2020,
+bostrom2012, burns2022, bybee2010, chalupka2016, elhage2022, everitt2021,
+flyxion2025Lagrangian, flyxion2025RSVP, friston2010, gabriel2020, gao2017,
+ghrist2014, goguen1975, goldberg2006, huber2019goal, hubinger2019, ilyas2019,
+iyyer2018, jacobs2012, johnstone2002, kirchhoff2018, krakovna2020, lecun2022,
+leike2022alignment, manheim2019, mcdermott1976, ngo2022evals, olah2020,
+omohundro2008, pearl2009, riehl2017 ...
+
+4.36 Spherepop OS: A Deterministic Semantic Operating System\ Formal Specification and Architectural Rat. . .
+spherepop/Spherepop-OS.tex
+
+score 14.9, 2,026 words, 0 citations (0.0/1k), 0 bibliography entries.
+No citations. The document cites nothing; a reference pass is the first task.
+Statements without a proof (7)
+32
+
+• Spherepop-OS.tex:223 proposition
+• Spherepop-OS.tex:227 proposition
+• Spherepop-OS.tex:298 corollary
+• Spherepop-OS.tex:302 corollary
+• Spherepop-OS.tex:327 proposition
+• Spherepop-OS.tex:340 corollary
+• Spherepop-OS.tex:369 proposition
+Short sections (11)
+• Spherepop-OS.tex:119 subsection "Kernel State" (42 words)
+• Spherepop-OS.tex:134 subsection "Transition Relation" (8 words)
+• Spherepop-OS.tex:140 subsection "POP (Object Creation)" (1 words)
+• Spherepop-OS.tex:144 subsection "MERGE (Equivalence Induction)" (21 words)
+• Spherepop-OS.tex:154 subsection "LINK (Relation Creation)" (3 words)
+• Spherepop-OS.tex:158 subsection "UNLINK (Relation Removal)" (3 words)
+• Spherepop-OS.tex:162 subsection "COLLAPSE (Bulk Equivalence)" (24 words)
+• Spherepop-OS.tex:170 subsection "SET_META (Metadata Attachment)" (8 words)
+• Spherepop-OS.tex:237 subsection "Event Prefix Category" (39 words)
+• Spherepop-OS.tex:332 section "Seekable Time and Historical Inspection" (57 words)
+• Spherepop-OS.tex:393 section "Rationale and Comparative Analysis" (57 words)
+
+4.37
+
+collected-works.tex
+
+alphabet/roadmap/collected-works.tex
+
+score 14.8, 10,257 words, 0 citations (0.0/1k), 0 bibliography entries.
+No citations. The document cites nothing; a reference pass is the first task.
+Named works without a citation (1)
+• roadmap/collected-works.tex:1392 The Complex Numbers in Quantum Mechanics An admissibilitytheoretic reading of the Barrios et al.
+Short sections (89)
+• roadmap/collected-works.tex:418 section "VII. The Coordination Geometry Program" (59
+words)
+• roadmap/collected-works.tex:445 section "IX. The Computation-as-History Program" (55
+words)
+• roadmap/collected-works.tex:456 section "X. The Procedural Attention Program" (55 words)
+• roadmap/collected-works.tex:484 section "XII. The Visualization Program" (58 words)
+• roadmap/collected-works.tex:780 subsection "RSVP" (51 words)
+• roadmap/collected-works.tex:787 subsection "CTOV equations" (25 words)
+• roadmap/collected-works.tex:792 subsection "Admissibility manifolds" (26 words)
+• roadmap/collected-works.tex:797 subsection "Reachability volumes" (31 words)
+• roadmap/collected-works.tex:807 subsection "Distinguishability geometry" (39 words)
+• roadmap/collected-works.tex:813 subsection "Ontological deficit" (33 words)
+33
+
+• roadmap/collected-works.tex:818 subsection "Collapse quotient" (19 words)
+• roadmap/collected-works.tex:822 subsection "Distinction field" (23 words)
+and 77 more
+
+4.38 Spherepop Calculus and Amplitwistor Computation: A Geometric–Thermodynamic
+Foundation for AI
+spherepop/spherepop-foundations.tex
+
+score 14.6, 6,664 words, 1 citations (0.15/1k), 7 bibliography entries, 6 never cited.
+Statements without a proof (6)
+• spherepop-foundations.tex:387 theorem
+• spherepop-foundations.tex:653 proposition
+• spherepop-foundations.tex:949 proposition
+• spherepop-foundations.tex:972 theorem
+• spherepop-foundations.tex:1000 corollary
+• spherepop-foundations.tex:1018 proposition
+Short sections (78)
+• spherepop-foundations.tex:158 subsection "Boundary and Coherence" (55 words)
+• spherepop-foundations.tex:172 subsection "Flows and Transport" (45 words)
+• spherepop-foundations.tex:201 subsection "Boundary Measure" (58 words)
+• spherepop-foundations.tex:265 subsection "Shifted Symplectic Structure" (46 words)
+• spherepop-foundations.tex:306 subsection "Operational Semantics" (43 words)
+• spherepop-foundations.tex:325 subsection "Typing" (51 words)
+• spherepop-foundations.tex:379 subsection "Computational Adequacy" (54 words)
+• spherepop-foundations.tex:405 subsection "Semantic Function" (57 words)
+• spherepop-foundations.tex:447 subsection "Hamiltonian Semantics" (42 words)
+• spherepop-foundations.tex:464 subsection "Thermodynamics and Entropy" (46 words)
+• spherepop-foundations.tex:479 subsection "Functoriality" (32 words)
+• spherepop-foundations.tex:492 subsection "Equivalence Up To Homotopy" (32 words)
+and 66 more
+
+4.39 Stochastic Revision Models for Document Evolution, Generative Writing Dynamics, and Visualization P. . .
+research-projects/textmonod-essay/stochastic-revision-models.tex
+
+score 13.8, 2,747 words, 176 citations (64.07/1k), 77 bibliography entries, 6 never cited.
+Uncited claims (3)
+• textmonod-essay/stochastic-revision-models.tex:344 Results on synthetic data show
+high-fidelity recovery:
+
+34
+
+• textmonod-essay/stochastic-revision-models.tex:499 Text revision is *not Poisson*:
+93\% of real documents require burst or extrinsic models.
+• textmonod-essay/stochastic-revision-models.tex:517 The empirical rejection of Poisson editing in 93\% of real documents supports a strong claim:
+Short sections (29)
+• textmonod-essay/stochastic-revision-models.tex:104 subsection "Burst and extrinsic
+regimes" (54 words)
+• textmonod-essay/stochastic-revision-models.tex:129 subsection "Technical distortion
+channels" (58 words)
+• textmonod-essay/stochastic-revision-models.tex:180 subsection "KLD-based kinetic fitting" (24 words)
+• textmonod-essay/stochastic-revision-models.tex:192 subsection "Separation of global
+and document-specific parameters" (23 words)
+• textmonod-essay/stochastic-revision-models.tex:203 subsection "Local identifiability
+and uncertainty" (23 words)
+• textmonod-essay/stochastic-revision-models.tex:218 subsection "Model selection" (24
+words)
+• textmonod-essay/stochastic-revision-models.tex:235 subsection "Variance partitioning"
+(14 words)
+• textmonod-essay/stochastic-revision-models.tex:248 subsection "Interpretation of components" (27 words)
+• textmonod-essay/stochastic-revision-models.tex:313 subsection "Baselines" (52 words)
+• textmonod-essay/stochastic-revision-models.tex:328 subsection "Inference Configuration" (45 words)
+• textmonod-essay/stochastic-revision-models.tex:342 subsection "Experiment 1 — Parameter Recovery" (34 words)
+• textmonod-essay/stochastic-revision-models.tex:366 subsection "Experiment 2 — Model
+Selection Behavior" (46 words)
+and 17 more
+
+4.40
+
+The Mortality of Computation: A Structural Theory of Displacement
+
+alphabet/The Mortality of Computation.tex
+
+score 13.8, 7,720 words, 0 citations (0.0/1k), 20 bibliography entries, 20 never cited.
+No citations. The document cites nothing; a reference pass is the first task.
+Uncited claims (1)
+• The Mortality of Computation.tex:1532 Abstraction has been shown to displace difficulty
+rather than eliminate it, reducing explicit burden at the cost of increased hidden obligation.
+Short sections (88)
+• The Mortality of Computation.tex:63 section "Lambda Calculus as Structural Compression" (48 words)
+35
+
+• The Mortality of Computation.tex:84 section "Formalization as Unification" (49 words)
+• The Mortality of Computation.tex:102 section "Against Naive Solutionism" (49 words)
+• The Mortality of Computation.tex:127 section "Reframing Heidegger" (51 words)
+• The Mortality of Computation.tex:187 section "Abstraction as Transformation" (41 words)
+• The Mortality of Computation.tex:267 section "Stability of Abstraction Boundaries" (44
+words)
+• The Mortality of Computation.tex:306 section "Coupled Layers and Cascades" (52 words)
+• The Mortality of Computation.tex:404 section "Preliminary Conclusion" (56 words)
+• The Mortality of Computation.tex:465 section "Burden Redistribution in Learning Systems" (23 words)
+• The Mortality of Computation.tex:496 section "Opacity as Structural Consequence" (42
+words)
+• The Mortality of Computation.tex:519 section "Distributional Dependence" (26 words)
+• The Mortality of Computation.tex:543 section "Overparameterization as Displacement
+Reservoir" (28 words)
+and 76 more
+
+A
+
+All documents by gap score
+Score Document
+
+Words Cites Uncited Unproved
+
+1,651
+37.7 Scalar Extraction in Platform Capitalism: A
+Field-Theoretic, Economic, and Algorithmic Theory of
+Ex. . .
+alphabet/economics/
+Scalar-Extraction-v02.tex
+37.3 Master Portfolio: Interdisciplinary Projects in Physics,
+5,470
+Computation, and Semantics
+gamma-waves/monograph/draft-04/
+monograph.tex
+1,338
+32.9 Entropy, Fields, and Civilization: A Theoretical
+Perspective on RSVP Dynamics
+research-projects/
+theoretical-perspective.tex
+31.9 Fixed-Point Causality: Physics, Consciousness, and
+1,538
+Computation in the Relativistic Scalar–Vector Pl. . .
+research-projects/
+fixed-point-causality.tex
+30.4 RSVP-meditations.tex
+12,481
+research-projects/RSVP-meditations.tex
+28.7 Spherepop: A Language for Geometric Computation
+1,981
+Unified Rigorous Specification
+spherepop/processing/essay.tex
+27.9 kes-cheatsheet.tex
+859
+8b-is/8b-public-documents/working/
+kes-cheatsheet.tex
+27.3 Non-Markovian Generative Influence: A Unified
+879
+Framework for Cognition, Cosmology, and Spectroscopy
+kitbash/cosmology/generative_memory.tex
+
+36
+
+0
+
+0
+
+11
+
+26
+
+0
+
+0
+
+4
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+9
+
+0
+
+0
+
+8
+
+65
+
+0
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+26.2 Reflexive Field Dynamics: A Lagrangian Theory of Mind 1,830
+DOI: To be assigned upon publication
+library/physics/monograph/incomplete.tex
+22.4 The Ecology of Neoteny - draft 03.tex
+10,123
+alphabet/The Ecology of Neoteny - draft
+03.tex
+22.2 Adaptive Trust Dynamics: Complete Corpus [0.5em]
+2,472
+First Cycle (Essays 1–20) $ $ Renewal Sequence (E. . .
+spherepop/processing/adaptive-trust/
+corpus.tex
+20.0 POLYXAN–RSVP STARSPACE A Formal Specification for a 1,645
+Xanadu–RSVP Social Hyperstructure with Multi-. . .
+research-projects/
+polyxan-starspace-specification.tex
+19.9 Irreversibility as Architecture: Physics, Computation, and 5,741
+the Limits of Transformation
+research-projects/Irreversibility as
+Architecture.tex
+19.5 PlenumHub: A Formal Semantic Compute Substrate for
+3,229
+Modular Knowledge Systems
+research-projects/PlenumHub/
+monograph.tex
+19.1 Mind at Work: Detecting Agentic Intelligence through
+944
+the Effective Assembly Index and Praxicon Fram. . .
+alphabet/essay/drafts/mind_at_work.tex
+18.3 Culture and Structural Power: Mute Compulsion as a
+4,714
+General Theory of Social Reproduction
+antivenom/
+Culture-and-structural-power.tex
+17.3 principia_ratio_entropica_vol2.tex
+1,042
+Centerfuge/
+principia_ratio_entropica_vol2.tex
+17.2 RSVP Cosmology [12pt] Field Equations, Admissibility,
+4,058
+and the Geometry of Distinction
+cosmology/monograph.tex
+17.1 principia_ratio_entropica_vol3.tex
+1,051
+Centerfuge/
+principia_ratio_entropica_vol3.tex
+17.1 RSVP Study Guide: A Comprehensive Framework for
+4,879
+Relativistic Scalar Vector Plenum
+kitbash/physics/working/draft-01/
+RSVP_Study_Guide.tex
+16.9 User Friendliness as an Ecological Danger: The
+6,868
+Predatory Enshittification of Digital Interfaces
+library/monograph/draft-09/monograph.tex
+16.7 Scope Memeplexes: The Enshittification Crisis as an
+7,335
+Interface War
+standardgalactic/Scope Memeplexes.tex
+
+37
+
+21
+
+0
+
+3
+
+93
+
+3
+
+9
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+4
+
+0
+
+8
+
+35
+
+0
+
+0
+
+0
+
+0
+
+23
+
+0
+
+0
+
+0
+
+4
+
+0
+
+1
+
+0
+
+0
+
+0
+
+202
+
+0
+
+0
+
+135
+
+1
+
+0
+
+0
+
+1
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+16.6 The Geometry of Spherepop 0.4em A Recursive
+7,655
+Geometry of Coherence in the RSVP Framework 0.4em
+With . . .
+spherepop/processing/geometry/
+monograph.tex
+16.3 From RSVP Fields to Mechanistic Self-Aware Machines
+1,958
+gamma-waves/projects/draft-05/essay.tex
+16.2 upwork_solicitations.tex
+1,707
+antivenom/economics/
+upwork_solicitations.tex
+16.0 Constraint Geometry and Semantic Dynamics: [6pt] A
+5,928
+Unified Field Theory of Hierarchical Inference, . . .
+kitbash/cosmology/
+constraint_geometry.tex
+15.9 Flower Wars Compendium and Dramatis Personae
+3,242
+alphabet/Flower Wars - Compendium.tex
+15.6 Wordless Imageless Thought [0.35em] A Field-Theoretic 1,913
+Interpretation of Aphantasia, Anendophasia, a. . .
+alphabet/aphantasia-essay.tex
+15.5 The RSVP–Polyxan Universe: A Unified Theory of
+87,387
+Meaning, Curvature, and Verification
+research-projects/to_process/main.tex
+15.3 Coherence Before Engagement: An Architecture for
+9,896
+Persistent Meaning in Digital Systems
+alphabet/Coherence Before Engagement.tex
+15.3 Calculus - diagrams.tex
+6,474
+calculus/Calculus - diagrams.tex
+15.3 Computation, Constraint, and Resource Geometry in the 5,495
+Flash–Reluctance Engine
+cosmology/working/resource-geometry.tex
+15.3 Memeplexes as Collectively Autocatalytic Sets of
+1,510
+Theory-Laden Facts — with RSVP embedding,
+hypergra. . .
+typing-tutor/essay/memeplexes.tex
+15.1 Mind at Work: Detecting Agency through Assembly and 12,229
+Action
+alphabet/essay/draft-03/monograph.tex
+15.0 The Categorical Structure of Alignment:\ Representation, 12,103
+Motivation, and the Preservation of Normat. . .
+research-projects/
+categorical-structure-of-alignment-v1.tex
+14.9 Spherepop OS: A Deterministic Semantic Operating
+2,026
+System\ Formal Specification and Architectural Rat. . .
+spherepop/Spherepop-OS.tex
+14.8 collected-works.tex
+10,257
+alphabet/roadmap/collected-works.tex
+14.6 Spherepop Calculus and Amplitwistor Computation: A
+6,664
+Geometric–Thermodynamic Foundation for AI
+spherepop/spherepop-foundations.tex
+
+38
+
+0
+
+1
+
+37
+
+112
+
+0
+
+0
+
+0
+
+5
+
+0
+
+8
+
+0
+
+12
+
+0
+
+0
+
+0
+
+0
+
+1
+
+1
+
+13
+
+2
+
+181
+
+0
+
+5
+
+21
+
+1
+
+0
+
+15
+
+0
+
+0
+
+1
+
+0
+
+0
+
+0
+
+282
+
+3
+
+0
+
+161
+
+1
+
+1
+
+0
+
+0
+
+7
+
+0
+
+0
+
+0
+
+1
+
+0
+
+6
+
+Score Document
+
+Words Cites Uncited Unproved
+
+13.8 Stochastic Revision Models for Document Evolution,
+Generative Writing Dynamics, and Visualization P. . .
+research-projects/textmonod-essay/
+stochastic-revision-models.tex
+13.8 The Mortality of Computation: A Structural Theory of
+Displacement
+alphabet/The Mortality of
+Computation.tex
+13.7 Replay and Invariance: Toward a Structural Geometry of
+Semantic Systems
+research-projects/epistemology/
+spherepop/Replay-and-Invariance.tex
+13.6 The Geometry of Outrage: A Field-Theoretic Analysis of
+the Attention Economy
+gamma-waves/The Geometry of Outrage.tex
+13.5 Beyond Parentheses: [0.4em] A Geometric Foundation
+for Concurrent Computation through the Spherepop. . .
+spherepop/textbook/
+beyond-parentheses.tex
+13.4 Amplitwist Cascades, Biological Priors, [0.3ex] and the
+Geometry of Cognitive Transformation
+guardrails/processing/
+amplitwist_paper-v2.tex
+13.4 From Catharsis to Geometric Bayesianism: RSVP and the
+Demise of the Hydraulic Model of Emotion
+kitbash/research/psychology/draft-02/
+emotions.tex
+13.2 Scalar Extraction in Platform Capitalism: From Social
+Network to Probabilistic Extraction Machine
+kitbash/cursive/essay-sga.tex
+13.2 The Coordination Engine Civilization as an
+Error-Correcting System
+library/processing/The Coordination
+Engine - draft 01.tex
+12.8 From RSVP Field Dynamics to TAG Multi-Agent
+Hierarchies
+kitbash/operations/essay-01/
+monograph.tex
+12.5 RSVP Dynamics: Scalar–Vector–Entropy Fields, Observer
+Holography, and the Architecture of Synthet. . .
+research-projects/labs/monograph/
+monograph.tex
+12.5 Inference as Constraint Closure: A Variational, Spectral,
+and Sheaf-Theoretic Framework for Reconst. . .
+kitbash/thesis/constraint_closure.tex
+12.4 Takeoff Trajectories in the Stars! RSVP Tech Tree
+Simulator: Implications for AI Alignment, Civiliz. . .
+research-projects/monograph/draft-04.tex
+12.2 economy-of-forgotten-things.tex
+spherepop/textbook/
+economy-of-forgotten-things.tex
+
+2,747
+
+176
+
+3
+
+0
+
+7,720
+
+0
+
+1
+
+0
+
+1,680
+
+0
+
+0
+
+11
+
+6,737
+
+0
+
+0
+
+0
+
+25,040
+
+0
+
+0
+
+0
+
+6,470
+
+0
+
+0
+
+7
+
+1,946
+
+13
+
+2
+
+5
+
+48,724
+
+0
+
+7
+
+0
+
+13,532
+
+0
+
+0
+
+0
+
+3,490
+
+46
+
+1
+
+4
+
+26,119
+
+0
+
+0
+
+0
+
+4,570
+
+10
+
+0
+
+34
+
+8,915
+
+2
+
+3
+
+2
+
+27,328
+
+0
+
+0
+
+2
+
+39
+
+Score Document
+
+Words Cites Uncited Unproved
+
+12.2 : Physical Applications: Cosmology and Gravity [4pt]
+Emergent Spacetime, Entropic Gravity, and Obse. . .
+research-projects/RSVP-Monograph/
+Volume-II-Applications/main-vol2.tex
+12.2 Entropy-Bounded Sparse Semantic Calculus (EBSSC) A
+Unified Syntax and Semantics for SpherePOP and L. . .
+research-projects/semantic-calculus/
+EBSSC-draft-01.tex
+12.1 Entropy’s Edge: The RSVP Wars Implementation
+Specification and Mathematical Supplement
+gamma-waves/prototypes/entropys_edge.tex
+12.1 Causal Mechanistic Interpretability: From Inspection to
+Event-Historical Structures, Two-Channel Me. . .
+research-projects/interpretability/
+Causal Mechanistic Interpretability.tex
+11.3 Admissible Continuation [1em] A Mathematical Theory
+of Persistent Systems
+alphabet/resources/
+admissible-continuation.tex
+11.3 Fixed–Point Causality [0.35em] Physics, Consciousness,
+and Computation in the Relativistic Scalar-. . .
+alphabet/workspace/monograph.tex
+11.3 main.tex
+calculus/hierarchical-structure/main.tex
+11.2 Irreversible Dynamics of Entropic Manifolds
+research-projects/
+Irreversible-dynamics.tex
+10.8 Reflexive Field Dynamics: A Lagrangian Theory of Mind
+library/physics/monograph/essay.tex
+10.8 Collective Intelligence Under Constraint: Search
+Efficiency, Horizon Collapse, and Anti-Cognitive P. . .
+research-projects/Collective
+Intelligence Under Constraint.tex
+10.8 The RSVP Manifold
+research-projects/labs/RSVP-Manifold.tex
+10.8 Variational Curvature, Predictive Geometry, and the
+Maintenance of Agency
+antivenom/active-inference/
+variational-curvature.tex
+10.7 The RSVP Manifold
+research-projects/RSVP-Manifold.tex
+10.7 Preliminary Analysis of Developer Activity and Language
+Ecosystems in a Large GitHub Follow Network
+research-projects/analysis/
+github_activity-2.tex
+10.4 phoenix_preregistration.tex
+8b-is/8b-public-documents/framework/
+phoenix_preregistration.tex
+10.1 CLIO: A Unified Architecture of Feeling, Cognition, and
+Coherence [6pt] Solmsian Affective Neurosci. . .
+library/vault/draft-01.tex
+
+8,776
+
+0
+
+0
+
+0
+
+11,012
+
+111
+
+0
+
+20
+
+3,748
+
+0
+
+1
+
+1
+
+9,758
+
+0
+
+0
+
+11
+
+28,589
+
+0
+
+0
+
+65
+
+11,647
+
+53
+
+0
+
+0
+
+10,784
+
+29
+
+1
+
+33
+
+5,242
+
+0
+
+0
+
+0
+
+4,524
+
+24
+
+0
+
+3
+
+5,955
+
+0
+
+2
+
+0
+
+1,296
+
+0
+
+0
+
+0
+
+3,534
+
+0
+
+0
+
+0
+
+1,307
+
+0
+
+0
+
+0
+
+2,557
+
+0
+
+4
+
+0
+
+6,436
+
+0
+
+2
+
+0
+
+3,072
+
+0
+
+1
+
+0
+
+40
+
+Score Document
+
+Words Cites Uncited Unproved
+
+9.9 Spherepop: A Language for Geometric Computation
+Unified Specification
+spherepop/Spherepop_Specifications.tex
+9.8 Adaptive Trust Dynamics Exhibit Hysteresis [0.5em]
+Implications for AI Governance and Institutional. . .
+spherepop/processing/adaptive-trust/
+monograph.tex
+9.7 Toward Scalable Alignment: A Theory of Invariant
+Objectives Under Optimization and Scale [5pt] (A R. . .
+alphabet/economics/
+scalable-alignment.tex
+9.6 Causal Mediation, Event Structure, and Regime-Sensitive
+Mechanistic Interpretability
+research-projects/interpretability/
+Causal Mediation.tex
+9.5 Building a Type Calculus and the Calculus of
+Constructions in Spherepop A Historical Foundation
+for. . .
+spherepop/textbook/
+dependent-type-theory.tex
+9.3 The Deliberate Collapse of Cognitive Multiplicity:
+Event-Driven Intelligence, Spherepop, and the Re. . .
+antivenom/event-history-draft-02.tex
+9.3 Global Constraints, Geometric Mass, and Evolutionary
+Relaxation: A Unified Historical and Theoretic. . .
+typing-tutor/essay/
+global-constraints.tex
+9.2 Operator Ecology: Linking RSVP, Simulated Agency, and
+Semantic Infrastructure
+alphabet/manuscripts/operator-ecology/
+essay.tex
+9.2 Admissible Histories as a Unifying Principle of Neural
+Decision-Making
+alphabet/Admissible Histories Computational Biology.tex
+9.1 Resonance Without a Substrate Consistency Constraints
+on Endogenous Memory Compression
+TARTAN/analysis/
+resonance-without-a-substrate.tex
+9.0 The RSVP Treatise: Semantic Infrastructure and Modular
+Computation in an Entropy-Respecting Universe
+gamma-waves/essay/processing/draft-02/
+essay.tex
+9.0 Identity as Namespace: Entropy, Reputation, and Metric
+Collapse in Platform Architectures
+library/Identity as Namespace.tex
+8.9 : Extensions, Interpretations, and New Directions
+research-projects/RSVP-Monograph/
+Volume-III-Extensions/main-vol3.tex
+8.9 constraint_and_transformation_v2.tex
+calculus/
+constraint_and_transformation_v2.tex
+
+41
+
+3,889
+
+0
+
+0
+
+4
+
+2,126
+
+0
+
+0
+
+0
+
+2,843
+
+0
+
+0
+
+1
+
+2,517
+
+0
+
+1
+
+1
+
+28,623
+
+0
+
+1
+
+13
+
+18,192
+
+4
+
+0
+
+3
+
+4,190
+
+65
+
+0
+
+1
+
+1,874
+
+0
+
+0
+
+0
+
+2,853
+
+0
+
+2
+
+0
+
+11,631
+
+0
+
+3
+
+11
+
+7,635
+
+331
+
+0
+
+0
+
+11,357
+
+0
+
+1
+
+0
+
+9,505
+
+1
+
+0
+
+7
+
+5,611
+
+21
+
+0
+
+6
+
+Score Document
+
+Words Cites Uncited Unproved
+
+8.9 Deep Learning Solvers as Lamphrodynamic Flows in
+6,574
+RSVP Field Theory
+research-projects/recursive-agency/
+lamphrodynamic-flows.tex
+8.9 Building Forth from Spherepop Primitives: Stacks,
+2,425
+Continuations, and Recursive Control
+laboratory/vim-philosophy/
+building-forth.tex
+8.8 Chokepoint Capitalism in Knowledge Infrastructures: An 2,387
+RSVP-Theoretic Analysis
+kitbash/operations/essay-03/draft-01/
+essay.tex
+8.8 monograph.tex
+21,939
+library/vault/monograph.tex
+8.7 The Paradox of Precaution 0.3em How AGI Safety Could 7,375
+Erode Human Trust 0.3em A Thermodynamic Theory. . .
+kitbash/paradox-of-precaution.tex
+8.6 A Categorical and Bioeconomic Framework for Useful
+1,851
+Computation as Heat, Semantic Merging, and Polyc. . .
+kitbash/research/essay/draft-03/
+thermal-infrastructure.tex
+8.6 Quantifying Paradox and Coherence in Structured
+2,911
+Systems
+kitbash/paradox/draft-02/paper.tex
+8.6 Negation Before Logic: Inferential Fields, Orientation
+18,138
+Reversal, and the Geometry of Admissible Inf. . .
+spherepop/textbook/
+negation-before-logic.tex
+8.5 MAGI as a Geometric Generalization of
+5,873
+Momentum-Based Optimization
+alphabet/projects/processing/
+draft-02.tex
+8.5 rain-glasses-patent.tex
+4,049
+guardrails/rain-glasses-patent.tex
+8.5 Calculus as the Geometry of Relationship and Controlled 19,984
+Change A Structural Textbook on Differentia. . .
+calculus/Calculus - main text - draft
+01.tex
+8.2 The Calculus of Commitment A Structural Theory of
+10,595
+Computation
+spherepop/The Calculus of Commitment.tex
+8.2 The Ontology of Self-Organizing Forms: A Unified
+10,083
+Variational Field Theory of Structure and Identity
+arabic-flashcards/monograph.tex
+8.1 The Limits of Interpretability
+2,807
+research-projects/interpretability/The
+Limits of Interpretability.tex
+8.1 Attention as a Minimal Relational Interaction in
+3,433
+Entropy-Regulated Field Dynamics: A Derived
+Geomet. . .
+spherepop/
+attention-as-minimal-relational-interaction.tex
+
+42
+
+0
+
+1
+
+1
+
+0
+
+0
+
+0
+
+5
+
+1
+
+0
+
+183
+
+1
+
+2
+
+0
+
+0
+
+2
+
+28
+
+0
+
+0
+
+4
+
+1
+
+0
+
+0
+
+2
+
+0
+
+183
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+1
+
+0
+
+0
+
+8
+
+0
+
+0
+
+3
+
+0
+
+0
+
+7
+
+Score Document
+
+Words Cites Uncited Unproved
+
+8.1 Doombible [0.5em] Inference, Admissibility, Repair, and
+Distributed Judgment
+kitbash/cognitive-dynamics/doombible.tex
+8.1 admissibility_principle.tex
+8b-is/8b-public-documents/framework/
+admissibility_principle.tex
+7.9 Constraint Regimes and the Structure of Surviving
+Objects On the Invariance of Selection Pressure A. . .
+library/monograph/constraint_regimes.tex
+7.8 Admissible Histories: Incongruent Neurons and the
+Temporal Structure of Decision-Making
+alphabet/Admissible Histories Cognition.tex
+7.8 A Unified Outline of RSVP Research Projects
+research-projects/progress-report.tex
+7.7 Spectral Universality in Complex Systems: Random
+Matrices, Cortical Resonance, and RSVP Dynamics
+library/spectral-universality/
+spectral-universality.tex
+7.7 Paintings as Sheaves of Latent Physical Structure
+video-player/resources/
+monograph-draft-02.tex
+7.7 The Compression of Expertise
+alphabet/example/
+compression-of-expertise.tex
+7.6 The Geometry of Boredom [4pt] Compression Progress
+and the Conditions of Sustained Attention
+alphabet/example/geometry-of-boredom.tex
+7.6 Developer Lifecycles and Language Ecosystem Dynamics
+on GitHub: A Large-Scale Analysis of a Follow . . .
+research-projects/analysis/
+github_developer_lifecycles.tex
+7.6 Prediction Before Interpretation: A Criterion for
+Field-Like Constructs in Complex Systems
+calculus/experiments/
+prediction-before-interpretation.tex
+7.6 Local Tractability and Global Dysfunction Institutional
+Mediation, Epistemic Efficiency, and the Ra. . .
+research-projects/Local Tractability and
+Global Dysfunction.tex
+7.6 A Multimodal Flash–Reluctance Engine: [0.4em]
+Thermodynamic, Electromagnetic, and Mechanical
+Coupl. . .
+research-projects/paper/
+flash_reluctance_engine.tex
+7.5 Mesoscale Matter as Constrained Field Dynamics [4pt] A
+Unified Framework for Structure, Transport, . . .
+calculus/mesoscale_matter.tex
+7.4 How Ideas Work [6pt] A Book About Rules, Patterns, and
+Discovery
+syllabus/01_how_ideas_work.tex
+
+43
+
+9,930
+
+0
+
+0
+
+4
+
+18,228
+
+0
+
+0
+
+3
+
+6,396
+
+0
+
+0
+
+12
+
+1,540
+
+0
+
+1
+
+0
+
+7,910
+
+0
+
+0
+
+0
+
+10,423
+
+13
+
+8
+
+1
+
+2,654
+
+0
+
+0
+
+0
+
+1,818
+
+0
+
+1
+
+0
+
+1,869
+
+0
+
+0
+
+3
+
+5,178
+
+5
+
+3
+
+0
+
+3,761
+
+0
+
+2
+
+0
+
+23,265
+
+0
+
+8
+
+0
+
+6,412
+
+0
+
+1
+
+0
+
+19,509
+
+18
+
+0
+
+37
+
+6,271
+
+0
+
+0
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+7.4 Spherepop Calculus: A Geometric and Probabilistic
+807
+Extension of Lambda Calculus
+spherepop/essay/draft-01/essay.tex
+7.4 From Fields to Futures [0.4em] A Recent History of
+52,574
+Constraint, Admissibility, and Continuation
+antivenom/essay/research-report.tex
+7.3 The Threshold of Deferral [4pt] A Crossover Theorem
+3,700
+for Maintenance and Repair
+alphabet/example/
+threshold-of-deferral.tex
+7.3 Authoritative History and the Limits of Autoregressive
+10,858
+Intelligence
+antivenom/Authoritative History.tex
+7.3 Event-Nodes, Texture-Nodes, and Causal Structure:
+7,540
+From State Intervention to Event-Historical Mecha. . .
+research-projects/interpretability/
+Event-Nodes.tex
+6,832
+7.3 Entropic Smoothing and Relational Geodesics: A
+Sheaf–Functor Equivalence between RSVP Field
+Dynami. . .
+library/astrophysics/time/draft-02/
+entropic-smoothing.tex
+7.3 Compression, Abstraction, and Semantic Construction: A 4,743
+Structural Response to the Mathematical Foun. . .
+research-projects/epistemology/
+Semantic-Construction.tex
+7.2 Containers Before Contents [0.3em] Boundary Dynamics, 12,154
+Selective Permeability, and the Mathematics o. . .
+research-projects/admissibility-lab/
+processing/
+containers-before-contents.tex
+7.2 Abstraction as Reduction: A Unified Account of
+32,013
+Evaluation, Structure, and Proof
+alphabet/Abstraction as Reduction.tex
+7.2 Abstraction Before Representation: Deterministic Replay, 2,530
+Semantic Equivalence, and the Ontology of . . .
+research-projects/epistemology/
+spherepop/
+Abstraction-before-Representation.tex
+7.2 recursive-admissibility.tex
+14,407
+research-projects/epistemology/
+recursive-admissibility.tex
+7.1 PROTOCOL ZERO [6pt] The Algorithmic Deconstruction 5,265
+of Arabic [2pt] A Manifesto in Ten Lectures
+arabic-flashcards/protocol-zero.tex
+7.1 Mechanistic Interpretability as Causal Reverse
+3,539
+Engineering
+research-projects/interpretability/
+Mechanistic Interpretability.tex
+7.1 Hierarchical Continuation and the Geometry of
+9,085
+Locomotion
+robotics/hierarchical_continuation.tex
+
+44
+
+0
+
+0
+
+0
+
+0
+
+10
+
+0
+
+0
+
+0
+
+2
+
+0
+
+7
+
+8
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+2
+
+0
+
+0
+
+2
+
+0
+
+5
+
+0
+
+3
+
+0
+
+1
+
+0
+
+0
+
+0
+
+12
+
+0
+
+0
+
+0
+
+0
+
+1
+
+1
+
+0
+
+2
+
+4
+
+Score Document
+
+Words Cites Uncited Unproved
+
+7.1 constraint_trajectory_irreversibility.tex
+12,947
+standardgalactic/
+constraint_trajectory_irreversibility.tex
+7.1 Xylomorphic Computation and Thermodynamic
+4,242
+Infrastructure
+abraxas/projects/article.tex
+7.0 The Unreadability of Dynamic Readability: An Explicit
+5,058
+Specification of a Conceptualization [0.5em] . . .
+kitbash/processing/unreadability.tex
+7.0 autonomous-systems.tex
+8,259
+alphabet/resources/
+autonomous-systems.tex
+7.0 Admissible Histories and the Neural Structure of Error
+1,515
+alphabet/Admissible Histories Neurocomputing.tex
+7.0 Steam-Formed Cellulose Domes: Morphogenetic
+9,471
+Construction Using Intermittent Steam Inflation and
+Mag. . .
+research-projects/working/
+steam_cellulose_domes.tex
+21,098
+7.0 reconstruction_and_distinction.tex
+research-projects/philosophy/
+reconstruction_and_distinction.tex
+6.9 Against Indiscriminate Visibility: On the Structural Risks 14,266
+of Virality, Publicity, and Exposure
+alphabet/
+Against_Indiscriminate_Visibility.tex
+6.9 trajectories.tex
+7,816
+library/trajectories.tex
+6.9 The Architecture of Ideas [6pt] Constraints, Abstraction, 10,001
+and the Structure of Thinking
+syllabus/02_architecture_of_ideas.tex
+6.9 Renormalization, Asymptotic Safety, and the
+11,310
+Scalar-Vector Plenum [0.8em] A Mathematical
+Introduction
+kitbash/cosmology/prereq_textbook.tex
+6.8 Mathematical Proof for the Existence of God [0.3em] A 41,989
+Study in Constraint Theology
+paracosm/workspace/proof-of-god.tex
+6.8 Repair as a Fundamental Category Toward an Ontology
+6,346
+of Restoration
+alphabet/research/
+repair_as_fundamental.tex
+6.8 Optimization Without Restraint [0.5em] Gradient
+7,936
+Amplification and Extractive Convergence in Digital. . .
+antivenom/Optimization without
+Restraint.tex
+6.8 principia_ratio_entropica.tex
+1,180
+Centerfuge/principia_ratio_entropica.tex
+
+45
+
+0
+
+0
+
+10
+
+82
+
+2
+
+0
+
+0
+
+0
+
+1
+
+0
+
+0
+
+3
+
+0
+
+1
+
+0
+
+0
+
+1
+
+0
+
+0
+
+3
+
+11
+
+0
+
+0
+
+5
+
+0
+
+2
+
+0
+
+0
+
+0
+
+0
+
+0
+
+1
+
+0
+
+0
+
+2
+
+4
+
+0
+
+1
+
+2
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+6.8 Volume 0 [0.5em] Internal Consistency Document
+[0.3em] Canonical Symbols, Proof Sketches,
+Equivalen. . .
+computation/abstraction/volume_zero.tex
+6.8 Viewpoint Diversity: Cultural Constructs and the
+Architecture of Mind
+library/system/viewpoint-diversity.tex
+6.7 RSVP–Polyxan: A Unified Field Theory of Semantic
+Hyperstructures
+research-projects/
+polyxan-semantic-hyperstructure.tex
+6.7 ledger-without-value.tex
+research-projects/paper/
+ledger-without-value.tex
+6.7 Semantic Stability as a Repair Equilibrium Threshold,
+Attenuation, and Irreversible Collapse in Con. . .
+alphabet/research/semantic_stability.tex
+6.6 main.tex
+antivenom/resources/processing/
+in_progress/main.tex
+6.6 From Wave Dynamics to Continuation Dynamics: Why
+Neural Oscillations May Be Realizations Rather Tha. . .
+research-projects/history/
+wave_to_continuation_dynamics.tex
+6.6 Extending “Wordless Imageless Thought”: Modal
+Cognition in the Relativistic Scalar–Vector Plenum
+alphabet/aphantasia/
+extending-aphantasia-essay.tex
+6.6 Buffer World A 3D Spatial Tutorial for Real Vim Motions
+Concept and Technical Specification
+antivenom/resources/buffer-world.tex
+6.6 Degenerate Lattice Cores in Solar Interiors: Beyond the
+Point-Mass Approximation
+library/astrophysics/solar-interiors.tex
+6.6 Thinking in Vim [0.3em] A Structural Reference to
+Modal Editing
+laboratory/vim-philosophy/essays/
+thinking-in-vim/main.tex
+6.6 Vocabulary as Moat [0.3em] Microsoft DOS and the
+Politics of Proprietary Convention
+kitbash/cognitive-dynamics/
+msdos_monograph.tex
+6.5 Incompleteness, Null Signals, and the Cosmological
+Plenum
+kitbash/cosmology/working/draft-05/
+incompleteness.tex
+6.5 The Power of Paranoia Privacy, Publicity, Causal
+Explosion, and the Institutions of Disciplined Dis. . .
+antivenom/philosophy/
+power-of-paranoia.tex
+
+46
+
+5,222
+
+0
+
+0
+
+0
+
+12,999
+
+31
+
+0
+
+5
+
+7,598
+
+1
+
+0
+
+3
+
+4,721
+
+0
+
+0
+
+2
+
+4,533
+
+0
+
+0
+
+3
+
+37,792
+
+0
+
+2
+
+11
+
+9,269
+
+1
+
+3
+
+0
+
+14,277
+
+10
+
+3
+
+10
+
+8,908
+
+0
+
+1
+
+0
+
+3,932
+
+122
+
+1
+
+0
+
+30,218
+
+0
+
+0
+
+0
+
+12,958
+
+0
+
+1
+
+0
+
+1,692
+
+31
+
+0
+
+0
+
+24,148
+
+0
+
+4
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+6.5 The Historical Screenplay as Spherepop Program
+6,140
+Executable History, Semantic Collapse, and Three Not. . .
+alphabet/research/
+screenplay_as_program.tex
+6.5 realization-map.tex
+5,235
+arcanum/realization-map.tex
+6.5 Text as Substrate: On Semantic Compression and the
+19,222
+Emergence of a Universal Representational Medium
+library/baseline/text_as_substrate.tex
+6.5 Kernel Operators, Memory, and Field-Theoretic Dynamics 10,101
+[0.5em] Dynamics as Functionals of Trajector. . .
+calculus/kernel-memory.tex
+6.5 The Ecology of Constraints [4pt] Feasibility and Diversity 2,222
+in Constraint Populations
+alphabet/example/
+ecology-of-constraints.tex
+6.5 companion.tex
+22,182
+alphabet/screenplay/companion.tex
+6.5 The Physics of Understanding: Fixed-Point Causality,
+5,506
+Cognitive Resource Theory, and the Thermodynam. . .
+alphabet/workspace/essay.tex
+6.4 Language as Constraint Field Grammar, Repair, and
+6,842
+Admissibility in Semantic Manifolds
+alphabet/research/
+language_as_constraint_field.tex
+6.4 Empathic Killing Machines
+4,597
+antivenom/rhetoric/
+empathic-killing-machines.tex
+6.4 Biodiversity as Infrastructure [0.5em] Toward the
+5,151
+Universalization of Living Roofs: [0.2em] A Therm. . .
+research-projects/Aurora/
+biodiversity-as-infrastructure.tex
+6.4 main.tex
+46,222
+8b-is/8b-public-documents/framework/
+ortyx-project/main.tex
+6.3 Flower Wars.tex
+11,789
+alphabet/Flower Wars.tex
+6.3 Event-Nodes and Texture-Nodes: Extending Causal
+1,105
+Mechanistic Interpretability with Event-Historical . . .
+research-projects/interpretability/
+Event-Nodes and Texture-nodes - draft
+01.tex
+10,869
+6.3 Friction as Inoculation: [4pt] Null Preservation,
+Bounded Difficulty, [2pt] and the Architecture of. . .
+antivenom/rhetoric/Friction as
+Inoculation.tex
+6.3 A Manifest Protocol for Verification Inheritance Locators, 3,138
+Claim Graphs, and Policy-Qualified Trust. . .
+8b-is/claimshift/
+manifest-protocol-verification-inheritance.tex
+
+47
+
+0
+
+0
+
+3
+
+11
+
+0
+
+34
+
+0
+
+2
+
+13
+
+0
+
+0
+
+4
+
+0
+
+0
+
+1
+
+0
+
+1
+
+0
+
+0
+
+2
+
+0
+
+0
+
+0
+
+3
+
+0
+
+0
+
+0
+
+0
+
+0
+
+1
+
+0
+
+4
+
+5
+
+0
+
+0
+
+0
+
+0
+
+2
+
+0
+
+8
+
+0
+
+2
+
+0
+
+0
+
+1
+
+Score Document
+
+Words Cites Uncited Unproved
+
+6.3 Noumenal Attractors [0.6em] Swedenborg, Kant, and
+the RSVP Field: A Unified Interpretation Across C. . .
+alphabet/screenplay/
+noumenal-attractors.tex
+6.3 Polyglot Modular Computation via Sheaf Cohomology: A
+Monumental Categorical Treatise with Historica. . .
+Centerfuge/essay/draft-01/monograph.tex
+6.3 Specification of the Distinction-First Pipeline:
+Continuation, Accretion, and Externalized Memory i. . .
+alphabet/pipeline/
+pipeline_specification.tex
+6.3 boundary-papers.tex
+alphabet/screenplay/boundary-papers.tex
+6.3 Hyperpleonastic Legibility: Selector Fields, Recoverable
+Information Density, and Civilizational In. . .
+antivenom/essay/
+hyperpleonastic-legibility.tex
+6.2 geometry_of_witnesses.tex
+library/workspace/
+geometry_of_witnesses.tex
+6.2 Ledger and Junk: Opacity as the Condition of
+Generativity in Computational Systems
+kitbash/thesis/draft-03/thesis.tex
+6.2 main.tex
+alphabet/screenplay/the_fixed_point/
+main.tex
+6.2 Univalent Photonics 0.5em Coherence, Transport, and
+Admissibility Geometry
+alphabet/physics/processing/
+univalent-photonics.tex
+6.2 Continuation Operators: A Formal Model of Prompt
+Chains
+alphabet/pipeline/
+continuation_operators.tex
+6.2 Flow Computing [0.4em] Wavefronts, Invocation, and
+the Logically Determined Workflow
+calculus/baseline/computing_as_flow.tex
+6.2 Aesthetic Saturation and the Erosion of Voluntary
+Attention in Algorithmic Social Media
+antivenom/Aesthetic Saturation.tex
+6.2 Interface Opacity and the Suppression of Agency: Dark
+Patterns in Contemporary AI Interaction
+antivenom/Interface-opacity.tex
+6.2 The Flyxion Dependency Atlas [0.4em] Definitions,
+Theorems, Machinery, Applications, and Equivalenc. . .
+computation/abstraction/
+flyxion_atlas.tex
+6.2 History as Identity: The Append-Only Algebra of
+Spherepop
+spherepop/History as Identity - v02.tex
+
+48
+
+19,324
+
+0
+
+1
+
+0
+
+1,273
+
+3
+
+0
+
+1
+
+7,503
+
+0
+
+0
+
+0
+
+15,086
+
+0
+
+0
+
+0
+
+10,531
+
+0
+
+0
+
+0
+
+12,230
+
+0
+
+1
+
+0
+
+4,314
+
+122
+
+0
+
+0
+
+25,962
+
+0
+
+2
+
+0
+
+13,784
+
+1
+
+1
+
+0
+
+4,753
+
+0
+
+0
+
+1
+
+16,664
+
+0
+
+0
+
+0
+
+4,965
+
+0
+
+0
+
+0
+
+5,207
+
+0
+
+0
+
+1
+
+5,218
+
+0
+
+0
+
+0
+
+5,410
+
+0
+
+0
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+6.1 main-v1.tex
+alphabet/screenplay/the_incoherence/
+main-v1.tex
+6.1 city_of_brutes.tex
+alphabet/screenplay/city_of_brutes.tex
+6.0 The Forkability of Time
+spherepop/The Forkability of Time.tex
+6.0 Projection Before Pressure: Toward Nose-Free Eyeglasses
+and the Eventual Abolition of the Nose as a. . .
+abraxas/machine-intelligence/
+projection-before-pressure.tex
+6.0 Semantic Trajectory Encoding for Generative Music
+Reconstruction: A Formal Specification and Theore. . .
+abraxas/machine-intelligence/
+semantic-trajectory-encoding.tex
+6.0 The Incoherence - draft 01.tex
+alphabet/The Incoherence - draft 01.tex
+6.0 de-architechtura.tex
+alphabet/de-architechtura.tex
+6.0 de-architectura.tex
+alphabet/de-architectura.tex
+6.0 Against Eventless Ontology [4pt] Two Failures of
+State-Sufficiency
+alphabet/example/
+against-eventless-ontology.tex
+6.0 History Before Function [4pt] Compression as the Origin
+of Operators
+alphabet/example/
+history-before-function.tex
+6.0 History-Preserving and History-Erasing Operators: A
+Theory of Information Retention in Continuation. . .
+alphabet/pipeline/
+history_preserving_erasing.tex
+6.0 The Ladder and the Artifact: Publication as Projection
+alphabet/pipeline/
+publication_as_projection.tex
+6.0 City of Brutes [0.4em] Extended Scene Inventory
+[0.2em] All scenes, complete and planned
+alphabet/screenplay/
+city_of_brutes_inventory.tex
+6.0 main.tex
+alphabet/screenplay/processing/main.tex
+6.0 visions-of-a-spirit-seer.tex
+alphabet/screenplay/
+visions-of-a-spirit-seer.tex
+6.0 visions-pitch-document.tex
+alphabet/screenplay/
+visions-pitch-document.tex
+6.0 On Gaudiness Taste as Expressive Restraint
+kitbash/On Gaudiness.tex
+6.0 aniara.tex
+kitbash/cognitive-dynamics/aniara.tex
+
+49
+
+14,312
+
+0
+
+0
+
+0
+
+34,195
+
+0
+
+0
+
+0
+
+4,716
+
+0
+
+0
+
+0
+
+2,931
+
+0
+
+0
+
+0
+
+5,837
+
+0
+
+0
+
+0
+
+4,085
+
+0
+
+0
+
+0
+
+4,107
+
+0
+
+0
+
+0
+
+4,207
+
+0
+
+0
+
+0
+
+2,222
+
+0
+
+0
+
+0
+
+3,041
+
+0
+
+0
+
+0
+
+2,079
+
+0
+
+0
+
+0
+
+3,840
+
+0
+
+0
+
+0
+
+4,661
+
+0
+
+0
+
+0
+
+11,716
+
+0
+
+0
+
+0
+
+2,886
+
+0
+
+0
+
+0
+
+2,585
+
+0
+
+0
+
+0
+
+5,106
+
+0
+
+0
+
+0
+
+10,637
+
+0
+
+0
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+6.0 The Order of Arrival: [4pt] Density, Balance, and
+3,960
+Transient Structure in the Evolution of Random Gr. . .
+research-projects/framework/
+order-of-arrival.tex
+6.0 kommunikation.tex
+3,171
+Centerfuge/sci-fi/kommunikation.tex
+6.0 Learn to Reason About History [0.3em] A Seven-Volume 8,816
+Git Curriculum [0.3em] Series Plan and Chapter. . .
+computation/version-control/
+git-series-plan.tex
+6.0 Executable Diagnostic Coordinates: A Reference
+1,857
+Implementation of the Repair-Warrant Objective
+diagnostic-coordinates/monograph.tex
+6.0 Adaptive Trust Dynamics Corpus
+1,933
+spherepop/processing/adaptive-trust/
+Adaptive_Trust_Dynamics_Corpus/index.tex
+6.0 Language Is Not a Lookup Table [0.5em] On Generativity, 5,470
+Combinatorics, and the Poverty of Phrase-Ba. . .
+spherepop/textbook/
+language_as_generator.tex
+6.0 Simulated Agency as Active Control: A Unified
+12,011
+Framework Integrating Choice Theory, Perceptual
+Contr. . .
+research-projects/active-inference/
+monograph.tex
+5.8 Visions and Boundaries: Swedenborg, Kant, and the
+1,378
+Modern Crisis of Mind
+alphabet/screenplay/
+visions-and-boundaries.tex
+5.7 Semantic Consistency as a Systems Invariant: Replay,
+1,051
+Abstraction, and Event-Sourced Computation
+research-projects/epistemology/
+spherepop/Semantic-Consistency.tex
+5.7 Quantum SpherePop [0.35em] The RSVP Field in
+8,928
+Complex Phase Space
+alphabet/aphantasia/
+quantum-spherepop.tex
+5.7 admissibility-essay.tex
+9,418
+calculus/baseline/
+admissibility-essay.tex
+5.6 Primordial Distinctions and Cosmological Memory:
+6,339
+Galactic Spin as Persistence Under Transformation
+cognition-research/
+cosmological-memory.tex
+5.6 States Without Histories: Latent Reasoning as
+4,438
+Admissibility-Field Traversal
+alphabet/roadmap/
+states_without_histories.tex
+9,166
+5.6 bayesian-photonics.tex
+research-projects/photonics/
+bayesian-photonics.tex
+
+50
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+104
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+3
+
+2
+
+0
+
+1
+
+0
+
+2
+
+1
+
+0
+
+1
+
+2
+
+0
+
+1
+
+1
+
+0
+
+0
+
+4
+
+Score Document
+
+Words Cites Uncited Unproved
+
+5.5 Inflation without Expansion
+alphabet/physics/Inflation without
+Expansion.tex
+5.5 Mechanical Inheritance [0.4em] Collagen, Prenatal
+Movement, Maternal Matrix, and the Extracellular . . .
+research-projects/framework/
+mechanical_inheritance.tex
+5.5 Extrapolated Riemannian Curvature of Semantic
+Manifolds
+library/pipeline/monograph - draft
+02.tex
+5.5 Induced Homogeneity Aspirational Pages and the
+Collapse of Meaning Under Engagement Optimization
+antivenom/Induced Homogeneity.tex
+5.5 From Frailty and Waste to Informational Security: RSVP
+as a Foundation for Idea Routing and Civic C. . .
+kitbash/research/working/draft-02/
+essay.tex
+5.5 Ecphoric Synthesis and Event-Historical Algebra A
+Formal Framework for Persistent Knowledge, Memory. . .
+kitbash/Ecphoric Synthesis.tex
+5.4 TARTAN: Trajectory-Aware Recursive Tiling with
+Annotated Noise [0.5em] A Sheaf–Variational Archite. . .
+TARTAN/tartan.tex
+5.4 Spherepop OS: A Deterministic Semantic Operating
+System Formal Specification, Architectural Rationa. . .
+research-projects/epistemology/
+Spherepop-OS-extended.tex
+5.4 Counterfactual Explanation as Perceptual Control
+alphabet/Counterfactual Explanation as
+Perceptual Control.tex
+5.4 Fusion Without Recovery [0.3em] Genome Architecture
+as Distinction Holonomy [0.3em] An Interpretive. . .
+kitbash/cognitive-dynamics/
+fusion-without-recovery.tex
+5.3 From Gossip to Chokepoint Capitalism: Cycles of
+Semantic Constraint
+kitbash/processing/essay/main.tex
+5.2 Field Ontologies of the RSVP Stack: From Scalar
+Smoothing to Cognitive Closure (Revised)
+alphabet/projects/field-ontologies.tex
+5.1 The Witness Plane [5pt] Admissibility, Verification, and
+Commitment in Event Systems
+alphabet/document/the-witness-plane.tex
+5.1 Roads Not Taken: Encoding Ratchets in Cinema,
+Computation, and Cosmology
+kitbash/cosmology/essay/draft-01/
+essay.tex
+5.1 Irreversibility as Structure: A Scalar–Vector–Entropy
+Framework for Physical Law
+Centerfuge/framework/Irreversibility as
+Structure.tex
+
+51
+
+3,260
+
+13
+
+1
+
+0
+
+6,881
+
+18
+
+6
+
+6
+
+7,534
+
+67
+
+1
+
+1
+
+6,602
+
+0
+
+1
+
+0
+
+10,264
+
+30
+
+1
+
+0
+
+9,542
+
+0
+
+1
+
+0
+
+10,246
+
+8
+
+1
+
+7
+
+7,338
+
+0
+
+1
+
+7
+
+15,067
+
+2
+
+1
+
+15
+
+8,463
+
+0
+
+1
+
+0
+
+1,878
+
+43
+
+0
+
+0
+
+2,901
+
+19
+
+0
+
+2
+
+27,865
+
+11
+
+5
+
+0
+
+11,086
+
+20
+
+0
+
+0
+
+7,107
+
+0
+
+1
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+5.0 main.tex
+26,130
+33
+alphabet/cosmology/main.tex
+5.0 The Role of Silence in Knowledge Systems
+2,785
+15
+kitbash/operations/essay-02/draft-03.tex
+5.0 Structural Thinking [6pt] A History of Computation and 15,690
+1
+the Geometry of Ideas
+syllabus/03_structural_thinking.tex
+5.0 The Bicameral Illusion: Spectral Attractors and
+10,622
+9
+Autoregressive Cognition
+library/essay/draft-01.tex
+5.0 Spherepop Trajectory Collapse: A First-Person Game for 8,645
+0
+Visualizing Semantic Uncertainty
+spherepop/Spherepop Trajectory
+Collapse.tex
+5.0 The Dynamics of Learning: Excess Capacity,
+30,295
+30
+Interpolation, and Cognitive Structure
+alphabet/research/
+dynamics-of-learning.tex
+5.0 Recursive Agency and the Geometry of the Relativistic
+3,639
+11
+Scalar–Vector Plenum: A Unified Field Theory. . .
+research-projects/recursive-agency/
+monograph.tex
+4.9 From Sets to Parts: Operational Mereology via
+6,284
+0
+Event–Sourced Semantics
+spherepop/Operational-Mereology.tex
+5,113
+0
+4.9 Paperbot Parliament: A Multi-Agent Framework for
+Distinction-Centered Document Analysis [0.6em] Con. . .
+kitbash/paperbot/paperbot-parliament.tex
+4.9 Cognition as Constraint-Historical Computation: A
+12,255
+0
+Formalization of the Info–Computational Framework
+library/
+Cognition-as-Constraint-Historical-Computation.tex
+4.8 Proxy Permanence Failure [0.4em] Carbon Governance, 13,011
+48
+Biodiversity, and the Collapse of Admissibility. . .
+antivenom/persistence/
+proxy_permanence_failure.tex
+4.8 Hallucination Is Normal: A Geometric Theory of
+5,000
+0
+Manifold-Aligned Semantic Dynamics
+library/Hallucination is Normal.tex
+4.8 hydra_architecture.tex
+5,045
+77
+HYDRA/hydra_architecture.tex
+4.7 Worldline Selection Under Constraint: Equilibrium
+6,394
+0
+Pruning in an Event-Historical Framework
+library/Worldline Selection Under
+Constraint.tex
+4.7 The Genius of Silence Ludwig Wittgenstein and the
+12,573
+0
+Discipline of Clarity
+alphabet/The Genius of Silence.tex
+4.7 The Cognitive Action: Reinforcement as Field
+6,317
+0
+alphabet/manuscripts/cognitive-action/
+essay.tex
+
+52
+
+2
+
+20
+
+1
+
+0
+
+0
+
+4
+
+0
+
+3
+
+0
+
+0
+
+4
+
+0
+
+0
+
+1
+
+0
+
+0
+
+1
+
+1
+
+0
+
+2
+
+7
+
+5
+
+0
+
+1
+
+1
+
+14
+
+1
+
+0
+
+0
+
+0
+
+1
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+4.7 Distributed Centrality [0.4em] Symmetry Preservation in
+Nonequilibrium Semantic Substrates
+library/projects/Distributed
+Centrality.tex
+4.7 Rain on the Parade [0.3em] Why Wanting Affection Is
+Not the Same as Craving Oxytocin
+kitbash/cognitive-dynamics/
+rain-on-the-parade.tex
+4.7 Event–Historical Aggregation: Map–Reduce as
+Commitment in Spherepop
+spherepop/Event-historical
+Aggregation.tex
+4.6 Recursive Futarchy
+kitbash/economics/essay.tex
+4.6 Restoration Before Explanation [0.3em] Why Systems
+Can Be Repaired Before They Are Understood
+calculus/processing/
+restoration-before-explanation.tex
+4.5 Procedural Ontology: The Metaphysics of Code
+Generation A Relativistic Scalar–Vector Plenum
+(RSVP). . .
+alphabet/example/hidden-files/
+procedural-ontology.tex
+4.5 Active Geodesic Inference Reasoning as Field Dynamics,
+Synchronization, and Semantic Folding
+spherepop/Active Geodesic Inference.tex
+4.5 Cosmological Observables Without Expansion: A
+Scalar–Vector–Entropy Field Theory of Redshift, Lum. . .
+kitbash/cosmology/
+rsvp_cosmology_v2-1.tex
+4.5 Restorability Boundaries
+calculus/experiments/
+restorability-boundaries.tex
+4.5 multiscale-constraint-flow.tex
+alphabet/cosmology/
+multiscale-constraint-flow.tex
+4.5 Structured Irreversibility Discrete Rewriting and
+Coherence Realization
+spherepop/working/Structured
+Irreversibility - draft 02.tex
+4.4 binding_invariant.tex
+library/monograph/binding_invariant.tex
+4.4 Constraint Before Capability: Admissibility, Governance
+Failure, and the Structure of Intelligent P. . .
+antivenom/Constraint Before
+Capability.tex
+4.4 The Narrow Path Between Domination and Chaos:
+Consent, Coordination, and Structural Control in the . . .
+research-projects/The Narrow Path.tex
+4.4 Computing with Spherepop: Foundations of Geometric
+Merge–Collapse Computation
+spherepop/computing-with-spherepop.tex
+
+53
+
+5,592
+
+0
+
+1
+
+3
+
+3,212
+
+7
+
+5
+
+0
+
+9,062
+
+0
+
+0
+
+2
+
+8,826
+
+12
+
+0
+
+8
+
+3,521
+
+0
+
+2
+
+0
+
+13,378
+
+0
+
+1
+
+3
+
+13,932
+
+0
+
+2
+
+0
+
+8,476
+
+9
+
+1
+
+5
+
+28,500
+
+0
+
+4
+
+47
+
+5,681
+
+0
+
+0
+
+7
+
+6,516
+
+3
+
+0
+
+0
+
+6,332
+
+28
+
+0
+
+19
+
+12,957
+
+0
+
+0
+
+3
+
+15,477
+
+0
+
+6
+
+0
+
+12,289
+
+0
+
+0
+
+2
+
+Score Document
+
+Words Cites Uncited Unproved
+
+4.3 The Fall of Space: Entropic Relaxation and Structure
+Without Expansion in a Scalar-Vector Plenum
+kitbash/research/math/draft-06/
+entropic-gravity.tex
+4.3 Facebook and the Structural Degradation of Social
+Reality: Advertising, Attention, and Civilization. . .
+antivenom/diatribe.tex
+4.3 Instrumented Illegibility: Epistemic Tooling, Semantic
+Impedance, and the Design of Non-Didactic In. . .
+research-projects/epistemology/
+Epistemic-Tooling.tex
+4.3 The Sociology of Unreachable Futures [0.6em] Aniara,
+Repair, and the Problem of Continuation
+alphabet/cognition-research/
+unreachable-futures.tex
+4.3 Diagnosis Before Inference: The Initial Power Spectrum
+as an Admissibility Certificate in Cosmologi. . .
+cosmology/diagnosis-before-inference.tex
+4.3 The Useless Work Problem in Blockchain Economies:
+Thermodynamics, Semantic Structure, and Cognitive. . .
+antivenom/monograph/
+blockchain-critique.tex
+4.3 constraint-closure-v1.tex
+library/research/
+constraint-closure-v1.tex
+4.3 orientation-monograph.tex
+kitbash/paperbot/
+orientation-monograph.tex
+4.2 Persistence Before Efficiency A Constraint-First Theory of
+Civilization
+research-projects/Persistence Before
+Efficiency.tex
+4.2 geometry_of_closure.tex
+alphabet/processing/
+geometry_of_closure.tex
+4.1 Constraint Before Reference: Operator Semantics,
+Reification, and Symbolic Conflict
+alphabet/processing/Constraint Before
+Reference.tex
+4.1 Divided We Stand: RSVP and the Limits of Coherence in
+AI Safety
+antivenom/essay/draft-01/monograph.tex
+4.1 Embodied Constraint and Minimal Assembly: [0.5em]
+Articulation, Markedness, and the Economy of Stro. . .
+alphabet/Embodied Constraint.tex
+4.0 Homotopy and Identity A Dynamical Foundation for
+Upper-Level Ontology
+research-projects/Homotopy and
+Identity.tex
+
+54
+
+2,765
+
+13
+
+0
+
+0
+
+9,023
+
+0
+
+3
+
+3
+
+1,155
+
+2
+
+1
+
+0
+
+98,686
+
+0
+
+1
+
+1
+
+2,809
+
+2
+
+0
+
+4
+
+9,597
+
+145
+
+2
+
+0
+
+11,081
+
+0
+
+1
+
+16
+
+19,043
+
+9
+
+13
+
+4
+
+4,969
+
+0
+
+0
+
+0
+
+6,983
+
+16
+
+1
+
+16
+
+12,105
+
+17
+
+1
+
+3
+
+1,462
+
+45
+
+0
+
+0
+
+8,169
+
+0
+
+0
+
+0
+
+7,799
+
+0
+
+1
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+4.0 Participation Without Guarantee: A Field-Theoretic
+Critique of Upwork as a Probabilistic Marketplace
+antivenom/economics/
+participation_without_guarantee.tex
+4.0 survival-is-insufficient.tex
+antivenom/projects/
+survival-is-insufficient.tex
+4.0 The Geometry of Recognition
+alphabet/cognition-research/essay/
+monograph.tex
+4.0 synthetic-grounding.tex
+arcanum/synthetic-grounding.tex
+4.0 Introducción a Spherepop Un cálculo de historia de
+eventos
+spherepop/Introducción a Spherepop v01.tex
+3.9 Intelligence Under Constraint: Construction, Legibility,
+and Boundary Conditions
+library/
+intelligence-under-constraint.tex
+3.9 main.tex
+kitbash/cognitive-dynamics/
+proof-and-countermodel/main.tex
+3.9 Repair, Not Reconstruction: On the Structure of
+Reinforcement-Learning Adaptation in Transformers
+calculus/processing/
+repair-not-reconstruction.tex
+3.9 The Joy of Spherepop: An Event–History Calculus for a
+Finite World
+spherepop/Joy-of-Spherepop-draft-01.tex
+3.8 Beyond Optimal Foraging: Representation Repair and
+the Structural Consequences of AI-Augmented Rese. . .
+laboratory/vim-philosophy/
+beyond-optimal-foraging.tex
+3.8 Toward a Distributed Industrial Cloud [0.5em]
+Peer-to-Peer Infrastructure for Material Production, . . .
+alphabet/processing/
+distributed_industrial_cloud.tex
+3.8 rain-glasses-paper.tex
+guardrails/rain-glasses-paper.tex
+3.8 Lower Vertebrates: Structure, Constraint, and the
+Material Basis of Form
+library/processing/lower-vertebrates.tex
+3.8 Astrophysics After the Uniform Object [0.5em]
+Stratification, Burst Cycles, Reservoirs, and Reachab. . .
+research-projects/philosophy/
+astrophysics_after_uniform_object.tex
+3.7 The Hostile Interface: Advertising Saturation and the
+Collapse of the Social Information Environment
+antivenom/The Hostile Interface.tex
+
+55
+
+3,484
+
+0
+
+1
+
+0
+
+10,655
+
+0
+
+0
+
+21
+
+8,578
+
+109
+
+0
+
+0
+
+2,778
+
+20
+
+0
+
+5
+
+12,758
+
+0
+
+0
+
+0
+
+15,477
+
+17
+
+0
+
+15
+
+5,223
+
+0
+
+0
+
+0
+
+5,507
+
+5
+
+3
+
+0
+
+10,532
+
+0
+
+1
+
+0
+
+5,721
+
+0
+
+0
+
+0
+
+12,487
+
+0
+
+3
+
+2
+
+3,993
+
+3
+
+0
+
+0
+
+25,993
+
+0
+
+0
+
+0
+
+4,264
+
+14
+
+0
+
+0
+
+5,621
+
+9
+
+0
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+3.7 Binding Before Revision: Symbolic Structure and the
+1,721
+Admissibility Boundary in Neural Representations
+kitbash/cognitive-dynamics/
+binding-before-revision.tex
+3.7 Distinction Geometry: Projection, Reconstruction Defect, 6,323
+and the Interface-Native Metric [0.5em] Ma. . .
+cosmology/working/
+distinction-geometry-core.tex
+3.7 Relativistic Scalar Vector Plenum: Unified Encodings
+5,688
+Across Physics, Cognition, and Semantic Systems
+alphabet/framework/Cursive Galactic/
+unified-encodings.tex
+3.7 Representation Without Faithfulness\[1em] Projection
+57,084
+Failure, Distinction Preservation,\ and the Ge. . .
+alphabet/roadmap/
+representation-without-faithfulness.tex
+3.6 The Moon Should Not Be a Computer
+11,253
+computation/moon-not-computer.tex
+3.6 labor_singularity.tex
+12,829
+userspace/futurism/labor_singularity.tex
+3.6 : Mathematical Foundations of Lamphrodynamic Field
+15,652
+Theory
+research-projects/RSVP-Monograph/
+Volume-I-Foundations/main-vol1.tex
+3.6 Consciousness as Gait: The RSVP–CPG Framework for
+14,431
+Cyclical Cognition, Memory, and Sleep
+alphabet/monograph/essay.tex
+3.6 Exaptation Under Delayed Evaluation:
+10,822
+Selection-Pressure Management as a Mechanism of
+Creative Intel. . .
+alphabet/processing/Exaptation Under
+Delayed Evaluation.tex
+3.6 Constraints Without Commitment: On the Limits of
+6,986
+Algebraic Unification in Contemporary Deep Learning
+research-projects/
+Constraints-without-Commitment.tex
+3.6 Intelligence Is a Trajectory
+13,398
+library/Intelligence Is a Trajectory.tex
+3.6 The_Ecology_of_Distinctions.tex
+24,692
+research-projects/textbook/draft/
+The_Ecology_of_Distinctions.tex
+7,351
+3.5 Gallery Before Feed: Why Engagement-Optimized
+Interfaces Destroy Coherence and How Merge-Aware
+Syst. . .
+research-projects/Gallery Before Feed draft 01.tex
+3.5 Markedness and Capability: A Theory of Downward
+5,998
+Projection
+standardgalactic/epistemology/
+markedness_capability.tex
+
+56
+
+0
+
+1
+
+0
+
+5
+
+0
+
+11
+
+109
+
+0
+
+0
+
+0
+
+5
+
+1
+
+102
+
+2
+
+6
+
+0
+
+1
+
+6
+
+56
+
+1
+
+6
+
+57
+
+1
+
+0
+
+0
+
+0
+
+8
+
+0
+
+1
+
+3
+
+0
+
+1
+
+0
+
+60
+
+2
+
+29
+
+0
+
+0
+
+0
+
+0
+
+0
+
+3
+
+Score Document
+
+Words Cites Uncited Unproved
+
+3.5 The Caldera Reactor: Thermopneumatic Compression,
+4,674
+Fluidic Computation, and Adaptive Biomass Process. . .
+caldera-reactor/caldera_reactor.tex
+3.5 constraint_v2.tex
+25,434
+calculus/constraint_v2.tex
+3.5 Joint Embedding Predictive Architectures as Amortized
+5,454
+Constraint Satisfaction in the Relativistic S. . .
+standardgalactic/rsvp-jepa.tex
+3.5 Correspondents and Residents [6pt] A Mathematical
+7,572
+Treatise on Sampling Regimes, Suspension Observab. . .
+computation/
+correspondents_and_residents.tex
+3.4 Replottable, Not Rerunnable [4pt] What a Figure
+2,643
+Repository Lets a Reader Check
+research-projects/framework/
+replottable-not-rerunnable.tex
+16,503
+3.4 Normalization Without Convergence: [6pt] Large
+Language Models, Linguistic Entropy, and the Myth of. . .
+alphabet/manuscripts/
+normalization_without_convergence.tex
+3.4 The Ecology of Thought [0.8em] Environment as a
+30,852
+Persistent Computational Structure
+spherepop/textbook/
+ecology-of-thought.tex
+3.4 Computation as Semantic Maintenance: Embodied
+11,727
+Knowledge, Structural Capability, and the Laws of
+Dev. . .
+spherepop/Computation as Semantic
+Maintenance.tex
+3.4 -1.2cm The Xylomorphic Premise [0.5em] Waste Heat,
+6,646
+Physical Co-Computation, and the Architecture of. . .
+antivenom/futurology/
+xylomorphic-premise.tex
+3.2 Diagnostic Coordinates and the Time of Repair: A
+6,383
+Correction to the Anti-Alignment Theorem
+computation/processing/
+diagnostic-coordinates.tex
+3.2 The Monetization of Redundancy: Tokenization and the 9,912
+Enclosure of Computation
+antivenom/processing/
+Monetization-of-Redundancy.tex
+5,040
+3.2 Order and Obfuscation [0.5em] Abstraction, Layering,
+and the Architecture of Computation
+research-projects/Order and
+Obfuscation.tex
+3.2 Substrate Independent Thinking Hypothesis (SITH): Life, 7,757
+Meaning, and the Autocatalytic Closure of I. . .
+alphabet/processing/SITH Theory - draft
+02.tex
+3.1 The Continuation Geometry of Circuits
+27,015
+robotics/
+continuation_geometry_of_circuits.tex
+
+57
+
+4
+
+0
+
+0
+
+22
+
+0
+
+5
+
+4
+
+0
+
+2
+
+0
+
+0
+
+11
+
+15
+
+3
+
+0
+
+7
+
+3
+
+3
+
+0
+
+0
+
+39
+
+0
+
+0
+
+14
+
+0
+
+3
+
+0
+
+6
+
+1
+
+5
+
+0
+
+2
+
+0
+
+0
+
+0
+
+0
+
+0
+
+3
+
+0
+
+0
+
+1
+
+14
+
+Score Document
+
+Words Cites Uncited Unproved
+
+3.1 Admissible Histories: The Incongruent Neuron and the
+Ontological Structure of Error
+alphabet/Admissible Histories.tex
+3.1 Retention Before Retrieval: Sparse Distinction and the
+Cost of Carrying a Past
+alphabet/pipeline/
+retention_before_retrieval.tex
+3.1 Thermodynamic Reachability Geometric Bayesianism
+with Sparse Heuristics in Dynamically Constrained . . .
+library/Thermodynamic-Reachability.tex
+3.1 memory-before-representation.tex
+spherepop/textbook/
+memory-before-representation.tex
+3.1 Desire as Field Dynamics: [0.4em] The RSVP
+Interpretation of the Free Energy Principle
+library/field-dynamics-essay.tex
+3.0 identity_after_collapse.tex
+calculus/identity_after_collapse.tex
+3.0 The Armillary Sphere and the Thought Experiment
+[0.4em] On Proposals That Are Neither Blueprints No. . .
+computation/abstraction/
+armillary_sphere.tex
+3.0 -1cm Selection Without Design [0.5em] Constraint,
+Projection, and the Geometry of the Unseen
+standardgalactic/epistemology/
+selection_without_design.tex
+3.0 The Autonomy of Refusal: Abstraction, Agency, and the
+Limits of Scalable Intelligence
+spherepop/the-autonomy-of-refusal.tex
+2.9 Hyperbionic Reading: A Visual Projection of Prosodic
+Parameter Space
+guardrails/memory/
+hyperbionic_reading.tex
+2.9 What Survives Reconstruction [0.4em] Admissibility,
+Irreversibility, and the Architecture of Extern. . .
+alphabet/pipeline/
+what-survives-reconstruction.tex
+2.9 Copies Before Originals [0.3em] Convergence,
+Admissibility, and the Explanatory Status of the First. . .
+research-projects/admissibility-lab/
+processing/copies-before-originals.tex
+2.9 Recursive Continuation Autopoiesis, Sympoiesis, and the
+Compression of Self-Modification
+alphabet/example/
+recursive-continuation.tex
+2.9 Geometry from Entropy Flow: Renormalization, Plenum
+Dynamics, and the Emergence of Physical Structu. . .
+calculus/rsvp_v4.tex
+2.9 Indivisibility and Entropy in Quantum Theory Wave
+Functions as Compression Artifacts of a Thermodyn. . .
+library/Indivisibility-and-entropy.tex
+
+58
+
+8,808
+
+0
+
+3
+
+0
+
+6,139
+
+0
+
+0
+
+7
+
+11,896
+
+0
+
+1
+
+4
+
+7,668
+
+7
+
+0
+
+3
+
+10,551
+
+16
+
+1
+
+0
+
+21,221
+
+2
+
+1
+
+3
+
+4,865
+
+0
+
+0
+
+5
+
+21,048
+
+0
+
+1
+
+7
+
+8,308
+
+4
+
+0
+
+3
+
+15,898
+
+5
+
+0
+
+13
+
+27,813
+
+0
+
+5
+
+6
+
+8,147
+
+0
+
+1
+
+0
+
+17,578
+
+0
+
+5
+
+1
+
+10,307
+
+108
+
+0
+
+4
+
+9,443
+
+0
+
+2
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+2.8 Entropic Paradoxes in Big Tech Critique: A Formal
+2,563
+Analysis Through the RSVP Framework
+kitbash/essay/draft-03/paper.tex
+2.8 Everlasting Redshift Apparent Expansion in a Relaxing
+9,145
+Universe
+kitbash/Everlasting Redshift.tex
+2.8 Distinction Holonomy: A Gauge Theory of Persistence,
+9,797
+Repair, and Continuation [0.3em] with a Worked. . .
+research-projects/unsorted/
+distinction-holonomy.tex
+2.8 projection_constraint_irreversibility.tex
+9,881
+guardrails/
+projection_constraint_irreversibility.tex
+2.8 Admissibility and Renormalization Geometry as an
+8,623
+Effective Interface
+kitbash/Admissibility and
+Renormalization.tex
+7,842
+2.8 On the Formation of Structural Ideas: Constraint
+Accumulation, Projection, and Convergence Across D. . .
+standardgalactic/research/notes/
+structural_ideas.tex
+2.8 Hidden Manifolds [0.5em] Optimal Transport,
+13,761
+Accessibility Landscapes, and the Reconstruction of
+Con. . .
+alphabet/manuscripts/
+hidden_manifolds.tex
+5,084
+2.8 Computation Beyond Data [0.4em] Constraints,
+Reachability, and Memory as Foundations of Complex
+Sys. . .
+computation/abstraction/
+computation-beyond-data.tex
+2.8 A Monograph on Constraint, Displacement, and the
+29,489
+Structure of Physical Reality [1.5ex] Energy as Co. . .
+library/physics/
+energy_as_contradiction.tex
+2.8 Computação Além dos Dados [0.4em] Restrições,
+5,262
+Acessibilidade e Memória como Fundamentos de
+Sistemas. . .
+computation/abstraction/
+computacao_alem_dos_dados.tex
+2.8 Planetary Autocatalysis: Hierarchical Selection, Entropy 6,374
+Fields, and the Emergence of Complexity
+library/geology/draft-03/paper.tex
+2.8 Axial Holonomy and Visibility-Weighted Coherence:
+6,179
+[4pt] Cosmic Birefringence in the Relativistic Sc. . .
+kitbash/cosmology/Axial Holonomy - draft
+03.tex
+2.8 Xylomorphic Computation: Thermodynamic Closure as a 7,280
+Stability Condition for Large-Scale Computation. . .
+computation/xylomorphic_computation.tex
+
+59
+
+41
+
+1
+
+0
+
+0
+
+1
+
+0
+
+0
+
+0
+
+5
+
+1
+
+0
+
+8
+
+0
+
+0
+
+0
+
+25
+
+0
+
+6
+
+37
+
+6
+
+1
+
+0
+
+0
+
+4
+
+8
+
+0
+
+7
+
+0
+
+0
+
+0
+
+152
+
+1
+
+0
+
+117
+
+0
+
+1
+
+33
+
+0
+
+7
+
+Score Document
+
+Words Cites Uncited Unproved
+
+2.7 The History of Spherepop: From Language Games to
+Universal Computation
+spherepop/history/The History of
+Spherepop.tex
+2.7 Constraint Before Image [0.5em] A Text Physics Engine
+for Semantic Analysis and Multi-Modal Project. . .
+human/projects/textbot.tex
+2.7 Constraint Before Optimization: Toward a
+Thermodynamics of Trust and Meaning
+library/Constraint Before
+Optimization.tex
+2.7 Computation After Storage: Toward an Entropic Theory
+of Semantic Infrastructure
+spherepop/Computation After Storage.tex
+2.7 Types as Refusal Structures Toward a Calculus of
+Constructions in Spherepop
+spherepop/textbook/
+refusal-structures.tex
+2.7 Irreversible Histories as Ontological Primitives: A
+Constraint-First Foundation for Dynamic Ontolog. . .
+kitbash/irreversible-histories.tex
+2.7 Quadratic Gravity as a Derived Interface Theory:
+Admissibility Manifolds, Projection Geometry, and . . .
+cosmology/working/
+admissibility-interface.tex
+2.7 Silicon Cartography Constraint-First Programming for
+Spatial Chips
+8b-is/8b-public-documents/working/
+silicon_cartography.tex
+2.6 reconstruction_stability.tex
+TARTAN/reconstruction_stability.tex
+2.6 Broken Tools for a Breaking World: AI Fragility, the Four
+Races, and the Metacrisis
+antivenom/framework/
+fragility-metacrisis.tex
+2.6 A Spoonful of Poison: How Toxic Scaffolds Shape Genius
+antivenom/manuscript/essay.tex
+2.6 A Typology of Theoretical Failure: How Mathematical
+Formalism Decouples from Physical Meaning
+antivenom/typology-of-failure.tex
+2.6 From Accumulation to Closure: Inference, Memory, and
+the Constraint-Theoretic Turn [0.5em] Reconstr. . .
+TARTAN/accumulation-to-closure.tex
+2.6 everything_is_a_clipboard.tex
+alphabet/framework/
+everything_is_a_clipboard.tex
+2.6 Nothing Original Need Survive
+alphabet/soup/draft/nothing-original.tex
+2.6 Geodesics of Attention [4pt] Cinema, Gesture, and the
+Geometry of Perception
+alphabet/manuscripts/
+geodesics_of_attention_v3_cursive.tex
+
+60
+
+8,309
+
+0
+
+0
+
+0
+
+7,088
+
+0
+
+1
+
+0
+
+5,801
+
+0
+
+0
+
+0
+
+7,272
+
+0
+
+1
+
+2
+
+26,146
+
+0
+
+0
+
+3
+
+8,886
+
+0
+
+0
+
+0
+
+12,691
+
+8
+
+1
+
+1
+
+10,549
+
+0
+
+0
+
+2
+
+7,676
+
+0
+
+0
+
+5
+
+11,022
+
+6
+
+1
+
+4
+
+1,902
+
+77
+
+0
+
+0
+
+11,775
+
+78
+
+1
+
+0
+
+9,478
+
+0
+
+0
+
+6
+
+27,463
+
+0
+
+0
+
+6
+
+33,794
+
+26
+
+0
+
+4
+
+4,593
+
+15
+
+0
+
+5
+
+Score Document
+
+Words Cites Uncited Unproved
+
+2.6 The Eight-Letter Keyboard: Motor Compression, Finger
+Identity, and Hierarchical Symbolic Access
+research-projects/admissibility-lab/
+eight_letter_keyboard.tex
+2.6 dynamics_of_theory_space.tex
+kitbash/cosmology/
+dynamics_of_theory_space.tex
+2.6 computational_worlds.tex
+calculus/computational_worlds.tex
+2.6 Agency Is Not Computation Why Irreversibility, Not
+Intelligence, Defines the Limit of Artificial Sy. . .
+library/Agency Is Not Computation.tex
+2.6 Constraint, Continuity, and Cognitive Structure: A
+Unified Framework Linking Autoregressive Minds, . . .
+alphabet/document/autoregression.tex
+2.6 Replayable Memory and the Cognitive Basis of
+Abstraction
+research-projects/epistemology/
+spherepop/Replayable-Memory.tex
+2.6 Complexity-Weighted Surprise Minimization as a
+Variational Field Theory: Continuous, Functional-Ana. . .
+antivenom/active-inference/
+surprise-minimization-draft-01.tex
+2.6 From Irreversible Constraint to Metric Interface
+Dynamics
+kitbash/Metric Interface Dynamics.tex
+2.5 main.tex
+kitbash/cognitive-dynamics/
+inference-under-constraint/main.tex
+2.5 When Systems Change Their Minds [0.4em] Distributed
+Agency, Institutional Attractors, and the Recon. . .
+computation/abstraction/
+distributed-agency.tex
+2.5 The Mereological Space Ontology: Glyphs, Scales, and
+the Observer in a Layered Part–Whole Universe
+userspace/essay.tex
+2.5 PlenumHub / Polyxan Toward a Source-First Publishing
+Substrate
+antivenom/resources/
+plenumhub-polyxan.tex
+2.5 Thinking Like Rust
+kitbash/philosophy/
+thinking-like-rust.tex
+2.5 Too Coherent to Be Real [0.4em] Szukalski, Creative
+Obstinacy, Documentary Unreality, and the Probl. . .
+computation/abstraction/
+creative-obstinacy.tex
+2.5 The Geometry of Rewiring: Ecological Networks,
+Admissible Trajectories, and the Conservation of Tra. . .
+alphabet/ecology/
+geometry_of_rewiring.tex
+
+61
+
+4,958
+
+0
+
+1
+
+0
+
+25,029
+
+0
+
+0
+
+0
+
+14,852
+
+33
+
+0
+
+8
+
+6,724
+
+0
+
+0
+
+3
+
+6,006
+
+73
+
+0
+
+0
+
+1,164
+
+0
+
+1
+
+0
+
+5,827
+
+22
+
+0
+
+0
+
+8,720
+
+0
+
+1
+
+0
+
+3,673
+
+0
+
+0
+
+0
+
+5,915
+
+63
+
+1
+
+9
+
+9,178
+
+0
+
+0
+
+2
+
+18,781
+
+11
+
+1
+
+1
+
+53,547
+
+19
+
+4
+
+0
+
+5,873
+
+0
+
+1
+
+0
+
+18,109
+
+3
+
+3
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+2.5 flyxion-frameworks.tex
+cosmology/working/flyxion-frameworks.tex
+2.5 remote_work.tex
+antivenom/sociology/remote_work.tex
+2.5 Process, Distinction, and Reachability [0.6em] A
+Comprehensive Briefing on the Flyxion Research Pro. . .
+alphabet/roadmap/flyxion_briefing.tex
+2.5 Continuations Before Objects [0.6em] A Geometric
+Theory of Intelligent Persistence
+research-projects/admissibility-lab/
+continuations_before_objects.tex
+2.4 Repairing Futures [0.6em] Admissible Continuation,
+Historical Reconstruction, and Diffusion-Based P. . .
+spherepop/textbook/repairing-futures.tex
+2.4 The Epistemology of Repair
+research-projects/unsorted/
+epistemology-of-repair.tex
+2.4 Contradiction and Continuation: [0.3em] A
+Constraint-Theoretic Derivation of Non-Classical Logic
+alphabet/soup/book-latex-source/main.tex
+2.4 Magnetic Fluidic Computing [0.3em] Circulation,
+Admissibility, and the Architecture of Trajectory
+library/computing/
+magnetic-fluidic-computing.tex
+2.4 Obstruction Cohomology and the Topology of Failure
+Constraint Closure Across Differential, Recursiv. . .
+alphabet/research/
+obstruction-cohomology.tex
+2.4 Structural Honesty: The Preservation of Recoverable
+Warrant Across Transformations
+antivenom/essay/structural-honesty.tex
+2.4 capital_order_rsvp.tex
+research-projects/working/
+capital_order_rsvp.tex
+2.4 Neural Commit Semantics and the Algebraic Structure of
+Language
+alphabet/Neural Commit Semantics - draft
+01.tex
+2.4 Function Survives Collapse [0.4em] Admissibility,
+Entropy Flow, and the Geometry of Persistent Comp. . .
+alphabet/working/
+function_survives_collapse.tex
+2.3 Ownership Without Understanding: Obstruction,
+Deskilling, and the Sheaf-Theoretic Geometry of Extra. . .
+antivenom/projects/
+ownership-without-understanding.tex
+2.3 Physics After Spacetime Deriving Physical Law from
+Irreversible Entropy Flow
+research-projects/Physics After
+Spacetime.tex
+
+62
+
+11,884
+
+0
+
+0
+
+2
+
+8,307
+
+8
+
+0
+
+4
+
+17,916
+
+0
+
+0
+
+0
+
+31,079
+
+1
+
+1
+
+5
+
+7,061
+
+1
+
+1
+
+0
+
+4,861
+
+0
+
+0
+
+0
+
+20,502
+
+12
+
+1
+
+0
+
+7,616
+
+0
+
+0
+
+3
+
+8,267
+
+5
+
+0
+
+3
+
+8,409
+
+1
+
+1
+
+0
+
+15,275
+
+0
+
+0
+
+4
+
+2,851
+
+0
+
+0
+
+0
+
+25,398
+
+18
+
+1
+
+6
+
+6,418
+
+27
+
+0
+
+2
+
+7,387
+
+0
+
+0
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+2.3 Identity Collapse and the Platforming of Fraud:
+4,554
+Structural Trust Degradation in Facebook’s Design
+standardgalactic.github.io/critique/
+Identity Collapse - draft 02.tex
+2.3 formalism-interface.tex
+6,271
+8b-is/8b-public-documents/working/
+formalism-interface.tex
+2.3 Constraint Closure and Entropic Decimation: Toward a
+6,495
+Unified Field Theory of Computation, Cognition. . .
+research-projects/paper/
+entropic-decimation.tex
+2.3 hydra.tex
+16,791
+HYDRA/hydra.tex
+2.3 Self-Improving Systems and Media Quines [0.3em] An 13,413
+Admissibility-Theoretic Approach to Recursive Ge. . .
+calculus/quantum-mechanics/
+self_improving_media_quines.tex
+2.3 The Admissibility Log [0.5em] Resolution, Commitment, 7,142
+and the Geometry of Action
+research-projects/paper/
+admissibility-log.tex
+2.3 Spherepop Calculus
+6,150
+spherepop/monograph/
+spherepop-calculus.tex
+2.3 the_refractive_self-v2.tex
+25,978
+alphabet/science/
+the_refractive_self-v2.tex
+2.3 The Compression Fallacy [0.3em] Why Shorter Is Not
+11,174
+the Same as Better Understood
+calculus/processing/
+compression-fallacy.tex
+2.3 Autobiographical Erasure in Scientific Writing [0.3em] 21,871
+Interpretive Drift, Compression, and the Sea. . .
+research-projects/admissibility-lab/
+processing/autobiographical-erasure.tex
+2.2 Parenthetical Asides [0.3em] Nested Scope in
+8,006
+Conversation, Games, Stories, and Music
+calculus/processing/
+parenthetical-asides.tex
+2.2 Modal Editing: Compositional Constraint in Text
+12,899
+Interaction
+laboratory/vim-philosophy/essays/
+modal-editing.tex
+2.2 The Collapse of Epistemic Coherence [8pt] Language
+55,413
+Models, Synthetic Formalism, and the Industriali. . .
+alphabet/epistemology/
+collapse-of-epistemic-coherence.tex
+18,182
+2.2 conservation_of_ambiguity.tex
+library/workspace/
+conservation_of_ambiguity.tex
+
+63
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+25
+
+2
+
+0
+
+0
+
+0
+
+5
+
+0
+
+0
+
+4
+
+2
+
+0
+
+0
+
+55
+
+0
+
+0
+
+35
+
+0
+
+22
+
+0
+
+0
+
+0
+
+14
+
+2
+
+0
+
+8
+
+0
+
+2
+
+0
+
+1
+
+0
+
+0
+
+4
+
+0
+
+0
+
+0
+
+3
+
+Score Document
+
+Words Cites Uncited Unproved
+
+2.2 concrete_cracks_analysis.tex
+4,825
+TARTAN/music/
+concrete_cracks_analysis.tex
+2.2 Propagating Constraint Fields and Dynamic Structural
+13,633
+Redistribution: Toward a Field-Theoretic Inter. . .
+alphabet/working/
+constraint-propagation.tex
+2.2 Transformation Before Representation: A Compositional 9,878
+Operator Basis for Cognition, Gesture, and Na. . .
+kitbash/Transformation Before
+Representation.tex
+2.2 Generative Continuation Geometry
+15,093
+computation/
+generative_continuation_geometry.tex
+2.2 The Reversibility Gate [4pt] Evidence, Delay, and Action 4,797
+Under Unsettled Claims
+antivenom/rhetoric/
+reversibility-gate.tex
+2.2 structural_convergence.tex
+5,639
+antivenom/economics/
+structural_convergence.tex
+2.2 The Age of Artificial Coordination Optimization, Entropy, 11,923
+and the Collapse of Conserved Meaning
+antivenom/Artificial Coordination.tex
+2.2 manufacturing_credulity.tex
+5,934
+standardgalactic/epistemology/
+manufacturing_credulity.tex
+2.1 persistence_of_structure.tex
+6,843
+alphabet/physics/cosmology/
+persistence_of_structure.tex
+2.1 Generative Continuation Geometry [0.3em] Working
+6,722
+Draft
+computation/processing/draft/
+generative_continuation_geometry.tex
+2.1 Information, Entropy, and Semantic Stability:
+1,397
+Abstraction Beyond Compression
+research-projects/epistemology/
+spherepop/Semantic-Stability.tex
+2.1 paracosms-of-the-strange.tex
+11,909
+antivenom/essay/
+paracosms-of-the-strange.tex
+2.1 Simulation as Civic Infrastructure Preference Revelation 8,728
+and the End of Narrative Coordination
+library/Simulation as Civic
+Infrastructure.tex
+2.1 Bootstrapping Utopia 0.5em A Constraint-First Blueprint 31,718
+for Civilizational Persistence
+alphabet/processing/Bootstrapping
+Utopia.tex
+2.1 geometry_of_correction.tex
+24,840
+antivenom/resources/
+geometry_of_correction.tex
+
+64
+
+0
+
+0
+
+1
+
+25
+
+2
+
+6
+
+0
+
+0
+
+0
+
+8
+
+0
+
+2
+
+9
+
+3
+
+0
+
+0
+
+0
+
+1
+
+0
+
+0
+
+0
+
+0
+
+0
+
+1
+
+0
+
+0
+
+0
+
+3
+
+0
+
+1
+
+2
+
+0
+
+3
+
+6
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+1
+
+0
+
+0
+
+0
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+2.1 Noun-Free Cognition: Difficulty, Abstraction, and the
+Mobility of Computation
+research-projects/Noun-Free
+Cognition.tex
+2.1 Clickbait Empire: Robin Hanson and the Tension
+Between Intellectual Openness and Media Spectacle
+standardgalactic/research/
+macro-economics.tex
+2.0 The Comparison Table [4pt] Boundaries, Estimates, and
+the Revision of a Benchmark
+research-projects/framework/
+the-comparison-table.tex
+2.0 Constitutional Cybernetics [1em] A Control-Theoretic
+Theory of Government
+memory/processing/
+constitutional-cybernetics.tex
+2.0 Policy Selection in the Latent Action Space: A Unifying
+Theory of Thought, Inference, and Sparse Ag. . .
+research-projects/policy-selection/
+draft-03/monograph.tex
+2.0 The Autonomy of Refusal Constraint, Residue, and the
+Geometry of Persistence
+research-projects/textbook/
+autonomy-of-refusal.tex
+2.0 Amplitwist Cortical Columns as Universal Geometric
+Operators
+alphabet/manuscripts/
+amplitwist-cortical-columns/essay.tex
+2.0 transformational_communication-v2.tex
+TARTAN/processing/
+transformational_communication-v2.tex
+2.0 The Geometry of Constraints [0.6em] Adversarial
+Representations, Fibrational Semantics, and the Dep. . .
+alphabet/manuscripts/
+geometry_of_constraints_v1.tex
+2.0 Bounded Violence An Interpretive Essay on Flower Wars
+alphabet/Flower Wars - Bounded
+Violence.tex
+2.0 From Minerals to Minds: Irreversibility and the Physical
+Origins of Intelligence
+alphabet/From Minerals to Minds.tex
+2.0 The Admissibility Crisis [0.4em] On the Collapse of
+Future Option Space
+alphabet/document/
+admissibility_crisis.tex
+2.0 Merger, Coordinate, and Legibility: Why Ensemble Casts
+Fail to Cohere
+alphabet/pipeline/
+merger_coordinate_legibility.tex
+2.0 Against Namespace Laundering
+antivenom/Against Namespace Laundering draft 02.tex
+
+65
+
+15,112
+
+0
+
+0
+
+0
+
+968
+
+53
+
+0
+
+0
+
+2,932
+
+14
+
+2
+
+0
+
+27,044
+
+0
+
+0
+
+0
+
+4,952
+
+39
+
+1
+
+0
+
+41,302
+
+0
+
+0
+
+0
+
+1,496
+
+28
+
+0
+
+0
+
+8,121
+
+0
+
+0
+
+0
+
+6,713
+
+0
+
+0
+
+0
+
+4,681
+
+0
+
+0
+
+0
+
+7,525
+
+0
+
+0
+
+0
+
+10,854
+
+0
+
+0
+
+0
+
+3,785
+
+3
+
+0
+
+0
+
+9,047
+
+0
+
+0
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+2.0 Dark Patterns: Generative Music Platforms as Predatory
+Cultural Infrastructure
+antivenom/Dark Patterns.tex
+2.0 Negative One Indexing: On Intentional Regression,
+Cognitive Safety, and the Ethics of Deletion
+antivenom/Negative One Indexing.tex
+2.0 The Commodification of Categories Platform Economics
+and the Collapse of Epistemic Gatekeeping
+antivenom/The Commodification of
+Categories.tex
+2.0 The Polemic Debt Critical Momentum and the Cognitive
+Economics of Refutation
+antivenom/The Polemic Debt.tex
+2.0 When Engagement Stops Pointing: Goodhart’s Law and
+the Collapse of Social Discovery
+antivenom/When Engagement Stops
+Pointing.tex
+2.0 vanity_publishing.tex
+antivenom/boundaries/
+vanity_publishing.tex
+2.0 Glossfero and Popo: Safe Repository Cartography and a
+Grammar for Naming Under Exception
+antivenom/essay/glossfero-essay.tex
+2.0 proxy_integrity.tex
+antivenom/proxy_integrity.tex
+2.0 Repartitioning Convention: Pebbles, Punched Cards, and
+the Migration of Schema
+antivenom/rhetoric/
+repartitioning-convention.tex
+2.0 Ephemeral Feeds and the Erasure of Context: Memory,
+Auditability, and the Design of Algorithmic Att. . .
+kitbash/Ephemeral Feeds.tex
+2.0 The Failure of Project Xanadu
+kitbash/The Failure of Project
+Xanadu.tex
+2.0 The Verification Boundary [0.3em] Fluency, Expertise,
+and the Endogenous Construction of Epistemic . . .
+kitbash/cognitive-dynamics/
+verification-boundary.tex
+2.0 The Geometry of Control [0.5em] Admissibility,
+Reachability, and Projection Collapse in Prisoners o. . .
+kitbash/paperbot/geometry-of-control.tex
+2.0 Operator Ecology
+kitbash/workspace/operator-ecology.tex
+2.0 Personal Superintelligence and the Collapse of the Feed
+Algorithmic Coherence, Attention Economies,. . .
+research-projects/Personal
+Superintelligence.tex
+2.0 The Relativistic Scalar–Vector Plenum Constraint,
+History, and Entropy in a Non-Expanding Universe
+research-projects/RSVP-Monograph/
+RSVP-Theory.tex
+
+66
+
+6,668
+
+0
+
+0
+
+0
+
+3,850
+
+0
+
+0
+
+0
+
+4,509
+
+0
+
+0
+
+0
+
+16,018
+
+0
+
+0
+
+0
+
+5,983
+
+0
+
+0
+
+0
+
+6,230
+
+0
+
+0
+
+0
+
+8,521
+
+1
+
+0
+
+0
+
+7,900
+
+0
+
+0
+
+0
+
+5,564
+
+0
+
+0
+
+0
+
+5,206
+
+0
+
+0
+
+0
+
+4,089
+
+0
+
+0
+
+0
+
+6,320
+
+6
+
+0
+
+0
+
+15,332
+
+2
+
+0
+
+0
+
+4,921
+
+0
+
+0
+
+0
+
+25,211
+
+0
+
+0
+
+0
+
+23,535
+
+6
+
+0
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+2.0 The Ergonomics of Prediction: Gesture, Ergodicity, and
+6,484
+the Cost of Micro-Friction in Trace-Based Ke. . .
+research-projects/The Ergonomics of
+Prediction.tex
+2.0 Modality-Heading Communication, Cognitive Operators, 14,602
+and Dependence on Form
+research-projects/unsorted/
+modality-heading.tex
+2.0 Rehearsable Abstraction: Editable Expansion as a
+4,300
+Regime of Implementation Visibility
+research-projects/unsorted/
+rehearsable-abstraction.tex
+2.0 -1.5cm The Eight-Letter Keyboard [0.4em]
+5,503
+Finger-Channel Invariance and the Motor Grammar of
+Text En. . .
+standardgalactic/Music/
+eight-letter-keyboard.tex
+2.0 main.tex
+2,380
+8b-is/8b-public-documents/
+sparse-representations/monograph/
+main.tex
+2.0 reachability.tex
+9,076
+animal-social/background/
+reachability.tex
+2.0 Civilization’s Undo Stack On Markov Boundaries,
+3,908
+Coordination Costs, and the Recurring Regression of. . .
+calculus/baseline/markov_boundaries.tex
+2.0 Persistence Without Reachability A Reading of Aniara
+3,964
+Through the Sociology of Unreachable Futures
+cognition-research/
+persistence-without-reachability.tex
+8,826
+2.0 Monotonic Continuation: Intelligence Across Unequal
+Timescales
+computation/monotonic-continuation.tex
+5,992
+2.0 Merit Without Mercy: Functional Reduction,
+Organizational Blindness, and the End of Human
+Justifica. . .
+library/Merit without Mercy.tex
+2.0 The Logic of Redundancy
+13,033
+library/The Logic of Redundancy.tex
+2.0 The Myth of Dual Cognition Automaticity, Attention, and 4,113
+the Misreading of System~1
+library/The Myth of Dual Cognition.tex
+2.0 The Stack Capture Race
+7,764
+library/The Stack Capture Race.tex
+2.0 selective-continuation.tex
+4,800
+memory/selective-continuation.tex
+2.0 Motor Phonology and Symbolic Reachability: Keyboards, 10,119
+Scripts, and the Generative Minimum
+research-projects/admissibility-lab/
+motor_phonology.tex
+
+67
+
+0
+
+0
+
+0
+
+4
+
+0
+
+0
+
+1
+
+0
+
+0
+
+4
+
+0
+
+0
+
+2
+
+0
+
+0
+
+4
+
+0
+
+0
+
+1
+
+0
+
+0
+
+0
+
+0
+
+0
+
+2
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+4
+
+0
+
+0
+
+0
+
+0
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+2.0 Recency as Salience: Observable Distance as a Proxy for
+Relational Distance
+research-projects/interpretability/
+recency-as-salience.tex
+2.0 Reality Is What Can Be Reached: Reachability,
+Identification, and the Limits of Abstraction
+research-projects/philosophy/
+reality_reachability.tex
+2.0 Scope as Geometry in Time-Bound Systems A
+History-First Foundation for Computation and Meaning
+spherepop/Scope as Geometry.tex
+2.0 entropy_of_austerity.tex
+spherepop/entropy_of_austerity.tex
+1.9 World Models, Structural Constraints, and Deterministic
+Histories: A Unified Critique of Autoregres. . .
+antivenom/world-models.tex
+1.9 Never Predict Noise: Manifold-Aligned Prediction as
+Generative Inference
+alphabet/Never-Predict-Noise.tex
+1.9 essay.tex
+alphabet/manuscripts/introduction/
+essay.tex
+1.8 The Assumption of Surplus: Startup Culture, Advertising
+Economies, and the Boundary Conditions of G. . .
+antivenom/The Assumption of Surplus.tex
+1.8 Gesture Before Symbol: Recovering Latent Structure in
+Keyboard Input
+research-projects/Aurora/
+gesture-before-symbol.tex
+1.8 Two-Channel Causal Mediation: Event-Nodes,
+Texture-Nodes, and Irreversibility in Mechanistic
+Interp. . .
+research-projects/interpretability/
+Two-Channel Causal Mediation - draft
+01.tex
+1.8 field-space.tex
+alphabet/constraint-geometry/
+field-space.tex
+1.8 Acoustic Occupation [0.6em] Salience, Recovery, and the
+Temporal Organization of Film Sound
+kitbash/audio-analysis/main.tex
+1.7 Preference Fields on Semantic Manifolds Directional
+Constraints, Spectral Admissibility, and Random. . .
+calculus/baseline/preference_fields.tex
+1.7 morphology-as-computation.tex
+research-projects/epistemology/
+morphology-as-computation.tex
+1.7 Admissibility Geometry and the MOND Transition
+[0.4em] Reconstruction Obstruction as an Alternative. . .
+alphabet/physics/cosmology/
+admissible-geometry-v1.tex
+
+68
+
+2,715
+
+1
+
+0
+
+0
+
+14,919
+
+7
+
+0
+
+0
+
+6,778
+
+0
+
+0
+
+0
+
+3,099
+
+0
+
+0
+
+0
+
+1,040
+
+0
+
+0
+
+2
+
+18,595
+
+21
+
+0
+
+1
+
+809
+
+0
+
+0
+
+0
+
+9,780
+
+93
+
+1
+
+1
+
+10,398
+
+57
+
+0
+
+0
+
+1,111
+
+0
+
+0
+
+0
+
+18,299
+
+23
+
+9
+
+2
+
+15,349
+
+35
+
+6
+
+0
+
+4,014
+
+11
+
+1
+
+4
+
+14,183
+
+52
+
+2
+
+9
+
+11,268
+
+56
+
+0
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+1.7 constraint_reachability_relaxation.tex
+5,364 236
+calculus/baseline/
+constraint_reachability_relaxation.tex
+1.6 axioms-for-a-falling-universe.tex
+6,169
+27
+alphabet/projects/
+axioms-for-a-falling-universe.tex
+1.6 The Coordinate-System Error: Misdiagnosis in the
+11,839
+85
+Theories of Attention, Efficiency, and Technologic. . .
+alphabet/attention-essay.tex
+1.5 persistent_anomalies.tex
+12,434
+54
+calculus/baseline/
+persistent_anomalies.tex
+1.5 Strategic Refusal: Intelligence After Goodhart
+3,388
+4
+research-projects/epistemology/
+Strategic-Refusal.tex
+18
+1.5 Globally Persistent Recomposable Thought [4pt] GitHub, 12,962
+the Intelligence Explosion, and the Admissib. . .
+spherepop/intelligence-explosion.tex
+1.4 Throwing the Game: Refusal, Event-Driven Cognition,
+11,109
+12
+and the Survival of Value Beyond Autoregressive. . .
+spherepop/throwing_the_game_v2.tex
+3,474
+21
+1.4 Civilizations as Reachability Systems [0.4em] A
+Geometric Reading of Turchin, McKee, and the Biolog. . .
+kitbash/paperbot/
+reachability_systems.tex
+1.4 Intelligence as Structural Compression: A Theory of
+3,488
+15
+Mind Recognition via Effective Assembly
+research-projects/epistemology/
+intelligence-as-structural-compression-draft-01.tex
+1.4 Behavioural Capture and Authoritarianism: A Field
+3,516
+66
+Theory of Autonomy in the Predictive Age
+research-projects/essay/
+behavioural-capture.tex
+1.4 The Location of Chance [4pt] Locality, Naming, and the
+2,172
+16
+Parts of a Hybrid Machine
+research-projects/framework/
+the-location-of-chance.tex
+1.3 From Verification to Commitment: Histories, Repair
+4,478
+9
+Warrants, and Admissible Continuation in Agentic. . .
+library/workspace/
+from-verification-to-commitment.tex
+1.3 Admissibility Certificates [0.3em] Trust as a Property of
+8,320
+9
+System Histories
+calculus/processing/
+admissibility-certificates.tex
+1.3 adjunction_and_irreversibility.tex
+26,652
+30
+calculus/computation/
+adjunction_and_irreversibility.tex
+1.3 closure_of_closures.tex
+5,438
+11
+alphabet/biology/closure_of_closures.tex
+
+69
+
+0
+
+3
+
+0
+
+4
+
+0
+
+3
+
+3
+
+2
+
+0
+
+0
+
+0
+
+14
+
+1
+
+2
+
+1
+
+0
+
+0
+
+0
+
+0
+
+0
+
+1
+
+0
+
+2
+
+0
+
+3
+
+2
+
+0
+
+0
+
+2
+
+1
+
+Score Document
+
+Words Cites Uncited Unproved
+
+1.2 Civilizations as Hypotheses Simulation, Repair, and the
+6,476
+Architecture of Admissible Futures
+alphabet/document/civic_simulator.tex
+1.2 error_as_obstruction.tex
+5,854
+research-projects/paper/
+error_as_obstruction.tex
+1.1 Orthodromic Infrastructure Blueprint [0.5em] A
+25,712
+Long-Term Architectural Specification for Civil Conv. . .
+kitbash/
+geometry-as-computational-infrastructure.tex
+1.1 The Easy Phase [4pt] Instance Hardness, Released Data, 2,763
+and a Photonic Ising Machine
+research-projects/framework/
+the-easy-phase.tex
+1.1 Toward a Top-Level Ontology of Entropic Histories: A
+9,393
+Scalar–Vector–Entropy Foundation for Ontolog. . .
+kitbash/top-level-ontology-draft-02.tex
+1.1 From Classifier to Inverse Engine: Gesture Recognition 16,532
+as Latent Embodied Semantic Reconstruction
+8b-is/8b-public-documents/working/
+gesture_review.tex
+1.1 Counterfactual Before Classification: Vaccine Injury and 8,588
+the False Partition of Beneficiaries and V. . .
+antivenom/rhetoric/
+counterfactual-before-comparison.tex
+10,216
+1.0 Escape Velocity: Austerity, Field Dynamics, and the
+Endogenous Regulation of Transformation
+antivenom/boundaries/escape_velocity.tex
+1.0 Structural Semantics
+37,889
+kitbash/philosophy/
+structural-semantics.tex
+0.9 The Spin Count [4pt] Component, System, and
+3,165
+Composed Capacity in a 96,000-Spin Ising Machine
+research-projects/framework/
+the-spin-count.tex
+0.9 Evolutionary Development in the Relativistic Scalar
+14,025
+Vector Plenum: An Entropic Field Theory of Comp. . .
+research-projects/history/Evolutionary
+Development.tex
+0.9 erasure_is_deformation.tex
+6,479
+library/workspace/
+erasure_is_deformation.tex
+0.9 synthetic_sociality_v3-3.tex
+13,698
+antivenom/resources/
+synthetic_sociality_v3-3.tex
+0.9 Geometric Memory as Trajectory Influence on a
+4,414
+Generative Substrate
+library/resources/comparison-draft-02/
+geometric-memory.tex
+
+70
+
+8
+
+2
+
+0
+
+23
+
+0
+
+3
+
+45
+
+5
+
+13
+
+25
+
+1
+
+0
+
+10
+
+0
+
+0
+
+28
+
+5
+
+0
+
+35
+
+3
+
+0
+
+23
+
+1
+
+0
+
+160
+
+6
+
+0
+
+18
+
+1
+
+0
+
+256
+
+0
+
+1
+
+22
+
+0
+
+3
+
+179
+
+1
+
+0
+
+54
+
+1
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+0.9 From Inspection to Intervention: Causal Mechanisms
+1,097
+and Algorithmic Understanding in Neural Networks
+research-projects/interpretability/From
+Inspection to Intervention.tex
+0.9 Time as Irreversible Constraint Accumulation: An
+11,403
+Event-Based Interpretation of Proper Time, Entropy. . .
+kitbash/physics/processing/
+constraint-accumulation.tex
+0.8 Liquid Light and the Unsupported Nucleus: A 2021
+4,910
+Private Cosmology as a Baseline for Generative Com. . .
+research-projects/framework/
+liquid_light.tex
+0.8 Arranged Conditions [0.4em] Two Accounts of the Same 7,670
+Fear
+research-projects/unsorted/
+arranged-conditions.tex
+0.8 Capacity, Dissipation, and the Onset of Motility-Induced 5,226
+Phase Separation: An Empirical Test of RSV. . .
+calculus/experiments/empirical-paper.tex
+0.8 Execution, History, and Reduction: A Minimal
+7,955
+Operational Kernel for Computation
+spherepop/working/execution history draft 04.tex
+0.8 The Shape of Search [4pt] Reachability, Measurement, 11,981
+and Attraction in Physical, Cognitive, and Con. . .
+kitbash/projects/shape-of-search.tex
+0.7 Abstraction as Stabilized Replay: Memory, Equivalence,
+1,354
+and Semantic Depth
+research-projects/epistemology/
+Abstraction-as-Stabilized-Replay.tex
+0.7 Trajectory Inference, Emergent Structure, and the Return 4,128
+of Dynamical Thought: Contemporary Scienti. . .
+research-projects/rsvp-lab/
+trajectory_inference.tex
+0.7 Constraint-First Topology: Foam Cobordisms, Nilpotent
+6,938
+Transport, and Immersed Singularities as Admi. . .
+research-projects/working/
+constraint-first-topology.tex
+0.7 Distributed Minds and Generative Substrates: Threshold 7,729
+Diffusion, Causal Insulation, and the Archit. . .
+research-projects/working/
+distributed_cognition.tex
+4,212
+0.7 Boundaries Are Computational Objects [0.3em]
+Screening, Pursuit, and Refusal as Three Theories of
+W. . .
+calculus/processing/
+boundaries-computational-objects.tex
+0.7 The Stone Piano Hypothesis: Neanderthal Lithophones 13,171
+and the Acoustic Interpretation of the Brunique. . .
+calculus/stone_piano.tex
+0.7 cost_of_knowing.tex
+8,962
+library/workspace/cost_of_knowing.tex
+
+71
+
+0
+
+0
+
+0
+
+84
+
+0
+
+1
+
+20
+
+1
+
+1
+
+8
+
+2
+
+0
+
+13
+
+1
+
+0
+
+17
+
+0
+
+3
+
+63
+
+3
+
+0
+
+0
+
+0
+
+1
+
+14
+
+1
+
+0
+
+27
+
+1
+
+2
+
+17
+
+0
+
+3
+
+8
+
+1
+
+0
+
+100
+
+3
+
+0
+
+16
+
+0
+
+6
+
+Score Document
+
+Words Cites Uncited Unproved
+
+0.7 The Thermodynamics of Knowledge Ecosystems 0.5em
+Entropy, Freedom, and the Ethics of Repair
+kitbash/essay/knowledge-ecosystems.tex
+0.6 recomposable-fragmentation.tex
+research-projects/Aurora/
+recomposable-fragmentation.tex
+0.6 The Power to Choose the Counterfactual: Effective
+Demand, Intersubjectivity Collapse, and the Archi. . .
+antivenom/essay/counterfactual.tex
+0.6 synthetic_trajectories.tex
+antivenom/boundaries/
+synthetic_trajectories.tex
+0.6 Process, Projection, and Propagative Reality:
+Whiteheadian Occasions, RSVP Fields, and the
+Geometry. . .
+8b-is/8b-public-documents/working/
+propagative_reality.tex
+0.6 Consistency Constraints and the Geometry of Learned
+Representations
+alphabet/soup/
+consistency-constraints.tex
+0.6 spherepop_scope_dynamics.tex
+spherepop/dynamics/
+spherepop_scope_dynamics.tex
+0.5 Unfinishable Games: Real-Time Structure as a Distinct
+Mechanism of Extraction
+antivenom/monograph/
+unfinishable-games.tex
+0.5 observability_is_restorability.tex
+library/workspace/
+observability_is_restorability.tex
+0.5 semantic-relaxation-networks.tex
+research-projects/intelligence/
+semantic-relaxation-networks.tex
+0.5 Procedural Generation of Attention: Gaze Trajectories
+and the Grammar of Cinematic Space
+alphabet/roadmap/
+procedural-attention.tex
+0.5 Cinematic Reconstruction [4pt] A Framework for Video
+Generation, Compression, and Diagnosis via Per. . .
+research-projects/major_projects/
+CrystalEconomy/
+cinematic-reconstruction-v7.tex
+0.5 Accessibility Relaxation and Friedmann Instability [6pt]
+An RSVP Reinterpretation of Cosmological S. . .
+cosmology/accessibility-relaxation.tex
+0.5 Developmental Opacity
+haplopraxis/under-construction/
+developmental-opacity.tex
+
+72
+
+10,819
+
+107
+
+0
+
+0
+
+6,331
+
+75
+
+0
+
+4
+
+9,998
+
+11
+
+2
+
+0
+
+10,408
+
+11
+
+2
+
+0
+
+6,939
+
+10
+
+0
+
+0
+
+10,477
+
+24
+
+1
+
+0
+
+8,981
+
+11
+
+0
+
+1
+
+5,575
+
+16
+
+1
+
+0
+
+5,723
+
+19
+
+0
+
+3
+
+15,833
+
+36
+
+1
+
+2
+
+14,431
+
+19
+
+2
+
+1
+
+20,662
+
+30
+
+1
+
+7
+
+8,656
+
+51
+
+1
+
+1
+
+3,245
+
+11
+
+0
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+0.4 Descent into Reality From Learning Systems to Field
+6,814
+Dynamics
+alphabet/framework/
+descent-into-reality.tex
+0.4 Repair Categories and the Local Geometry of
+6,959
+Continuation
+research-projects/history/
+repair-categories.tex
+0.4 Compression After Expansion: On Skill, Misattribution,
+7,323
+and the Ethics of Visible Structure
+alphabet/screenplay/
+compression_after_expansion.tex
+0.4 Constraints of Asymptotically Safe Quantum Gravity on 14,922
+Scalar-Tensor Theories and Cosmic Strings
+kitbash/asymptotic_safety.tex
+0.4 The Rerouted Observable [0.3em] Self-Interaction,
+3,866
+Scalar Sirens, and the Inverse Probe of Invisible. . .
+kitbash/projects/rerouted-observable.tex
+28,765
+0.4 The Semantic State: MEMNET, Institutional Routing,
+and the Governance of Meaning
+8b-is/8b-public-documents/processing/
+semantic_state.tex
+0.4 Histories Become Operators: Biological Notes on
+5,236
+Retained Admissibility
+computation/
+histories-become-operators.tex
+0.4 Precursor Is Not Supply [0.4em] Glutathione, Sulfur, and 5,429
+the Narrative Closure of Supplement Chains
+research-projects/framework/
+precursor_is_not_supply.tex
+0.3 Three Smoothing Mechanisms in Early Cosmology:
+8,624
+Inflaton, Geometric, and Lamphrodyne Relaxation
+alphabet/cosmology/
+three_smoothing_mechanisms.tex
+0.3 Sparse Recursion for Holographic Steganography
+5,695
+[0.3em] Distributed Secret Fields Under Adaptive
+Com. . .
+research-projects/unsorted/
+sparse-recursive-holographic-steganography.tex
+0.3 Verification Inheritance Under Transformation Robust
+2,915
+Commitments, Claim Correspondence, and Epistem. . .
+8b-is/claimshift/processing/
+verification-inheritance-transformation.tex
+0.3 mundus_subterraneus.tex
+13,521
+kitbash/processing/
+mundus_subterraneus.tex
+0.3 Holocoordinate Systems: Multidifference Observation,
+9,018
+Transition Structure, and Residual Growth in E. . .
+research-projects/unsorted/
+holocoordinate-systems-revised.tex
+
+73
+
+19
+
+0
+
+1
+
+8
+
+0
+
+2
+
+12
+
+0
+
+3
+
+332
+
+1
+
+0
+
+14
+
+0
+
+0
+
+81
+
+0
+
+0
+
+26
+
+0
+
+0
+
+10
+
+0
+
+1
+
+27
+
+0
+
+1
+
+8
+
+0
+
+2
+
+17
+
+0
+
+1
+
+25
+
+0
+
+0
+
+11
+
+1
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+0.3 Load-Bearing Words [0.4em] Meaning, Consequence,
+6,273
+Revision, and Deletion in Language
+research-projects/framework/
+load_bearing_words.tex
+0.3 Trajectory and Residue [0.5em] How Work Becomes
+3,753
+What Continues to Hold
+antivenom/projects/
+constraint_closure-5.tex
+0.3 Identity as Event History [0.4em] Irreversibility,
+22,111
+Commitment, and the Ontology of Irreversible Pro. . .
+spherepop/identity_as_event_history.tex
+0.3 When Noise Becomes Structure: Microbiomes, Projection 5,629
+Failure, and the Recovery of Ecological Organ. . .
+alphabet/research/
+noise-becomes-structure.tex
+0.3 The Noise Tax: Entropy, Responsibility, and the
+10,947
+Economics of Coherence
+kitbash/controversial-topics/background/
+monograph.tex
+0.3 Interface Ecologies: Motor Language, Process Invocation, 15,394
+and Computational Universality
+calculus/interface_ecologies_v2.tex
+0.2 Continuity Without Capability: Recurrent State, Exact
+11,977
+Replay, and the Limits of a Proven Path
+abraxas/machine-intelligence/
+continuity-without-capability.tex
+0.2 The Quiet Battlefield: Algorithmic Governance and the
+6,060
+Violence of the Mundane
+antivenom/opinion/quiet_battlefield.tex
+0.2 Everyone as Founder: Colonial Roots, Patriarchy, and
+3,967
+Field-Theoretic Society
+gamma-waves/economics/essay.tex
+0.2 The Topology of Intention [0.4em] Process-Based
+4,281
+Identity and the Geometric Binding of the Self
+alphabet/research/
+topology_of_intention.tex
+0.2 The Etiology of Progress [0.3em] Admissibility Across
+27,729
+Brains, Molecules, Energy, and Institutions
+kitbash/cognitive-dynamics/
+etiology-of-progress.tex
+0.2 Synthetic Testimony: Doctrine, Conditioning, and the
+7,779
+Consciousness-Interview Genre
+kitbash/cognitive-dynamics/
+synthetic-testimony.tex
+0.2 Delta–Sigma Modulators and Data Converters: [6pt] A 92,037
+Field-Theoretic Approach to Quantization, Nois. . .
+research-projects/
+delta-sigma-modulators/main.tex
+0.2 Zebra: Distributed Semantic Infrastructure and the
+6,160
+Functorial Realization of Text as Collaborative . . .
+human/projects/zebra-architecture.tex
+
+74
+
+11
+
+0
+
+2
+
+26
+
+0
+
+1
+
+27
+
+1
+
+3
+
+31
+
+0
+
+0
+
+25
+
+0
+
+0
+
+124
+
+0
+
+4
+
+29
+
+1
+
+0
+
+37
+
+0
+
+0
+
+41
+
+0
+
+0
+
+22
+
+0
+
+0
+
+52
+
+2
+
+0
+
+10
+
+0
+
+0
+
+148
+
+3
+
+1
+
+11
+
+0
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+0.1 From Persuasion to Realization [0.5em] Constraint
+16,957
+Closure and the Geometry of Inference
+TARTAN/persuasion.tex
+0.1 Radiative Switch Computation [4pt] Computation as
+8,371
+Containment
+computation/radiative-switch/
+radiative_switch_computation.tex
+0.0 The Contraction of the Possible [0.5em] Enshittification, 51,997
+Artificial Scarcity, and the Manufacture . . .
+antivenom/essay/
+contraction-of-the-possible.tex
+0.0 The Politics of Oracle-Free Evaluation: Constraint,
+3,479
+Generativity, and the Problem of Validation
+kitbash/processing/Draft 1.tex
+0.0 Spectacle Runtime and the Compression of Meaning:
+7,222
+Temporal Form, Social Media, and the Reformatting. . .
+alphabet/Spectacle Runtime - draft
+01.tex
+6,249
+0.0 Affect Before Architecture: Anthropomorphic Interfaces
+as a Proxy for Capability
+abraxas/machine-intelligence/
+affect-before-architecture.tex
+0.0 Abstraction as Reduction: A Proof–Theoretic and
+1,375
+Computational Perspective
+alphabet/Abstraction as Reduction colophon.tex
+0.0 Beyond Prediction Error: Toward an Ecological and
+19,395
+Topological Theory of Cognition
+alphabet/framework/
+beyond_prediction_error.tex
+973
+0.0 island-of-equations.tex
+alphabet/manuscripts/
+island-of-equations/
+island-of-equations.tex
+0.0 Constraint-First Gauge Gravity: Toward a Reconstruction 15,209
+of the Standard Model from RSVP Field Geome. . .
+alphabet/physics/gauge-gravity.tex
+0.0 Against the Extinction Thesis:\ Intelligence as an
+6,236
+Integrative Ecological Operator\ A Systematic Re. . .
+antivenom/
+Against-the-Extinction-Thesis.tex
+0.0 Aspirational Exhaust: Semantic Entropy and the
+1,277
+Collapse of Identity on Engagement-Optimized Platfor. . .
+antivenom/Aspirational Exhaust.tex
+0.0 Monetizing Uncertainty: Institutional Foreseeability and 5,101
+the Political Economy of Platform Fraud
+antivenom/Monetizing Uncertainty.tex
+0.0 Admissibility and the Structure of Physical Symmetry:
+6,299
+From Groups to Groupoids
+antivenom/essay/
+admissibility_groupoids.tex
+
+75
+
+23
+
+0
+
+0
+
+12
+
+0
+
+0
+
+54
+
+0
+
+0
+
+7
+
+0
+
+0
+
+44
+
+0
+
+0
+
+15
+
+0
+
+0
+
+0
+
+0
+
+0
+
+21
+
+0
+
+0
+
+0
+
+0
+
+0
+
+19
+
+0
+
+0
+
+10
+
+0
+
+0
+
+0
+
+0
+
+0
+
+28
+
+0
+
+0
+
+18
+
+0
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+0.0 managed_self.tex
+16,291
+antivenom/managed_self.tex
+0.0 Epistemic Transport and Its Failure: Fragmentation,
+4,209
+Migration, and the Loss of Common Epistemic Aut. . .
+antivenom/rhetoric/
+epistemic-transport.tex
+0.0 The Amplitwist [0.35em] A Tempered Account
+13,033
+kitbash/cognitive-dynamics/
+amplitwist-essay.tex
+0.0 Safe Mode: Security Vocabulary and the Platforms That
+4,434
+Execute Belief
+kitbash/cognitive-dynamics/safe-mode.tex
+0.0 Parliament on a Plenum [0.4em] Augmenting Paperbot
+4,280
+Parliament with HYDRA Architecture
+kitbash/paperbot/parliament_hydra.tex
+7,222
+0.0 Spectacle Runtime and the Compression of Meaning
+Temporal Form Social Media and the Reformatting of. . .
+research-projects/Spectacle Runtime.tex
+0.0 The Technological Society as a Pop-Optimizing Regime:
+863
+Ellul’s Structural Thesis and the Playcosm Br. . .
+research-projects/ellul-intro.tex
+0.0 Certified Chance [4pt] What a Physical Entropy Source
+2,351
+Has to Prove, and to Whom
+research-projects/framework/
+certified-chance.tex
+0.0 Chips That Route Chips [4pt] Lineage, Self-Application,
+2,314
+and Tools That Help Make Their Successors
+research-projects/framework/
+chips-that-route-chips.tex
+0.0 The Unchosen Adjacency
+8,279
+research-projects/unsorted/
+unchosen-adjacency-source/
+unchosen-adjacency.tex
+0.0 The Economics of Irreversibility [0.3em] From Event
+4,080
+Cost to Historical Field: Three Scales of a Sin. . .
+calculus/processing/
+economics-of-irreversibility.tex
+0.0 Quantum Mechanics from Admissible Probabilistic
+999
+Composition A Reconstruction via Unistochastic Matr. . .
+calculus/quantum-mechanics/
+unistochastic-qm/main.tex
+0.0 Against the Kitchen Sink: On Vendor-Gravity Languages, 10,916
+Cognitive Load, and What Spherepop Proves
+computation/against_the_kitchen_sink.tex
+0.0 What Collapse Should Forget: A Retention Calculus for
+2,484
+Spherepop
+computation/collapse_retention.tex
+0.0 Selective Retention and the Geometry of Continuation
+2,880
+computation/continuation_geometry.tex
+0.0 Continuation Geometry
+17,324
+computation/
+continuation_geometry_monograph.tex
+
+76
+
+24
+
+0
+
+0
+
+23
+
+0
+
+0
+
+15
+
+0
+
+0
+
+14
+
+0
+
+0
+
+5
+
+0
+
+0
+
+44
+
+0
+
+0
+
+0
+
+0
+
+0
+
+18
+
+0
+
+0
+
+12
+
+0
+
+0
+
+34
+
+0
+
+0
+
+9
+
+0
+
+0
+
+5
+
+0
+
+0
+
+19
+
+0
+
+0
+
+6
+
+0
+
+0
+
+4
+
+0
+
+0
+
+25
+
+0
+
+0
+
+Score Document
+
+Words Cites Uncited Unproved
+
+0.0 Urban Expansion in the Earth System [4pt] A
+Reduced-Form Eco-Climate Laboratory for
+Infrastructure-. . .
+ecological-models/urban_eco_climate.tex
+0.0 admissibility_before_truth.tex
+library/workspace/
+admissibility_before_truth.tex
+0.0 Replayable Construction and the Computational Basis of
+Abstraction
+research-projects/epistemology/
+spherepop/Replayable-Construction.tex
+0.0 Terminal and Traversal-Dependent Texts A Theory of
+What Reading Actually Costs
+research-projects/history/
+terminal-and-traversal.tex
+0.0 Rotation Before Number: Admissibility, Geometry, and
+the Quotient Structure of Quantum Mechanics
+spherepop/textbook/
+rotation_admissibility.tex
+
+77
+
+3,834
+
+50
+
+0
+
+0
+
+5,588
+
+31
+
+0
+
+0
+
+1,281
+
+0
+
+0
+
+0
+
+4,433
+
+14
+
+0
+
+0
+
+3,488
+
+30
+
+0
+
+0

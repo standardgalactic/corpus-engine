@@ -1,0 +1,487 @@
+The Unequal Error:
+Precision, Propagation, and the Architecture of Consequence
+Flyxion
+
+Independent Researcher
+
+September 2026
+Abstract
+Ding et al. (Nature Communications, 2026) run singular value decomposition on analog
+memristor hardware whose stored numbers are imprecise and whose readouts fluctuate. Their
+selective representation enhanced architecture (SREA) does not raise precision everywhere.
+It assigns precision to the places where an error would do the most damage: the high-order
+parts of the data matrix, and the inputs to previously computed singular vectors whose
+errors are amplified during deflation. The engineering result is a large gain in accuracy
+and a near halving of energy at a few percent of extra area. The conceptual result is that
+the paper treats error according to its consequence and not according to its size. This
+essay states that principle in terms of error propagation, derives a first-order sketch of
+why the two failure modes of power iteration with deflation differ, formulates precision
+allocation as a budget problem that the paper does not itself pose, and reads the paper’s
+incremental-learning results as a case in which a persisting decomposition is kept available
+for revision. The paper’s claims are separated throughout from the abstractions built on
+them, and the limits of the evidence are listed at the end.
+
+1
+
+Two accountings of error
+
+Ordinary practice measures an error by its size. A perturbation of one part in a thousand is a
+small error and a perturbation of one part in ten is a large one, and a precision requirement
+is a bound on that size, applied to every stored number alike. Hardware whose stored values
+are physically noisy makes the uniform requirement expensive, because the cost of holding a
+number to a given tolerance rises steeply as the tolerance tightens.
+The memristive singular value decomposition (MSVD) of Ding et al. is built on a different
+accounting. The decomposition is computed iteratively, one singular vector at a time, and an
+error made early is not merely present in the result. It is carried into later operations that
+transform it. The paper’s architecture assigns different precisions to different parts of the
+computation, and it does so because the parts differ in what their errors can later damage.
+This essay follows that difference. The claim to be defended is modest to state and broad in
+application: an error is characterized not only by how wrong it is, but by where it can go. Error
+magnitude is a property of a perturbation. Error consequence is a property of a perturbation
+together with the computation that will subsequently act on it.
+
+1
+
+v1
+
+v2
+
+v3
+
+v4
+
+consumed by
+three later
+deflations
+
+consumed by
+two later
+deflations
+
+consumed by
+one later
+deflation
+
+consumed by
+none
+
+Figure 1: Solved vectors are stored and consumed. Solid arrows: extraction order. Dashed
+arrows: deflation dependencies. The number of downstream consumers of a stored vector
+decreases with its rank, so a defect in v1 has more places to go than a defect in v3 .
+
+2
+
+The computation and its two failure geometries
+
+Let X ∈ RM ×N have singular value decomposition X = U SV > , with singular values s1 > s2 >
+· · · > 0 and right singular vectors (RSVs) vi forming the columns of V . The paper extracts
+the vectors sequentially by power iteration with deflation. For the i-th vector, the iterate is
+updated as
+
+ 
+2
+>
+ṽ ← norm X>X − Vi−1 Si−1
+Vi−1
+ṽ ,
+(1)
+where Vi−1 and Si−1 hold the RSVs and singular values already solved. The first term is one
+step of power iteration on the data matrix. The second removes the components belonging to
+earlier vectors, which is the deflation. On the memristor hardware the data matrix and the
+previously solved RSVs are stored on two crossbar arrays and both multiplications are executed
+in place, with the scaling by S 2 , the subtraction, and the normalization handled by digital
+peripherals.
+The paper identifies two failures, and their separation is the first fact that matters.
+Numerical drift. Conductance fluctuations in the memristors perturb every multiplication
+by the data matrix. The errors accumulate as the iteration proceeds, producing unstable
+convergence and imprecise output for the vector being solved.
+Component residual. The stored RSVs are imperfect copies of the true vectors, because
+of mapping deviations when they are written, and because the coefficients fed to them are
+quantized. During deflation the subtraction therefore removes the earlier component only
+approximately. A remainder is left behind, and the paper notes that a substantial remainder
+can influence or even replace later target singular vectors.
+The two are different in origin and in what they threaten. Drift damages the vector currently
+being computed. A residual damages vectors that have not yet been computed, using a defect
+in vectors that were computed earlier. Figure 1 shows the dependency that makes the second
+failure possible: every solved vector is consumed by every later deflation.
+
+2
+
+3
+
+What the architecture does
+
+SREA has two components, one for each failure.
+Dual-precision mapping (DPM) addresses drift in the data matrix. Each stored number is
+split into a high-order part and a low-order part. For an 8-bit number, the paper’s example puts
+the two high-order bits on a low-resolution array, meaning one in which each device holds one of
+only a few well-separated conductance levels, and the six low-order bits on a high-resolution array.
+The stated rationale is that a high-order bit carries a large positional weight, so a deviation
+there is multiplied by that weight, and it is therefore given the physically robust representation.
+The low-order bits carry small weights and receive the fine resolution that preserves numerical
+detail. The multiplication is recombined by a bit shift, X · Y = (Xh Y )  l + Xl Y . The paper
+contrasts this with uniform bit slicing, where every position is treated alike.
+Vector processing refinement (VPR) addresses the residual. The inputs to the stored RSV
+array are scaled by the squared singular values, so they span a wide dynamic range, and
+quantization errors on them would be magnified in the subsequent multiplication. VPR encodes
+exactly these inputs with more bits than the standard system precision (12 bits within an 8-bit
+system, in the paper’s example), and stores each solved RSV several times on the array, summing
+the replicas’ outputs and averaging them to suppress device variation. The paper stresses that
+the extra precision and redundancy apply only to these inputs and to the small-sized singular
+vectors, not to the whole computation, and gives that as the reason overhead stays low.
+The measured device noise shows why the split is sensible. The chip’s mapping deviation
+has a standard deviation of 0.27 µS and the read fluctuation 0.21 µS, on devices programmed
+over roughly a 0 to 30 µS range. If 32 levels are spread evenly over that range, adjacent levels
+are about 1 µS apart, so the noise is a substantial fraction of the level spacing. A device that
+holds only four levels over the same range has spacing near 10 µS and the same noise is small
+beside it. The precise allocations are in the paper’s supplementary configurations and the
+arithmetic here is illustrative, but it displays the mechanism: putting the heavily weighted
+bits on coarse, well-separated states buys error immunity exactly where an error would be
+multiplied most.
+
+4
+
+Propagation
+
+The formal content of the principle can be stated without reference to memristors. Let a
+computation be a sequence of maps xt+1 = Ft (xt ). A perturbation δxt introduced at stage t
+has downstream effect, to first order,
+(2)
+
+δxT ≈ JT −1 JT −2 · · · Jt δxt ,
+
+where Js is the Jacobian of Fs . Two perturbations of equal norm need not have equal consequence,
+because the product of Jacobians can stretch one direction and shrink another:
+(a)
+
+(b)
+
+kδxt k = kδxt k
+
+6⇒
+
+(a)
+
+(b)
+
+kδxT k = kδxT k.
+
+This is the general fact. The SVD iteration supplies concrete instances of it, and each can
+be worked out to first order from Equation (1). The following are derivations from standard
+perturbation reasoning and not claims made by the paper.
+
+3
+
+4.1
+
+Errors in the iterate wash out. Errors in the operator do not.
+
+Near convergence to vi , the map ṽ 7→ norm(Ai ṽ), with Ai the deflated operator, has a Jacobian
+whose eigenvalues on directions orthogonal to vi are s2k /s2i for k > i, all less than one. A
+perturbation of the iterate is therefore contracted at each step, at a rate set by the ratio
+ρ = s2i+1 /s2i . This is the same ratio that governs convergence in the paper’s Equation 2. A
+perturbation that instead sits in the operator, meaning an error in the stored matrix or in a
+stored vector, shifts the fixed point of the iteration. It is not contracted. It is reapplied on
+every step.
+The consequence is that the errors worth protecting are those in the persistent, stored
+objects, which are the data matrix and the solved RSVs, and not those in the iterate. That is
+where SREA puts its structure.
+Fresh noise added to the iterate at every step, as read fluctuation does, is not entirely
+harmless. Modeling the deviation as et+1 = ρ et + nt with independent noise nt of variance σ 2
+gives a steady-state variance of σ 2 /(1 − ρ2 ). A small spectral gap, with ρ near one, therefore
+amplifies read noise, and does so in addition to slowing convergence. The heuristic points the
+same way as the paper’s finding that the number of iterations grows roughly linearly with the
+logarithm of the normalized singular value gap, though that finding concerns convergence and
+not steady-state noise.
+
+4.2
+
+Deflation residuals are amplified by the earlier singular value.
+
+Suppose a stored vector is v̂j = vj + δj . The deflated operator then differs from the exact one
+by
+
+E ≈ − s2j vj δj> + δj vj> ,
+kEk ≈ 2 s2j kδj⊥ k,
+where δj⊥ is the part of δj orthogonal to vj . A Davis–Kahan style first-order bound then limits
+the resulting angular error in the extracted vector vi by
+θi .
+
+kEk
+≈ Γj→i kδj⊥ k,
+2
+si − s2i+1
+
+Γj→i =
+
+2 s2j
+s2i − s2i+1
+
+.
+
+(3)
+
+Three things follow. The amplification grows with s2j , so a defect in an early vector, with its
+large singular value, weighs more than the same defect in a later one. It grows as the gap
+s2i − s2i+1 of the target shrinks, so targets in a crowded part of the spectrum are the most
+fragile. And it applies once for each later i, so the total exposure of a stored vector is a sum
+over its downstream consumers, which is the count shown in Figure 1. The paper’s observation
+that the inputs to the RSV array are scaled by the square of the solved singular values is the
+hardware face of the s2j factor in Equation (3), and its supplementary treatment of resolution
+limits through Wedin’s perturbation bound is the same kind of statement about gaps.
+These derivations show that “two identical errors” have unequal consequences in this system
+in at least three independent ways: by whether they sit in the iterate or the operator, by the
+rank of the vector they are attached to, and by the spectral gap of the target that will consume
+them.
+
+4
+
+5
+
+Consequence and a precision budget
+
+The paper describes a design and demonstrates its effect. It does not state an optimization
+problem. The following formalization is the essay’s own, offered to make the principle explicit
+and to separate it from the specific design.
+Index the stored components by c, which may be a bit plane of the data matrix, an RSV
+input, or a replica. Let c (pc ) be the expected error at precision setting pc , and let T (c) be
+the set of downstream targets that consume c. Each target
+i has a representational weight wi ,
+P
+for example its share of the reconstructed energy, s2i / k s2k , and Γc→i is the propagation gain
+from c to i as in Equation (3). Define the consequence of an error in c as
+X
+Cc (pc ) = c (pc )
+wi Γc→i .
+(4)
+i∈T (c)
+
+The three importances discussed informally in connection with the paper enter separately. The
+factor wi is representational importance, how much of the result a target carries. The factor
+Γc→i is propagational importance, how strongly an error in c is amplified on its way to that
+target. The size of the set T (c) is dependency centrality, how many operations consume the
+component. A precision allocation then solves
+X
+X
+min
+Cc (pc )
+subject to
+Kc (pc ) ≤ B,
+(5)
+{pc }
+
+c
+
+c
+
+with Kc the hardware cost of precision pc and B the budget. For differentiable convex c and
+Kc , the optimum equalizes marginal consequence reduction per unit cost across components,
+− ∂Cc /∂pc
+= µ
+∂Kc /∂pc
+
+for every c,
+
+where µ is the multiplier of the budget constraint. The optimal allocation is not equal precision.
+It is equal marginal return, which puts more precision where the sum in Equation (4) is large
+and less where it is small.
+Remark 1. SREA is qualitatively of this form. It protects the components with large positional
+weight, and the components that are inputs to stored vectors scaled by large singular values,
+and it leaves the rest at baseline. This essay makes no claim that SREA solves Equation (5).
+The paper chooses its configurations per task (the supplementary tables give, for example, a
+two-bit and five-bit split for the small IRIS matrix and a three-bit and five-bit split for the
+gesture task) and reports a precision-cost balance, not an optimum.
+The formulation also explains why representational importance alone would mislead. The
+singular values order the components of the result by how much of the data they represent,
+s1 ≥ s2 ≥ · · · . A rule that protected components in that order would protect v1 most and the
+tail least. Equation (3) agrees about the head, because s21 is the largest amplification. But the
+rule that protects by size would also treat every bit plane of the data matrix alike, and would
+miss that a plane’s importance is set by its positional weight, and would miss that the least
+significant stored vectors matter a great deal less than the first ones only because they have
+fewer consumers, not because they represent less. Representation and propagation coincide at
+the head of the spectrum and separate elsewhere.
+5
+
+Failure
+
+Where the error lives
+
+Why it is amplified
+
+Numerical drift
+
+Data matrix entries and
+read noise during the iteration for the current vector
+
+High-order bits carry large
+positional weights; noise is
+reapplied every step
+
+Component
+residual
+
+Stored RSVs and the coefficients fed to them
+
+Remedy and ablation effect
+
+DPM: robust coarse states
+for high-order bits, fine resolution for low-order bits.
+Alone, up to 8.0× smaller
+singular value error, but
+higher ranks suffer residuals
+Inputs are scaled by VPR: higher input bitsquared singular values; width and replicated storevery later deflation con- age for RSVs only. Alone,
+sumes the stored vector
+up to 3.4× smaller error,
+but drift flattens higherrank iterations
+
+Table 1: The paper’s two failure geometries and the component assigned to each.
+
+6
+
+What the paper shows
+
+The empirical results support the qualitative claim that the two failures are distinct and that
+treating them separately pays.
+The main test uses the IRIS matrix, which is 150 × 4. Averaged over 20 runs, MSVD with
+SREA reduces the normalized error of the singular values by factors of 1.4, 11, 13, and 3.2 for
+s1 through s4 , so that the best case is a 13× improvement, and the standard deviation of RSV
+element error falls from 0.415 to 0.192. The gain is not uniform across ranks, and the smallest
+gain is at s1 . That is what the analysis above predicts: the first vector has no earlier vectors
+to be deflated against, so it can suffer drift but not residual. The paper does not explain the
+smaller gain at s4 relative to s2 and s3 .
+The ablation separates the two components. Dual-precision mapping alone reduces singular
+value error by up to 8.0× and vector processing refinement alone by up to 3.4×. The paper’s
+reconstruction-error landscapes tell the same story in geometric terms. With DPM alone,
+each individual iteration has a steeper landscape but the system cannot maintain consistent
+convergence paths across the third and fourth ranks, because of interference from deflation
+residuals. With VPR alone, deflation is more thorough but numerical drift flattens the
+landscape and makes iterations inefficient at higher ranks. Only the combination produces
+effective trajectories. Table 1 sets the correspondence out.
+The cost evidence is what makes the selectivity persuasive. For the gesture-recognition
+task the paper reports that SREA cuts energy from 26.04 to 13.40 µJ (48.5 %) and delay from
+280.5 to 183.8 µs, while the area changes from 0.229 to 0.236 mm2 , an increase of about 3 %.
+The saving comes through convergence: fewer iterations are needed to reach the stopping
+criterion, and each iteration is only slightly more expensive. Selective protection paid for itself
+in iterations. The same pattern holds for the incremental variant, at 17.83 against 30.97 µJ.
+
+7
+
+Persistence is not stasis
+
+A third distinction in the paper concerns what happens after a decomposition exists. In
+the incremental MSVD framework, new users’ signals are added without recomputing from
+6
+
+the full
+ data. The stored RSVs stand in for the old data through a low-rank summary. For
+Xnew
+X0 =
+the paper approximates
+Xexist
+>
+2
+>
+X 0> X 0 ≈ Xnew
+Xnew + Vexist Sexist
+Vexist
+,
+
+(6)
+
+and runs the same iteration-deflation procedure on the right-hand side, so the memristor
+array computes only with the new data and the stored vectors. The alternative is complete
+recomputation on all data so far. The first is a continuation of a prior result. The second
+replays the past.
+The reported effect is substantial. In the EMG gesture task, users increase from two to eight,
+and keeping the two-user representation gives an average accuracy of 64.72 %, while updating
+incrementally recovers 84.01 %, a gain of 19.29 percentage points. At two users the chip reaches
+88.26 % against 89.58 % for software. In the larger sleep-stage task, with 15 subjects added
+at each step up to 75, four updates yield an improvement of 11.07 % over the non-updated
+baseline. The paper’s analysis of the vectors shows a structure that suits the point. The first
+RSV changes only minimally as users are added, capturing signal features common to everyone,
+while later vectors adapt to individual characteristics.
+That is what persistence without stasis looks like. Something can persist precisely by
+being available for revision. The retained vectors give continuity and a starting point, and the
+incoming observations deform the later ones. The prior decomposition is not only an output. It
+is an operational substrate for incorporating the next observation.
+It also connects back to the first principle. In a single decomposition, a defect in a stored
+vector propagates through the deflations that follow. In an incremental system, the stored
+vectors are consumed again by the next update, so a defect in Vexist becomes an operator error
+that is reapplied not only within one run but across runs, and it can compound. The paper’s
+incremental design overwrites the old vectors with the new ones after each update. Equation (6)
+is also lossy: components of the old data beyond the retained rank are discarded. The paper’s
+statement that incremental updating mitigates the effect of device noise on non-dominant
+components is therefore an empirical observation on its tasks, and how errors accumulate over
+many updates is a question the reported experiments, which run three to four updates, do not
+settle.
+
+8
+
+Where the evidence stops
+
+• Hardware scale. The chip has a 1024 × 128 array. The image and gesture experiments
+reprogrammed the array to acquire conductances for the full matrix and simulated the larger
+peripheral circuits from those measurements. The EEG and language-model experiments
+used a hardware-calibrated simulation with Gaussian noise fitted to measured device
+variation. The results at scale are therefore simulations calibrated to a measured device,
+not measurements of a large system.
+• Efficiency comparisons. The GPU figure is an estimate from a stated throughput per
+watt and operation count (400 µJ for 156 million operations), and the memristor figures
+come from a simulator at a 32 nm node, while the fabricated chip is 130 nm. The paper
+reports a smaller advantage of about 10× at 130 nm. The headline factors of 29.9× energy
+and 19.0× normalized speed depend on those modeling choices.
+7
+
+• Configuration is task-specific. The precision splits, extra input bits, and replication
+counts differ between experiments, and the paper does not derive them from an optimization.
+The budget formulation above is prospective, not a description of how they were chosen.
+• The propagation analysis is a sketch. Equation (3) is a first-order bound, and the
+steady-state variance argument treats noise as independent and additive. The paper does
+not make these claims. Its supplementary analysis appeals to Wedin’s theorem, which
+supports the same qualitative dependence on the spectral gap.
+• Replication. That averaging n independent replicas reduces noise variance by a factor of
+n assumes independence between devices. The paper does not state such a factor.
+• Downstream tasks. The language-model results concern initialization of low-rank adaptation from a truncated SVD of the pre-trained weights. On GSM8K the hardware-initialized
+model scores 26.41 against 26.61 for software initialization and 24.11 for the vanilla method
+on the 1B model. The main gain over the vanilla method comes from the initialization
+method, and what the hardware contributes is doing it with little loss, together with the
+reported energy and speed advantage. The individual effect of SREA on that task is small
+in absolute terms, about one point on GSM8K in the paper’s ablation.
+
+9
+
+Conclusion
+
+The paper’s result can be restated without the hardware. A computation that carries its errors
+forward must decide where to spend a limited budget of exactness, and the right decision is set
+by where errors go, not by where they are large. In power iteration with deflation, errors in
+the iterate wash out while errors in stored operators persist, errors in early stored vectors are
+amplified by large singular values and consumed by many later steps, and errors in crowded
+parts of the spectrum are the least forgiving. The architecture that treats those cases separately
+reaches software-comparable accuracy with a few percent of extra area and about half the
+energy.
+Three distinctions do the work: error magnitude is not error consequence, representational
+importance is not propagational importance, and persistence is not stasis. A companion essay,
+When Failure Becomes a Signal, examined a system in which an obstruction is converted into
+information that changes what may happen next. Here the emphasis is different. Failure is
+not converted into a signal. The design instead accepts that some failures are inevitable and
+asks which of them can reach anything that matters. In both, an error or a refusal becomes
+intelligible only relative to the continuations available downstream of it.
+
+References
+[1] C. Ding, Z. Liu, Y. Zhang, C. Li, J. Tang, B. Gao, H. Yu, H. Wu and N. Wong, Memristive
+singular value decomposition, Nat. Commun. 17, 8006 (2026), https://doi.org/10.1038/
+s41467-026-76272-2.
+[2] G. H. Golub and C. F. Van Loan, Matrix Computations (Johns Hopkins University Press,
+2013).
+
+8
+
+[3] P.-Å. Wedin, Perturbation bounds in connection with singular value decomposition, BIT
+Numer. Math. 12, 99–111 (1972).
+[4] F. Meng, Z. Wang and M. Zhang, PiSSA: principal singular values and singular vectors
+adaptation of large language models, Proc. NeurIPS (2024).
+[5] M. Le Gallo et al., Precision of bit slicing with in-memory computing based on analog
+phase-change memory crossbars, Neuromorph. Comput. Eng. 2, 014009 (2022).
+
+9

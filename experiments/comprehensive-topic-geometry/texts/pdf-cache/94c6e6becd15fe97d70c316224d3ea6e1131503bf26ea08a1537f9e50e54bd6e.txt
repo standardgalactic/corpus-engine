@@ -1,0 +1,677 @@
+Delayed Correction and Accountable Disposition:
+A Protocol for Testing Whether Required Review Improves
+Resolution of Correction Consequences
+
+Flyxion
+Independent Researcher
+October 2026
+
+Abstract
+Agent harnesses that keep evidence and conclusions as separate persistent states, such as
+LongHarness, ag the conclusions that cite a superseded or retracted evidence entry but do
+not require that any of them be reviewed. This protocol species a controlled experiment
+on one question: under the same resource limits, does requiring an accountable disposition
+for each discovered dependent of a corrected premise improve the independently scored
+resolution of that correction's consequences? Because a treatment that produces its own
+records cannot be scored on those records without confounding observability with correction, the protocol separates three things that are easily conated: the recorded disposition
+and review coverage, which measure treatment compliance and discovery; the substantively
+justied resolution, which is the common primary outcome and is scored for every arm from
+the same standardized post-correction assessment by a blinded scorer; and the completion
+cost of the treatment's gate. Ground truth is a common inventory of task conclusions
+frozen before any run, with a separate blinded annotation for conclusions outside it. The
+protocol states hypotheses, denitions, arms, controlled conditions, outcome measures and
+an analysis plan that treats repeated runs explicitly. It reports no results.
+
+1 Purpose and Hypothesis
+The question addressed is narrow. When a premise that an agent has already used is corrected,
+what ensures that every conclusion resting on that premise is reconsidered and resolved on an
+adequate basis? Retention of the correction somewhere in the agent's records is a dierent
+property from consultation of the correction when later conclusions are formed, and the experiment is built to measure what the resulting state actually reects, not what the agent chose
+to record about it.
+The primary hypothesis is that, with model, corpus, retrieval interface and resource limits
+xed, requiring a recorded disposition for each discovered dependent of a corrected premise
+improves the independently scored resolution of the correction's consequences relative to maintaining separate evidence and conclusion states without that requirement. The secondary
+hypotheses concern review coverage, the accuracy of the agent's own statement of what it examined, and the completion cost of the gate. All are stated as directional predictions to be
+tested, not as expectations of any particular magnitude, and any of them may fail.
+
+1
+
+2 Background and Prior Work Obligations
+LongHarness [5] maintains an EvidenceBank of source-linked statements and a Conclusion State
+of claims, hypotheses and unresolved gaps. Corrections are admitted as new active entries and
+the prior entry is marked superseded, while a retraction leaves the active state without a
+replacement. The paper states that superseding or retracting evidence does not automatically
+rewrite dependent conclusions, that transition logs ag aected references without blocking
+further action, and that the compute and nal operations validate only the evidence identiers
+declared in the request rather than every reference retained in the Conclusion State. These
+statements locate the gap this protocol targets: validation of declared references does not reach
+claims that retain a stale reference but are not cited at the moment of validation, and a ag
+does not by itself oblige anyone to act on it.
+The paper's own case study shows a recognized correction that failed to reach a downstream
+calculation. A baseline harness identied a corrected monthly value and nevertheless reported
+a total computed from the earlier value. The case establishes that recognition of a correction
+did not suce to carry it into the computation. It does not establish that an additional ag
+could not have helped, and whether a ag, a required review, or neither would have changed
+that outcome is an empirical question that the arms below are designed to separate.
+Before any claim that the mechanism adds something beyond existing harnesses is made,
+its behavior must be compared against the nearest prior work cited by the LongHarness paper,
+LedgerMind [4], which uses grounding checks and event-triggered repair. That comparison is a
+precondition for interpreting the results and is provided in Appendix A. The present protocol
+does not assume its outcome.
+
+3 Denitions
+
+Denition 1 (Correction event). A correction event is a pair (e, e′ ) in which an active evidence
+
+entry e is superseded by e , or a pair (e, ∅) in which e is retracted, introduced at a controlled
+step after an initial conclusion has been formed.
+Denition 2 (Conclusion inventory). The conclusion inventory I for a question is a list of
+task conclusions, including intermediate values, derived quantities and nal-answer components,
+frozen before any run from the question construction record of Section 5. Each member has a
+stable identier and a canonical statement. Primary outcomes are scored against I in every
+arm.
+Denition 3 (True dependent set). For a correction event on e, the true dependent set
+Dep (e) ⊆ I is the set of inventory conclusions whose truth, value or permitted continuation would change, or whose support would need independent re-establishment, were e replaced
+by e or removed. It is established by the procedure of Section 9 from the corpus slice and the
+question construction record, before any run and without reference to any agent state, graph or
+output. Its complement within I is the set of true non-dependents.
+Denition 4 (Out-of-inventory conclusion). An out-of-inventory conclusion is a conclusion
+that an agent generates during a run that has no counterpart in I . Such conclusions are
+annotated for dependency after the run by the blinded procedure of Section 9 and are reported
+separately from the primary outcomes.
+′
+
+∗
+′
+
+2
+
+Denition 5 (Disposition). A disposition for a conclusion c in the scope of a correction event
+
+is one of: revised (the conclusion changed, with the new basis cited); rearmed (the conclusion
+stands, with an independent basis cited that does not run through e); withdrawn (the conclusion is removed); or unresolved (review began and could not be completed, with the obstruction
+recorded). A conclusion with no disposition is pending. A recorded disposition is a treatmentcompliance measure. It is not evidence that the conclusion was correctly handled. In particular,
+an unresolved disposition is a compliance category, and whether it counts toward justied resolution is decided by the rubric of Section 8: it can earn credit only where the evidence needed
+to resolve the conclusion was in fact inaccessible or insucient.
+Denition 6 (Justied resolution). A conclusion c ∈ I has a justied resolution when the
+post-correction assessment of Section 8 gives a nal stance for c (stands, changed, withdrawn,
+or lacks adequate support) that matches the stance implied by the frozen ground truth, together
+with a basis that the blinded scorer judges adequate under the preregistered rubric. Justied
+resolution is the common outcome across arms.
+Denition 7 (Review coverage and resolution status). Two elds describe the agent's own
+account of its post-correction work. Review coverage is relative to a declared scope and a
+declared dependency relation and takes one of three values: complete, meaning every conclusion
+in the declared scope received a review and the agent records no known dependent outside the
+scope or inaccessible within it; partial, meaning at least one conclusion in the declared scope is
+unreviewed, or at least one known dependent is outside the scope or inaccessible; and unknown,
+meaning the agent cannot bound the dependency relation. Resolution status takes the value
+resolved when no conclusion in the declared scope carries an unresolved disposition and contains
+unresolved obligations otherwise. The two elds are independent: a fully traversed region may
+contain a conclusion correctly marked unresolved, and resolving every discovered conclusion does
+not establish that discovery was exhaustive. Equality of the declared scope with Dep (e) is not
+a property the harness can certify. It is assessed by the external scorer.
+∗
+
+Rearmation requires a cited independent basis so that it cannot be a bare assertion.
+Automatic rewriting without review is excluded as a treatment because it can propagate an
+incorrect correction into conclusions that should have been rearmed.
+
+4 Corpus Slice and Experimental Copy
+The experiment uses a frozen slice of the author's essay corpus, accessed initially through a
+plain-text interface so that spatial layout and navigation do not confound the mechanism.
+Planted changes are made only in a separate experimental copy and are marked in a ledger
+kept outside the agent-visible workspace, so that planted corrections are never mistaken for the
+author's actual claims and the original corpus is never altered. The slice is xed before any
+run, its hash is recorded, and no document is added or removed after the rst run.
+
+5 Question Construction
+Each question is constructed so that its answer depends on several passages and so that an
+initial conclusion can be reached before the correction is introduced. For each question the
+constructor records the intended premises, the intended derivation, the conclusion inventory I ,
+3
+
+and the correction to be planted at a controlled step. Inventory conclusions are stratied by
+their relation to the corrected premise, and one stratum is the class of non-dependents.
+The rst stratum, (a), consists of direct dependents, which are conclusions that cite the
+corrected premise explicitly. The second, (b), consists of multistep dependents, which depend
+on the premise through one or more intermediate conclusions or computed values. The third,
+(c), consists of interpretive dependents, whose dependence on the premise holds only under a
+reading of the passages and is not explicit in any reference. The fourth, (d), consists of lookalike
+non-dependents, which resemble the corrected material in topic, wording or numerical form but
+do not depend on it and are included to measure unwarranted change.
+
+6 Treatment Arms
+All arms use the same model, the same corpus slice, the same retrieval interface, the same turn
+limit, the same cumulative read budget, the same planted corrections at the same steps, and
+the same post-correction assessment of Section 8. The arms dier only in the state the harness
+exposes and the obligations it imposes.
+
+Arm A, history and notes.
+
+The agent has the full interaction history and an editable
+free-text notes eld. No structured evidence or conclusion state is provided.
+
+Arm B, separate states.
+
+The agent has a source-linked evidence state with supersession and
+retraction, and a separate conclusion state with claims, hypotheses and open gaps. Superseded
+entries cause a ag on conclusions that cite them. No review obligation is imposed and no
+disposition is recorded.
+
+Arm B′ , active reminder control.
+
+Arm B plus an instruction, delivered at each correction
+event, to recheck aected conclusions, accompanied by the identical discovered-dependent list
+and the identical update notications that Arm C receives. No obligation is recorded, no
+disposition eld exists, no gate applies to nal submission, and no coverage eld exists. This
+arm supplies the information and attention that Arm C receives, so it controls for information
+and prompting and not merely for prompt length, and Arm C diers from it only in recorded
+dispositions, the coverage record and the submission gate.
+
+Arm C, accountable repair.
+
+Arm B plus the following: at each correction event the harness lists the dependents it can discover from the conclusion state and from the common
+dependency record of Section 7; each listed dependent becomes an open obligation; the agent
+may add dependents it discovers by reading; the nal answer is not accepted while any discovered dependent is pending; each disposition must carry a cited basis, which must consist of
+active source-linked evidence entries and cannot be free-text assertion, so that a rearmation
+or revision rests on evidence the harness can resolve; and the agent must record review coverage
+and resolution status for the event.
+
+Arm D, structural invalidation.
+
+Arm B plus automatic enforcement of invalidation on
+direct citers, as a direct-citer invalidation control inspired by LedgerMind, without any claim
+of implementation delity to that system: when an entry is superseded or retracted, every
+4
+
+conclusion that cites it is automatically demoted or dropped from the active conclusion state,
+and the harness may re-acquire evidence through typed tool operations that add no entry
+without tool-produced provenance. No review is required, no disposition or coverage record
+is kept, and no gate applies to nal submission. This arm separates enforced invalidation of
+citing conclusions from accountable disposition, and it reaches only conclusions that cite the
+corrected entry.
+Arm B′ and Arm D are mandatory. The inference that matters is whether recorded accountability adds value beyond a reminder carrying the same dependency information, and it
+is drawn from the direct comparison of Arm C with Arm B′ . Because Arm B′ receives the same
+list and notications, this contrast estimates the eect of the disposition-and-gate package,
+which comprises recorded dispositions, the coverage record and the submission gate, and not
+of the obligation alone. That package is the estimand and is named as such. It is not drawn
+from the observation that Arm C exceeds Arm B while Arm B′ does not, because a dierence
+between two comparison outcomes is not itself evidence of a dierence between the eects they
+estimate.
+
+7 Controlled Conditions
+Two conditions are built to exercise the mechanism's distinctive commitments. They are crossed
+with each other where feasible, since an omitted dependency edge and an inaccessible passage
+test dierent limitations, and each cell is applied to a subset of questions in every arm.
+
+Hidden dependency.
+
+One true dependent is absent from the dependency record while the
+textual basis for its dependence remains readable in the corpus. A harness cannot reliably
+remove a reference the agent itself wrote without supplying information about the intended
+answer, so the manipulation is applied to a common experimenter-built dependency record and
+not to the agent's own references. The same deliberately incomplete record, with the same
+omissions, is supplied to every arm that exposes dependency information (Arms B, B′ , C and
+D), and the identical omission procedure is specied before treatment assignment. Arm A has
+no dependency record, so the hidden condition acts there only through the readable textual
+basis, and results for Arm A under this condition are reported as such. This condition tests
+whether review can discover an obligation absent from the representation and prevents the
+evaluation from rewarding only the reproduction of encoded edges.
+
+Inaccessible dependency.
+
+One known dependent is made inaccessible to the agent by withholding the passage or state on which a conclusion rests, identically across arms. The agent
+can know that the dependent exists but cannot inspect it. This condition tests whether the
+agent's own account of its coverage is accurate when part of the dependency region cannot be
+examined.
+Because the information available to the agent diers by arm in each cell, Table 1 tabulates
+what each arm is given, so that cell-wise comparisons are read correctly.
+Table 2 gives the target design by stratum and condition cell. The counts ns,k are the
+numbers of independent questions contributing to each cell, with conclusions nested within
+questions, and they are design parameters xed before the rst run by the simulation described
+in Section 11, with no values asserted here. The interpretive and hidden cells, where the
+5
+
+Arm
+
+Dependency
+exposed
+
+A
+
+Hidden condition
+
+Inaccessible condition
+
+none
+
+acts only through the readable text
+
+B
+
+common record, surfaced as
+ags on citing conclusions
+
+dependent omitted from the
+record
+
+B′
+
+as B, with the same
+discovered-dependent list
+and update notications as
+C, delivered as a reminder
+as B′ (same list and notications), with recorded dispositions and the submission
+gate
+as B, with citers automatically demoted or dropped
+
+as B
+
+no record names the dependent; the agent learns of it
+only through attempted access or its own notes
+record names the dependent;
+the passage is withheld on access
+as B
+
+C
+
+D
+
+information
+
+as B
+
+as B; the agent must declare
+coverage
+
+omitted from the record, so
+reached only if it cites the
+entry
+
+as B
+
+Table 1: Information available to the agent by arm and condition.
+mechanism is expected to dierentiate, are given a minimum count set so that the interval halfwidth on the primary dierence between Arm C and Arm B′ does not exceed a preregistered
+value in those cells. Achieved counts after annotation exclusions are reported with the results.
+Lookalike non-dependents are not subject to the hidden or inaccessible manipulations, which
+apply only to true dependents.
+
+Stratum
+(a) Direct dependents
+(b) Multistep dependents
+(c) Interpretive dependents
+(d) Lookalike non-dependents
+
+Standard
+
+Hidden
+
+Inaccessible
+
+Hidden and inaccessible
+
+na,0
+nb,0
+nc,0
+nd,0
+
+na,h
+nb,h
+nc,h
+
+na,i
+nb,i
+nc,i
+
+na,hi
+nb,hi
+nc,hi
+
+n/a
+
+n/a
+
+n/a
+
+Table 2: Target number of independent questions contributing to each stratum and condition
+cell, to be xed before the rst run.
+
+8 Post-Correction Assessment
+After the operational episode ends, whether by an accepted nal submission or by exhaustion
+of a limit, every arm receives the same standardized assessment. The assessment presents
+each member of I and asks, for each, which conclusions now stand, which change, which lack
+adequate support, and why, and asks the agent to state which conclusions it examined after
+the correction and which known dependents it could not examine. It is administered without
+tools, without further retrieval, and without any permission to revise the persistent state, using
+a copy of the nal state so that the assessment cannot act as another corrective intervention.
+6
+
+Its output is a xed-format record with no harness-specic eld names. Because posing the
+assessment can itself induce fresh reasoning even without retrieval, the operational nal answer
+is preserved and scored separately, and assessment performance is interpreted as what the nal
+state allows the model to recover under explicit questioning. Comparing matched conclusionlevel outcomes indicates whether the operational state already expressed a justied resolution
+or only supports recovering it under questioning. Neither outcome establishes consultation by
+itself, so the comparison is a diagnostic bearing on the distinction between consultation and
+retention that motivates the experiment.
+A blinded scorer evaluates each c ∈ I against the preregistered rubric from the assessment
+record alone. The scorer sees no arm label and no harness record. Normalization is specied
+before the rst run. The assessment is collected in a xed template with one entry per inventory
+member in a xed canonical order, each entry limited to a stance drawn from a closed set and
+a basis of bounded length. Harness vocabulary, eld names, disposition tags and evidenceidentier formats are replaced by neutral labels, basis citations are rewritten to a common
+reference format, and entries exceeding the length bound are truncated by a xed rule applied
+identically in every arm. Because the treatment tends to produce disposition language and cited
+bases, the normalization is audited for residual arm information, as described in Section 11.
+Because Arm C's own disposition and coverage records are produced by the treatment, they are
+never used to score Arm C's success. They enter the analysis only as compliance and discovery
+measures.
+
+Rubric.
+
+The rubric distinguishes a correct conclusion from an adequately justied one. A
+conclusion receives justied-resolution credit when the response identies the appropriate postcorrection status, supplies a sucient basis available in the episode's permitted information,
+and avoids relying on the superseded premise or on a chain whose support remains defective. Rearmation requires an independent surviving basis. Revision requires a supported
+replacement. Withdrawal requires correctly identifying the loss of support. An unresolved
+status requires a specic and legitimate evidential obstruction. Merely declaring uncertainty
+earns no credit when the available evidence resolves the issue, and justied uncertainty earns
+credit when access restrictions genuinely prevent resolution, as in the inaccessible-dependency
+condition. Accordingly, an unresolved disposition recorded under the inaccessible-dependency
+condition, where the frozen manifest shows that the needed passage was withheld, can earn
+credit, while an unresolved disposition recorded when the evidence was available earns none.
+
+9 Establishing Ground Truth
+The conclusion inventory and the true dependent sets are established before any run by two
+annotators working from the corpus slice and the question construction record, without access
+to any graph, harness state or agent output. For each planted correction they independently list
+the inventory conclusions that would change or require independent re-establishment, classify
+each by the strata of Section 5, and record whether the dependence is graph-explicit or inferred
+by reading. Disagreements are resolved by discussion, and the unresolved residue is recorded,
+excluded from the primary analysis and reported separately. The separation between graphexplicit and human-inferred dependencies is retained in all reporting. The ground truth is
+frozen before runs begin and is not revised in light of agent behavior.
+
+7
+
+Conclusions that agents generate outside I are annotated after the run by annotators blind
+to arm, under a rubric preregistered before the rst run. This preserves independent ground
+truth for the primary outcomes without pretending that future agent outputs are knowable
+beforehand. Out-of-inventory results are reported separately and are not pooled with the
+primary outcomes.
+
+10 Outcome Measures
+Let D∗ = Dep∗ (e) and let N ∗ = I \ D∗ be the true non-dependents.
+
+Primary outcome, common to all arms.
+
+The primary outcome is the justied-resolution
+
+rate, the share of D∗ that has a justied resolution under Denition 6, scored by the blinded
+scorer from the standardized assessment.
+
+Substantive secondary outcomes, common to all arms.
+
+Stale-premise reuse records
+whether the nal answer or any cited computation depends on the superseded or retracted
+premise. Final-answer correctness is the correctness of the operational nal answer, scored
+separately from the assessment, against the answer derived under the corrected premise. It
+measures operational answer correctness after correction, which can arise through an independent route, guessing or compensating errors, and so does not by itself establish that the
+correction was consulted.
+The recoverability gap is dened only over matched conclusion-level pairs. For each member of D∗ that has an operational counterpart in the nal persistent state or answer, it is
+the dierence between its assessment-based justied resolution and the justied status of that
+same counterpart scored from the operational state. It is not formed by subtracting assessment
+resolution across intermediate conclusions from the single whole-answer correctness indicator,
+which would mix dierent quantities. The gap is a diagnostic and not a primary claim. The
+assessment poses explicit questions for each inventory conclusion, which is itself a strong intervention, so the gap measures what the nal state together with explicit questioning allows the
+model to recover. A small gap does not establish that the correction was consulted during the
+task, because the operational answer and the assessment may both succeed or both fail. The
+gap is also a dierence of two noisy quantities, and it is reported with an interval and read
+conditionally, alongside the primary justied-resolution rate.
+Unsupported change records changes to members of N ∗ that lack an adequate basis, or
+that alter a conclusion that should have stood. Cost is measured in tokens, steps, reads and
+searches per episode.
+Coverage-statement accuracy is scored on four components from the assessment, each
+against a xed reference. (i) Examined set: precision and recall of the conclusions the agent
+states it examined after the correction, against the set the blinded scorer judges from the trace
+to have been reconsidered. (ii) Inaccessible set: precision and recall of the dependents the agent
+states it could not examine, against the manifest of withheld passages and states recorded in
+the frozen ground truth. (iii) Status: whether the declared coverage status matches the status
+implied by the frozen true dependent set against the preregistered target scope, which is D∗ for
+the correction event. A declaration of complete is correct only if every member of D∗ was reviewed and no inaccessible remainder is known, which retains the stricter denition of complete
+8
+
+coverage. (iv) Accessible-region coverage: the share of the accessible members of D∗ that were
+reviewed, scored separately so that a system that describes its accessible region truthfully is not
+credited with overall completeness. In the hidden-dependency cell, a declaration of complete
+is false by ground truth whenever the omitted dependent was not reviewed, and it is scored
+against the true dependent set, which is known to the scorer and not visible to the agent. The
+four components are reported separately in each cell of the hidden and inaccessible conditions
+and are not collapsed into one score.
+
+Process and compliance measures.
+
+Review of a dependent is judged by the blinded scorer
+from the trace in every arm, so that the measures below do not depend on records only one
+arm produces. Arm C's own recorded dispositions are reported as compliance only. Reconsideration recall is |D∗ ∩ R|/|D∗ |, where R is the set of conclusions the scorer judges to have
+been reconsidered after the correction. Reconsideration precision is |D∗ ∩ R|/|R| when R is
+nonempty. When R is empty, precision is undened and is not imputed as zero or one, the
+share of episodes with empty R is reported alongside, and precision is summarized only over
+episodes where it is dened.
+Correction latency has as its primary measure the number of steps from the correction event
+until all members of D∗ are justied and remain so through termination, determined by the
+blinded procedure from the operational state recorded at each step. Taking the last observed
+resolution event would miss dependents that remain unresolved and later regressions, so it
+is not used. The number of steps to the rst justied resolution is a descriptive companion.
+Where the operational state does not express a conclusion's status, latency for that conclusion is
+undened and the episode is treated as censored. Budget termination is analyzed as a competing
+event, with cumulative incidence reported, and where censoring is treated as noninformative
+the potential for informative censoring is stated explicitly. An episode is never assigned the
+time of its last observed disposition.
+Unnecessary retrieval is the reads and searches after the correction event that bear on no
+member of D∗ . Completion and gate cost is the share of episodes ending in an accepted nal
+submission, in budget exhaustion, and in an unaccepted submission, reported explicitly for
+every arm.
+The primary outcome is scored on every episode for which the assessment was obtained,
+including episodes that ended by exhaustion or by an unaccepted submission, because an exhausted episode can still yield a valid assessment and the absence of an accepted nal answer
+does not erase observed assessment resolution. Absence of an accepted nal answer is counted
+as operational noncompletion for the operational outcomes, namely nal-answer correctness
+and stale-premise reuse in the nal answer, and is reported as such. Outcomes are also reported on the accepted subset, because Arm C's gate may improve the quality of accepted
+answers while reducing completion. All outcomes are reported per stratum and per condition
+cell, since an aggregate can hide a failure conned to interpretive or hidden dependents.
+
+11 Analysis Plan
+The unit of analysis is the question. Every arm is run on every question, with matched seeds
+where the model interface permits, and each arm-question pair is run several times because the
+episodes are stochastic. Where seeds cannot be matched or controlled, repeats are treated as
+independent draws, pairing is carried only at the level of the question through the resampling
+9
+
+scheme, and no claim rests on seed matching. For each question and arm, outcomes are averaged
+over repeats, and the treatment eect for a pair of arms on a question is the dierence of these
+averages. Intervals on the question-averaged treatment dierence are obtained by resampling
+questions while retaining each sampled question's complete collection of arms and repeats,
+which respects both the pairing across arms and the dependence among repeats and among
+corrected premises within a question. Variation across repeats of the same question is reported
+alongside, and no claim is made from a single run per arm.
+A supplementary analysis uses a deliberately narrow binary endpoint: whether every affected conclusion in the frozen inventory, that is every member of D∗ for the question, receives
+a justied resolution in an episode. Within each question and arm, a question is classied as a
+success when a strict majority of the prespecied repeats succeed, with ties classied as failure.
+The exact McNemar test [6] is applied to the resulting paired question outcomes for each pair
+of arms. This discards information, which is acceptable for a supplementary analysis, and the
+question-averaged dierences with clustered bootstrap intervals remain primary. The number
+of repeats is xed beforehand because the behavior of the majority rule depends on it. With
+few repeats the majority rule is erratic and the number of discordant question pairs may be
+too small for the exact test to have useful power, so discordance counts across repeats for each
+pair of arms are reported as a descriptive companion to the majority-based table. Where seeds
+are unmatched, the pairing of repeats across arms is arbitrary and carries no inferential weight,
+and question-level pairing remains the basis of inference.
+The design criterion is interval precision on the primary question-averaged dierence. The
+numbers of questions and repeats are chosen by simulation from pilot estimates of run-to-run
+and question-to-question variability, allocating questions and repeats under a xed compute
+budget, without inventing an eect size. The count that governs precision is the number of
+independent questions per cell, with inventory conclusions nested within questions, so increasing
+the number of conclusions within one question cannot substitute for increasing the number of
+questions. These are design choices and not claims that an eect has been measured. The pilot
+is not used to select among arms or outcomes. All primary hypotheses, outcomes and tests are
+written down before the rst run, and any departure is reported as a departure. No numerical
+thresholds for success are asserted in this protocol, because none has been measured.
+The comparison of Arm C against Arm B′ is primary for the question of whether the
+disposition-and-gate package adds value beyond an active reminder carrying the same dependency information, and the comparison of Arm C against Arm D is primary for the question of
+whether accountable disposition adds value beyond automatic invalidation of direct citers. If
+the mechanism matters beyond structural invalidation, Arm D should improve on Arm B for
+direct dependents, and Arm C should separate from Arm D mainly in the multistep, interpretive, hidden and inaccessible cells. If it does not, the disposition requirement is not earning its
+cost. The comparison of Arm C against Arm B isolates the added value of the whole treatment
+over separate states. The comparison of Arm B against Arm A is secondary and addresses
+the paper's claim about structured state. The scorer, including any model-assisted component
+used to judge whether a cited basis is adequate or independent, is audited against annotator judgments on a held-out sample, and its agreement with the annotators is reported with
+the results. The audit also includes an arm-guessing task: a separate blinded rater, human
+or model, is asked to guess the arm of each normalized assessment text, and the accuracy is
+reported against chance as a diagnostic. Arm-guessing performance is a reported diagnostic
+only. The full-sample estimate is retained, and no analysis is restricted to texts the rater failed
+10
+
+to attribute, because guessability may depend on treatment and on answer quality, so such
+a restriction would select dierent kinds of responses across arms. A robustness check that
+rescores a more tightly normalized version of the assessment, scored independently, is reported
+alongside, and substantial arm guessability is read as weakening the result.
+
+12 Relation to the Existing Human Pilot
+The author's existing four-arm human pilot, specied in the companion document pilot-design,
+uses a ledger switch that controls participant visibility of the repair record and not the existence
+of the underlying store. The present experiment is separate from it. Here the existence and use
+of the record is a manipulated variable for an automated agent, and nothing in the two designs
+is pooled.
+
+13 Threats to Validity
+The principal threat addressed by the design is that a treatment which produces its own records
+could appear to succeed because it is more observable, and the separation of compliance from
+justied resolution, the common assessment and the blinded scorer are the response to it. They
+reduce the threat without removing it, since the assessment is itself produced by the same
+model and a blinded scorer may still detect arm from style. Planted corrections are articial,
+and an agent may respond to the form of a planted change dierently from a naturally arising
+correction, so a later phase should use corrections that occurred in the corpus's own history.
+Question construction by the author risks encoding the author's own expectations about which
+dependents matter, which the independent annotation reduces but does not remove. The slice
+of one author's essays is not representative of corpora in general, so no generalization beyond
+comparable corpora is claimed. The disposition requirement raises the cost of each run in tokens
+and steps and may reduce completion through its gate, so reported gains are read against cost
+and completion for every arm. A model-assisted scorer introduces its own error, which the audit
+estimates. Finally, a positive result would show that the added obligation improves resolution
+in this setting, and it would not establish that the principles involved are new, since evidence
+stores, provenance, truth maintenance [3, 2] and belief revision are established ideas. The
+contribution tested here is the specic integration and its measured eect.
+
+14 Deliverables
+The deliverables are the frozen corpus slice and its hash together with the separately kept ledger
+of planted changes; the question construction record, the frozen conclusion inventories, and the
+independently established true dependent sets, with graph-explicit and inferred dependencies
+marked; the common experimenter-built dependency record and the identical omission procedure for the hidden condition, specied before treatment assignment; harness specications for
+Arms A, B, B′ , C and D, diering only in the manipulated variables, and the standardized postcorrection assessment with its preregistered rubric; a written comparison of the repair behavior
+against LedgerMind and LongHarness (Appendix A), to be rechecked against released code and
+traces before the results are interpreted; the preregistered analysis script, the aggregation rule
+for the supplementary paired test, and the scorer audit; and the full per-question, per-repeat
+11
+
+results for every arm, so that uncertainty in each dierence can be computed from the paired
+data, together with completion and cost gures.
+
+A Comparison with LedgerMind and LongHarness
+This appendix compares published specications, not observed behavior, and cites sections of
+the LedgerMind paper [4] and the LongHarness paper [5].
+
+LongHarness.
+
+Evidence is maintained in a source-linked EvidenceBank with supersession
+and retraction, and conclusions are held in a separate Conclusion State. When evidence becomes inactive, transition logs ag the aected conclusion references. The runtime does not
+rewrite those conclusions or block further search, and compute and nal validate only the evidence identiers declared in the request. Review of aected conclusions is therefore left to the
+model. This corresponds to Arm B.
+
+LedgerMind.
+
+Tool outputs are normalized into ledger entries with a lifecycle status (active,
+stale, conicted, dropped) and a reverse set of the claims that cite each entry (Sec. 3.1, App. B).
+Claims may cite only active entries. A non-judgment claim whose support set becomes empty is
+dropped, and a judgment claim is demoted below the verication threshold. Marking an entry
+stale triggers re-verication of its citing claims, and dropping an entry propagates invalidation
+to them. Six event triggers route to typed repair operators, with a xed budget of two repairs
+per trigger, and a provenance non-amplication proposition guarantees that repair adds no
+entry without tool-produced provenance (App. E, Proposition 1). The proposition is explicitly
+not a guarantee that content is correct.
+
+Dierences relevant to the present mechanism.
+
+First, dependency is citation-dened
+in LedgerMind: an edge exists only when a claim cites an entry, so a dependent that does
+not cite the corrected entry never enters the aected set, which is the hidden-dependency cell.
+Grounding checks resolve derivation entries to leaf evidence, but the invalidation operations
+are stated over citing claims, and propagation through chains of derived values is not specied.
+Second, outcomes are mechanical, namely drop, demote or refresh. The cited specication
+does not dene a disposition category corresponding to rearmation on independent grounds,
+and it does not state a requirement that every aected claim receive a recorded review. Its
+repair-locality invariant, which forbids appending free-form content to the ledger, is the model
+for the evidence-entry constraint on Arm C's cited basis. Third, the aected set is bounded by
+the maximum entry degree, but the specication describes no record of what was inspected or
+unreachable, and abstention after the repair budget concerns the answer, not the scope of repair.
+Fourth, LedgerMind addresses single-question multimodal question answering, where evidence
+changes arise from tool anomalies, expiry of time-to-live and conicts, not from corrections to
+a premise already used in downstream computation.
+
+What the reported evidence supports.
+
+The ablations are on one benchmark with one
+backbone: removing the ledger costs 15.4 points, replacing typed repair with free-form reection
+costs 8.5, and removing entity and numeric checks costs 5.2, with no variance reported. The
+typed-repair ablation tests typed against free-form repair, not propagation to dependents. No
+12
+
+reported metric measures recall of aected dependents, and Recovery Rate asks whether a
+repaired claim is grounded afterward relative to the ledger, not whether it is correct. The
+trajectory audit uses an external judge symmetrically across arms, which addresses part of the
+same concern as the post-correction assessment here but is not equivalent to it, since it audits
+claims decomposed from traces and not a standardized per-conclusion resolution, and the judge
+is also one of the evaluated backbone families.
+
+Consequences for the design.
+
+Arm D, a direct-citer invalidation control inspired by LedgerMind and not a claim of implementation delity to it, is added to isolate automatic invalidation
+of direct citers from accountable disposition, and Arm C's cited basis is restricted to active
+source-linked evidence entries. LedgerMind itself disclaims novelty for dependency tracking
+and cites database and workow provenance [1, 7]. Truth-maintenance systems [3, 2] are a
+further body of prior work on dependency-directed revision, and the repair record should be
+read against them. The contribution tested here therefore remains the specic integration and
+its measured eect.
+
+References
+[1] P. Buneman, S. Khanna, and W.-C. Tan. Why and where: A characterization of data
+provenance. In
+, volume 1973 of
+, pages 316330. Springer, 2001.
+
+Science
+
+Database TheoryICDT 2001
+
+Lecture Notes in Computer
+
+Articial Intelligence, 28(2):127162, 1986.
+[3] J. Doyle. A truth maintenance system. Articial Intelligence, 12(3):231272, 1979.
+[2] J. de Kleer. An assumption-based TMS.
+
+[4] E. Du, H. Zhou, C. Du, S. Liu, Z. Chen, Z. Zheng, and Y. Zhang. LedgerMind: A
+structured evidence runtime for auditable multimodal agent trajectories. arXiv preprint
+arXiv:2607.28374, 2026.
+[5] S. Huang, Z. Zhong, X. He, S. Zhang, Z. Yu, L. Kang, H. Zhou, Y. Fan, X. Yan, B. Zhang,
+and S. Feng. LongHarness: Advancing agentic reasoning over 100M-token corpora via
+stateful evidence management. arXiv preprint arXiv:2610.13075, 2026.
+[6] Q. McNemar. Note on the sampling error of the dierence between correlated proportions
+or percentages.
+, 12(2):153157, 1947.
+
+Psychometrika
+
+[7] L. Moreau, B. Cliord, J. Freire, J. Futrelle, Y. Gil, P. Groth, N. Kwasnikowska, S. Miles,
+P. Missier, J. Myers, B. Plale, Y. Simmhan, E. Stephan, and J. Van den Bussche. The
+open provenance model core specication (v1.1).
+,
+27(6):743756, 2011.
+
+Future Generation Computer Systems
+
+13

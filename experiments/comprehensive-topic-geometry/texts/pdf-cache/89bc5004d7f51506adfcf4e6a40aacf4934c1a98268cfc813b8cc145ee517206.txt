@@ -1,0 +1,5664 @@
+Hierarchical Structure
+from Minimal Observations
+Constraint-Driven Entropy Reduction
+in Algorithms, Inference, and Complex Systems
+
+Flyxion
+
+First Edition
+
+ii
+
+Preface
+
+Every observation is a constraint. Every
+constraint is a reduction in uncertainty. What
+we call knowledge is the residue of that
+reduction.
+
+Flyxion
+
+This textbook develops a unied mathematical account of a single phenomenon:
+
+hierarchical structure can be reconstructed from
+
+minimal relational information. The central argument is not merely
+algorithmic. It is a claim about the nature of structured knowledge
+itself. When a system of objects possesses latent hierarchical organization, that organization leaves observable traces in the pairwise and
+triadic relationships among those objects. The task of inference is to
+reconstruct the global structure from those local witnesses.
+The argument unfolds in nine parts. The rst provides the prerequisites:
+
+discrete mathematics, probability and concentration in-
+
+equalities, information theory, and the geometry of metric and ultrametric spaces. These tools are not reviewed for their own sake; each
+one plays a direct role in the main development.
+
+The reader who
+
+has a background in combinatorics and probability can move quickly
+through this material, returning to it as a reference.
+The second and third parts introduce hierarchical clustering as
+a formal object. A hierarchy is a laminar family of subsets, and its
+geometry is captured by an ultrametric. The minimal unit of evidence
+for branching structure is a rooted triplet relation, and a suciently
+rich collection of such relations uniquely determines the underlying
+tree.
+
+Classical clustering objectives formalize what it means for a
+
+hierarchy to represent a dataset well, and classical complexity theory
+iii
+
+establishes that optimizing these objectives is computationally hard
+without additional information.
+The fourth and fth parts introduce the learning-augmented perspective. A splitting oracle provides noisy answers to triplet queries,
+and the paper of reference in this area shows that such oracle access, even with substantial noise, is sucient to break the classical
+hardness barriers. The central construction is the partial hierarchical clustering tree, a data structure that captures the structure of
+the optimal tree at large scales while deferring resolution at small
+scales where evidence is thin. Precise approximation guarantees are
+established for both the Dasgupta and MoseleyWang objectives.
+The sixth part examines how these algorithms extend to streaming and parallel computation models. The seventh part reinterprets
+the entire framework geometrically and information-theoretically. A
+triplet observation is equivalent to a local curvature measurement in
+ultrametric space, and the accumulation of triplet constraints drives
+an entropy descent on the space of tree topologies. This interpretation connects the algorithmic results to a broader principle: global
+structure emerges from sparse local measurements when those measurements form a coherent constraint network.
+The eighth part extends the framework into the sociology of knowledge.
+
+The replication crisis in empirical science is analyzed as a
+
+structural consequence of selection mechanisms that suppress disconrming observations, thereby distorting the constraint network from
+which scientic knowledge is inferred. The mathematical formalism
+of constraint operators, Bayesian updating, and entropy reduction
+provides a precise language for this phenomenon and suggests design
+principles for more robust inference systems. The value of publishing exploratory, incomplete, and even incorrect reasoning is defended
+within this framework as a mechanism for preserving the search trajectory that underlies reliable knowledge.
+The nal part collects the full proofs: the equivalence of trees and
+ultrametrics, the reconstruction theorem for triplet systems, the noise
+analysis for oracle aggregation, the loss bounds for collapsed subtrees,
+and the variational reformulation of Bayesian tree inference.
+The mathematical level throughout is graduate.
+
+The reader is
+
+expected to be comfortable with discrete probability, basic combinatorics, and standard asymptotic notation. Familiarity with informa-
+
+iv
+
+tion theory and metric geometry is helpful but not required, as these
+topics are developed from rst principles in Part I.
+A note on notation: throughout the text, T
+
+∗ denotes the unknown
+
+b the tree returned by an algorithm, H a hypothesis
+optimal tree, T
+space, R a set of triplet relations, and O a splitting oracle.
+
+Calli-
+
+graphic letters generally denote sets or spaces; roman capitals denote
+random variables or trees; lowercase letters denote vertices or scalars.
+
+Flyxion
+First Edition
+
+v
+
+Contents
+
+Preface
+
+iii
+
+I
+
+Prerequisites and Foundations
+
+1
+
+1 The Problem of Latent Hierarchy
+
+3
+
+1.1
+
+The Central Question
+
+. . . . . . . . . . . . . . . . . .
+
+4
+
+1.2
+
+Examples of Latent Hierarchical Organization . . . . .
+
+5
+
+1.2.1
+
+Phylogenetics . . . . . . . . . . . . . . . . . . .
+
+5
+
+1.2.2
+
+Linguistic Hierarchies
+
+. . . . . . . . . . . . . .
+
+5
+
+1.2.3
+
+Cognitive Categories . . . . . . . . . . . . . . .
+
+6
+
+1.2.4
+
+Social and Organizational Networks
+
+. . . . . .
+
+6
+
+1.3
+
+The Role of Relational Observations
+
+. . . . . . . . . .
+
+6
+
+1.4
+
+The Learning-Augmented Perspective . . . . . . . . . .
+
+6
+
+1.5
+
+Overview of the Text . . . . . . . . . . . . . . . . . . .
+
+7
+
+2 Discrete Structures, Trees, and Combinatorics
+
+9
+
+2.1
+
+Graphs and Trees . . . . . . . . . . . . . . . . . . . . .
+
+10
+
+2.2
+
+Subtrees and Induced Structures
+
+. . . . . . . . . . . .
+
+11
+
+2.3
+
+Counting Rooted Binary Trees
+
+. . . . . . . . . . . . .
+
+12
+
+2.4
+
+Paths, Distances, and Depth . . . . . . . . . . . . . . .
+
+12
+
+2.5
+
+Exercises . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+12
+
+3 Probability, Concentration, and Noisy Observations 15
+3.1
+
+Probability Spaces and Random Variables . . . . . . .
+
+3.2
+
+The Noisy Oracle Model . . . . . . . . . . . . . . . . .
+
+16
+
+3.3
+
+Concentration Inequalities . . . . . . . . . . . . . . . .
+
+16
+
+3.4
+
+Union Bounds . . . . . . . . . . . . . . . . . . . . . . .
+
+17
+
+3.5
+
+Bayesian Updating . . . . . . . . . . . . . . . . . . . .
+
+17
+
+3.6
+
+Cherno Bounds
+
+. . . . . . . . . . . . . . . . . . . . .
+
+17
+
+3.7
+
+Exercises . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+18
+
+vi
+
+15
+
+CONTENTS
+4 Entropy and Information Theory
+
+19
+
+4.1
+
+Shannon Entropy . . . . . . . . . . . . . . . . . . . . .
+
+4.2
+
+Joint Entropy, Conditional Entropy, and Mutual Information . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+20
+
+4.3
+
+Entropy as Uncertainty over Tree Topologies . . . . . .
+
+21
+
+4.4
+
+Information-Theoretic Lower Bounds on Query Complexity . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+19
+
+21
+
+4.5
+
+KL Divergence and Model Comparison . . . . . . . . .
+
+21
+
+4.6
+
+Exercises . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+22
+
+5 Metric Spaces and Ultrametric Geometry
+
+23
+
+5.1
+
+Metric Spaces . . . . . . . . . . . . . . . . . . . . . . .
+
+24
+
+5.2
+
+Ultrametric Spaces . . . . . . . . . . . . . . . . . . . .
+
+24
+
+5.3
+
+Trees Dene Ultrametrics
+
+. . . . . . . . . . . . . . . .
+
+25
+
+5.4
+
+Ultrametric Inequalities and Branching Order . . . . .
+
+25
+
+5.5
+
+Exercises . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+25
+
+6 Constraint Systems and Emergent Global Structure 27
+
+II
+
+6.1
+
+Constraint Satisfaction . . . . . . . . . . . . . . . . . .
+
+27
+
+6.2
+
+Propagation of Local Constraints . . . . . . . . . . . .
+
+28
+
+6.3
+
+Soft Constraints and Probabilistic Inference
+
+29
+
+6.4
+
+Global Structure from Minimal Local Information . . .
+
+29
+
+6.5
+
+Exercises . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+29
+
+. . . . . .
+
+Hierarchical Structure and Minimal Relational
+
+Information
+
+31
+
+7 Hierarchical Clustering as a Branching Object
+
+33
+
+7.1
+
+Dendrograms and Laminar Families . . . . . . . . . . .
+
+33
+
+7.2
+
+Cluster Merges and the UPGMA Algorithm . . . . . .
+
+35
+
+7.3
+
+Divisive Clustering . . . . . . . . . . . . . . . . . . . .
+
+35
+
+7.4
+
+Exercises . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+35
+
+8 Ultrametric Geometry and Hierarchical Trees
+
+37
+
+8.1
+
+The Equivalence of Trees and Ultrametrics . . . . . . .
+
+37
+
+8.2
+
+Ultrametric Inequalities as Branching Signatures
+
+. . .
+
+38
+
+8.3
+
+Exercises . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+38
+
+9 Rooted Triplets and Minimal Topology
+9.1
+
+Triplet Relations
+
+. . . . . . . . . . . . . . . . . . . . .
+
+vii
+
+41
+41
+
+CONTENTS
+9.2
+
+Why Three Leaves Suce
+
+. . . . . . . . . . . . . . . .
+
+42
+
+9.3
+
+Triplet Consistency . . . . . . . . . . . . . . . . . . . .
+
+42
+
+9.4
+
+Exercises . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+43
+
+10 Reconstruction from Triplets
+10.1 The Reconstruction Problem
+
+III
+
+45
+. . . . . . . . . . . . . .
+
+46
+
+10.3 Suciency for Reconstruction . . . . . . . . . . . . . .
+
+46
+
+10.4 Exercises . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+47
+
+Classical Objectives and Hardness
+
+11 Similarity-Based Hierarchical Clustering Objectives
+
+49
+
+51
+
+11.1 Formalizing the Quality of a Hierarchy . . . . . . . . .
+
+51
+
+11.2 The Dasgupta Objective . . . . . . . . . . . . . . . . .
+
+52
+
+11.3 The MoseleyWang Objective . . . . . . . . . . . . . .
+
+52
+
+11.4 Relationship to Graph Cuts . . . . . . . . . . . . . . .
+
+53
+
+11.5 Exercises . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+53
+
+12 Approximation Barriers and Complexity
+
+IV
+
+45
+
+10.2 The BUILD Algorithm . . . . . . . . . . . . . . . . . .
+
+55
+
+12.1 NP-Hardness of Optimal HC
+
+. . . . . . . . . . . . . .
+
+12.2 Known Approximation Results
+
+. . . . . . . . . . . . .
+
+55
+56
+
+12.3 Small Set Expansion and Its Role . . . . . . . . . . . .
+
+56
+
+12.4 Exercises . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+57
+
+Learning-Augmented Clustering and the Split-
+
+ting Oracle
+
+59
+
+13 The Splitting Oracle Model
+13.1 Denition of the Splitting Oracle
+
+61
+. . . . . . . . . . . .
+
+61
+
+13.2 Oracle Aggregation . . . . . . . . . . . . . . . . . . . .
+
+62
+
+13.3 What the Oracle Reveals . . . . . . . . . . . . . . . . .
+
+63
+
+13.4 Exercises . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+63
+
+14 Partial Hierarchical Clustering Trees
+
+65
+
+14.1 Motivation: Representing Partial Knowledge . . . . . .
+
+65
+
+14.2 Denition of Partial HC Trees . . . . . . . . . . . . . .
+
+66
+
+14.3 Strong and Weak Consistency . . . . . . . . . . . . . .
+
+67
+
+14.4 Construction
+
+. . . . . . . . . . . . . . . . . . . . . . .
+
+67
+
+14.5 Exercises . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+68
+
+viii
+
+CONTENTS
+15 Top-Down Recursive Partitioning
+
+69
+
+15.1 The Recursive Structure . . . . . . . . . . . . . . . . .
+
+69
+
+15.2 Identifying the Split from Oracle Queries . . . . . . . .
+
+70
+
+15.3 Recursion and Total Query Count . . . . . . . . . . . .
+
+70
+
+15.4 Exercises . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+71
+
+V
+
+Approximation Guarantees and Algorithmic Con-
+
+sequences
+
+73
+
+16 Approximation Guarantees
+
+75
+
+16.1 Approximation for the Dasgupta Objective . . . . . . .
+
+76
+
+16.2 Near-Optimal MoseleyWang Reward
+
+. . . . . . . . .
+
+76
+
+16.3 Exercises . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+76
+
+17 Query and Time Complexity
+17.1 Query Complexity
+
+77
+
+. . . . . . . . . . . . . . . . . . . .
+
+77
+
+17.2 Time Complexity . . . . . . . . . . . . . . . . . . . . .
+
+78
+
+17.3 Exercises . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+78
+
+VI
+
+Streaming, Parallelism, and Compressed In-
+
+ference
+
+79
+
+18 Streaming Algorithms for Hierarchical Clustering
+18.1 The Streaming Model
+
+81
+
+. . . . . . . . . . . . . . . . . .
+
+81
+
+18.2 Main Result . . . . . . . . . . . . . . . . . . . . . . . .
+
+82
+
+18.3 Exercises . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+82
+
+19 Parallel Algorithms for Hierarchical Clustering
+19.1 The PRAM Model
+
+83
+
+. . . . . . . . . . . . . . . . . . . .
+
+83
+
+19.2 Main Result . . . . . . . . . . . . . . . . . . . . . . . .
+
+84
+
+19.3 Exercises . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+84
+
+VII
+
+Geometric and Information-Theoretic Rein-
+
+terpretations
+
+85
+
+20 Triplets as Ultrametric Curvature Observations
+
+87
+
+20.1 The Oracle as a Geometric Instrument . . . . . . . . .
+20.2 Sparse Curvature Observations
+
+87
+
+. . . . . . . . . . . . .
+
+88
+
+20.3 Exercises . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+89
+
+ix
+
+CONTENTS
+21 Entropy Descent on Tree Space
+
+91
+
+21.1 Residual Tree Set and Combinatorial Entropy . . . . .
+
+91
+
+21.2 Entropy in the Partial HC Tree . . . . . . . . . . . . .
+
+92
+
+21.3 Exercises . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+92
+
+22 Constraint Propagation and Sparse Inference
+
+93
+
+22.1 Sparse Inference as Constraint Satisfaction . . . . . . .
+
+93
+
+22.2 Constraint Propagation Bound
+
+. . . . . . . . . . . . .
+
+94
+
+22.3 Connection to Field Theories
+
+. . . . . . . . . . . . . .
+
+94
+
+22.4 Exercises . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+95
+
+VIII
+
+Inference Systems, Replication, and Knowl-
+
+edge Accumulation
+
+97
+
+23 Bayesian and Variational Reformulations
+
+99
+
+23.1 Bayesian Inference over Tree Metrics . . . . . . . . . .
+23.2 The Partial HC Tree as a Belief State
+
+99
+
+. . . . . . . . . 100
+
+23.3 Variational Inference . . . . . . . . . . . . . . . . . . . 100
+23.4 Mean-Field Approximation for Trees
+
+. . . . . . . . . . 100
+
+23.5 Exercises . . . . . . . . . . . . . . . . . . . . . . . . . . 100
+
+24 The Replication Crisis as Constraint Distortion
+
+103
+
+24.1 Selection as a Distribution Transformation . . . . . . . 104
+24.2 Statistical Power and the False Discovery Rate
+24.3 Multiscale Selection
+
+. . . . 104
+
+. . . . . . . . . . . . . . . . . . . 105
+
+24.4 Missing Constraints and the Distorted Posterior . . . . 105
+24.5 Exercises . . . . . . . . . . . . . . . . . . . . . . . . . . 106
+
+25 Observations as Operators on Hypothesis Space
+
+107
+
+25.1 From Narratives to Operators . . . . . . . . . . . . . . 107
+25.2 Anonymization as Structural Preservation
+25.3 Bayesian Interpretation
+
+. . . . . . . 108
+
+. . . . . . . . . . . . . . . . . 108
+
+25.4 Implications for Scientic Infrastructure Design . . . . 109
+25.5 Exercises . . . . . . . . . . . . . . . . . . . . . . . . . . 109
+
+26 The Epistemic Value of Exploratory Reasoning
+
+111
+
+26.1 Incomplete Work as Search Trajectory Preservation . . 111
+26.2 Flawed Work as Constraint
+
+. . . . . . . . . . . . . . . 112
+
+26.3 An Illustrative Example: Heuristic Argumentation
+26.4 Refactoring as Constraint Revision
+
+x
+
+. . 112
+
+. . . . . . . . . . . 113
+
+26.5 Connection to the HC Reconstruction Framework . . . 113
+26.6 Exercises . . . . . . . . . . . . . . . . . . . . . . . . . . 114
+
+IX
+
+Full Derivations and Advanced Appendices
+
+117
+
+A Proof That Trees and Ultrametrics Are Equivalent 119
+A.1
+
+Statement of the Theorem . . . . . . . . . . . . . . . . 119
+
+A.2
+
+Proof: Trees Induce Ultrametrics
+
+. . . . . . . . . . . . 119
+
+A.3
+
+Proof: Ultrametrics Induce Trees
+
+. . . . . . . . . . . . 119
+
+A.4
+
+The Case of Non-Distinct Distances . . . . . . . . . . . 120
+
+B Proof That Triplets Determine Topology
+
+121
+
+B.1
+
+Consistency and Compatibility
+
+. . . . . . . . . . . . . 121
+
+B.2
+
+The Reconstruction Theorem
+
+. . . . . . . . . . . . . . 121
+
+B.3
+
+Closure of Triplet Systems . . . . . . . . . . . . . . . . 122
+
+C Noise Analysis for Oracle Aggregation
+
+123
+
+C.1
+
+Setup
+
+. . . . . . . . . . . . . . . . . . . . . . . . . . . 123
+
+C.2
+
+Single Triplet Analysis . . . . . . . . . . . . . . . . . . 123
+
+C.3
+
+Uniform Bound over All Triplets
+
+C.4
+
+Adaptive Query Strategies . . . . . . . . . . . . . . . . 124
+
+. . . . . . . . . . . . 123
+
+D Loss Bounds from Collapsing Unresolved Subtrees
+
+125
+
+D.1
+
+The Contribution of Super-Vertex Pairs
+
+. . . . . . . . 125
+
+D.2
+
+Implications for Approximation Ratio
+
+. . . . . . . . . 126
+
+E Bayesian and Variational Reformulations
+
+127
+
+E.1
+
+Full Posterior over Tree Metrics . . . . . . . . . . . . . 127
+
+E.2
+
+Free Energy and ELBO
+
+E.3
+
+Connection to the Partial HC Tree
+
+E.4
+
+Stochastic Variational Inference for Trees
+
+. . . . . . . . . . . . . . . . . 127
+
+Synthesis
+
+. . . . . . . . . . . 128
+. . . . . . . 128
+
+129
+xi
+
+LIST OF FIGURES
+
+List of Figures
+
+1.1
+
+The conceptual pipeline of the textbook.
+
+Each local
+
+observation contributes a constraint that eliminates
+inconsistent tree topologies, driving entropy monotonically downward until only the true hierarchy remains.
+
+2.1
+
+Left :
+
+A rooted binary tree on four leaves.
+
+4
+
+Internal
+
+nodes are labeled with their lowest common ancestors.
+
+Right : The corresponding laminar family of leaf sets.
+Each internal node of the tree corresponds to a set in
+the laminar family, and containment of sets mirrors
+the ancestor relation. . . . . . . . . . . . . . . . . . . .
+
+2.2
+
+All distinct rooted binary tree topologies for n
+
+10
+
+= 3
+
+(left) and n = 4 (right), illustrating the combinatorial
+explosion |Tn | = (2n−3)!!. For n = 5 there are already
+15 topologies, and for
+
+n = 10 there are 945.
+
+This
+
+superexponential growth denes the diculty of the
+inference problem.
+
+3.1
+
+. . . . . . . . . . . . . . . . . . . .
+
+Hoeding's bound exp(−2m(p −
+
+11
+
+1 2
+2 ) ) on the majority-
+
+vote error probability as a function of the number of
+queries m, for three oracle accuracies p ∈ {0.6, 0.7, 0.9}.
+Even a weakly biased oracle (p = 0.6) achieves error
+below 5% with around 150 queries; a stronger oracle
+(p = 0.9) achieves the same with fewer than 20.
+
+xii
+
+. . . .
+
+16
+
+LIST OF FIGURES
+4.1
+
+R
+
+Entropy of the hypothesis space Ht = log |Tn t | as a
+function of the number of triplet observations. Each
+observation reduces Ht monotonically. The ideal curve
+assumes each triplet eliminates exactly 2/3 of remaining trees; the dotted points show a typical oracle run
+with variable information gain per query. . . . . . . . .
+
+5.1
+
+20
+
+Left: A Euclidean triangle permits all three sides to
+have dierent lengths.
+
+Center:
+
+An ultrametric tri-
+
+angle is always isoscelesthe two longest sides are
+equal.
+
+Right: The corresponding rooted tree, where
+
+dT (u, v) = h(LCAT (u, v)).
+
+The short side of the ul-
+
+trametric triangle corresponds to the pair sharing the
+deeper LCA. . . . . . . . . . . . . . . . . . . . . . . . .
+
+6.1
+
+24
+
+Constraint accumulation progressively narrows the hypothesis space Ht .
+
+At step 0, all tree topologies are
+
+viable. Each triplet observation ri eliminates inconsistent hypotheses, reducing |Ht | monotonically. At step
+
+t, a single tree remains: the reconstruction is complete.
+7.1
+
+28
+
+A dendrogram on four leaves (left) and its corresponding ultrametric distance matrix (right). Each internal
+node at height h contributes the value h to the distance between any pair of leaves whose LCA it is. The
+matrix encodes exactly the same information as the tree. 34
+
+8.1
+
+= 1 reveals clusters {1, 2}
+= 3 the whole set merges. The se-
+
+Threshold clustering at θ
+and {3, 4}; at θ
+
+quence of threshold clusterings is equivalent to the dendrogram shown below.
+
+9.1
+
+. . . . . . . . . . . . . . . . . .
+
+38
+
+The three possible rooted triplet relations on leaves
+
+{u, v, w}.
+
+In each case exactly one pair shares the
+
+deeper LCA, which corresponds to the shorter ultrametric distance: d(u, v) < d(u, w) = d(v, w) for (u, v) |
+
+w. Exactly one of these three congurations holds in
+any rooted binary tree. . . . . . . . . . . . . . . . . . .
+
+xiii
+
+42
+
+LIST OF FIGURES
+10.1 A rooted binary tree on ve leaves
+
+{A, B, C, D, E}.
+
+The dashed rectangles highlight two of the six triplet
+relations that collectively determine the topology uniquely.
+No single triplet suces; together they constrain every
+internal branch point.
+
+. . . . . . . . . . . . . . . . . .
+
+11.1 The Dasgupta cost costD (T ) =
+
+46
+
+P
+
+i<j wij |leaves(T [i ∨
+
+j])| for a tree on four leaves. Each pair {i, j} contributes wij multiplied by the number of leaves in the
+subtree rooted at their LCA. Similar pairs (large wij )
+should merge early (small subtree size) to minimize cost. 52
+
+12.1 A graph with two dense communities. The correct split
+(left) separates communities at the top level, so similar
+pairs merge in small subtreeslow Dasgupta cost. The
+wrong split (right) cuts across communities, forcing
+similar pairs to merge late in large subtreeshigh cost.
+The diculty of nding the correct split is the source
+of hardness. . . . . . . . . . . . . . . . . . . . . . . . .
+
+56
+
+13.1 The splitting oracle O(u, v, w) receives a triplet query
+and returns one of three possible answers, each corresponding to a dierent rooted tree topology on the
+three leaves. The correct answer is returned with probability p > 1/2; incorrect answers are returned with
+probability
+
+1 − p (split uniformly between the two
+
+wrong options). Majority vote over m repeated queries
+yields the correct answer with high probability.
+
+14.1 Left: the full optimal tree T
+
+. . . .
+
+62
+
+∗ on seven leaves. Right:
+
+b produced by the algorithm. Inthe partial HC tree T
+ternal structure above the threshold is resolved (black
+nodes); clusters of size
+
+≤ c log n are collapsed into
+
+super-vertices (orange boxes). The top-level branching
+structure is correctly inferred; the unresolved structure
+within super-vertices is deferred.
+
+xiv
+
+. . . . . . . . . . . .
+
+66
+
+LIST OF FIGURES
+14.2 Strong consistency (left) requires each super-vertex to
+
+∗
+
+be the leaf set of a maximal subtree of T . Weak consistency (right) only requires the super-vertex's leaves
+
+∗
+
+to form a consecutive segment in T . Both notions preserve sucient structure for the approximation guarantees of Chapter 16. . . . . . . . . . . . . . . . . . . .
+
+67
+
+15.1 Recursive top-down partitioning. Each cluster is split
+by querying the oracle on sampled triplets. The recursion terminates when a cluster reaches size ≤ c log n,
+at which point it is collapsed into a super-vertex (orange boxes). The recursion depth is O(log n); the total
+work is dominated by the per-level oracle query cost. .
+
+70
+
+17.1 Work distribution across levels of the recursion tree.
+Each level processes clusters of total size n; the sum-ofsquares property ensures the per-level work is O(n
+
+2 log n).
+
+2
+2
+With O(log n) levels, the total is O(n log n) for the
+ecient algorithm.
+
+. . . . . . . . . . . . . . . . . . . .
+
+78
+
+18.1 The streaming algorithm processes pairs (i, j, wij ) in
+a single pass, querying the oracle as needed and maintaining a compact partial HC tree representation. The
+
+b is produced after the stream ends. Total
+nal tree T
+memory is O(n log
+
+3
+
+n) bits, far below the Ω(n2 ) needed
+
+to store the full similarity matrix. . . . . . . . . . . . .
+
+82
+
+19.1 Parallel reconstruction: dierent subtrees are processed
+by independent processor banks simultaneously. Within
+each subtree, oracle queries are also parallelized. The
+result is a polylogarithmic-depth algorithm with nearlinear total work. . . . . . . . . . . . . . . . . . . . . .
+
+84
+
+20.1 The oracle query on (u, v, w) reveals the branching geometry of the ultrametric space:
+
+it identies which
+
+of the three pairs shares the lower branching point
+(shorter ultrametric distance). The Y-shaped tree makes
+this geometric:
+
+the oracle identies the pair
+
+{u, v}
+
+whose geodesics share the most path before diverging.
+
+xv
+
+88
+
+LIST OF FIGURES
+21.1 The hypothesis space at three stages of the oracle algorithm.
+
+Initially all tree topologies are viable.
+
+As
+
+triplet constraints accumulate, the feasible set shrinks
+monotonically. When a single topology remains, reconstruction is complete and Ht = 0. . . . . . . . . . . . .
+
+92
+
+22.1 Local triplet observations (solid edges) propagate through
+the consistency network to constrain distant branching
+events (dashed edges). The directed arrow to E indicates that the observed relations, combined with consistency requirements, restrict where E can be placed
+in any consistent tree topology.
+
+. . . . . . . . . . . . .
+
+94
+
+24.1 The scientic selection pipeline. Each stageexperiment
+design, analysis, peer review, editorial decisionsapplies
+a selection function Si that may systematically favor
+statistically signicant or conrmatory outcomes. The
+observed literature Pk (X) is a distorted version of the
+true outcome distribution P0 (X). . . . . . . . . . . . . 104
+24.2 Left: when all experimental results are recordedincluding
+failures (gray dashed edges)the constraint network
+is dense and the hypothesis space collapses to the correct theory. Right: when failures are suppressed, the
+sparse constraint network is underdetermined, and inference converges to a hypothesis consistent with only
+the positive evidencewhich may be far from the truth.105
+26.1 The scientic search tree.
+
+Successful results (green)
+
+and failures (red) both contribute constraint operators
+that narrow the hypothesis space. When dead ends are
+published, future researchers avoid re-exploring them.
+When only successes are published, the search tree
+must be re-traversed independently by each generation. 115
+
+xvi
+
+Part I
+Prerequisites and
+Foundations
+
+1
+
+Chapter 1
+
+The Problem of Latent Hierarchy
+
+Nature does not organize itself in lists. It
+organizes itself in trees.
+
+Flyxion
+
+This opening chapter situates the central problem of the textbook
+within the broadest possible scientic context.
+
+We begin not with
+
+denitions but with a question that any careful observer of natural
+systems must eventually confront: given only pairwise or local measurements of similarity, how does one recover the branching structure
+that produced those measurements? The chapter surveys the landscape of systems in which this problem arisesfrom phylogenetics
+to linguistics to social organizationand then introduces the conceptual pipeline that the entire book will formalize.
+
+Observations
+
+become local constraints, constraints accumulate into a network, and
+the network drives an entropy descent toward the unique hierarchical structure consistent with all the evidence. No formal denitions
+appear here; those begin in Chapter 2. The purpose of this chapter
+is to build the reader's intuition for why the problem is deep, why it
+appears in so many domains, and why the learning-augmented framework developed in Parts III through V represents a genuine advance
+over classical approaches.
+3
+
+CHAPTER 1. THE PROBLEM OF LATENT HIERARCHY
+Local observations
+(pairwise similarities)
+
+Triplet constraints rt = (u, v) | w
+
+Constraint network Rt
+
+each step
+eliminates trees
+
+Ht+1 = {H ∈ Ht : H |= rt }
+
+Entropy descent Ht+1 ≤ Ht
+
+Hierarchical structure Tb ≈ T ∗
+Figure 1.1:
+
+The conceptual pipeline of the textbook.
+
+Each local
+
+observation contributes a constraint that eliminates inconsistent tree
+topologies, driving entropy monotonically downward until only the
+true hierarchy remains.
+
+1.1
+
+The Central Question
+
+Many of the most important structures in science, language, and
+cognition are hierarchical. Biological species are organized by evolutionary branching. Lexical concepts form trees of semantic generality.
+Grammatical parse structures are rooted labeled trees over symbol sequences. Social organizations decompose into divisions, departments,
+and teams. Even the physical universe, at suciently large scales, exhibits a hierarchical clustering of matter into galaxies, clusters, and
+superclusters.
+What these phenomena share is that the hierarchy is latent. An
+observer typically cannot directly witness the branching events that
+produced the structure. Instead, they observe pairwise or local similarities among the objects at the leaves of the tree: genomic distances
+
+4
+
+1.2. EXAMPLES OF LATENT HIERARCHICAL ORGANIZATION
+between species, semantic proximity between words, social connection strengths among individuals. The challenge is to infer the global
+branching structure from these local relational measurements.
+This textbook is an extended examination of that challenge. The
+central thesis is the following.
+Hierarchical structure can be reconstructed from minimal
+relational information when those observations are consistent with a coherent constraint network. The reconstruction process is an instance of constraint-driven entropy
+reduction: each observation eliminates incompatible tree
+topologies, driving the residual uncertainty toward the
+true hierarchy.
+The primary technical vehicle is the study of hierarchical clustering algorithms, and in particular the learning-augmented framework
+in which a splitting oracle provides noisy triplet answers [5, 8]. The
+conceptual framework reaches further, connecting algorithmic theory
+to information geometry, Bayesian inference, and the epistemology of
+knowledge accumulation in scientic communities [7, 9].
+
+1.2
+
+Examples of Latent Hierarchical Organization
+
+Before introducing any formalism it is useful to survey the range of
+systems in which the problem arises.
+
+1.2.1
+
+Phylogenetics
+
+In evolutionary biology, the taxa of interest are related by a branching history of speciation events.
+tree [11, 12].
+
+The hierarchy is the phylogenetic
+
+It is not directly observable.
+
+What is observable is
+
+genomic sequence data, from which pairwise similarity scores or distance estimates can be computed.
+
+1.2.2
+
+Linguistic Hierarchies
+
+Natural language exhibits hierarchical structure at multiple levels.
+Syntactic parse trees decompose sentences into phrases.
+
+5
+
+Semantic
+
+CHAPTER 1. THE PROBLEM OF LATENT HIERARCHY
+hierarchies organize concepts from general to specic. In each case
+the hierarchy must be inferred from distributional evidence.
+
+1.2.3
+
+Cognitive Categories
+
+Cognitive scientists have observed that human conceptual organization is approximately hierarchical. The concept dog is a subcategory
+of mammal, which is a subcategory of animal. This organization
+supports inference and knowledge transfer.
+
+1.2.4
+
+Social and Organizational Networks
+
+In social networks, hierarchical community structure must be inferred
+from the edge structure. The resulting hierarchy is a model of the
+community decomposition at multiple resolutions.
+
+1.3
+
+The Role of Relational Observations
+
+A key insight, developed in Chapter 9, is that pairwise distances are
+not the most ecient representation of hierarchical structure. Three
+objects in a hierarchy can be related in exactly three distinct ways,
+determined by which pair shares the lowest common ancestor. This
+triadic information is the minimal unit of evidence for branching order.
+A single triplet observation eliminates roughly two-thirds of the
+possible tree topologies on its three leaves. When many triplet observations are accumulated, the constraint network they dene becomes
+sucient to determine the entire tree uniquely.
+
+1.4
+
+The Learning-Augmented Perspective
+
+Classical hierarchical clustering algorithms operate without external
+information. This leads to computational hardness results: optimizing natural objectives over all possible tree topologies is NP-hard
+under standard assumptions [2, 3].
+The learning-augmented framework allows access to a splitting oracle that answers noisy triplet queries. The remarkable result, which
+this textbook develops in full, is that such noisy oracle access is sufcient to break the classical computational barriers.
+
+6
+
+1.5. OVERVIEW OF THE TEXT
+1.5
+
+Overview of the Text
+
+Part I develops the mathematical prerequisites.
+
+Part II introduces
+
+the core combinatorial and geometric objects.
+
+Part III establishes
+
+the classical hardness setting.
+
+Parts IV and V introduce and ana-
+
+lyze the learning-augmented algorithms. Parts VI and VII extend to
+streaming, parallel, and information-theoretic viewpoints. Part VIII
+connects the framework to inference systems and the epistemology of
+science. The appendices provide complete proofs.
+
+7
+
+CHAPTER 1. THE PROBLEM OF LATENT HIERARCHY
+
+8
+
+Chapter 2
+
+Discrete Structures, Trees, and Combinatorics
+
+Count the shapes before you measure the
+distances.
+
+Flyxion
+
+This chapter builds the combinatorial foundation for everything
+that follows.
+
+The central objects are rooted trees: nite graphs in
+
+which a single distinguished vertex, the root, imposes a directed structure on every edge. We dene the key vocabularyleaves, internal
+nodes, lowest common ancestors, laminar familiesand then turn
+to a counting problem whose answer is both surprising and foundational.
+
+The number of distinct rooted binary tree topologies on n
+
+labeled leaves is (2n − 3)!!, a superexponential quantity that grows
+faster than any polynomial and faster than simple exponentials. This
+count denes the size of the hypothesis space over which inference
+must operate: before any observations are made, the algorithm faces
+uncertainty over an astronomically large set of candidate trees. Reducing that uncertainty, one constraint at a time, is the core task of
+the entire book. The chapter closes with the entropy of the uniform
+prior over tree topologies, which sets the information-theoretic scale
+for the reconstruction problem.
+9
+
+CHAPTER 2. DISCRETE STRUCTURES, TREES, AND
+COMBINATORICS
+root r
+LCA(u, v)
+
+LCA(w, x)
+
+u
+
+v
+
+w
+
+x
+V
+
+A
+
+B
+
+A = {u, v}
+B = {w, x}
+{u}
+
+{v}
+
+Figure 2.1: Left : A rooted binary tree on four leaves. Internal nodes
+are labeled with their lowest common ancestors.
+
+Right : The corre-
+
+sponding laminar family of leaf sets. Each internal node of the tree
+corresponds to a set in the laminar family, and containment of sets
+mirrors the ancestor relation.
+
+2.1
+
+Graphs and Trees
+
+Denition 2.1 (Graph). A graph G =(V, E) consists of a nite set
+of vertices V and a set of edges E ⊆
+
+V
+2 . A graph is connected if for
+
+every pair u, v ∈ V there exists a path from u to v .
+
+Denition 2.2 (Tree). A tree is a connected acyclic graph. A rooted
+tree is a tree T = (V, E, r) with a distinguished vertex r ∈ V called
+the root. The root induces a natural parentchild relation: u is the
+parent of v if u lies on the unique path from r to v and is adjacent
+to v .
+Denition 2.3 (Leaves and internal nodes). In a rooted tree, a vertex with no children is a leaf. The set of all leaves is L(T ). A vertex
+
+with at least one child is an internal node.
+
+Denition 2.4 (Lowest common ancestor). For vertices u, v in a
+
+rooted tree T , the lowest common ancestor LCAT (u, v) is the deepest
+
+vertex that is an ancestor of both u and v .
+
+10
+
+2.2. SUBTREES AND INDUCED STRUCTURES
+n = 3, |T3 | = 1
+
+n = 4, |T4 | = 3
+
+1
+
+2
+
+3
+
+1
+
+2
+
+3 1 4 3
+
+2 1 4 4
+
+2
+
+3
+
+Figure 2.2: All distinct rooted binary tree topologies for n = 3 (left)
+
+= 4 (right), illustrating the combinatorial explosion |Tn | =
+(2n − 3)!!. For n = 5 there are already 15 topologies, and for n = 10
+and n
+
+there are 945. This superexponential growth denes the diculty of
+the inference problem.
+
+Denition 2.5 (Binary tree). A rooted tree is binary if every internal
+node has exactly two children.
+
+2.2
+
+Subtrees and Induced Structures
+
+Denition 2.6 (Subtree). For a set S ⊆ L(T ) of leaves, the subtree
+induced by S , denoted T [S], is the minimal connected subgraph of T
+containing all vertices of S .
+Notation 2.7. We write T [i ∨ j] for the subtree rooted at LCAT (i, j).
+
+Denition 2.8 (Laminar family). A collection F of subsets of a
+ground set V is a laminar family if for every A, B ∈ F ,
+
+A ∩ B ∈ {∅, A, B}.
+
+Proposition 2.9. The family of leaf sets of all subtrees of a rooted
+
+binary tree on n leaves forms a laminar family.
+
+Proof. Let A = L(T [u]) and B = L(T [v]). If u is an ancestor of
+v , then B ⊆ A. If v is an ancestor of u, then A ⊆ B . Otherwise
+A ∩ B = ∅.
+
+11
+
+CHAPTER 2. DISCRETE STRUCTURES, TREES, AND
+COMBINATORICS
+2.3
+
+Counting Rooted Binary Trees
+
+Theorem 2.10 (Count of rooted binary trees). The number of dis-
+
+tinct rooted binary trees on n labeled leaves is
+
+|Tn | = (2n − 3)!! = 1 · 3 · 5 · · · (2n − 3),
+
+for n ≥ 2, with |T2 | = 1.
+Proof. A tree on n leaves is constructed by inserting the n-th leaf into
+any of the 2n − 3 edges of a tree on n − 1 leaves (splitting that edge
+inserts a new internal node). By induction, |Tn | = (2n − 3) · |Tn−1 | =
+(2n − 3)!!.
+
+Corollary 2.11 (Entropy of the uniform prior). The entropy of the
+
+uniform distribution over rooted binary tree topologies on n leaves
+satises
+H0 := log |Tn | ∼ n log n + O(n)
+
+as n → ∞.
+
+This corollary is fundamental: the initial uncertainty over tree
+topologies grows as
+
+n log n bits, setting the information-theoretic
+
+scale for reconstruction.
+
+2.4
+
+Paths, Distances, and Depth
+
+Denition 2.12 (Node height function). A node height function assigns a nonnegative real value to each internal node, strictly decreasing toward the leaves, with h(v) = 0 for all leaves.
+Node height functions connect tree structure to ultrametric geometry in Chapter 5.
+
+2.5
+
+Exercises
+
+1. Prove that a tree on n vertices has exactly n − 1 edges.
+2. Verify the recurrence |Tn | = (2n − 3)|Tn−1 | for n = 3, 4, 5.
+3. Prove that the leaf sets of a rooted tree form a laminar family,
+and show by example that not every laminar family arises from
+a rooted binary tree.
+
+12
+
+2.5. EXERCISES
+4. Draw all 15 rooted binary tree topologies on
+
+n = 5 labeled
+
+leaves.
+5. Compute H0 = log |Tn | for n = 5, 10, 20 and comment on the
+rate of growth.
+
+13
+
+CHAPTER 2. DISCRETE STRUCTURES, TREES, AND
+COMBINATORICS
+
+14
+
+Chapter 3
+Probability, Concentration, and Noisy Observations
+
+Noise is not the enemy of inference. It is the
+cost of sampling.
+
+Flyxion
+
+This chapter develops the probabilistic tools needed to work with
+the splitting oracle, which is the central device of Parts IV and V. The
+oracle answers queries correctly with probability p > 1/2providing
+a weak but consistent signal in favor of the truth. The challenge is
+to aggregate many such weak signals into a reliable conclusion. We
+derive Hoeding's inequality, which quanties how rapidly the probability of a majority-vote error decays as the number of queries grows,
+and we compute the sample complexity:
+
+the minimum number of
+
+queries needed to achieve any desired level of reliability. We also introduce the union bound, which allows us to extend per-triplet guarantees to uniform guarantees over all triplets simultaneously.
+
+The
+
+chapter closes with the Bayesian framing of oracle aggregation, which
+connects the algorithmic oracle model to the inference framework developed in Part VIII.
+
+3.1
+
+Probability Spaces and Random Variables
+
+We assume familiarity with the standard axioms of probability.
+
+A
+
+probability space is a triple (Ω, F, P) where Ω is a sample space, F a
+σ -algebra of events, and P a probability measure.
+15
+
+Error probability bound
+
+CHAPTER 3. PROBABILITY, CONCENTRATION, AND NOISY
+OBSERVATIONS
+1
+
+p = 0.6, bound e−0.02m
+p = 0.7, bound e−0.08m
+p = 0.9, bound e−0.32m
+
+0.8
+0.6
+0.4
+0.2
+0
+
+δ = 0.05
+
+10
+
+20
+
+40
+
+60
+
+80
+
+Number of queries m
+
+Figure 3.1: Hoeding's bound exp(−2m(p −
+
+1 2
+2 ) ) on the majority-
+
+vote error probability as a function of the number of queries m, for
+three oracle accuracies p ∈ {0.6, 0.7, 0.9}. Even a weakly biased oracle
+(p = 0.6) achieves error below 5% with around 150 queries; a stronger
+oracle (p = 0.9) achieves the same with fewer than 20.
+
+3.2
+
+The Noisy Oracle Model
+
+Denition 3.1 (Biased Bernoulli). A random variable X ∼ Ber(p)
+satises P(X = 1) = p and P(X = 0) = 1 − p.
+When the oracle is queried m times on the same triplet, each
+query produces an independent Ber(p) outcome. The majority vote
+is correct whenever more than m/2 responses are correct.
+
+3.3
+
+Concentration Inequalities
+
+Theorem 3.2 (Hoeding's inequality [6]). Let X1 , . . . , Xm be independent with Xi ∈ [0, 1] and E[Xi ] = p. Then
+m
+
+1 X
+1
+P
+Xi ≤
+m
+2
+
+!
+
+≤ exp −2m(p − 12 )2 .
+
+i=1
+
+Corollary 3.3 (Sample complexity for reliable oracle aggregation).
+
+To reduce the probability of a majority-vote error to at most δ > 0, it
+
+16
+
+3.4. UNION BOUNDS
+suces to make
+m≥
+
+log(1/δ)
+2(p − 12 )2
+
+queries per triplet.
+
+3.4
+
+Union Bounds
+
+Lemma 3.4 (Union bound). P
+
+S
+
+k
+i=1 Ai
+
+
+
+≤
+
+Pk
+
+i=1 P(Ai ).
+
+/δ)
+Corollary 3.5 (Uniform concentration). With m = O log(n
+(p− 1 )2
+
+
+
+3
+
+
+
+2
+
+queries per triplet, all n3 triplets are answered correctly by majority
+vote simultaneously with probability ≥ 1 − δ .
+
+3.5
+
+Bayesian Updating
+
+The Bayesian update formula connects oracle aggregation to inference
+over tree topologies. Given a prior P (T ) over tree topologies and a
+triplet observation rt ,
+
+P (T | rt ) ∝ P (rt | T ) P (T ).
+After t conditionally independent observations,
+
+P (T | r1 , . . . , rt ) ∝ P (T )
+
+t
+Y
+
+P (ri | T ).
+
+i=1
+This Bayesian framing connects directly to the inference framework
+developed in Part VIII.
+
+3.6
+
+Cherno Bounds
+
+Theorem 3.6 (Cherno bound). Let X =
+
+Pm
+
+i=1 Xi
+
+Ber(pi ) independent and µ = E[X]. For δ ∈ (0, 1),
+
+ 2 
+δ µ
+P(X ≤ (1 − δ)µ) ≤ exp −
+.
+2
+
+17
+
+with Xi ∼
+
+CHAPTER 3. PROBABILITY, CONCENTRATION, AND NOISY
+OBSERVATIONS
+3.7
+
+Exercises
+
+1. Use Corollary 3.3 to compute the number of queries needed per
+triplet when p ∈ {0.6, 0.75, 0.9}, at condence level δ = 0.01.
+2. Let p = 0.51. How many queries are needed to achieve failure
+probability at most n
+
+−3 for n = 1000 leaves where N
+
+=
+
+n
+3
+
+
+
+triplets are queried?
+3. Write out the Bayesian update for a uniform prior over the
+
+|T3 | = 3 topologies on three leaves when the oracle returns
+(u, v)|w with probability p if that relation holds and (1 − p)/2
+for each incorrect answer.
+4. Prove the union bound from the axioms of probability.
+5. Show that majority vote of any number of queries still gives error probability 1/2 when p = 1/2, and explain why Hoeding's
+inequality does not apply.
+
+18
+
+Chapter 4
+Entropy and Information Theory
+
+Information is not what you know. It is what
+you did not know before.
+
+Flyxion
+
+This chapter develops the information-theoretic language that
+frames the entire reconstruction enterprise.
+
+The central object is
+
+Shannon entropy, which measures the uncertainty of a probability
+distribution and therefore quanties the diculty of the inference
+problem at any stage of the algorithm [4]. We begin with the entropy
+of the uniform distribution over tree topologiesthe initial uncertainty before any observations are madeand derive how each triplet
+observation reduces this entropy. The key monotonicity result, Proposition 4.5, shows that entropy can only decrease as constraints accumulate: observations never increase uncertainty, though some may
+be redundant. We then derive a lower bound on the total number of
+queries needed for reconstruction, establishing that the algorithm's
+query complexity is fundamentally information-theoretically optimal
+up to logarithmic factors. The chapter closes with mutual information and KL divergence, tools that will reappear in the variational
+reformulation of tree inference in Appendix E.
+
+4.1
+
+Shannon Entropy
+
+Denition 4.1 (Shannon entropy). Let X be a discrete random
+variable on a nite set X with mass function P (x).
+19
+
+The Shannon
+
+Residual entropy Ht (bits)
+
+CHAPTER 4. ENTROPY AND INFORMATION THEORY
+40
+
+ideal: Ht = H0 · (2/3)t
+typical oracle run
+
+30
+
+reconstruction complete
+
+20
+10
+0
+
+0
+
+10
+
+20
+
+30
+
+H=0
+
+40
+
+50
+
+Observation index t
+
+R
+
+Figure 4.1: Entropy of the hypothesis space Ht = log |Tn t | as a function of the number of triplet observations. Each observation reduces
+
+Ht monotonically. The ideal curve assumes each triplet eliminates
+exactly 2/3 of remaining trees; the dotted points show a typical oracle run with variable information gain per query.
+
+entropy is
+H(X) = −
+
+X
+
+P (x) log P (x),
+
+x∈X
+with convention 0 log 0 = 0. Logarithms are in base 2 unless noted.
+
+Proposition 4.2 (Bounds on entropy). For |X | = k: (1) H(X) ≥ 0,
+
+with equality i X is deterministic; (2) H(X) ≤ log k , with equality
+i X is uniform.
+
+4.2
+
+Joint Entropy, Conditional Entropy, and
+Mutual Information
+
+Denition 4.3 (Conditional entropy and mutual information).
+H(X | Y ) = H(X, Y ) − H(Y ),
+
+I(X; Y ) = H(X) − H(X | Y ).
+
+Proposition 4.4. I(X; Y ) ≥ 0, with equality i X and Y are independent.
+
+20
+
+4.3. ENTROPY AS UNCERTAINTY OVER TREE TOPOLOGIES
+4.3
+
+Entropy as Uncertainty over Tree Topologies
+
+Let T be uniform over Tn . Then
+
+H0 := H(T ) = log |Tn | ∼ n log n + O(n)
+by Corollary 2.11.
+
+After observing Rt
+
+= {r1 , . . . , rt }, the residual
+
+uncertainty is
+
+Ht = log |TnRt |.
+
+Proposition 4.5 (Monotone entropy descent [4]). Ht+1 ≤ Ht for all
+
+t ≥ 0.
+
+Proposition 4.6 (Information per triplet). Each consistent triplet
+observation eliminates approximately two-thirds of remaining trees,
+contributing approximately log(3/2) ≈ 0.585 bits of information under
+the uniform prior.
+
+4.4
+
+Information-Theoretic Lower Bounds on
+Query Complexity
+
+Theorem 4.7 (Query complexity lower bound). Any algorithm that
+
+reconstructs the tree topology with high probability must make at least
+Ω(n log n) queries to a noiseless triplet oracle.
+Proof. The total information to determine is H0 = Θ(n log n) bits.
+Each query reveals at most log 3 < 2 bits. Therefore at least H0 / log 3 =
+Ω(n log n) queries are required.
+
+4.5
+
+KL Divergence and Model Comparison
+
+Denition 4.8 (KL divergence).
+KL(P ∥Q) =
+
+X
+
+P (x) log
+
+x
+
+P (x)
+.
+Q(x)
+
+KL(P ∥Q) ≥ 0 with equality i P = Q. KL divergence appears in
+the variational reformulation of tree inference (Appendix E), where
+the inference objective decomposes into an expected log-likelihood
+and a KL regularization term.
+
+21
+
+CHAPTER 4. ENTROPY AND INFORMATION THEORY
+4.6
+
+Exercises
+
+1. Compute H(T ) for n = 4, 5, 6 under the uniform distribution
+over rooted binary tree topologies.
+2. Show that observing a consistent triplet reduces H(T ) by exactly
+
+log(3/2) bits when the prior is uniform and the three
+
+triplet relations are equally probable a priori.
+3. Show that the total number of triplet queries sucient for noiseless reconstruction is O(n log n) by arguing each query can be
+chosen to eliminate at least a constant fraction of remaining
+consistent trees.
+4. Compute KL(P ∥Q) when P
+show it is zero i p = q .
+
+22
+
+= Ber(p) and Q = Ber(q), and
+
+Chapter 5
+
+Metric Spaces and Ultrametric Geometry
+
+In an ultrametric world, every triangle is
+isosceles. This is not a limitation. It is the
+signature of a tree.
+
+Flyxion
+
+This chapter introduces the geometric framework that underlies
+hierarchical clustering. Ordinary metric spaces capture notions of distance in Euclidean and more general spaces, but hierarchical structure
+corresponds to a strictly stronger geometric condition: the ultrametric inequality. Whereas the ordinary triangle inequality permits triangles of any shape, the ultrametric inequality forces every triangle to
+be isoscelesthe two longer sides must be equal. This isosceles property is not an incidental curiosity; it is the precise geometric signature
+of a tree. We prove that every rooted tree with a height function induces an ultrametric on its leaves, and we state the conversethat
+every nite ultrametric arises from a rooted treewhich is proved in
+full in Appendix A. Understanding this equivalence is the key to interpreting the splitting oracle geometrically in Chapter 20: each oracle
+response reveals which of the three ultrametric inequality patterns
+holds on a given triple, eectively measuring the branching curvature
+of the hidden tree.
+23
+
+CHAPTER 5. METRIC SPACES AND ULTRAMETRIC GEOMETRY
+d(x, y) ≤ max{d(x, z), d(z, y)}
+
+d(x, y) ≤ d(x, z) + d(z, y)
+
+z
+
+z
+
+1.97
+
+x
+
+2.5
+
+2.2
+
+y
+
+x
+
+Euclidean:d(x,
+ally)sides
+= 2.5may dier
+
+2.5
+
+y
+
+Ultrametric:
+sides equal
+d(x, y) = two
+2.3 (short)
+h = 2.5
+
+h = 2.3
+
+x
+
+Corresponding tree
+z
+
+y
+
+Figure 5.1: Left: A Euclidean triangle permits all three sides to have
+dierent lengths. Center: An ultrametric triangle is always isosceles
+the two longest sides are equal. Right: The corresponding rooted tree,
+where dT (u, v) = h(LCAT (u, v)). The short side of the ultrametric
+triangle corresponds to the pair sharing the deeper LCA.
+
+5.1
+
+Metric Spaces
+
+Denition 5.1 (Metric). A metric on X is a function d : X × X →
+R≥0 satisfying non-negativity, identity of indiscernibles (d(x, y) =
+0 ⇐⇒ x = y ), symmetry, and the triangle inequality d(x, y) ≤
+d(x, z) + d(z, y).
+
+5.2
+
+Ultrametric Spaces
+
+Denition 5.2 (Ultrametric). A metric d is an ultrametric if it satises the strong triangle inequality :
+
+d(x, y) ≤ max{d(x, z), d(z, y)}
+
+∀x, y, z ∈ X.
+
+Proposition 5.3 (Isosceles property). In an ultrametric space, every
+
+triangle is isosceles: the two largest pairwise distances in any triple
+are equal.
+
+24
+
+5.3. TREES DEFINE ULTRAMETRICS
+Proof. Let d(x, y) ≤ d(x, z) ≤ d(y, z). The strong triangle inequality
+applied at x gives d(y, z) ≤ max{d(y, x), d(x, z)} = d(x, z), contradicting d(x, z) ≤ d(y, z) unless d(x, z) = d(y, z).
+
+5.3
+
+Trees Dene Ultrametrics
+
+Denition 5.4 (Tree metric). Let T be a rooted tree with node
+
+height function h. The tree metric on L(T ) is
+
+dT (u, v) = h(LCAT (u, v)).
+
+Theorem 5.5 (Trees induce ultrametrics). For any rooted tree T
+
+with height function h, the function dT is an ultrametric on L(T ).
+
+Proof. Non-negativity and symmetry are immediate. Identity of indiscernibles follows because h(u) = 0 for leaves and h(LCA(u, v)) > 0
+for u ̸= v . For the strong triangle inequality, the three LCA values LCA(u, v), LCA(u, w), LCA(v, w) admit one that is an ancestor of the other two. If LCA(u, w) is the highest, then dT (u, v) ≤
+dT (u, w) = max{dT (u, w), dT (v, w)}.
+The full converseevery ultrametric arises from a rooted treeis
+proved in Appendix A.
+
+5.4
+
+Ultrametric Inequalities and Branching Order
+
+Proposition 5.6 (Ultrametric and LCA). For leaves u, v, w in a
+
+rooted tree T ,
+
+dT (u, v) < dT (u, w) = dT (v, w)
+
+⇐⇒
+
+LCAT (u, v) is a strict descendant of LC
+
+This connects the metric formalism directly to the triplet relation framework:
+
+the triplet
+
+(u, v) | w is equivalent to dT (u, v) <
+
+dT (u, w) = dT (v, w).
+
+5.5
+
+Exercises
+
+1. Verify that the p-adic metric on the integers is an ultrametric,
+and describe the hierarchical structure it encodes.
+
+25
+
+CHAPTER 5. METRIC SPACES AND ULTRAMETRIC GEOMETRY
+2. Prove the isosceles property (Proposition 5.3) from the strong
+triangle inequality.
+
+T be the tree on {1, 2, 3, 4} with LCA(1, 2) at height 1,
+LCA(3, 4) at height 1, and root at height 2. Write the 4 × 4
+
+3. Let
+
+ultrametric distance matrix.
+4. Show that Euclidean distance on R
+
+2 is not an ultrametric by
+
+exhibiting a violating triple.
+5. Reconstruct the rooted tree corresponding to the ultrametric:
+
+d(1, 2) = 1, d(1, 3) = d(2, 3) = 2, d(1, 4) = d(2, 4) = d(3, 4) =
+3.
+
+26
+
+Chapter 6
+Constraint Systems and Emergent Global
+Structure
+
+Global structure is not assembled. It is
+carved.
+
+Flyxion
+
+This chapter formalizes the constraint-accumulation process that
+is the organizing principle of the entire textbook. We dene a constraint operator as a function that maps the hypothesis space to the
+subset consistent with a given observation, and we study how a sequence of such operators progressively narrows the space of viable
+hypotheses. The key theorem is that a suciently rich set of consistent triplet relations uniquely determines the underlying treeglobal
+structure emerges from local relational observations through the accumulated pressure of constraint. We also introduce the probabilistic (soft-constraint) version of this framework, in which observations
+carry likelihoods rather than hard compatibility requirements, connecting the constraint view to Bayesian inference. The chapter ends
+by making precise the analogy between constraint propagation in tree
+reconstruction and constraint propagation in other complex systems,
+a theme that will recur in Part VII and Part VIII.
+
+6.1
+
+Constraint Satisfaction
+
+A constraint satisfaction problem consists of a hypothesis space H, a
+domain, and a set of constraints C specifying valid assignments. In
+27
+
+CHAPTER 6. CONSTRAINT SYSTEMS AND EMERGENT GLOBAL
+STRUCTURE
+Step 0: |H0 | = 15
+
+Step 1: |H1 | ≈ 10
+
+r2 , . . .
+
+r1
+
+Figure 6.1:
+
+Step t: |Ht | = 1
+
+Constraint accumulation progressively narrows the hy-
+
+pothesis space Ht .
+
+At step 0, all tree topologies are viable.
+
+Each
+
+ri eliminates inconsistent hypotheses, reducing
+|Ht | monotonically. At step t, a single tree remains: the reconstructriplet observation
+tion is complete.
+
+the tree reconstruction setting,
+
+H = Tn and each observed triplet
+
+relation ri imposes a constraint.
+
+Denition 6.1 (Constraint operator). For hypothesis space H and
+observation o, the constraint operator is
+
+Co : H → 2 H ,
+
+Co (H) = {H ∈ H : H is consistent with o}.
+
+Denition 6.2 (Accumulated constraint space). After observations
+o1 , . . . , ot , the accumulated constraint space is
+
+Ht = Cot ◦ · · · ◦ Co1 (H0 ).
+
+Proposition 6.3 (Monotone reduction). Ht+1 ⊆ Ht for all t ≥ 0;
+constraint operators are commutative (Ca ◦ Cb = Cb ◦ Ca ).
+
+6.2
+
+Propagation of Local Constraints
+
+Proposition 6.4 (Triplet constraints propagate). A triplet observation (u, v)|w constrains not only the local branching of {u, v, w} but
+also the placement of every other leaf relative to this triple.
+This propagation is why O(n log n) judiciously chosen triplets sufce to reconstruct the entire tree. Each triplet contributes local information that, in combination with others, propagates to constrain
+the global topology.
+
+28
+
+6.3. SOFT CONSTRAINTS AND PROBABILISTIC INFERENCE
+6.3
+
+Soft Constraints and Probabilistic Inference
+
+When observations are noisy, hard elimination is replaced by likelihood weighting. The posterior distribution after t observations is
+
+Pt (H) ∝ P0 (H)
+
+t
+Y
+
+P (oi | H).
+
+i=1
+Under the noisy triplet oracle model, P (rt | T ) = p if T
+
+|= rt and
+
+(1 − p)/2 otherwise.
+
+6.4
+
+Global Structure from Minimal Local Information
+
+Theorem 6.5 (Convergence of constraint accumulation). A consistent set R of rooted triplet relations uniquely determines a rooted
+binary tree topology if and only if for every bipartition {A, B} of the
+leaf set, there exists a triplet in R witnessing the partition.
+The proof is in Appendix B.
+
+6.5
+
+Exercises
+
+1. Write out the constraint operators Cr for each of the three possible triplet relations on {1, 2, 3} in a tree on four leaves. How
+many of the |T4 | = 3 topologies does each operator eliminate?
+2. Show the accumulated constraint space is independent of the
+order of observations.
+3. Dene a redundant observation as one that does not reduce |Ht |.
+Give an example on four leaves.
+4. Show that maximizing expected information gain per query is
+equivalent to choosing triplets that eliminate the largest expected fraction of consistent trees under the current posterior.
+
+29
+
+CHAPTER 6. CONSTRAINT SYSTEMS AND EMERGENT GLOBAL
+STRUCTURE
+
+30
+
+Part II
+Hierarchical Structure and
+Minimal Relational
+Information
+
+31
+
+Chapter 7
+Hierarchical Clustering as a Branching
+Ob ject
+
+A dendrogram is a hypothesis about the
+history of similarity.
+
+Flyxion
+
+This chapter introduces dendrogramsthe primary data structure of hierarchical clusteringand shows how they can be interpreted both combinatorially, as laminar families of subsets, and geometrically, as ultrametric spaces. The key object is the merge height:
+the value attached to each internal node of a dendrogram that records
+the scale at which two clusters merged. Reading the dendrogram at a
+xed height threshold produces a at clustering; varying the threshold
+produces the full hierarchy. We present two classical algorithms for
+constructing dendrogramsagglomerative (bottom-up) and divisive
+(top-down)and note that neither optimizes any explicitly stated
+global objective. This motivates the formal objectives introduced in
+Chapter 11 and the oracle-augmented methods of Part IV. The visual
+comparison between a dendrogram and its corresponding ultrametric
+distance matrixshown side by side in Figure 7.1illustrates concretely the equivalence proved in Appendix A.
+
+7.1
+
+Dendrograms and Laminar Families
+
+Denition 7.1 (Dendrogram). A dendrogram over a ground set V is
+a rooted binary tree T with L(T ) = V equipped with a node height
+33
+
+CHAPTER 7. HIERARCHICAL CLUSTERING AS A BRANCHING
+OBJECT
+height
+
+h=3
+
+h = 1.5
+h=1
+
+A
+
+B
+
+C
+
+D
+
+Ultrametric distance matrix dT
+A B C D
+0
+1
+3
+3
+A
+B
+
+1
+
+0
+
+3
+
+3
+
+C
+
+3
+
+3
+
+0
+
+1.5
+
+D
+
+3
+
+3
+
+1.5
+
+0
+
+merge at h = 1
+merge at h = 1.5
+merge at h = 3
+Figure 7.1: A dendrogram on four leaves (left) and its corresponding
+ultrametric distance matrix (right). Each internal node at height h
+contributes the value h to the distance between any pair of leaves
+whose LCA it is. The matrix encodes exactly the same information
+as the tree.
+
+function h : V (T ) → R≥0 .
+The height function encodes the scale at which clusters merge.
+Reading the tree at threshold θ produces a at clustering.
+
+Denition 7.2 (Horizontal cut). For a dendrogram T and threshold
+θ ≥ 0, the θ-cut clustering partitions V into parts that are maximal
+subtrees whose root has height ≤ θ .
+
+Proposition 7.3. The collection of all parts of all θ-cut clusterings
+forms a laminar family on V .
+34
+
+7.2. CLUSTER MERGES AND THE UPGMA ALGORITHM
+7.2
+
+Cluster Merges and the UPGMA Algorithm
+
+Algorithm 7.4 (UPGMA / Average-linkage). Input: Similarity matrix wij . Initialize: Clusters C = {{i} : i ∈ V }. Repeat until
+|C| = 1: nd A, B ∈ C maximizing average inter-cluster similarity,
+merge into A ∪ B at height h = w̄(A, B), update C . Output: the
+sequence of merge events denes a dendrogram T .
+UPGMA runs in O(n
+
+2 log n) but does not optimize any global
+
+objective.
+
+7.3
+
+Divisive Clustering
+
+Divisive methods begin with the full dataset and recursively partition
+it. The splitting oracle model (Part IV) provides a principled way to
+perform the partition step using external information.
+
+7.4
+
+Exercises
+
+1. Given w(1, 2) = 5, w(1, 3) = 3, w(2, 3) = 4, apply UPGMA
+and draw the resulting dendrogram.
+2. Show that single and complete linkage can produce dierent
+dendrograms on the same similarity matrix by exhibiting an
+example on four points.
+3. From the dendrogram in Figure 7.1, read o the at clustering
+at threshold θ = 2.
+
+35
+
+CHAPTER 7. HIERARCHICAL CLUSTERING AS A BRANCHING
+OBJECT
+
+36
+
+Chapter 8
+Ultrametric Geometry and Hierarchical
+Trees
+
+A nite ultrametric is a tree wearing a
+distance costume.
+
+Flyxion
+
+Chapter 5 showed that every rooted tree induces an ultrametric.
+This chapter proves the converse: every nite ultrametric space arises
+from a unique rooted tree.
+
+The proof is constructivegiven an ul-
+
+trametric, we build the corresponding tree by applying single-linkage
+clustering at every scaleand it illuminates why the treeultrametric
+equivalence is more than a formal curiosity. It means that the entire
+apparatus of tree algorithms can be brought to bear on any problem
+formulated in terms of ultrametric distances, and vice versa. A full
+proof with uniqueness is given in Appendix A; this chapter sketches
+the construction and then focuses on the geometric consequences:
+how ultrametric inequalities encode branching order, and how the
+oracle response to a triplet query is precisely a local ultrametric measurement.
+
+8.1
+
+The Equivalence of Trees and Ultrametrics
+
+Theorem 8.1 (Ultrametrics correspond to trees). Let (X, d) be a
+nite ultrametric space. Then there exists a rooted tree T with leaf
+37
+
+CHAPTER 8. ULTRAMETRIC GEOMETRY AND HIERARCHICAL
+TREES
+θ=3
+θ=1
+
+1
+
+2
+
+3
+
+4
+
+builds
+
+h=3
+
+h=1
+
+1
+
+h=1
+
+2
+
+3
+
+4
+
+Figure 8.1: Threshold clustering at θ = 1 reveals clusters {1, 2} and
+
+{3, 4}; at θ = 3 the whole set merges.
+
+The sequence of threshold
+
+clusterings is equivalent to the dendrogram shown below.
+
+set X and height function h such that d(x, y) = h(LCAT (x, y)) for
+all x, y ∈ X .
+Sketch. Apply single-linkage clustering. For each threshold θ, dene
+x ∼θ y if d(x, y) ≤ θ. The ultrametric property ensures these are genuine equivalence relations. The cluster hierarchy as θ varies denes
+the tree, with internal nodes assigned height equal to the threshold
+at which their cluster rst appears. Full proof in Appendix A.
+
+8.2
+
+Ultrametric Inequalities as Branching Signatures
+
+(u, v)|w is equivalent to the strict ultrametric
+inequality d(u, v) < d(u, w) = d(v, w) by Proposition 5.6. This cor-
+
+The triplet relation
+
+respondence is the geometric heart of the triplet oracle model: the
+oracle reveals which ultrametric inequality holds on each triple, eectively measuring the branching geometry of the hidden tree.
+
+8.3
+
+Exercises
+
+1. Prove that the single-linkage construction produces a valid rooted
+tree.
+
+38
+
+8.3. EXERCISES
+2. Show that the tree is unique when all distance values are distinct.
+3. Given the ultrametric on four points with d(1, 2) = 1, d(3, 4) =
+
+2, and d(i, j) = 3 for i ∈ {1, 2}, j ∈ {3, 4}, draw the corresponding dendrogram.
+
+39
+
+CHAPTER 8. ULTRAMETRIC GEOMETRY AND HIERARCHICAL
+TREES
+
+40
+
+Chapter 9
+Rooted Triplets and Minimal Topology
+
+Two points tell you a distance. Three points
+tell you a branch.
+
+Flyxion
+
+This chapter identies the minimal unit of relational information
+capable of revealing hierarchical structure. A pair of leaves can be
+compared by their distance, but distance alone does not determine
+the branching ordertwo pairs at the same distance may sit in very
+dierent positions relative to the rest of the tree. Three leaves, by
+contrast, contain enough relational information to specify a branching event unambiguously: for any triple {u, v, w}, exactly one of the
+three pairs shares the deeper lowest common ancestor, and this determines the rooted triplet relation. We prove that the set of all triplet
+relations on n leaves distinguishes any two distinct tree topologies,
+establish the consistency conditions for triplet sets, and show that
+pairwise distance information alone cannot always determine topology.
+
+The gure below makes the key point visually:
+
+three leaves
+
+admit exactly three branching congurations, and the oracle's job is
+to identify which one holds.
+
+9.1
+
+Triplet Relations
+
+Denition 9.1 (Rooted triplet). For three distinct leaves u, v, w in
+a rooted tree T , the rooted triplet relation is
+
+(u, v) | w
+
+⇐⇒
+
+LCAT (u, v) is a strict descendant of LCAT (u, w).
+41
+
+CHAPTER 9. ROOTED TRIPLETS AND MINIMAL TOPOLOGY
+
+w
+(u, v)
+v |w
+
+u
+
+LCA(u, v) deeper
+
+Figure 9.1:
+
+v
+u
+
+u
+
+(u, w)
+w |v
+
+(v, w)
+v |u
+
+LCA(u, w) deeper
+
+LCA(v, w) deeper
+
+w
+
+The three possible rooted triplet relations on leaves
+
+{u, v, w}. In each case exactly one pair shares the deeper LCA, which
+corresponds to the shorter ultrametric distance: d(u, v) < d(u, w) =
+d(v, w) for (u, v) | w. Exactly one of these three congurations holds
+in any rooted binary tree.
+
+Proposition 9.2 (Trichotomy). For any three distinct leaves u, v, w
+in a rooted binary tree, exactly one of (u, v) | w, (u, w) | v , or (v, w) |
+u holds.
+
+9.2
+
+Why Three Leaves Suce
+
+Proposition 9.3 (Pairwise distance is insucient). The complete
+
+matrix of pairwise distances determines the tree topology if and only
+if all inter-leaf distances are distinct.
+
+Proposition 9.4 (Triplets determine topology). For any two distinct
+rooted binary trees T1 ̸= T2 on the same leaf set, there exist three
+leaves u, v, w such that the triplet relation on {u, v, w} diers between
+T1 and T2 .
+
+9.3
+
+Triplet Consistency
+
+Denition 9.5 (Consistent triplet set). A set R of triplet relations
+
+is consistent if there exists a rooted binary tree T with T |= r for all
+
+r ∈ R.
+
+Proposition 9.6 (Incompatible triplets). The triplets (1, 2) | 3 and
+(1, 3) | 2 and (2, 3) | 1 on three leaves are mutually incompatible.
+42
+
+9.4. EXERCISES
+9.4
+
+Exercises
+
+1. List all rooted triplet relations for the tree on four leaves where
+
+LCA(1, 2) is at depth 2 and LCA(3, 4) is at depth 2 and the
+root is at depth 1.
+2. Show that a triplet set containing all three relations on some
+triple is inconsistent.
+3. Describe an ecient algorithm for checking whether a given
+triplet set is consistent, and state its time complexity.
+4. Give an example of a pairwise distance matrix on four points
+that is consistent with two dierent rooted binary tree topologies, demonstrating that pairwise distances alone are insucient.
+
+43
+
+CHAPTER 9. ROOTED TRIPLETS AND MINIMAL TOPOLOGY
+
+44
+
+Chapter 10
+Reconstruction from Triplets
+
+A jigsaw puzzle is solvable even without
+seeing the box, provided enough pieces
+constrain each other.
+
+Flyxion
+
+This chapter addresses the algorithmic core of Part II: given a
+set of observed triplet relations, how does one eciently reconstruct
+the underlying tree? The BUILD algorithm of Aho et al. [1] solves
+this problem in linear time by reducing it to a sequence of graph connectivity queriesat each level, the separation graph encodes which
+leaves can share a subtree, and its connected components identify
+the partition. We prove that BUILD succeeds if and only if the input
+triplet set is consistent, and we prove the fundamental reconstruction
+theorem: a complete, consistent triplet set uniquely determines the
+tree topology. We close with the sparse reconstruction resultthat
+
+O(n log n) triplets sucewhich anticipates the oracle-based query
+strategies of Part IV.
+
+10.1
+
+The Reconstruction Problem
+
+Denition 10.1 (Triplet reconstruction problem). Given R on leaf
+set V , nd a rooted binary tree T with T
+determine none exists.
+45
+
+|= r for all r ∈ R, or
+
+CHAPTER 10. RECONSTRUCTION FROM TRIPLETS
+(A, B)|C
+(D, E)|C
+
+Five-leaf tree determined by triplets:
+A (A, B)|C
+B , (A, B)|D
+C , (A, B)|E , (D, E)|A, (D, E)|B , (D
+D
+
+E
+
+Figure 10.1: A rooted binary tree on ve leaves {A, B, C, D, E}. The
+dashed rectangles highlight two of the six triplet relations that collectively determine the topology uniquely. No single triplet suces;
+together they constrain every internal branch point.
+
+10.2
+
+The BUILD Algorithm
+
+Algorithm 10.2 (BUILD [1]). Input: Leaf set V , triplet set R. If
+|V | = 1: return a leaf. Construct the separation graph : vertices V ;
+edge (u, v) i (u, v)|w ∈ R for some w . Find connected components
+V1 , . . . , Vk . If k = 1: return Fail (inconsistency detected). Recurse
+on each Vi with restricted triplet set. Return tree rooted at new
+node with k subtrees.
+
+Theorem 10.3 (Correctness of BUILD). BUILD returns a consistent
+
+tree i R is consistent.
+
+10.3
+
+Suciency for Reconstruction
+
+Theorem 10.4 (Dense triplets determine the tree). If R contains
+a consistent triplet for every triple {u, v, w} ⊆ V , then R uniquely
+determines the tree topology.
+Theorem 10.5 (Sparse reconstruction). There exists a set R of
+
+O(n log n) rooted triplets that uniquely determines any rooted binary
+tree on n leaves.
+
+46
+
+10.4. EXERCISES
+10.4
+
+Exercises
+
+1. Apply BUILD to {(1, 2)|3, (1, 2)|4, (3, 4)|1} on four leaves.
+2. Construct a minimum triplet set uniquely determining the balanced binary tree on n = 8 leaves.
+3. Show Ω(n log n) triplets are necessary for reconstruction by an
+information-theoretic argument.
+
+47
+
+CHAPTER 10. RECONSTRUCTION FROM TRIPLETS
+
+48
+
+Part III
+Classical Objectives and
+Hardness
+
+49
+
+Chapter 11
+Similarity-Based Hierarchical Clustering
+Ob jectives
+
+Before you can say an algorithm is good, you
+need to say what good means.
+
+Flyxion
+
+The algorithms of Chapter 7 construct hierarchies by greedy local
+merges, without optimizing any explicit global criterion. This chapter introduces two formal objectives that make precise what it means
+for a hierarchy to faithfully represent a given similarity structure.
+The rst, due to Dasgupta [5], denes a cost function that penalizes
+merging dissimilar pairs at low levels of the tree.
+
+The second, due
+
+to Moseley and Wang [8], is a reward formulation that incentivizes
+merging similar pairs at low levels. We prove that the two objectives
+are equivalent up to a constant, explain their graph-theoretic interpretation in terms of weighted cuts, and illustrate with Figure 11.1
+how the cost is distributed across dierent merge events in a simple
+example. The hardness results of Chapter 12 will show that optimizing these objectives is computationally dicult without the oracle
+access introduced in Part IV.
+
+11.1
+
+Formalizing the Quality of a Hierarchy
+
+Given a similarity matrix w : V × V
+
+→ R≥0 , two natural objectives
+
+formalize what it means for a hierarchy to represent the similarity
+structure.
+51
+
+CHAPTER 11. SIMILARITY-BASED HIERARCHICAL
+CLUSTERING OBJECTIVES
+|leaves| = 4
+
+merge 3 (root)
+|leaves| = 2
+
+|leaves| = 2
+
+merge 1
+
+merge 2
+
+w12 ·2
+
+w34 ·2
+
+1
+
+2
+
+3
+
+4
+
+(w13 + w14 + w23 + w24 )·4
+Figure 11.1: The Dasgupta cost costD (T ) =
+
+P
+
+i<j wij |leaves(T [i∨j])|
+
+for a tree on four leaves. Each pair {i, j} contributes wij multiplied
+by the number of leaves in the subtree rooted at their LCA. Similar
+pairs (large wij ) should merge early (small subtree size) to minimize
+cost.
+
+11.2
+
+The Dasgupta Objective
+
+Denition 11.1 (Dasgupta cost [5]).
+costD (T ) =
+
+X
+
+wij · |leaves(T [i ∨ j])|.
+
+{i,j}⊆V
+The intuition: similar pairs (large wij ) should merge at low levels
+(small |leaves(T [i ∨ j])|).
+
+11.3
+
+The MoseleyWang Objective
+
+Denition 11.2 (MoseleyWang reward [8]).
+rewardM W (T ) =
+
+X
+
+wij · (n − |leaves(T [i ∨ j])|).
+
+{i,j}⊆V
+
+Proposition 11.3. costD (T ) + rewardM W (T ) = n
+
+i<j wij is con-
+
+P
+
+stant over all trees. Minimizing costD is equivalent to maximizing
+rewardM W .
+
+52
+
+11.4. RELATIONSHIP TO GRAPH CUTS
+11.4
+
+Relationship to Graph Cuts
+
+Proposition 11.4 (Cut representation). costD (T ) =
+
+e∈E(T ) w(ecut ),
+
+P
+
+where w(ecut ) is the total similarity weight cut by removing internal
+edge e.
+
+11.5
+
+Exercises
+
+1. Compute costD (T ) for both binary tree topologies on four leaves
+with uniform similarities wij = 1.
+2. For path-graph similarities (only adjacent leaves have wij > 0),
+show the optimal Dasgupta tree is the balanced binary tree.
+3. Derive the cut representation of costD (T ) from Denition 11.1.
+
+53
+
+CHAPTER 11. SIMILARITY-BASED HIERARCHICAL
+CLUSTERING OBJECTIVES
+
+54
+
+Chapter 12
+Approximation Barriers and Complexity
+
+Hardness is not a failure of algorithms. It is
+information about the problem.
+
+Flyxion
+
+This chapter establishes the computational barriers that motivate
+the learning-augmented approach.
+
+Optimizing the Dasgupta objec-
+
+tive is NP-hard, and under the Small Set Expansion (SSE) hypothesis [2, 3], no polynomial-time algorithm can achieve a constant-factor
+approximation using only the pairwise similarity matrix.
+oblivious approximation achieves ratio
+programming relaxations.
+
+The best
+√
+O( log n) via semidenite
+
+For the MoseleyWang objective, APX-
+
+hardness is known: no PTAS exists unless P = NP. These results are
+not simply limitations to be complained about; they reveal that the
+optimization landscape is genuinely complex, with many locally good
+solutions far from the global optimum. The gure below illustrates
+intuitively how the graph partition structure that drives hardness
+manifests in the clustering objective: a wrong top-level split aects
+all cross-cluster pairs and accumulates a large penalty.
+
+12.1
+
+NP-Hardness of Optimal HC
+
+Theorem 12.1 (Hardness of Dasgupta objective [5]). Optimizing
+
+costD (T ) over all rooted binary tree topologies is NP-hard. Under the
+SSE hypothesis, no polynomial-time algorithm achieves a constantfactor approximation.
+55
+
+CHAPTER 12. APPROXIMATION BARRIERS AND COMPLEXITY
+Correct split
+
+correct split
+
+1
+
+2
+
+4
+
+3
+
+5
+
+6
+
+Low cost: similar pairs merge early
+
+Wrong split
+
+wrong split
+
+1
+
+2
+
+4
+
+3
+
+5
+
+6
+
+High cost: similar pairs merge late
+Figure 12.1:
+
+A graph with two dense communities.
+
+The correct
+
+split (left) separates communities at the top level, so similar pairs
+merge in small subtreeslow Dasgupta cost. The wrong split (right)
+cuts across communities, forcing similar pairs to merge late in large
+subtreeshigh cost. The diculty of nding the correct split is the
+source of hardness.
+
+12.2
+
+Known Approximation Results
+
+The best polynomial-time oblivious approximation for costD achieves
+
+√
+log n) via semidenite programming [10]. For rewardM W ,
+APX-hardness holds: no PTAS exists unless P = NP [3].
+ratio O(
+
+12.3
+
+Small Set Expansion and Its Role
+
+Denition 12.2 (SSE hypothesis). It is NP-hard to distinguish between graphs with a set of δn vertices of expansion < ε and graphs
+where all such sets expand by > 1 − ε, for every δ
+
+> 0 and some
+
+ε(δ) > 0.
+Under SSE, the O(
+
+√
+
+log n) approximation for Dasgupta is essen-
+
+tially optimal for oblivious algorithms. The learning-augmented algo-
+
+56
+
+12.4. EXERCISES
+rithms of Part IV break this barrier by exploiting oracle information.
+
+12.4
+
+Exercises
+
+1. Describe the reduction from graph partitioning to the Dasgupta
+objective optimization problem.
+2. Explain why APX-hardness of rewardM W does not contradict
+the (1−o(1))-approximation achieved in the learning-augmented
+setting.
+3. What feature of the oracle makes it possible to break the SSEbased lower bound?
+
+57
+
+CHAPTER 12. APPROXIMATION BARRIERS AND COMPLEXITY
+
+58
+
+Part IV
+Learning-Augmented
+Clustering and the Splitting
+Oracle
+
+59
+
+Chapter 13
+The Splitting Oracle Model
+
+A weak signal, repeated enough times,
+becomes certain knowledge.
+
+Flyxion
+
+This chapter introduces the splitting oracle, the central device
+that enables the learning-augmented algorithms to break the classical hardness barriers. The oracle is modeled as an imperfect external
+source of information that can answer questions about the structure
+
+∗
+
+of the unknown optimal tree T : given a triplet (u, v, w), the ora-
+
+∗
+
+cle returns the leaf that splits away from the other two earliest in T .
+The answer is noisycorrect with probability p > 1/2but the noise
+is handled by majority vote over repeated queries, using the concentration inequalities of Chapter 3.
+
+We derive the per-triplet sample
+
+complexity, apply the union bound to obtain uniform correctness over
+all triplets simultaneously, and observe that the oracle's response is,
+geometrically, a local measurement of the ultrametric structure of
+
+T ∗ a point elaborated in Chapter 20.
+
+13.1
+
+Denition of the Splitting Oracle
+
+Denition 13.1 (Splitting oracle). The splitting oracle O takes a
+triplet (u, v, w) and returns the leaf x ∈ {u, v, w} such that LCAT ∗ (u, v, w)
+separates x from the other two rst.
+
+Equivalently,
+
+O returns the
+
+∗
+
+triplet relation that holds in T .
+
+Denition 13.2 (Noisy oracle). The oracle is (p)-noisy if it returns
+61
+
+CHAPTER 13. THE SPLITTING ORACLE MODEL
+u
+
+v
+
+w
+
+Oracle O(u, v, w)
+one of three
+
+w
+u
+
+v
+
+v
+
+returns w :
+
+u
+
+(u, v)|w
+
+u
+
+w
+
+returns v :
+
+v
+
+(u, w)|v
+
+returns u:
+
+w
+
+(v, w)|u
+
+Figure 13.1: The splitting oracle O(u, v, w) receives a triplet query
+and returns one of three possible answers, each corresponding to a
+dierent rooted tree topology on the three leaves. The correct answer
+is returned with probability p > 1/2; incorrect answers are returned
+with probability 1−p (split uniformly between the two wrong options).
+Majority vote over m repeated queries yields the correct answer with
+high probability.
+
+the correct answer with probability p > 1/2 and an incorrect answer
+with probability 1 − p, independently across queries.
+
+13.2
+
+Oracle Aggregation
+
+/δ)
+Proposition 13.3 (Reliable aggregation). Using m = O log(n
+(p−1/2)2
+
+
+
+3
+
+
+
+repeated queries per triplet, the plurality vote is correct for all O(n3 )
+triplet queries simultaneously with probability ≥ 1 − δ .
+Proof. Apply Hoeding's inequality (Theorem 3.2) per triplet, then
+the union bound over
+
+n
+3
+
+triplets.
+
+62
+
+13.3. WHAT THE ORACLE REVEALS
+13.3
+
+What the Oracle Reveals
+
+The oracle reveals the ultrametric branching structure of T
+
+∗ locally.
+
+Each response species which of the three ultrametric inequalities
+holds on the queried triple, providing direct geometric information
+
+∗
+
+about T 's structure without revealing the full tree. This geometric
+interpretation is elaborated in Chapter 20.
+
+13.4
+
+Exercises
+
+1. Show that a single oracle query reduces uncertainty about a
+specic triple from log 3 bits to at most H(p, (1−p)/2, (1−p)/2)
+bits.
+2. Derive the minimum number of queries per triplet needed to
+achieve error probability ≤ 1/n
+
+3 as a function of p.
+
+3. Argue why the oracle model is more powerful than having access
+to a noisy estimate of the pairwise similarity matrix.
+
+63
+
+CHAPTER 13. THE SPLITTING ORACLE MODEL
+
+64
+
+Chapter 14
+Partial Hierarchical Clustering Trees
+
+The honest answer to an unanswerable
+question is a placeholder.
+
+Flyxion
+
+This chapter introduces the partial HC tree: a data structure that
+represents what the algorithm has reliably inferred about T
+
+∗ while
+
+honestly acknowledging the regions that remain unresolved. The key
+idea is the super-vertex: a leaf of the partial tree that represents an
+entire cluster of original leaves whose internal topology the algorithm
+cannot yet determine reliably.
+
+Super-vertices arise naturally when
+
+a cluster shrinks below the logarithmic threshold c log n, at which
+point the oracle's evidence becomes insucient to justify further resolution without exceeding the query budget. We dene two notions
+of consistencystrong and weakand show that weakly consistent
+partial trees retain enough structural information to yield strong approximation guarantees for both the Dasgupta and MoseleyWang
+objectives.
+
+The comparison in Figure 14.1 between a full tree and
+
+its partial counterpart is the most important single gure in the algorithmic development of this book.
+
+14.1
+
+Motivation: Representing Partial Knowledge
+
+The oracle provides reliable information about the structure of T
+
+∗
+
+at large scales but becomes unreliable when a cluster shrinks below
+65
+
+CHAPTER 14. PARTIAL HIERARCHICAL CLUSTERING TREES
+Full tree T ∗
+
+C
+
+A
+
+B
+
+D
+
+E
+
+F
+
+G
+
+⇒
+
+Partial HC tree Tb
+
+S1
+
+S2
+
+S3
+
+C
+S1 = {A, B}
+
+S2 = {D, E} S3 = {F, G}
+
+Figure 14.1: Left: the full optimal tree T
+
+∗ on seven leaves. Right:
+
+b produced by the algorithm.
+the partial HC tree T
+
+Internal struc-
+
+ture above the threshold is resolved (black nodes); clusters of size
+
+≤ c log n are collapsed into super-vertices (orange boxes). The toplevel branching structure is correctly inferred; the unresolved structure within super-vertices is deferred.
+
+c log n leaves. The partial HC tree captures the reliable portion while
+deferring resolution of ambiguous small clusters.
+
+14.2
+
+Denition of Partial HC Trees
+
+Denition 14.1 (Super-vertex). A super-vertex v is a leaf of the
+partial tree representing an unresolved cluster Sv ⊆ V with |Sv | ≤
+
+c log n.
+
+Denition 14.2 (Partial HC tree). A partial HC tree Tb on leaf set
+V is a rooted binary tree whose leaves are either original vertices or
+b ).
+super-vertices, together with a collapse map π : V → L(T
+
+66
+
+14.3. STRONG AND WEAK CONSISTENCY
+Strongly consistent
+
+Weakly consistent
+
+A
+
+A
+S′
+
+S
+
+E
+
+E
+
+S ′ = {B, C}: consecutive segment only
+
+S = {B, C, D}: maximal subtree
+
+Figure 14.2: Strong consistency (left) requires each super-vertex to be
+
+∗
+
+the leaf set of a maximal subtree of T . Weak consistency (right) only
+requires the super-vertex's leaves to form a consecutive segment in
+
+T ∗ . Both notions preserve sucient structure for the approximation
+guarantees of Chapter 16.
+
+14.3
+
+Strong and Weak Consistency
+
+Denition 14.3 (Strongly consistent partial HC tree). Tb is strongly
+
+consistent with T ∗ if every super-vertex v satises: Sv is the leaf set
+∗
+of a maximal subtree of T .
+
+Denition 14.4 (Weakly consistent partial HC tree). Tb is weakly
+
+consistent with T ∗ if every super-vertex v satises: Sv forms a con∗
+secutive segment in T .
+Every strongly consistent tree is weakly consistent, but not vice
+versa.
+
+14.4
+
+Construction
+
+Algorithm 14.5 (Partial HC tree construction sketch). Procedure
+
+BuildPartial(S): (1) If |S| ≤ c log n: return super-vertex with
+
+Sv = S . (2) Query oracle to determine top-level split S = A ⊔ B .
+(3) Recursively apply BuildPartial to A and B . (4) Return tree
+rooted at new internal node.
+
+67
+
+CHAPTER 14. PARTIAL HIERARCHICAL CLUSTERING TREES
+14.5
+
+Exercises
+
+1. Draw an example of a strongly consistent partial HC tree on
+
+n = 8 leaves with two super-vertices.
+2. Show weak consistency is strictly weaker than strong consistency.
+3. Explain why the threshold c log n is necessary: what goes wrong
+at O(1) size?
+
+68
+
+Chapter 15
+Top-Down Recursive Partitioning
+
+Divide until you can divide no further. Then
+stop.
+
+Flyxion
+
+This chapter details the algorithmic engine that builds the partial HC tree: the top-down recursive partitioning procedure. Starting
+from the full leaf set, the algorithm repeatedly identies the correct
+top-level split of the current cluster by aggregating oracle responses
+over many sampled triplets, recurses on each half, and terminates
+by collapsing clusters below the c log n threshold into super-vertices.
+We prove the split identication theorem:
+
+for any cluster of size
+
+≥ c log n, the correct partition is identied with high probability
+2
+using O(|S| log n) oracle queries. We then derive the total query
+count by summing over all levels of the recursion tree, establishing
+the O(n
+
+2 polylog n) and O(n3 ) bounds that appear in the main re-
+
+sults.
+
+15.1
+
+The Recursive Structure
+
+At each level, the current cluster S is split into two subclusters by
+querying the oracle on triplets drawn from S and aggregating the
+responses.
+
+Denition 15.1 (Correct split). A partition S = A ⊔ B is correct if
+it matches the top-level partition induced by T
+69
+
+∗ restricted to S .
+
+CHAPTER 15. TOP-DOWN RECURSIVE PARTITIONING
+V , |V | = n
+
+oracle splits
+
+A1 , |A1 | ≈ n/2
+
+B1 , |B1 | ≈ n/2
+
+A2
+
+B2
+
+C2
+|S| ≤
+
+collap
+S1
+
+S2
+
+S3
+
+Figure 15.1: Recursive top-down partitioning. Each cluster is split
+by querying the oracle on sampled triplets. The recursion terminates
+when a cluster reaches size ≤ c log n, at which point it is collapsed
+into a super-vertex (orange boxes). The recursion depth is O(log n);
+the total work is dominated by the per-level oracle query cost.
+
+15.2
+
+Identifying the Split from Oracle Queries
+
+Fix a pivot u ∈ S and query (u, v, w) for sampled pairs v, w ∈ S \ {u}.
+Each query reveals whether v and w are on the same side of the split,
+
+2 log n) queries identies the correct partition
+
+and aggregating O(|S|
+with high probability.
+
+Theorem 15.2 (Split identication). For any cluster S with |S| ≥
+
+c log n, after O(|S|2 log n) oracle queries (with m = O(log n/(p −
+1/2)2 ) repetitions each), the correct top-level split is identied with
+probability ≥ 1 − n−3 .
+
+15.3
+
+Recursion and Total Query Count
+
+The recursion terminates at depth O(log n). At each level, clusters
+have total size n, and each cluster of size k uses O(k
+The total is
+
+Tq (n) = O(n2 log2 n)
+
+70
+
+2 log n) queries.
+
+15.4. EXERCISES
+3
+
+for the ecient variant, and O(n ) for the Dasgupta-objective algorithm.
+
+15.4
+
+Exercises
+2 log n and compute
+
+1. Solve the recursion T (n) ≤ 2T (n/2) + cn
+the total.
+
+2. Why is it critical that splits reduce cluster sizes by a constant
+factor at each level?
+3. Describe how the pivot strategy can be made adaptive to minimize query count.
+
+71
+
+CHAPTER 15. TOP-DOWN RECURSIVE PARTITIONING
+
+72
+
+Part V
+Approximation Guarantees
+and Algorithmic
+Consequences
+
+73
+
+Chapter 16
+Approximation Guarantees
+
+Breaking a barrier means understanding why
+it was there in the rst place.
+
+Flyxion
+
+This chapter presents the main approximation results of the book.
+The partial HC tree construction of Part IV yields surprising guarantees: a constant-factor approximation for the Dasgupta objective
+
+3
+
+using O(n ) queries, and a near-optimal (1 − o(1))-approximation for
+the MoseleyWang reward using only O(n
+
+2 polylog n) queries. These
+
+results break the classical barriers established in Chapter 12barriers
+that hold for any algorithm using only the pairwise similarity matrix,
+without oracle access. The key mechanism is that weakly consistent
+
+∗
+
+partial trees preserve enough of T 's structure to control the objective error, with the remaining error coming only from pairs whose
+LCA falls inside a super-vertex. Appendix D proves that this error
+is small because super-vertices are small.
+
+Objective
+
+Approximation
+
+Query complexity
+
+Signicance
+
+Dasgupta
+
+O(1)
+√
+O( log log n)
+(1 − o(1))
+
+O(n3 )
+O(n3 log n)
+O(n2 ·polylog n)
+
+breaks SSE barrier
+
+Dasgupta
+MW reward
+Table 16.1:
+
+beats oblivious O(
+
+75
+
+log n)
+
+breaks APX-hardness
+
+Main approximation results under the splitting oracle
+
+model [5, 8].
+
+√
+
+CHAPTER 16. APPROXIMATION GUARANTEES
+16.1
+
+Approximation for the Dasgupta Objective
+
+Theorem 16.1 (Constant-factor Dasgupta approximation). There
+exists an algorithm using O(n3 ) oracle queries returning Tb with
+costD (Tb) ≤ C · costD (T ∗ )
+
+for an absolute constant C , with probability ≥ 1 − 1/n.
+Sketch. The partial HC tree is strongly consistent with T ∗ at all
+scales above c log n. Error comes only from pairs whose LCA is inside
+a super-vertex. By Appendix D, this contribution is bounded by a
+constant times the optimal cost.
+
+16.2
+
+Near-Optimal MoseleyWang Reward
+
+Theorem 16.2 (Near-optimal MW reward). There exists an algo-
+
+rithm using O(n2 ·polylog n) queries returning Tb with
+
+rewardM W (Tb) ≥ (1 − o(1)) · rewardM W (T ∗ ),
+
+with probability ≥ 1 − 1/n.
+
+16.3
+
+Exercises
+
+1. Verify costD (T ) + rewardM W (T ) = const and explain why nearoptimality for one implies near-optimality for the other.
+2. Why does the constant-factor Dasgupta algorithm use more
+queries than the near-optimal MW algorithm?
+
+76
+
+Chapter 17
+Query and Time Complexity
+
+Count what you compute before you compute
+what you count.
+
+Flyxion
+
+This chapter derives the query and time complexity of the learningaugmented algorithms from the recursion structure established in
+Chapter 15.
+
+The analysis proceeds by summing work across all
+
+n
+k incurs O(k 2 log n) oracle
+queries. The total follows from the recursion T (n) ≤ 2T (n/2) +
+cn2 log n, which solves to O(n2 log2 n) for the ecient variant. The
+
+levels of the recursion tree:
+
+at each level, clusters of total size
+
+are processed, and each cluster of size
+
+computational time beyond oracle queries is dominated by aggregation and data structure maintenance, adding logarithmic factors. The
+lower bound from Chapter 4 conrms that these algorithms are near
+information-theoretically optimal.
+
+17.1
+
+Query Complexity
+
+Theorem 17.1 (Total query count). The top-down partial HC tree
+
+construction uses O(n3 ) oracle queries for the Dasgupta objective and
+O(n2 ·polylog n) for the MoseleyWang objective.
+77
+
+CHAPTER 17. QUERY AND TIME COMPLEXITY
+Level 0: one cluster n
+
+O(n2 log n)
+
+Level 1: two clusters n/2
+
+O(n2 log n)
+
+Total: O(n2 log2 n)
+
+Level 2: four clusters n/4
+
+O(n2 log n)
+
+..
+.
+. O(log n) levels..
+
+..
+.
+. O(log n) levels..
+
+Level log n: n/ log n super-vertices
+
+collapse
+
+Figure 17.1:
+
+Work distribution across levels of the recursion tree.
+
+Each level processes clusters of total size n; the sum-of-squares property ensures the per-level work is O(n
+
+2 log n). With O(log n) levels,
+
+2
+2
+the total is O(n log n) for the ecient algorithm.
+
+17.2
+
+Time Complexity
+
+Theorem 17.2 (Time complexity). The algorithm runs in O(n3 log n)
+
+time for Dasgupta and O(n2 ·polylog n) time for MoseleyWang, assuming O(1) time per oracle query.
+
+17.3
+
+Exercises
+
+1. Solve T (n) = 2T (n/2)+n
+
+2 and compare with T (n) = 2T (n/2)+
+
+n2 log n.
+2. Explain why the O(n
+
+2 polylog n) MW algorithm cannot obvi-
+
+ously improve the Dasgupta guarantee.
+
+78
+
+Part VI
+Streaming, Parallelism, and
+Compressed Inference
+
+79
+
+Chapter 18
+Streaming Algorithms for Hierarchical
+Clustering
+
+Memory is the bottleneck. Use it wisely.
+
+Flyxion
+
+In many practical settings the similarity matrix is too large to
+store in memory, arriving instead as a stream of individual entries
+
+(i, j, wij ) in arbitrary order. This chapter adapts the partial HC tree
+construction to this demanding setting, showing that a single-pass
+semi-streaming algorithm can maintain a compressed representation
+of the evolving partial tree using only O(n log
+
+3
+
+n) bitsfar less than
+
+2
+the Θ(n ) bits needed to store the full matrix. The key insight is
+that the oracle's responses provide a compact summary of the relevant structure: instead of storing all pairwise similarities, the algorithm stores only the inferred partial tree and a buer of recent oracle
+answers sucient to update it. The streaming result is particularly
+striking because previous algorithms achieving O(1) approximation
+required exponential time; the oracle model enables polynomial time
+within the streaming memory constraint.
+
+18.1
+
+The Streaming Model
+
+Denition 18.1 (Semi-streaming algorithm). A semi-streaming al-
+
+gorithm for hierarchical clustering is a single-pass streaming algorithm using O(n · polylog n) bits of memory.
+81
+
+CHAPTER 18. STREAMING ALGORITHMS FOR HIERARCHICAL
+CLUSTERING
+(i1 , j1 , wi1 j1 )
+
+stream
+
+(i2 , j2 , wi2 j2 )
+
+..
+.
+
+Partial HC
+tree state
+O(n log3 n) bits
+
+Oracle
+queries
+
+(after stream)
+
+sub-quadratic memory
+
+Figure 18.1: The streaming algorithm processes pairs (i, j, wij ) in a
+single pass, querying the oracle as needed and maintaining a compact
+
+b is produced after the
+partial HC tree representation. The nal tree T
+stream ends. Total memory is O(n log
+
+3
+
+n) bits, far below the Ω(n2 )
+
+needed to store the full similarity matrix.
+
+18.2
+
+Main Result
+
+Theorem 18.2 (Streaming algorithm for Dasgupta [5]). There exists a single-pass semi-streaming algorithm producing a partial HC
+tree achieving an O(1)-approximation to the Dasgupta objective, using O(n log3 n) bits of space and polynomial time.
+
+18.3
+
+Exercises
+
+1. Show that any streaming algorithm for Dasgupta achieving a
+constant-factor approximation must use Ω(n) bits.
+2. Describe how the partial HC tree can be updated incrementally
+as new similarity entries arrive.
+3. Explain why the oracle model is especially powerful in the
+streaming setting: what information can be compressed that
+the similarity matrix cannot?
+
+82
+
+Tb
+
+Chapter 19
+Parallel Algorithms for Hierarchical Clustering
+
+Depth is the enemy of speed. Flatten the
+recursion.
+
+Flyxion
+
+The top-down recursive algorithm of Chapter 15 has O(log n) levels of depth, but within each level the split identication tasks for
+dierent clusters are entirely independent and can be parallelized.
+This chapter formalizes the PRAM model and shows that the oracleaugmented partial HC tree construction achieves near-linear total
+work W (n) = n
+
+1+o(1) with only polylogarithmic depth D(n) = polylog(n).
+
+The key observation is that within each cluster, the
+
+O(|S|2 ) ora-
+
+cle queries are mutually independent and can be distributed across
+
+O(|S|2 ) processors, collapsing each level's contribution to O(log n)
+2
+depth. Over O(log n) levels the total depth is O(log n).
+
+19.1
+
+The PRAM Model
+
+We measure work W (n) (total operations) and depth D(n) (parallel
+time, i.e., the longest sequential dependency chain).
+83
+
+CHAPTER 19. PARALLEL ALGORITHMS FOR HIERARCHICAL
+CLUSTERING
+Split V (parallel queries)
+
+W = n1+o(1)
+
+Subtree A
+(processor bank 1)
+
+Subtree B
+(processor bank 2)
+
+A1
+
+B1
+
+A2
+
+D = polylog(n)
+
+B2
+
+all four splits at same depth completed in O(log n) time
+Figure 19.1: Parallel reconstruction: dierent subtrees are processed
+by independent processor banks simultaneously. Within each subtree,
+oracle queries are also parallelized. The result is a polylogarithmicdepth algorithm with near-linear total work.
+
+19.2
+
+Main Result
+
+Theorem 19.1 (Parallel MW approximation). There exists a PRAM
+
+algorithm for the MoseleyWang objective with
+W (n) = n1+o(1) ,
+
+D(n) = polylog(n),
+
+achieving a (1 − o(1))-approximation.
+
+19.3
+
+Exercises
+
+1. Show the top-down split identication is embarrassingly parallelizable and compute the depth per level.
+2. Compare the work of the parallel algorithm with the sequential
+algorithm.
+3. Describe how the parallel algorithm handles load balancing for
+unequal cluster sizes.
+
+84
+
+Part VII
+Geometric and
+Information-Theoretic
+Reinterpretations
+
+85
+
+Chapter 20
+Triplets as Ultrametric Curvature Observations
+
+To measure a tree, you need not see the whole
+tree. You need only see which paths branch.
+
+Flyxion
+
+This chapter develops the geometric interpretation of the splitting oracle.
+
+We showed in Chapter 5 that every hierarchical tree
+
+corresponds to an ultrametric, and in Chapter 9 that every triplet
+relation corresponds to a specic ultrametric inequality. Combining
+these two observations gives a clean geometric interpretation: each
+oracle query is a local measurement of the curvature structure of the
+
+∗
+
+ultrametric space dened by T . The oracle does not reveal the actual
+distance valuesonly the ordering of distances for each tripleand
+this minimal information is precisely what is needed to determine
+the tree topology, as Theorem 10.4 established.
+
+The analogy with
+
+curvature is not merely metaphorical: in negatively curved spaces,
+geodesics diverge in a tree-like pattern, and the branching structure
+of that pattern is what the oracle measures.
+
+20.1
+
+The Oracle as a Geometric Instrument
+
+Theorem 20.1 (Oracle as curvature measurement). The splitting oracle, queried on (u, v, w), reveals which of the three strict ultrametric
+87
+
+CHAPTER 20. TRIPLETS AS ULTRAMETRIC CURVATURE
+OBSERVATIONS
+u
+
+v
+
+d(u, v) short
+
+branching point
+
+Oracle returns: w
+(i.e., (u, v) | w)
+d(u, v) < d(u, w) = d(v, w)
+
+d(u, w) = d(v, w) long
+
+w
+Figure 20.1: The oracle query on (u, v, w) reveals the branching geometry of the ultrametric space: it identies which of the three pairs
+shares the lower branching point (shorter ultrametric distance). The
+Y-shaped tree makes this geometric:
+
+the oracle identies the pair
+
+{u, v} whose geodesics share the most path before diverging.
+
+inequality patterns holds:
+(u, v) | w ⇐⇒ dT ∗ (u, v) < dT ∗ (u, w) = dT ∗ (v, w),
+(u, w) | v ⇐⇒ dT ∗ (u, w) < dT ∗ (u, v) = dT ∗ (v, w),
+(v, w) | u ⇐⇒ dT ∗ (v, w) < dT ∗ (u, v) = dT ∗ (u, w).
+
+Proof. Immediate from Proposition 5.6 and the isosceles property
+(Proposition 5.3).
+
+20.2
+
+Sparse Curvature Observations
+
+Corollary 20.2. The splitting oracle provides exactly the information needed to reconstruct the ultrametric tree topology, and no more:
+it reveals the branching structure but not the merge heights.
+Knowing all triplet relations for n leaves is equivalent to knowing
+the tree topology but not the height function.
+
+88
+
+20.3. EXERCISES
+20.3
+
+Exercises
+
+1. Describe the oracle's output in terms of the ultrametric distance
+matrix for a specic tree on ve leaves.
+2. Show that knowing distance orderings (not values) suces for
+topology reconstruction.
+3. Discuss in what sense the oracle measures discrete curvature
+and how this relates to curvature in Riemannian geometry.
+
+89
+
+CHAPTER 20. TRIPLETS AS ULTRAMETRIC CURVATURE
+OBSERVATIONS
+
+90
+
+Chapter 21
+Entropy Descent on Tree Space
+
+Certainty is what remains when all
+alternatives have been eliminated.
+
+Flyxion
+
+This chapter returns to the information-theoretic perspective introduced in Chapter 4 with the full algebraic formalism now in place.
+
+R
+
+The residual hypothesis set Tn t shrinks monotonically as triplet observations accumulate, and its logarithm Ht
+
+= log |TnRt | is a non-
+
+increasing entropy sequence that reaches zero exactly when reconstruction is complete. We compute the initial entropy H0 ∼ n log n,
+derive the per-step reduction under the ideal strategy, and show
+that the partial HC tree construction drives entropy from Θ(n log n)
+down to
+
+O(n log log n)a nearly complete resolution.
+
+The resid-
+
+ual entropy is concentrated in the super-vertices, each contributing
+
+O(|Sv | log |Sv |) bits, and their small sizes make the total residual
+negligible.
+
+21.1
+
+Residual Tree Set and Combinatorial Entropy
+
+Denition 21.1 (Residual tree set). Let Rt = {r1 , . . . , rt } be the
+observed triplet relations. The residual tree set is
+
+TnRt = {T ∈ Tn : T |= ri for all i ≤ t},
+By Proposition 4.5, Ht is non-increasing.
+91
+
+Ht = log |TnRt |.
+
+CHAPTER 21. ENTROPY DESCENT ON TREE SPACE
+
+constraints
+
+t = 0: H0 ∼ n log n
+
+more
+
+t = T : HT = 0
+
+t = t1 : Ht1 reduced
+
+Figure 21.1: The hypothesis space at three stages of the oracle algorithm. Initially all tree topologies are viable. As triplet constraints
+accumulate, the feasible set shrinks monotonically.
+
+When a single
+
+topology remains, reconstruction is complete and Ht = 0.
+
+21.2
+
+Entropy in the Partial HC Tree
+
+Proposition 21.2. At the conclusion of the partial HC tree construc-
+
+tion, the total residual entropy is
+X
+Ht =
+O(|Sv | log |Sv |) = O(n log log n),
+super-vertices v
+
+since each |Sv | = O(log n) and
+
+P
+
+v |Sv | = n.
+
+This shows the algorithm drives entropy from Θ(n log n) to O(n log log n):
+a nearly complete resolution.
+
+21.3
+
+Exercises
+
+1. Compute the entropy remaining in a partial HC tree where all
+super-vertices have size exactly c log n.
+2. Show k independent maximally informative triplet queries drive
+entropy to H0 − k log(3/2).
+3. Discuss why O(n log n/ log(3/2)) queries are both necessary and
+sucient for reconstruction.
+
+92
+
+Chapter 22
+Constraint Propagation and Sparse Inference
+
+Local constraints speak globally through the
+language of consistency.
+
+Flyxion
+
+This chapter formalizes the mechanism by which local triplet observations determine global tree structure. A triplet observation concerns only three leaves, yet it constrains the relative placement of
+every other leafbecause any consistent tree must extend the local
+branching decision globally.
+agation in a network:
+
+We formalize this as constraint prop-
+
+the nodes are the
+
+n
+3
+
+
+
+possible triplets, and
+
+the edges represent logical implications (if this triplet relation holds,
+those relations must hold). Suciently many observations create a
+propagation cascade that determines the entire topology. We connect
+this mechanism to sparse inference in graphical models and to the
+broader principle of RSVP-style constraint propagation: local compatibility conditions, accumulated densely enough, drive an entropy
+descent toward a unique global structure [12].
+
+22.1
+
+Sparse Inference as Constraint Satisfaction
+
+Denition 22.1 (Maximum consistency inference). Given observed
+triplet set R and noisy oracle responses, the maximum consistency
+93
+
+CHAPTER 22. CONSTRAINT PROPAGATION AND SPARSE
+INFERENCE
+E
+propagates
+
+D
+implied
+
+A
+
+(A, B)|C
+
+implied
+
+B
+
+(B, C)|A
+
+C
+
+Two observed triplet relations (solid)
+propagate to constrain the whole tree (dashed)
+Figure 22.1:
+
+Local triplet observations (solid edges) propagate
+
+through the consistency network to constrain distant branching
+events (dashed edges). The directed arrow to E indicates that the
+observed relations, combined with consistency requirements, restrict
+where E can be placed in any consistent tree topology.
+
+tree is
+Tb = arg max
+T ∈Tn
+
+22.2
+
+X
+
+1[T |= r] = arg max log P (T ) +
+
+X
+
+r∈R
+
+T
+
+r∈R
+
+log P (r | T ).
+
+Constraint Propagation Bound
+
+Theorem 22.2. Let R be a consistent set of k triplet observations.
+
+Under the uniform prior and maximally informative query strategy,
+|TnR | ≤ |Tn | · (2/3)k .
+
+22.3
+
+Connection to Field Theories
+
+The propagation mechanism described herelocal observations determining global structure through consistencyis structurally analogous to constraint propagation in eld theories such as the RSVP
+framework, where local gradient constraints propagate through a
+scalar eld to determine global thermodynamic structure. Both are
+
+94
+
+22.4. EXERCISES
+systems in which local compatibility constraints, accumulated in sufcient density, drive entropy descent toward a unique macroscopic
+conguration.
+
+22.4
+
+Exercises
+
+1. Formalize: how many other triplet relations does a single triplet
+observation imply, as a function of n?
+2. Show the maximum consistency inference problem is NP-hard
+in general but tractable under the noisy oracle model.
+3. Describe the analogy between the constraint propagation algorithm and belief propagation in graphical models.
+
+95
+
+CHAPTER 22. CONSTRAINT PROPAGATION AND SPARSE
+INFERENCE
+
+96
+
+Part VIII
+Inference Systems,
+Replication, and Knowledge
+Accumulation
+
+97
+
+Chapter 23
+Bayesian and Variational Reformulations
+
+This chapter recasts hierarchical reconstruction as a problem of Bayesian
+inference over tree topologies and develops the variational approximation that connects oracle-augmented algorithms to probabilistic
+reasoning. In the Bayesian framing, oracle responses are observations
+that update a prior distribution over Tn , and the accumulated posterior concentrates on trees consistent with the majority vote of all
+oracle queries. The partial HC tree emerges as a natural compressed
+representation of this posterior: the resolved portion carries nearly all
+the posterior probability, while super-vertices represent regions where
+the posterior remains diuse. We then introduce the variational free
+energy, which provides a tractable lower bound on the log-evidence
+and connects inference over discrete tree spaces to continuous optimization. The ELBO decompositionexpected log-likelihood minus
+KL divergence from the priorreappears in Appendix E.
+
+23.1
+
+Bayesian Inference over Tree Metrics
+
+The hierarchical clustering problem has a natural Bayesian formulation.
+
+Let P0 (T ) be a prior distribution over tree topologies and
+
+let the observed triplet relations R = {r1 , . . . , rt } be conditionally
+independent given T with likelihoods P (ri | T ). The posterior is
+
+P (T | R) ∝ P0 (T )
+
+Y
+
+P (r | T ).
+
+r∈R
+Under the noisy oracle model,
+
+P (r | T ) = p if T |= r and
+
+P (r | T ) = (1 − p)/2 otherwise. The posterior concentrates on trees
+consistent with the majority vote of all oracle responses.
+99
+
+CHAPTER 23. BAYESIAN AND VARIATIONAL REFORMULATIONS
+23.2
+
+The Partial HC Tree as a Belief State
+
+The partial HC tree is a compressed representation of the posterior
+
+P (T | R). The structure above the super-vertex level is essentially
+certain (probability approaching 1 for large n). The uncertainty is
+concentrated within the super-vertices, where the local posterior is
+approximately uniform over the (2|Sv | − 3)!! local topologies.
+
+23.3
+
+Variational Inference
+
+When the exact posterior is intractable to compute, variational inference approximates it with a tractable distribution Q.
+
+Denition 23.1 (Variational free energy). For a variational distribution Q over Tn , the free energy is
+
+F(Q) = EQ [− log P (R | T )] + KL(Q∥P0 (T )).
+
+Proposition 23.2 (Free energy as upper bound). F(Q) ≥ − log P (R)
+
+for all Q, with equality when Q = P (T | R).
+
+Proof. This is a standard result in variational Bayes, following from
+the non-negativity of KL divergence.
+Minimizing F(Q) over a tractable family of distributions Q provides a principled approximate inference procedure for tree structure.
+
+23.4
+
+Mean-Field Approximation for Trees
+
+A tractable mean-eld approximation assumes that the internal node
+assignments are independent.
+
+Under this assumption, the free en-
+
+ergy decomposes into a sum over internal nodes, making optimization
+tractable. The resulting approximation is related to the partial HC
+tree construction: the high-condence resolved nodes correspond to
+the converged mean-eld assignments.
+
+23.5
+
+Exercises
+
+| R) as a function of the
+number of consistent and inconsistent triplets in R under the
+
+1. Write out the log-posterior log P (T
+noisy oracle model.
+
+100
+
+23.5. EXERCISES
+2. Show that minimizing free energy is equivalent to maximizing
+the evidence lower bound (ELBO).
+3. Describe a mean-eld approximation for trees on n leaves and
+identify which parameters the variational distribution must specify.
+
+101
+
+CHAPTER 23. BAYESIAN AND VARIATIONAL REFORMULATIONS
+
+102
+
+Chapter 24
+
+The Replication Crisis as Constraint Distortion
+
+A scientic literature that systematically
+suppresses negative results is a constraint
+network with missing edges. The structure it
+implies is not the structure of nature.
+
+Flyxion
+
+This chapter applies the constraint accumulation framework to
+one of the most consequential problems in contemporary science: the
+replication crisis [7, 9]. We argue that the crisis is not merely a statistical pathology but a structural consequence of selection mechanisms
+that corrupt the constraint network from which scientic knowledge is
+inferred. The formalism is identical to that developed in Chapter 6:
+each experiment contributes a constraint operator on the hypothesis space, and accurate inference requires the full set of operators
+including those from failed, null, or unexpected results. When selection mechanisms systematically suppress disconrming operators, the
+accumulated constraint set becomes incomplete, and the hypothesis
+space it implies is inated and biased. The analogy to the BUILD
+algorithm receiving only a biased subset of tripletsand converging
+to the wrong treeis precise and predictive.
+103
+
+CHAPTER 24. THE REPLICATION CRISIS AS CONSTRAINT
+DISTORTION
+Reality
+
+Experiments
+
+P0 (X)
+Si
+
+Analysis
+Si
+
+Literature
+
+Publication
+Si
+
+Pk (X)
+Si
+
+Sk Sk−1 ···S1 P0 (X)
+
+k (X) = disconrming
+Z
+each lter Premoves
+observations
+
+Figure
+
+24.1:
+
+The
+
+scientic
+
+selection
+
+pipeline.
+
+Each
+
+stage
+
+experiment design, analysis, peer review, editorial decisionsapplies
+a selection function Si that may systematically favor statistically signicant or conrmatory outcomes. The observed literature Pk (X) is
+a distorted version of the true outcome distribution P0 (X).
+
+24.1
+
+Selection as a Distribution Transformation
+
+Denition 24.1 (Selection mechanism). A selection mechanism is
+S : X → [0, 1] assigning each outcome x the probability of being
+reported. The selected distribution is
+Pobs (X) = R
+
+S(X)P (X)
+.
+S(x)P (x) dx
+
+Proposition 24.2 (Selection bias is structural). Even when each
+
+individual experiment is unbiased, a selection mechanism correlated
+with the outcome produces a biased observed distribution.
+
+24.2
+
+Statistical Power and the False Discovery
+Rate
+
+Consider a research community testing many hypotheses, of which
+fraction π1 are true. With signicance threshold α and Type II error
+rate β , the false discovery rate among published results is
+
+FDR =
+
+απ0
+.
+απ0 + (1 − β)π1
+
+(24.1)
+
+Proposition 24.3 (High FDR under low power [7]). When π1 ≪ 1
+
+and 1 − β ≈ α, FDR ≈ π0 ≈ 1: almost all published ndings are false
+positives.
+
+104
+
+24.3. MULTISCALE SELECTION
+Failures suppressed
+
+With failures included
+H1
+
+H2
+
+H3
+
+H1
+
+H2
+
+H3
+
+H4
+
+H5
+
+H6
+
+H4
+
+H5
+
+H6
+
+converges
+
+Figure 24.2:
+
+Left:
+
+wrong tree!
+
+when all experimental results are recorded
+
+including failures (gray dashed edges)the constraint network is
+dense and the hypothesis space collapses to the correct theory. Right:
+when failures are suppressed, the sparse constraint network is underdetermined, and inference converges to a hypothesis consistent with
+only the positive evidencewhich may be far from the truth.
+
+24.3
+
+Multiscale Selection
+
+Scientic results pass through k selection stages.
+
+The distribution
+
+visible after stage k is
+
+Pk (X) =
+
+Sk ◦ Sk−1 ◦ · · · ◦ S1 (P0 )(X)
+.
+Z
+
+(24.2)
+
+Small biases at each stage compound multiplicatively.
+
+24.4
+
+Missing Constraints and the Distorted Posterior
+
+Let R be reported results and F the unreported failures. The community's posterior is P (H | R) ∝ P (H)P (R | H), whereas the correct
+posterior is P (H | R, F ) ∝ P (H)P (R, F | H).
+
+Theorem 24.4 (Distortion from missing constraints). HCR ⊇ HCR ∪CF .
+
+Inference using only CR yields an inated feasible set and overcondent posterior.
+
+105
+
+CHAPTER 24. THE REPLICATION CRISIS AS CONSTRAINT
+DISTORTION
+24.5
+
+Exercises
+
+1. Compute FDR (equation 24.1) for π1 = 0.1, α = 0.05, power
+
+1 − β ∈ {0.8, 0.3}.
+′
+
+2. Give an example of a biased triplet set R
+
+⊊ R that causes
+
+BUILD to reconstruct a wrong tree.
+3. Prove that funnel plot asymmetry in meta-analysis is a direct
+consequence of the selection mechanism dened here.
+
+106
+
+Chapter 25
+Observations as Operators on Hypothesis Space
+
+This chapter develops the formal proposal that scientic communication can be made more epistemically robust by representing experimental outcomes as mathematical operators on hypothesis space,
+rather than as narrative claims of success or failure.
+
+The evidence
+
+content of an observationits action on His determined entirely
+by its logical relationship to hypotheses and is independent of the social context in which it was produced. If experimental outcomes were
+submitted as anonymous constraint operators, the reputational incentive to suppress negative results would be severed: there is no such
+thing as a failed operator, only one that eliminates certain hypotheses. We formalize this proposal, show its compatibility with Bayesian
+inference, and draw the analogy to the triplet oracle: just as oracle
+responses are aggregated without regard to individual correctness, an
+epistemic infrastructure based on operators would aggregate evidence
+without regard to its social valence.
+
+25.1
+
+From Narratives to Operators
+
+The previous chapter identied the root cause of the replication crisis as the social ltering of constraint operators: negative results are
+suppressed because they carry reputational costs.
+
+This chapter de-
+
+velops the proposal that scientic communication can be reformed by
+abstracting experimental outcomes from their social context.
+The central idea is to represent each experiment not as a narrative
+of success or failure but as a mathematical operator on the hypothesis
+107
+
+CHAPTER 25. OBSERVATIONS AS OPERATORS ON HYPOTHESIS
+SPACE
+space.
+
+Denition 25.1 (Evidence operator). For a hypothesis space H and
+an observation o, the evidence operator is
+
+Co : H → H,
+
+(
+H
+Co (H) =
+∅
+
+if H is consistent with o,
+otherwise.
+
+In this formulation, there is no concept of a failed experiment.
+An experiment that rules out a hypothesis removes it from the feasible
+set.
+
+An experiment that conrms a hypothesis leaves only those
+
+consistent with the observation. Both operations reduce uncertainty.
+
+25.2
+
+Anonymization as Structural Preservation
+
+The reputational dimension of scientic communication arises because experimental outcomes are attributed to individual researchers.
+Positive results earn credit; negative results risk embarrassment.
+If experimental outcomes were instead represented as anonymous
+constraint contributions  formal operators on H with no authorship
+information  the reputational incentive to suppress negative results
+would be removed.
+
+Proposition 25.2 (Anonymization preserves information). The evidence operator Co is fully determined by the logical content of observation o, independent of who produced it. Anonymizing authorship
+does not aect the operator's action on H.
+This observation has a practical implication: scientic infrastructure that treats observations as formal mathematical objects can preserve the full constraint network regardless of social incentives, as
+long as researchers submit their operators even when the outcome is
+unexpected.
+
+25.3
+
+Bayesian Interpretation
+
+The operator model is directly compatible with Bayesian inference.
+The Bayesian update for a prior P0 over H under observation o is
+
+P (H | o) ∝ P (o | H)P0 (H).
+
+108
+
+25.4. IMPLICATIONS FOR SCIENTIFIC INFRASTRUCTURE
+DESIGN
+Both positive and negative results update the posterior: a negative
+result assigns low likelihood P (o | H) to the hypotheses it contradicts
+and high likelihood to the hypotheses it conrms.
+
+Proposition 25.3. The information contributed by a negative result
+equals the information contributed by any other result with the same
+likelihood ratio. The distinction between positive and negative is epistemically irrelevant; only the likelihood function matters.
+
+25.4
+
+Implications for Scientic Infrastructure
+Design
+
+The mathematical framework points to specic features that a replicationresistant scientic infrastructure should possess.
+The system should accept submissions that consist of the evidence
+operator alone, without requiring a narrative claim about what the
+operator proves.
+The system should record negative results with the same delity
+as positive ones, so that the accumulated constraint network is complete.
+The system should provide meta-analytic tools that aggregate
+operators across studies, computing the posterior distribution P (H |
+
+R) for any specied prior.
+These requirements are not merely social; they are mathematical
+necessities for robust inference from a distributed constraint network.
+
+25.5
+
+Exercises
+
+1. Describe the evidence operator Co for a null hypothesis significance test that fails to reject the null at α
+
+= 0.05.
+
+Which
+
+hypotheses does it eliminate?
+2. Show that the cumulative evidence operator CR = Cok ◦· · ·◦Co1
+is commutative: the order of observations does not aect the
+accumulated constraint space.
+3. Propose a formal representation format for evidence operators
+that would allow automatic aggregation across independent studies.
+
+109
+
+CHAPTER 25. OBSERVATIONS AS OPERATORS ON HYPOTHESIS
+SPACE
+
+110
+
+Chapter 26
+The Epistemic Value of Exploratory Reasoning
+
+This chapter defends, on mathematical grounds, the epistemic value
+of publishing exploratory, incomplete, and even incorrect scientic
+work. The argument is informational rather than social: the search
+trajectory that led to an incorrect result contains information about
+the hypothesis space, because it documents which branches were explored and found barren. An incorrect derivation that assumed conditions A and reached a contradiction proves ¬Aa constraint operator
+on H just as valid as any positive result. We illustrate the principle
+with the essay Three Reasons Why 17 Is the Best Possible Number,
+which functions as a probe proposing candidate operators on a conceptual hypothesis space:
+
+not claiming to determine the structure
+
+of that space but highlighting regions worth examining. We formalize the notion of a constraint renementa later, tighter operator
+that supersedes an earlier approximate oneand show that publishing early approximate operators is epistemically valuable as a scaold
+for renement.
+
+26.1
+
+Incomplete Work as Search Trajectory Preservation
+
+The previous chapters established that complete inference requires
+complete constraints. This chapter argues for a complementary principle: the search trajectory that generated the constraints is itself an
+informational object whose preservation is epistemically valuable.
+111
+
+CHAPTER 26. THE EPISTEMIC VALUE OF EXPLORATORY
+REASONING
+Scientic progress rarely proceeds by direct logical deduction from
+axioms to theorems. It proceeds through exploration: conjecture, partial formalization, failed approaches, and gradual renement. If only
+the nal correct results are recorded, later researchers must reconstruct the search process independently, repeatedly rediscovering the
+same dead ends.
+
+Denition 26.1 (Search trajectory). Let H be a hypothesis space
+
+and o1 , o2 , . . . , ot a sequence of observations. The search trajectory is
+the sequence of accumulated constraint spaces H0 ⊇ H1 ⊇ · · · ⊇ Ht
+together with the observations that produced each reduction.
+
+Proposition 26.2 (Trajectory preserves more than endpoint). The
+
+trajectory (H0 , H1 , . . . , Ht ) contains strictly more information than
+the endpoint Ht alone, because it encodes which observations produced
+which reductions.
+
+26.2
+
+Flawed Work as Constraint
+
+An incorrect derivation or failed simulation still contributes information. If a derivation assumes conditions A and reaches a contradiction,
+the derivation proves ¬A. If a simulation breaks down at a boundary
+condition, the simulation reveals that the model is inconsistent with
+behavior at that boundary.
+
+Proposition 26.3 (Incorrect results are constraints). Let D be a
+derivation that assumes A and produces a contradiction. Then D
+contributes the constraint CD : H → H that eliminates all hypotheses
+consistent with A.
+A derivation that appears to fail is therefore not an absence of
+information. It is a constraint operator that eliminates a region of
+
+H.
+
+26.3
+
+An Illustrative Example: Heuristic Argumentation
+
+The essay Three Reasons Why 17 Is the Best Possible Number illustrates the practice of exploratory reasoning through a deliberately
+
+112
+
+26.4. REFACTORING AS CONSTRAINT REVISION
+playful case. The essay draws connections between the ten decimal
+digits, the seven days of the week, geometric interpretations involving cubes and orthodromes, and a classication of mathematical disciplines. None of these connections is proposed as a formal theorem.
+Within the operator framework, such an essay functions as a
+probe of the hypothesis space: it proposes candidate correspondences
+
+C1 , C2 , C3 : H → H
+that restrict attention to regions of H where certain numerical and
+structural patterns coexist. The operators do not claim to determine
+
+H's correct structure; they highlight regions worth examining further.
+
+Remark 26.4. The epistemic contribution of a playful or conjectural
+argument is not its truth value but its role in directing subsequent
+inquiry. An incorrect operator that eliminates a productive subspace
+is harmful; an incorrect operator that eliminates an unproductive one
+is benecial. The utility of exploratory reasoning must therefore be
+evaluated prospectively, in terms of the search it enables.
+
+26.4
+
+Refactoring as Constraint Revision
+
+Exploratory work supports what might be called epistemic refactoring : the revision of earlier approximate constraints as better ones become available. Early-stage research produces loose constraints that
+are later replaced by tighter ones derived from more careful analysis.
+
+′
+Denition 26.5 (Constraint
+renement). A constraint C is a re′
+
+nement of C if HC ⊆ HC . The constraint network benets from
+
+renements: they tighten the feasible set without erasing previous
+progress.
+Publishing exploratory work creates a scaold of approximate
+constraints that later researchers can rene without starting from
+scratch.
+
+26.5
+
+Connection to the HC Reconstruction Framework
+
+The partial HC tree is an exact formal analogue of this principle. The
+algorithm publishes a partial structure  a tree with unresolved super-
+
+113
+
+CHAPTER 26. THE EPISTEMIC VALUE OF EXPLORATORY
+REASONING
+vertices  rather than waiting until complete resolution is achieved.
+This partial result is genuinely useful: it captures the structure that
+has been reliably inferred and clearly marks the regions of remaining
+uncertainty.
+A scientist who publishes a partial derivation, clearly marking
+what is established and what remains conjectural, provides the same
+service. The partial result contributes reliable constraints to the collective hypothesis space while honestly representing the state of remaining uncertainty.
+
+26.6
+
+Exercises
+
+1. Formalize the value of a published exploratory argument as a
+function of its expected reduction in collective search time, and
+describe what properties of the argument maximize this value.
+2. Describe a scenario in which publishing an incorrect result is
+more epistemically valuable than publishing no result, using the
+constraint operator framework.
+3. Explain how the partial HC tree construction models the practice of publishing interim scientic results: what is the analogue
+of a super-vertex in scientic inquiry?
+4. Discuss the ethics of publishing exploratory or speculative arguments. When does the epistemic value outweigh the risk of
+misleading readers?
+
+114
+
+26.6. EXERCISES
+
+H0
+
+initial
+wrong
+assumption
+
+partial
+result C2
+
+promising
+but wrong
+
+proves ¬A1
+
+renes
+incomplete to C ′
+2
+Published: constraints H after ¬A1
+T∗
+
+found
+Published: correct theory
+Figure 26.1: The scientic search tree. Successful results (green) and
+failures (red) both contribute constraint operators that narrow the
+hypothesis space. When dead ends are published, future researchers
+avoid re-exploring them.
+
+When only successes are published, the
+
+search tree must be re-traversed independently by each generation.
+
+115
+
+CHAPTER 26. THE EPISTEMIC VALUE OF EXPLORATORY
+REASONING
+
+116
+
+Part IX
+Full Derivations and
+Advanced Appendices
+
+117
+
+Appendix A
+Proof That Trees and Ultrametrics Are
+Equivalent
+
+A.1
+
+Statement of the Theorem
+
+Theorem A.1 (Treeultrametric equivalence). There is a bijection
+
+between:
+
+1. Rooted trees (T, h) on a leaf set X with a strictly decreasing
+node height function h taking distinct values at distinct internal
+nodes, and
+2. Ultrametric spaces (X, d) with distinct pairwise distances.
+The bijection sends T to dT (x, y) = h(LCAT (x, y)) and sends d to
+the tree constructed by the single-linkage procedure.
+
+A.2
+
+Proof: Trees Induce Ultrametrics
+
+This was established in Chapter 5 (Theorem 5.5).
+
+Distinctness of
+
+distances follows from distinct height values.
+
+A.3
+
+Proof: Ultrametrics Induce Trees
+
+Proof. Let (X, d) be a nite ultrametric with distinct distance values.
+We construct a rooted tree T as follows.
+Step 1: Sort the distinct distance values as θ1 < θ2 < · · · < θm .
+119
+
+APPENDIX A. PROOF THAT TREES AND ULTRAMETRICS ARE
+EQUIVALENT
+Step 2: For each threshold θk , dene the θk -partition of X by:
+x ∼k y if d(x, y) ≤ θk . By the ultrametric property, each ∼k is an
+equivalence relation. The classes are the clusters at scale θk .
+Step 3: The cluster hierarchy is the set of all clusters at all scales,
+
+ordered by inclusion. This forms a laminar family and thus denes a
+rooted tree.
+
+Step 4: Assign height h(v) = θk to the internal node correspond-
+
+ing to a cluster rst appearing at scale θk . The leaves have height
+0.
+
+Verication: By construction, d(x, y) = h(LCAT (x, y)): the
+
+LCA of x and y is the internal node at height d(x, y), which is the
+smallest θk at which x and y join the same cluster.
+
+Uniqueness: If two distinct trees T1 and T2 induced the same
+
+ultrametric, they would have the same clusters at every scale, hence
+the same laminar family, hence T1 = T2 .
+
+A.4
+
+The Case of Non-Distinct Distances
+
+When distance values are not all distinct, the tree is not unique: multiple internal nodes may have the same height. The correspondence
+becomes one-to-many. The textbook focuses on the generic case of
+distinct distances for clarity.
+
+120
+
+Appendix B
+Proof That Triplets Determine Topology
+
+B.1
+
+Consistency and Compatibility
+
+Denition B.1. A set of rooted triplet relations R is compatible if
+there exists a rooted binary tree T such that T |= r for all r ∈ R.
+
+B.2
+
+The Reconstruction Theorem
+
+Theorem B.2 (Triplet determination theorem). Let R be a consis-
+
+tent, complete set of triplet relations on leaf set V (i.e., for every triple
+{u, v, w} ⊆ V , exactly one of the three relations is in R). Then R
+uniquely determines the rooted binary tree topology T with L(T ) = V .
+Proof. We proceed by induction on |V | = n.
+Base case: n = 3. There is exactly one triplet relation in R,
+say (u, v)|w . There are three rooted binary tree topologies on three
+leaves, each corresponding to one of the three relations. The given
+relation selects a unique topology.
+
+Inductive step: Assume the result holds for all leaf sets of size
+
+< n. For leaf set V with |V | = n, consider any internal node v of
+the true tree T with children vL and vR . Let A = L(T [vL ]) and
+B = L(T [vR ]).
+Identifying the top-level split: The bipartition {A, B} can be
+identied from R as follows. For any a ∈ A and b ∈ B , every leaf
+x ∈ V either:
+ satises (a, b)|x (meaning x splits before a and b merge, i.e.,
+x∈
+/ {subtree rooted at LCA(a, b)}), which is impossible since
+LCA(a, b) is the root, or
+121
+
+APPENDIX B. PROOF THAT TRIPLETS DETERMINE TOPOLOGY
+ satises (a, x)|b or (b, x)|a depending on whether x ∈ A or x ∈
+B.
+Therefore: x ∈ A if and only if (a, x)|b for any xed b ∈ B and a ∈ A.
+This recovers A (and hence B ) from the triplets.
+
+Recursive reconstruction: Having identied A and B , restrict
+
+R to triplets within A and within B . By induction, each restricted
+triplet set uniquely determines the subtree on A and the subtree on
+B.
+Uniqueness: The split {A, B} is unique (being the top-level
+split of the true tree), and the subtrees on A and B are uniquely
+determined by induction. Therefore T is unique.
+
+Corollary B.3 (Suciency of dense triplets). If R contains at least
+
+one triplet relation for every triple in V , then R uniquely determines
+the tree.
+
+B.3
+
+Closure of Triplet Systems
+
+Denition B.4 (Triplet closure). The closure R of a triplet set R
+is the maximal consistent triplet set containing R. It is the set of all
+triplet relations implied by R under the tree axioms.
+Computing the closure can be done via the BUILD algorithm
+applied iteratively. If R is inconsistent, its closure is undened.
+
+122
+
+Appendix C
+Noise Analysis for Oracle Aggregation
+
+C.1
+
+Setup
+
+Let the oracle answer each query correctly with probability p > 1/2,
+We want to use majority vote of m
+
+independently across queries.
+
+queries to achieve failure probability δ .
+
+C.2
+
+Single Triplet Analysis
+
+Theorem C.1 (Majority vote error bound). Let X1 , . . . , Xm ∼iid
+Ber(p) with p > 1/2. Then
+P
+
+m
+X
+
+!
+Xi ≤ m/2
+
+
+≤ exp −2m(p − 1/2)2 .
+
+i=1
+
+Proof. This is Hoeding's inequality (Theorem 3.2) applied directly.
+
+Corollary C.2 (Required sample size). To achieve P(error) ≤ δ, it
+
+suces to use
+
+m≥
+
+log(1/δ)
+.
+2(p − 1/2)2
+
+queries per triplet.
+
+C.3
+
+Uniform Bound over All Triplets
+
+Let N =
+
+n
+3
+
+
+
+be the number of distinct triplets queried.
+123
+
+APPENDIX C. NOISE ANALYSIS FOR ORACLE AGGREGATION
+Theorem C.3 (Uniform correctness). Setting δ′ = δ/N in the single-
+
+triplet bound, and using
+
+
+
+
+log(N/δ)
+log n + log(1/δ)
+m=O
+=
+O
+(p − 1/2)2
+(p − 1/2)2
+
+queries per triplet, all N triplets are answered correctly simultaneously
+with probability ≥ 1 − δ .
+Proof. Apply the union bound over N events, each with probability
+δ′.
+
+C.4
+
+Adaptive Query Strategies
+
+When the algorithm queries triplets adaptively (choosing the next
+query based on previous answers), the analysis remains valid because
+each individual query error event is independent. The union bound
+applies to any xed set of at most N queries regardless of the selection
+order.
+
+124
+
+Appendix D
+Loss Bounds from Collapsing Unresolved
+Subtrees
+
+D.1
+
+The Contribution of Super-Vertex Pairs
+
+b be the partial HC tree and T
+Let T
+
+∗ the optimal tree. For pairs {i, j}
+
+whose LCA in both trees is above all super-vertices, the Dasgupta cost
+contribution is matched exactly. The error comes from pairs whose
+LCA lies inside a super-vertex.
+
+Theorem D.1 (Collapse loss bound). Let v be a super-vertex with
+cluster Sv . The loss in the Dasgupta objective incurred by collapsing
+Sv satises
+X
+
+wij · |merge-level distortion| ≤ |Sv |2 · max wij .
+i,j∈Sv
+
+{i,j}⊆Sv
+
+Proof. The merge-level distortion for any pair {i, j} is at most n (the
+maximum possible subtree size). However, since |Sv | = O(log n),
+the actual distortion is at most O(log n) for each pair, and there are
+O(log2 n) pairs. The total distortion per super-vertex is O(log3 n ·
+max wij ).
+Summing over all n/O(log n)
+
+= O(n/ log n) super-vertices, the
+∗
+total loss is O(n log n · max wij ), which is o(costD (T )) for similarity
+2
+matrices where the objective is Ω(n ).
+2
+
+125
+
+APPENDIX D. LOSS BOUNDS FROM COLLAPSING UNRESOLVED
+SUBTREES
+D.2
+
+Implications for Approximation Ratio
+
+Corollary D.2. For similarity matrices where costD (T ∗ ) = Ω(n2 ·
+
+avg(w)), the relative loss from collapsing super-vertices is o(1), giving
+a (1 + o(1))-approximation for the contribution of resolved pairs.
+
+The overall approximation ratio combines this with the quality of
+the split identication at each level.
+
+126
+
+Appendix E
+Bayesian and Variational Reformulations
+
+E.1
+
+Full Posterior over Tree Metrics
+
+The complete Bayesian model for hierarchical reconstruction is:
+
+P (T | R) ∝ P (T )
+
+Y
+
+P (r | T ),
+
+r∈R
+where P (T ) is the prior over tree topologies and P (r | T ) = p · 1[T |=
+
+r] + (1 − p)/2 · 1[T ̸|= r].
+
+E.2
+
+Free Energy and ELBO
+
+Theorem E.1. For any distribution Q over Tn ,
+log P (R) ≥ EQ [log P (R | T )] − KL(Q∥P (T )).
+
+Equality holds when Q = P (T | R).
+Proof.
+log P (R) = log EP (T ) [P (R | T )]
+
+
+P (R | T )P (T )
+= log EQ
+Q(T )
+
+
+P (R | T )P (T )
+≥ EQ log
+(Jensen's inequality)
+Q(T )
+
+
+P (T )
+= EQ [log P (R | T )] + EQ log
+Q(T )
+= EQ [log P (R | T )] − KL(Q∥P (T )).
+
+127
+
+APPENDIX E. BAYESIAN AND VARIATIONAL REFORMULATIONS
+E.3
+
+Connection to the Partial HC Tree
+
+The partial HC tree corresponds approximately to the MAP estimate
+of P (T | R): the tree of highest posterior probability given the oracle
+observations. The super-vertices represent regions where the posterior is locally diuse  where the evidence does not strongly favor any
+particular sub-topology  so the MAP estimate collapses them.
+
+E.4
+
+Stochastic Variational Inference for Trees
+
+A full variational inference scheme would parameterize Q as a distribution over tree topologies and optimize F(Q) by gradient methods.
+For trees this is technically challenging due to the discrete, combinatorial nature of the space. Current approaches include:
+
+ Mean-eld approximations : factorize Q over independent edge
+or node assignments.
+
+ Sampling-based methods : approximate the ELBO gradient by
+Monte Carlo sampling from Q.
+ Structured variational families : exploit the laminar structure of
+dendrograms to dene tractable distributions.
+The partial HC tree algorithm can be understood as a deterministic approximation to the variational inference problem, in which the
+oracle evidence is used to greedily maximize the ELBO at each level
+of the recursion.
+
+128
+
+Synthesis: Structure from Constraint
+
+What we have called inference is really a kind
+of erosion. Each observation removes a
+possibility. What remains is the shape of the
+world.
+
+Flyxion
+
+This textbook has traced a single thread from the combinatorics of
+rooted trees to the epistemology of scientic knowledge. The thread
+is the principle of constraint-driven structure emergence: global organization arises when local observations form a coherent constraint network that systematically reduces the entropy of a hypothesis space.
+The mathematical argument was developed in three registers. The
+rst was geometric: every hierarchy corresponds to an ultrametric,
+and every triplet observation reveals which ultrametric inequality
+holds for a given triple. The oracle, in this light, is an instrument for
+measuring the local curvature of an ultrametric space from which the
+global geometry can be inferred.
+The second register was algorithmic:
+
+the partial HC tree con-
+
+struction demonstrates that a noisy oracle providing O(n
+
+2 polylog n)
+
+bits of information is sucient to reconstruct a hierarchy well enough
+to achieve near-optimal objective values for both the Dasgupta and
+MoseleyWang formulations.
+
+This result breaks classical hardness
+
+barriers by transforming structural information into computational
+leverage.
+The third register was epistemological: the same constraint-accumulation
+mechanism that drives algorithmic reconstruction also describes how
+scientic communities build knowledge from distributed experimental
+evidence. The replication crisis is not merely a statistical pathology;
+129
+
+APPENDIX E. BAYESIAN AND VARIATIONAL REFORMULATIONS
+it is what happens when the constraint network is systematically
+corrupted by selection mechanisms that suppress disconrming observations.
+
+Restoring the full constraint network  by treating ex-
+
+perimental outcomes as operators on hypothesis space rather than
+narratives about personal success  is a mathematical necessity for
+reliable inference, not merely a normative aspiration.
+Several implications follow from the unied perspective.
+
+Minimal information suces when structure is present.
+The tree reconstruction results show that O(n log n) bits of triplet
+information are sucient to determine a tree topology on n leaves,
+even though the naive description of the topology requires Θ(n log n)
+bits. There is no slack: the information content of the triplet basis
+exactly matches the complexity of the structure being recovered. This
+tight correspondence suggests that hierarchical structures are, in a
+precise sense, maximally compressible into their minimal relational
+witnesses.
+
+Noise tolerance reects structural regularity. The oracle
+is reliable only with probability p > 1/2.
+
+Yet this weak reliability
+
+is sucient, because the tree's structure is globally consistent: every
+correct triplet relation is coherent with every other. An adversarial
+conguration of triplet responses would be self-contradictory, and the
+contradiction would be detectable. It is the global consistency of the
+true hierarchy that allows noisy local observations to be aggregated
+into reliable global inferences.
+
+Partial knowledge is not ignorance. The partial HC tree
+makes explicit what is known and what is not. The resolved portion
+of the tree is correct with high probability; the super-vertices honestly
+represent the frontier of reliable inference.
+
+This is the model that
+
+scientic communication should aspire to: not premature certainty,
+and not false modesty about what has been reliably established, but
+an accurate representation of the structure inferred from available
+evidence with the unresolved regions clearly marked.
+
+The constraint network is the epistemic object. In the end,
+what the algorithm maintains, what scientic literature accumulates,
+and what Bayesian inference updates, is not a single best hypothesis but a constraint network from which hypotheses can be evaluated.
+
+The quality of knowledge is determined by the completeness
+
+130
+
+E.4. STOCHASTIC VARIATIONAL INFERENCE FOR TREES
+and consistency of this network.
+
+Strategies that increase complete-
+
+ness  registering experiments before they run, publishing negative
+results, representing outcomes as formal operators  are not bureaucratic formalities. They are maintenance operations on the inferential
+substrate from which reliable knowledge is extracted.
+The learning-augmented hierarchical clustering framework is, in
+this light, a small but precise model of a large and general principle. The tree reconstruction algorithm is a controlled laboratory in
+which the abstract principle of constraint-driven entropy reduction
+can be studied exactly. The objective functions have precise denitions.
+
+The oracle model is explicit.
+
+The approximation ratios are
+
+proven. The connection to replication and scientic inference, while
+more qualitative, is mathematically grounded in the same formalism.
+This combination  a rigorous algorithmic theory with a broad
+interpretive reach  is the contribution the textbook has aimed to
+make. The reader who has followed the argument to this point now
+has both the technical apparatus to study hierarchical structure precisely and a framework for thinking about how structure emerges
+from constraint in systems far beyond the computational domain.
+The eld has further to go. Questions remain about optimal query
+strategies, the geometry of hypothesis spaces beyond trees, the design
+of constraint-preserving scientic infrastructure, and the connections
+between ultrametric geometry and the large-scale structure of physical space.
+
+The partial HC tree is not the end of the story; it is a
+
+super-vertex in a larger hierarchy that future work will resolve.
+
+131
+
+APPENDIX E. BAYESIAN AND VARIATIONAL REFORMULATIONS
+
+132
+
+Bibliography
+
+[1] Alfred V. Aho, Yehoshua Sagiv, Thomas G. Szymanski, and
+Jerey D. Ullman. Inferring a tree from lowest common ancestors
+with an application to the optimization of relational expressions.
+
+SIAM Journal on Computing, 10(3):405421, 1981.
+[2] Moses Charikar and Vaggos Chatziafratis. Approximate hierarchical clustering via sparsest cut and spreading metrics. pages
+841854, 2017.
+[3] Vincent
+
+Cohen-Addad,
+
+Varun
+
+Trenn, and Claire Mathieu.
+
+Kanade,
+
+Frederik
+
+Mallmann-
+
+Hierarchical clustering: Objective
+
+functions and algorithms. Journal of the ACM, 66(4), 2019.
+[4] Thomas M. Cover and Joy A. Thomas. Elements of Information
+
+Theory. Wiley-Interscience, 2nd edition, 2006.
+
+[5] Sanjoy Dasgupta. A cost function for similarity-based hierarchical clustering. pages 118127, 2016.
+[6] Wassily Hoeding. Probability inequalities for sums of bounded
+random variables. Journal of the American Statistical Association, 58(301):1330, 1963.
+[7] John P. A. Ioannidis. Why most published research ndings are
+false. PLOS Medicine, 2(8):e124, 2005.
+[8] Benjamin Moseley and Joshua Wang. Approximation bounds for
+hierarchical clustering: Average linkage, bisecting k -means, and
+local search. 30, 2017.
+[9] Open Science Collaboration. Estimating the reproducibility of
+psychological science. Science, 349(6251), 2015.
+133
+
+BIBLIOGRAPHY
+[10] Aurko Roy and Sebastian Pokutta. Hierarchical clustering via
+spreading metrics. 30, 2017.
+[11] Naruya Saitou and Masatoshi Nei. The neighbor-joining method:
+
+A new method for reconstructing phylogenetic trees, volume 4.
+1987.
+
+[12] Charles Semple and Mike Steel. Phylogenetics. Oxford University
+Press, 2003.
+
+134

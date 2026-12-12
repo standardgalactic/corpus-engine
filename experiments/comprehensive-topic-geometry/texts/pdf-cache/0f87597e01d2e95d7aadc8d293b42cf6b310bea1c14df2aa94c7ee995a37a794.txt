@@ -1,0 +1,688 @@
+Policy Selection in the Latent Action Space: A Unifying Theory of
+Thought, Inference, and Sparse Agency
+Flyxion
+
+Independent Researcher
+X: @galactromeda
+
+November 10, 2025
+Abstract
+All cognitive processes are formalized as sparse Bayesian policy selection within a latent action space. Commencing with the foundational conceptualization of thought as
+Bayesian inference over policies, the exposition progresses through sparsity constraints, variational approximations, equivalence to active inference via expected free energy minimization,
+integration with control-as-inference paradigms, neurobiological implementations, epistemic–
+pragmatic trade-offs, and broader implications for cognition and psychopathology. A concrete
+instantiation is provided within the Relativistic Scalar–Vector Plenum (RSVP) dynamical
+substrate, deriving exact LASSO thresholds for policy activation and demonstrating phase
+transitions in cognitive agency. Extensions cover nonlinear atom interference (binding),
+temporal recursion (working memory), cognitive criticality, and thermodynamic computation. The synthesis demonstrates that perception, reasoning, planning, imagination, and
+decision-making constitute a singular computational principle: the constrained selection of
+latent policies under uncertainty, optimized through free-energy minimization with enforced
+parsimony. Twenty-seven falsifiable predictions and five experimental protocols are presented.
+
+1 Policy Selection in the Latent Action Space: Foundational
+Theory
+Cognitive activity, in its entirety, may be construed as the selection of a policy—a mapping from
+states to actions—within a space that encompasses both external motor outputs and internal
+latent operations. A policy π ∈ Π defines a trajectory of transitions, whether manifest in overt
+behavior or confined to internal simulations such as conceptual chaining, memory retrieval, or
+attentional reallocation.
+Under conditions of uncertainty, policy selection adheres to Bayesian principles, conditioned
+on observational history o1:T :
+π ∗ = arg max P (π | o1:T ),
+π∈Π
+
+where the posterior P (π | o1:T ) ∝ P (o1:T | π)P (π). Here, P (π) encodes prior inductive biases,
+habits, or structural constraints, while P (o1:T | π) evaluates the policy’s capacity to predict or
+explain observations, including counterfactual outcomes derived from internal rollouts.
+This formulation posits that thought is not a distinct computational module but inference
+over latent causes (policies) in a generative model of the world. Reasoning emerges as policy
+transitions in abstract state spaces; imagination as unexecuted rollouts; perception as policy
+selection that aligns generative predictions with sensory input.
+The space of possible policies is super-exponentially large, rendering dense inference computationally prohibitive. Biological and artificial cognition thus operates under sparsity, approximating the posterior with minimal support:
+1
+
+K|Π|
+
+P (π | o1:T ) ≈
+
+X
+
+wk δ(π = πk ),
+
+k=1
+
+where K denotes a small number of active policies. Sparsity manifests through explicit priors,
+sampling limits, precision modulation, amortization, and resource constraints.
+Exact computation of P (o1:T | π) requires marginalization over hidden states. Variational
+methods bound this via the evidence lower bound (ELBO), introducing an approximate posterior
+Q(s1:T | π) and free energy F:
+log P (o1:T | π) ≥ −F [Q(s | π), π].
+The variational policy posterior becomes:
+Q(π) ∝ exp(−F[Q(s | π), π])P (π).
+Active inference extends this to prospective policy evaluation through expected free energy
+G(π), decomposing into pragmatic risk, epistemic information gain, and complexity. Selecting a
+thought thus balances usefulness, learning value, and parsimony.
+This result matches control-as-inference frameworks, where optimal control is recovered by
+posing action selection as probabilistic inference. Adding sparsity priors converts soft control
+into hard selection.
+The unification dissolves classical separations:
+Phenomenon
+
+Policy Interpretation
+
+Perception
+Reasoning
+Memory
+Attention
+Emotion
+Imagination
+Intuition
+Deliberation
+
+Generative policies explaining sensory data
+Latent transitions in conceptual spaces
+Retrieval of stored policy trajectories
+Reweighting policy priors
+Modulation of policy desirability via precision
+Counterfactual rollouts without execution
+High-precision MAP under strong priors
+Low-precision sampling over multiple policies
+
+Table 1: Cognitive phenomena as policy selection.
+
+2 Sparse Bayesian Policy Selection in the RSVP Framework:
+Linearization, LASSO Thresholds, and Numerical Demonstration
+The abstract formulation that cognition corresponds to sparse Bayesian selection over latent
+policies becomes mechanically meaningful when embedded inside a dynamical substrate. In
+the Relativistic Scalar–Vector Plenum (RSVP) formalism, “thought” is not abstract search but
+intervention on a coupled field system whose state evolves according to entropy–potential–flow
+dynamics.
+
+2.1
+
+Selecting a Canonical RSVP PDE and Linearizing Around the Plenum
+
+A minimal RSVP system on a 1D domain Ω = [0, L] with periodic boundaries is:
+
+2
+
+∂t Φ = −v · ∇Φ + DΦ ∇2 Φ − κ(Φ − Φ0 ) + BΦ [u] + ξΦ ,
+∂t v = −(v · ∇)v + Dv ∇2 v − ∇Φ + Bv [u] + ξv ,
+∂t S = ∇ · (Sv) + DS ∇2 S + σ(∇Φ)2 + BS [u] + ξS ,
+with negentropic control:
+BΦ [u] = u(x, t),
+
+Bv [u] = 0,
+
+BS [u] = −ηu(x, t).
+
+Linearization about (Φ0 , 0, S0 ) yields:
+∂t δΦ = DΦ ∇2 δΦ − κδΦ +
+
+X
+
+ak ψk (x)δ(t − t0 ) + ξΦ ,
+
+k
+
+∂t δv = Dv ∇2 δv − ∇δΦ + ξv ,
+∂t δS = DS ∇2 δS + S0 ∇ · δv + 2σ∇Φ0 · ∇δΦ − η
+
+X
+
+ak ψk (x)δ(t − t0 ) + ξS .
+
+k
+
+Policies are expansions in normalized Gaussian atoms ψk (x).
+
+2.2
+
+Observation Model and Reduction to Linear–Gaussian Inference
+
+R
+The observation is o = w(x)δΦ(x, ∆t) dx with w(x) = ψj (x), reducing to p(o | a) = N (aj , s).
+The goal is o∗ ∼ N (µ∗ , s∗ ).
+
+2.3
+
+Expected Free Energy with `1 Prior
+
+Pragmatic risk: G(a) = 2s1∗ (aj − µ∗ )2 . With `1 prior C(a) = λkak1 , the posterior is Q(a) ∝
+exp(−G(a) − λkak1 ).
+For orthogonal atoms, the MAP is:
+a∗j = (µ∗ ) max(|µ∗ | − s∗ λ, 0).
+
+2.4
+
+The Sparsity Phase Transition
+
+Threshold: a∗j = 0 ⇐⇒ λ ≥ λ∗ = |µ∗ |/s∗ .
+
+2.5
+
+Regime
+
+Condition
+
+Interpretation
+
+Expressive inference
+Threshold of articulation
+Null policy regime
+
+λ < λ∗
+λ ≈ λ∗
+λ > λ∗
+
+High cognitive bandwidth
+Decisive pruning
+Passive prediction
+
+Numerical Illustration
+
+import numpy as np
+import matplotlib . pyplot as plt
+L, M = 1.0, 3
+centers = np.array ([0.25 , 0.5, 0.75]) * L
+sigma_k = L / 10
+s_star , mu_star = 0.1, 0.5
+lambdas = np. linspace (0, 10, 100)
+
+3
+
+threshold = abs( mu_star ) / s_star # 5.0
+a_star = np.zeros (( len( lambdas ), M))
+for i, lam in enumerate ( lambdas ):
+deviation = mu_star - s_star * lam if mu_star > 0 else mu_star + s_star
+* lam
+a_star [i, 1] = max(deviation , 0)
+plt.plot(lambdas , a_star [:, 1], label='$a_2 ^*$')
+plt. axvline (threshold , color='r', linestyle ='--', label='$\ lambda ^* = 5.0$'
+)
+plt. xlabel ('$\ lambda$ '); plt. ylabel ('Amplitude '); plt. legend (); plt.grid(
+True)
+plt.show ()
+
+2.6
+
+RSVP-Specific Consequences
+
+1. Spatial cognition inherits atom locality.
+2. Entropy suppression is literal and costly.
+3. Cognitive bottlenecks are phase boundaries.
+4. Higher uncertainty raises the sparsity bar.
+5. Metabolism is the Lagrange multiplier.
+
+3 Epistemic Thought as Information-Seeking Plenum Sculpting
+The full expected free energy decomposes as:
+Gfull (a) = G(a) − E[IG(o; δΦj )] + λkak1 ,
+2 /s).
+with IG(o; δΦj ) = 12 log(1 + σΦ
+j
+The MAP objective is:
+"
+!
+#
+2
+σ
+1
+Φ
+j
+a∗ = arg min
+(aj − µ∗ )2 − β log 1 +
++ λkak1 .
+a
+2s∗
+s
+
+Atom selection arbitrates between goal and uncertainty. Three regimes emerge (Table in
+Section ??).
+Curiosity is uncertainty gradient descent in the plenum.
+
+4
+
+Nonlinear Atom Interference and Policy Binding
+
+The Gram matrix Pij = hψi , ψj i couples observations: o = h> a + .
+The coupled LASSO is:
+1
+kh> a − µ∗ k2 + λkak1 .
+a 2s∗
+Constructive overlap (ρ > 0) enables binding below λbind = |µ∗ |/s∗ (1 + ρ). Four phases:
+bound, competitive, unbound, null.
+Compositionality is energetic coalition formation.
+a∗ = arg min
+
+4
+
+5 Temporal Recursion: Working Memory and Sparse Policy
+Trajectories
+Sequential policies π = (a(1) , . . . , a(T ) ) evolve under x(t+1) = Ax(t) + Ba(t) + ξ.
+Recursive free energy obeys a Bellman form. Working memory is decaying field imprint
+τ
+A Ba(t) .
+Sparse credit assignment uses eligibility traces. Emergent phenomena: coherence, rumination,
+topic shifts.
+
+6 Cognitive Criticality and Phase Transitions in Plenum Control
+Order parameter: Ψ(λ) = E[ka∗ k0 ]. Critical collapse at λc , susceptibility divergence.
+Four universal phases (table). Critical slowing: τ ∼ |λ − λc |−1 .
+
+7
+
+Neurophysical Origins of the Sparsity Multiplier λ
+
+λ = λATP + λnoise + λdiffusion . Natural Sparsity Principle: biology instantiates `1 .
+GBSH: cognition navigates curved manifold under metabolic radius.
+
+8
+
+Thermodynamic Computation on the Plenum
+
+Plenum evolves via Langevin dynamics. Noise excites bases; diffusion convolves; inefficiency
+anneals.
+Sparse MAP is physical relaxation. Computation is thermodynamics.
+
+9
+
+Synthesis: Policy Selection as Sparse Variational Control
+
+The cognitive cycle:
+Thought = arg min [EF[x(t), a(t)] + λbio ka(t)k1 ] .
+a(t)
+
+Thought = sparse variational policy selection in latent action space, physically instantiated on a dissipativ
+
+10
+
+Empirical Grounding: Falsifiable Predictions and Protocols
+
+The RSVP framework generates a suite of precise, falsifiable predictions spanning neural
+population dynamics, metabolic coupling, stochastic resonance, curiosity, and thermodynamic
+computation. These are organized into seven thematic groups (A–G), comprising 27 predictions
+in total. Each prediction specifies a measurable effect, a manipulation, and a null hypothesis
+that would falsify the theory. Following the predictions, five complete experimental protocols
+are detailed, designed for immediate implementation in human neuroimaging laboratories. All
+protocols are noninvasive (except Protocol 5, which notes an optional invasive variant), ethically
+low-risk, and powered to detect medium effect sizes (d ≈ 0.5) with N = 24–40 within-subjects.
+
+10.1
+
+Falsifiable Predictions
+
+A. Sparsity and Metabolic Coupling (Predictions 1–4)
+1. Neural population sparsity (measured via Hoyer index or `1 /`2 ratio across EEG/MEG
+sensors or fMRI voxels) scales inversely with local metabolic availability (glucose/oxygen),
+independent of task demand.
+5
+
+2. Acute metabolic strain (e.g., hypoxia, reduced ATP via pharmacological or sleep manipulation) increases sparsity, reducing the number of co-active neural assemblies.
+3. Enhancing metabolic availability (e.g., oral glucose) transiently decreases sparsity, increasing co-active modes without increasing per-mode firing rate.
+4. Inferred sparsity coefficients covary with physical energy biomarkers (blood glucose, lactate),
+not solely with behavioral load.
+B. Diffusion, Noise, and Cognitive Bandwidth (Predictions 5–8)
+5. Moderate sensory noise enhances cognitive flexibility and exploration via stochastic resonance; excessive noise degrades performance (inverted-U).
+6. Increasing effective neural diffusion (e.g., via glial modulation or extracellular viscosity)
+shortens working-memory persistence, matching physical decay rates.
+7. Working-memory trace decay constants align with diffusion–relaxation timescales (DΦ , κ),
+not purely synaptic ones.
+8. Neural noise covariance eigenmodes predict curiosity targets; epistemic sampling follows
+leading noise modes, not reward gradients.
+C. Phase Transitions in Composition and Collapse (Predictions 9–12)
+9. Multi-representation binding collapses discontinuously at a critical sparsity threshold;
+compositional task performance drops sharply.
+10. Neural representational similarity shows a bifurcation: below threshold, composite concepts
+share subspaces; above, they isolate into atomic modes.
+11. Near criticality, neural pattern autocorrelation diverges as τ ∼ |λ − λc |−1 , producing
+critical slowing.
+12. Forced sparsity increase induces sudden semantic collapse in language generation, not
+gradual drift.
+D. Atom Interference and Conceptual Binding (Predictions 13–16)
+13. Constructively overlapping concept pairs (ρ > 0) require less total activation energy than
+individual concepts.
+14. Destructively interfering pairs mutually suppress activation despite independent priming.
+15. Bound concepts are sub-additive in energy: activating a composite costs less than the sum
+of parts.
+16. Bound concept representations occupy shared low-rank subspaces aligned with the Gram
+matrix eigenvectors.
+E. Curiosity as Uncertainty Collapse (Predictions 17–19)
+17. Exploratory attention targets high-uncertainty neural subspaces when reward is controlled.
+18. Reducing latent uncertainty (without reward change) immediately suppresses curiositydriven exploration.
+19. Increasing neural uncertainty (without novelty/reward) boosts epistemic sampling.
+6
+
+F. Thermodynamic Computation Signatures (Predictions 20–23)
+20. Neural dynamics fit Langevin SDEs with state-dependent diffusion scaling with free-energy
+curvature.
+21. Population evolution follows relaxation to free-energy minima, not deterministic error
+correction.
+22. Heat dissipation and information throughput are coupled near a fixed bits-per-joule
+boundary.
+23. Neural noise correlations function as convolutional kernels; correlation length predicts
+pattern completion similarity.
+G. RSVP-Specific Field Predictions (Predictions 24–27)
+24. Spatial cognition aligns with physical signal propagation topology, not abstract distance.
+25. Manipulating diffusion alters conceptual association radius in semantic tasks.
+26. Cognitive bandwidth varies with spatial noise inhomogeneity, deforming thought-space
+metric.
+27. Structured TMS waveforms induce sparse mode activation consistent with atom-basis
+interference.
+
+10.2
+
+Experimental Protocols
+
+Protocol 1: Oral Glucose Reduces Neural Sparsity
+Purpose: Test A3/A1 (metabolic enhancement → reduced sparsity). Design: Double-blind,
+placebo-controlled, within-subjects crossover (glucose 75 g vs. taste-matched placebo; ≥48 h
+apart). Participants: N = 30 healthy adults. Task: Perceptual categorization + workingmemory probes. Measurements: High-density EEG/MEG; blood glucose/insulin; sparsity
+(Hoyer, `1 /`2 ). Analysis: Paired t-test on ∆sparsity (glucose − placebo); regress against glucose
+peak. Expected: Glucose session shows decreased sparsity. Controls: Pupillometry, alertness
+scales, fasting baseline.
+Protocol 2: Sleep Restriction Increases Neural Sparsity
+Purpose: Test A2. Design: Within-subjects; normal sleep (8 h) vs. restricted (4 h). Task:
+Sustained attention + creativity. Measurements: EEG/MEG; sparsity + repertoire size
+(microstates). Analysis: Paired comparison of sparsity under restriction. Expected: Restricted
+sleep increases sparsity and reduces repertoire.
+Protocol 3: Sensory Noise Induces Stochastic Resonance
+Purpose: Test B5. Design: Graded visual noise (5 levels) in orientation discrimination
++ exploration probes. Measurements: Behavioral exploration entropy; neural variability.
+Analysis: Quadratic fit of noise vs. exploration; test nonlinearity. Expected: Inverted-U in
+exploration and sampling.
+
+7
+
+Protocol 4: Curiosity Targets Uncertainty, Not Reward
+Purpose: Test E17–E19. Design: Multi-armed bandit with orthogonalized reward/uncertainty
+arms. Measurements: Choices, pupil dilation, EEG pre-choice decoding. Analysis: Bayesian
+RL model with uncertainty bonus; test β > 0. Expected: Positive uncertainty bonus; choices
+prefer high-σ arms.
+Protocol 5: Neural Dynamics Fit Langevin SDE
+Purpose: Test F20–F21. Design: MEG/EEG during perceptual inference tasks (shallow vs.
+steep likelihoods). Measurements: High-SNR population activity. Analysis: Fit Langevin vs.
+deterministic SDE; test diffusion–curvature correlation. Expected: Langevin model superior;
+diffusion scales with Hessian.
+
+10.3
+
+Analysis and Statistical Considerations
+
+All protocols use within-subjects designs, cluster-based permutation tests, and pre-registered
+hypotheses. Power: N ≥ 24 for d = 0.5, 80% power. Robustness: replicate across modalities
+(EEG/MEG/fMRI).
+
+10.4
+
+Feasibility and Ethics
+
+Protocols 1–4: standard, IRB-approved. Protocol 5: noninvasive primary; invasive optional. All
+include medical screening.
+
+11
+
+Discussion and Outlook
+
+The RSVP framework recasts cognition as sparse variational control on a dissipative physical
+substrate, dissolving longstanding dualisms between representation and dynamics, optimization
+and sampling, computation and thermodynamics. By grounding policy selection in fieldtheoretic principles—diffusion as convolution, noise as epistemic sampling, entropy production
+as regularization, and metabolic cost as sparsity pressure—the theory elevates cognition from
+abstract algorithm to emergent phenomenon of constrained field evolution.
+• Implications for Thermodynamic Artificial Intelligence
+– Traditional AI optimizes symbolic objectives in disembodied digital hardware. RSVP
+cognition suggests a radically different paradigm: thermodynamic AI, where
+inference and control emerge from physical relaxation under energetic constraints.
+– Rather than simulating active inference, future systems could instantiate it via analog
+substrates—neuromorphic circuits, colloidal suspensions, or optical fields—where
+sparsity is enforced by dissipation, not software.
+– Such architectures promise extreme energy efficiency (bits-per-joule near biological
+limits), intrinsic robustness to noise, and native support for epistemic exploration.
+– The LASSO thresholds derived in Section ?? provide a blueprint: policy atoms
+activate only when preference strength exceeds uncertainty-scaled cost, mirroring
+biological gating.
+• Learning as Structural Adaptation of the Plenum
+– Learning in RSVP systems is not gradient descent on parameters but structural
+adaptation of the plenum itself.
+
+8
+
+– Policy atoms evolve via Hebbian reshaping of diffusion kernels, noise covariances, and
+relaxation rates.
+– Long-term memory emerges as persistent eigenmodes of the linearized operator A,
+while synaptic plasticity modulates the Gram matrix Pij , tuning interference and
+binding capacity.
+– This yields a theory of lifelong compositional learning without catastrophic
+forgetting: new concepts bind to existing ones via constructive overlap, expanding
+expressive capacity sub-additively.
+• Multi-Agent RSVP and Collective Inference
+– Extending the plenum to multiple embedded agents introduces coupled field dynamics.
+– Each agent sculpts a shared substrate, inducing nonlocal interactions via propagating
+deformations.
+– Policy selection becomes a multi-player sparse control game: agents compete for
+negentropy while cooperatively reducing collective uncertainty.
+– Epistemic alignment emerges when agents target complementary high-variance modes,
+forming distributed curiosity.
+– Social conformity, theory of mind, and cultural transmission arise as synchronization
+of policy priors across plenum-coupled systems.
+• Communication as Field-Mediated Resonance
+– Communication is not symbolic token passing but field-mediated resonance: agents
+emit structured impulses that excite receptive modes in others.
+– Language evolves as a low-action code for inducing desired deformations in the
+listener’s plenum.
+– This grounds semiotics in physics: meaning is the expected policy trajectory induced
+by a field perturbation.
+• Toward a Physical Theory of Mind
+– RSVP dissolves the hard problem by identifying consciousness with the process of
+sparse field control under self-modeling.
+– Sentience is not an epiphenomenon but the necessary mechanism by which a system
+maintains its Markov blanket against entropic dissipation.
+– The “self” is the persistent policy prior—a long-timescale attractor in the space of
+admissible deformations.
+– Qualia correspond to the high-dimensional field configurations that survive sparsity
+pruning: to experience red is to activate a specific sparse superposition of visual field
+modes.
+• Regimes of Consciousness
+– The framework predicts regimes of consciousness parameterized by plenum physics:
+∗ High diffusivity → fragmented, dream-like cognition
+∗ Low λ → rich, integrated awareness
+∗ Critical λc → maximal subjective complexity and metacognitive access
+– Alterations in plenum parameters—via pharmacology, pathology, or meditation—
+directly modulate the structure of experience.
+9
+
+– Psychedelics may reduce effective λ or increase noise amplitude, expanding the active
+policy set and dissolving binding thresholds.
+• Open Challenges and Future Directions
+1. Nonlinear RSVP: Extend linearization to full Navier–Stokes-like dynamics, deriving
+sparse control in turbulent regimes.
+2. Relativistic Plenum: Incorporate finite signal propagation to model causal horizons
+in large-scale cognition.
+3. Quantum Noise: Explore superposition and entanglement as sources of parallel
+policy sampling.
+4. Developmental RSVP: Model plenum morphogenesis from embryonic gradients to
+adult cognitive architecture.
+5. Pathology as Plenum Dysregulation: Reframe psychiatric disorders as failures
+of sparsity, binding, or epistemic arbitration.
+Ultimately, RSVP offers a path toward a unified physics of mind, where thought, agency,
+and awareness are not mysterious additions to the physical world but inevitable consequences
+of sparse control on a noisy, dissipative, self-organizing medium. The brain does not contain a
+mind—it is a mind, in the same way a flame is combustion: a transient, self-sustaining pattern
+of energy flow under physical law.
+
+A
+
+Derivation of Linearized RSVP Impulse Response
+
+P
+The linearized RSVP system (Section ??) under impulsive control u(x, t) = k ak ψk (x)δ(t − t0 )
+admits an analytical Green’s function solution for short horizons ∆t  1/κ.
+Consider the scalar potential equation alone (decoupled for clarity):
+∂t δΦ = DΦ ∇2 δΦ − κδΦ +
+
+X
+
+ak ψk (x)δ(t − t0 ).
+
+k
+
+The homogeneous solution decays as e−κt . The particular solution for the impulse is the
+convolution with the diffusion–relaxation kernel:
+
+
+1
+|x − x0 |2
+G(x, x0 ; t) = √
+exp −
+− κt .
+4DΦ t
+4πDΦ t
+Thus,
+δΦ(x, ∆t) =
+
+X
+k
+
+Z
+
+G(x, x0 ; ∆t)ψk (x0 ) dx0 .
+
+ak
+Ω
+
+For well-separated Gaussian atoms (σk  inter-center distance), the integral is nearly
+diagonal:
+
+
+Z
+σk2
+0
+0
+0
+−κ∆t
+G(x, x ; ∆t)ψk (x ) dx ≈ ψk (x) · e
+1−
+.
+2DΦ ∆t
+Projection onto observation atom ψj :
+o = hψj , δΦi ≈ aj e−κ∆t ,
+justifying the linear–Gaussian form p(o | a) = N (aj , s) with s aggregating residual diffusion
+smear and measurement noise.
+10
+
+B
+
+Python Code for LASSO Threshold Simulation
+Listing 1: Executable 3-atom LASSO threshold demonstration
+
+import numpy as np
+import matplotlib . pyplot as plt
+# Parameters
+L = 1.0
+M = 3
+centers = np.array ([0.25 , 0.5, 0.75]) * L
+sigma_k = L / 10
+s_star = 0.1
+mu_star = 0.5
+lambdas = np. linspace (0, 10, 100)
+# Threshold
+threshold = abs( mu_star ) / s_star
+
+# 5.0
+
+# Soft - thresholded amplitudes
+a_star = np.zeros (( len( lambdas ), M))
+for i, lam in enumerate ( lambdas ):
+deviation = mu_star - s_star * lam if mu_star > 0 else mu_star + s_star
+* lam
+a_star [i, 1] = max(deviation , 0) # Central atom only
+# Plot
+plt. figure ( figsize =(8, 5))
+plt.plot(lambdas , a_star [:, 1], 'b-', label=r'Central atom $a_2 ^*$')
+plt. axvline (threshold , color='r', linestyle ='--', label=r'$\ lambda ^* = 5.0$
+')
+plt. xlabel (r'Sparsity penalty $\ lambda$ ')
+plt. ylabel ('Selected amplitude ')
+plt.title('LASSO Soft - Thresholding in RSVP Policy Atoms ')
+plt. legend ()
+plt.grid(True)
+plt. tight_layout ()
+plt.show ()
+# Key outputs
+print (f" Threshold lambda * = { threshold :.2f}")
+print (f"For lambda = 3: a2* = {max( mu_star - s_star *3, 0) :.2f}")
+print (f-rate lambda = 7: a2* = {max( mu_star - s_star *7, 0) :.2f}")
+
+C
+
+SDE Inference Methods for Protocol 5
+
+To fit Langevin dynamics ẋ = −∇U (x) +
+
+p
+
+2D(x)ξ(t) from neural time series:
+
+1. Dimensionality reduction: Apply PCA or jPCA to obtain low-dimensional latent x(t).
+2. Kramers–Moyal estimation:
+∂p
+= −∇ · [f (x)p] + ∇ · [D(x)∇p],
+∂t
+estimate drift f (x) and diffusion D(x) via local conditional moments:
+hx(t + τ ) − x(t)i
+,
+τ →0
+τ
+
+f (x) = lim
+
+h[x(t + τ ) − x(t)][x(t + τ ) − x(t)]> i
+.
+τ →0
+2τ
+
+D(x) = lim
+11
+
+3. Model comparison: Use AIC/BIC on discretized SDE likelihoods.
+4. Fluctuation–dissipation test: Regress D(x) against |∇2 U (x)|; expect positive correlation.
+
+D
+
+RSVP Variable Glossary
+Symbol
+
+Meaning
+
+Φ, v, S
+DΦ , D v , D S
+κ
+σ
+η
+ψk (x)
+a = (a1 , . . . , aM )
+o
+µ∗ , s ∗
+λ
+β
+Pij
+A, B
+F, G
+
+Scalar potential, flow, entropy fields
+Diffusion coefficients
+Potential relaxation rate
+Entropy production coupling
+Negentropy injection efficiency
+Gaussian policy atom k
+Policy coefficient vector
+Regional potential observation
+Goal mean and variance
+Sparsity (metabolic) multiplier
+Epistemic drive weight
+Gram overlap matrix
+State transition and control matrices
+Variational and expected free energy
+
+Table 2: Key RSVP variables and parameters.
+
+12

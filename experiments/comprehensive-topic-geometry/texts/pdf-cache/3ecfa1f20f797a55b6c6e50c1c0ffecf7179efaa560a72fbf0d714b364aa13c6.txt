@@ -1,0 +1,301 @@
+Unidimary Numbers:
+Base 23 , the 3 → 2 Box, and Examples
+Flyxion
+December 7, 2025
+
+1
+
+What Are Unidimary Numbers?
+
+In ordinary positional notation, we choose an integer base b and write every nonnegative integer N
+in the form
+m
+N=
+
+X
+
+dk bk ,
+
+k=0
+
+where the digits dk are integers in {0, 1, . . . , b − 1}.
+Unidimary numbers are the same idea carried over to a non–integer base. Here the base is:
+3
+b= ,
+2
+so we are working in “base one and a half.” Remarkably, every nonnegative integer still has a finite
+positional representation, but now the digits are restricted to {0, 1, 2}:
+N=
+
+m
+X
+k=0
+
+dk
+
+ k
+3
+
+2
+
+,
+
+dk ∈ {0, 1, 2}.
+
+This system was explored by Jim Propp using a 2 ← 3 exploding dot machine. We refer to this
+representation as the unidimary system.
+
+2
+
+The 3 → 2 Exploding Box Rule
+
+The most intuitive way to generate unidimary representations is the “exploding dots” or 3 → 2 box
+rule.
+Place N dots in the rightmost box (box 0). Repeatedly apply:
+Whenever a box contains 3 or more dots, remove 3 dots and add 2 dots one box to the
+left.
+
+1
+
+The value is conserved because:
+
+ k
+
+3·
+
+3
+2
+
+=2·
+
+ k+1
+3
+
+2
+
+Once no box contains more than 2 dots, the digit in each box gives the coefficient of that power of
+3/2.
+
+3
+
+Powers of 32 3/2
+ 0
+3
+
+ 1
+
+3
+= 1.5,
+2
+ 4
+3
+= 5.0625,
+2
+
+= 1,
+2
+ 3
+3
+= 3.375,
+2
+ 6
+3
+= 11.390625
+2
+
+4
+
+ 2
+
+3
+= 2.25,
+2
+ 5
+3
+= 7.59375,
+2
+
+Example 1: Representing 10
+
+Using Exploding Boxes
+• Start with 10 dots in box 0.
+• 3 explosions: 33 6 dots to box 1; 1 dot left in box 0.
+• 2 explosions in box 1 4 dots to box 2.
+• 1 explosion in box 2 2 dots to box 3, 1 dot left.
+Final state:
+Box 3: 2,
+
+Box 2: 1,
+
+Box 1: 0,
+
+Box 0: 1 ⇒ (2101)3/2
+
+Check Algebraically
+2 · 3.375 + 1 · 2.25 + 0 + 1 = 6.75 + 2.25 + 1 = 10
+
+5
+
+Example 2: Representing 14
+
+Explode in box 0 explode box 1 explode box 2 final state:
+Box 3: 2,
+
+Box 2: 2,
+
+Box 1: 1,
+
+Box 0: 2 ⇒ (2122)3/2
+
+2 · 3.375 + 1 · 2.25 + 2 · 1.5 + 2 = 14
+2
+
+6
+
+Example 3: Representing 12
+(2120)3/2 = 2 · 3.375 + 1 · 2.25 + 2 · 1.5 = 6.75 + 2.25 + 3.0 = 12
+
+7
+
+Decimal Interpretation and Integer Preservation
+
+Each digit in a unidimary expansion multiplies a rational place value, but the result is always an
+integer. Why?
+Because each 3 → 2 explosion is an exact identity:
+ k
+
+3·
+
+3
+2
+
+=2·
+
+ k+1
+3
+
+2
+
+Hence, the system preserves value — just redistributes it.
+
+8
+
+Beta Expansions and Irrational Bases
+
+Unidimary numbers are part of the larger class of beta expansions. For any β > 1, numbers can be
+written as:
+∞
+x=
+
+X
+
+dk β −k ,
+
+dk ∈ Z
+
+k=0
+
+Famous cases: - Base-φ (golden ratio) - Base-e - Base- 32 (unidimary)
+These systems appear in symbolic dynamics, ergodic theory, and aperiodic tilings.
+
+9
+
+Arithmetic in Unidimary Notation
+
+You can perform addition and subtraction digit-wise, then apply explosions:
+(2101)3/2 + (2)3/2 = (2120)3/2 ⇒ 10 + 2 = 12
+Digits may exceed 2 trigger explosion: - 3 becomes 0, with 2 carried left - Borrowing for subtraction
+is similar (reverse the rule)
+Multiplication and division are harder; symbolic simulation or lookups help.
+
+3
+
+10
+
+Lookup Table (0–20)
+
+Decimal
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+
+11
+
+Unidimary
+0
+1
+2
+210
+211
+212
+2100
+2101
+2102
+2120
+2101
+2121
+2120
+21010
+2122
+21011
+21012
+21200
+21201
+21202
+21210
+
+Relation to Field-Theoretic Frameworks
+
+This toy system mirrors dynamics in RSVP and TARTAN:
+- **Invariant-preserving local dynamics** (like energy flow) - **Multiscale recursion** via positional left-shift - **Compression** via explosion stabilization (complexity-minimizing) - **Bridging
+discrete and continuous** — analytic symbolic equivalence
+This aligns with lamphrodynamic entropy descent, symbolic approximation, and semantic dynamics
+in RSVP.
+
+Appendix: Python Converter for Unidimary
+def to_unidimary(n):
+boxes = [0] * 32
+boxes[0] = n
+for i in range(len(boxes)):
+while boxes[i] >= 3:
+boxes[i] -= 3
+boxes[i+1] += 2
+4
+
+digits = boxes[:]
+while digits and digits[-1] == 0:
+digits.pop()
+return ’’.join(str(d) for d in reversed(digits)) or ’0’
+# Try:
+for i in range(21):
+print(f"{i} {to_unidimary(i)}")
+This script simulates the 3 → 2 explosion machine and prints unidimary codes.
+
+12
+
+Conclusion
+
+Unidimary numbers offer a whimsical but mathematically exact alternative to ordinary base systems. Despite using fractional place values, they preserve integer meaning and allow intuitive
+“explosion”–based conversion.
+Their structural elegance connects them to symbolic dynamics, multiscale computation, and fieldtheoretic analogies — making them not only a pedagogical curiosity, but a portal into deeper
+structural mathematics.
+
+5

@@ -1,0 +1,290 @@
+Supplementary Material:
+Entropic Redshift and the RSVP Stack
+Flyxion1
+1
+
+Independent Researcher
+November 12, 2025
+
+1
+
+Proof of Theorem 1: Global Weak Solutions
+
+We prove existence via Galerkin approximation.
+2
+Let {wk }∞
+k=1 be the eigenfunctions of −∆ with Neumann conditions, orthonormal in L (Ω).
+Define the finite-dimensional projection
+Φn =
+
+n
+X
+
+φk (t)wk (x),
+
+vn =
+
+k=1
+
+n
+X
+
+e lementsk (t)wk (x).
+
+vk (t)wk (x),
+
+Sn =
+
+k=1
+
+X
+k=1
+
+The Galerkin system is
+X
+dφj
+=−
+φk vk · ∇wj + κΦ λj φj ,
+dt
+k
+X
+X
+dvj
+= − (vk · ∇)vj −
+φk ∇wj + κv λj vj ,
+dt
+k
+k
+
+dsj
+= σjn + κS λj sj − λsj ,
+dt
+where σjn = α|∇Φn · vn |wj .
+Energy Estimate: Multiply by φj , vj , sj , sum over j:
+
+(1)
+(2)
+(3)
+
+
+1d  n 2
+kΦ k + kvn k2 + kS n k2 +κΦ k∇Φn k2 +κv k∇vn k2 +κS k∇S n k2 +λkS n k2 ≤ C(1+kΦn k+kvn k2 ).
+2 dt
+Gronwall yields uniform bounds in L∞ (0, T ; H 1 ) ∩ L2 (0, T ; H 2 ).
+Compactness: Aubin–Lions lemma gives strong convergence in L2 (0, T ; L2 ).
+Passage to Limit: Weak-* convergence in L∞ (0, T ; H 1 ) and strong in L2 (0, T ; L2 ) allow
+passage to weak form.
+
+2
+
+Proof of Entropy Bound (Lemma 2)
+
+Integrate (??):
+
+d
+S = σ − λ S.
+dt
+R
+Since σ ≤ αk∇Φk∞ kvk∞ ≤ C(1 + kΦkH 1 + kvkH 1 ) and energy bounds are uniform, σ ≤ K. Then
+Z
+
+Z
+
+−λt
+
+S(t) ≤ e
+
+Z
+
+Z
+
+S0 +
+1
+
+Z
+
+K
+(1 − e−λt ) ≤ BS .
+λ
+
+Flyxion
+
+3
+
+2
+
+Proof of Entropic Redshift Monotonicity
+
+From (??),
+
+d
+1
+log(1 + zRSVP ) = αS
+dt
+|Ω|
+
+Z
+Ω
+
+∂t S dx = αS
+
+
+
+1
+|Ω|
+
+Z
+
+
+
+σ − λhSi .
+
+Since σ ≥ 0 and λhSi ≤ λBS /|Ω|, the integral is bounded below by −λBS /|Ω|, but dominant
+positive contribution from σ ensures monotonicity on average.
+
+4
+
+Linear Stability Analysis
+
+Linearize around (Φ∗ , 0, S∗ ):
+
+∂t δΦ = −Φ∗ ∇ · δv + κΦ ∆δΦ,
+∂t δv = −∇δΦ + κv ∆δv,
+∂t δS = α|∇Φ∗ · δv| + κS ∆δS − λδS.
+
+Fourier mode eλt+ik·x yields characteristic equation
+λ + κΦ k 2
+ikx Φ∗
+iky Φ∗
+ikz Φ∗
+ ik
+
+2
+λ
++
+κ
+k
+0
+0
+
+
+x
+v
+det 
+ = 0.
+2
+ iky
+
+0
+λ + κv k
+0
+ikz
+0
+0
+λ + κv k 2
+
+
+
+
+For k 6= 0, all eigenvalues have negative real part by Gershgorin.
+
+5
+
+Categorical Structure of the Stack
+
+Define categories:
+• RSVP: Objects (Φ, v, S) ∈ H 1 × [H 1 ]3 × L2 , morphisms field transformations preserving
+
+R
+
+Φ.
+
+• EBSSC: Objects sparse policies π, morphisms entropy-reducing maps.
+Functor F1 : RSVP → EBSSC sends (Φ, v, S) 7→ π ∗ minimizing (??).
+
+6
+
+TPU Simulation Details
+
+6.1
+
+Sharding Strategy
+
+Fields are sharded across 8 TPU cores using ‘NamedSharding(mesh, P(’data’, None))‘. FFT is
+computed locally, then all-reduce for global observables.
+
+Flyxion
+
+3
+Grid
+
+Steps
+
+Time (s)
+
+1283
+2563
+5123
+
+10,000
+10,000
+1,000
+
+12.4
+48.7
+92.1
+
+Table 1: TPU v4-8 performance.
+
+phi_evolution.png
+
+redshift_evolution.png
+
+(a) Φ time series
+
+(b) zRSVP (t)
+
+Figure 1: Time evolution of key observables.
+
+6.2
+
+Performance
+
+7
+
+JAX Implementation
+
+8
+
+Simulation Outputs
+
+9
+
+Falsifiability Protocols
+
+9.1
+
+Supernova Redshift Fit
+
+Use Pantheon+ sample (N = 1701). Model:
+zobs = zΛCDM (dL ) + δzRSVP (αS ).
+Likelihood ratio test with ∆χ2 > 25 rejects RSVP.
+
+9.2
+
+fMRI Coherence
+
+Predict ΓfMRI = I(BOLDsemantic ; BOLDmotor )/H(microstates) correlates with task accuracy (r >
+0.6).
+
+Flyxion
+
+10
+
+Future Extensions
+
+1. Nonlocal RSVP: Replace ∆ with (−∆)s , s ∈ (0, 1).
+2. Quantum RSVP: Fields on Fock space, entropy via von Neumann.
+3. Inverse Problem: Calibrate κ, λ from data via adjoint method.
+
+4

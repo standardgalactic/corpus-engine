@@ -1,0 +1,1385 @@
+Never Predict Noise
+
+Manifold-Aligned Prediction as Generative Inference
+Flyxion
+November 2026
+Abstract
+Generative models succeed when their dynamics respect the low-dimensional structure
+that organizes empirical data, and they fail when they spend capacity on directions that
+carry no such structure. This paper develops manifold-aligned generative inference (MAGI)
+and separates, as carefully as it can, what is proved from what is conjectured and what is
+offered as interpretation. The proved core is short. A flow keeps a submanifold invariant
+exactly when its velocity is tangent; isotropic noise in Rn places a fraction 1 − d/n of its
+squared norm in the normal space; and, as the noise scale vanishes, the scaled Jacobians of
+the optimal clean-data and noise predictors converge to the tangent and normal projectors
+respectively, so that for direct-output models the two prediction targets differ in effective
+rank by the gap between d and n − d. A second thread concerns the word “noise” itself.
+Whether a residual is noise is a relative question: it depends on the claim being tested and
+on the model class in which the residual is described. A verified counterexample refutes
+a universal claim deductively, whereas a statistical exception rejects a noise model only
+at a stated level, and either may expose a missing hypothesis or a family of cases that
+the original formulation concealed. Tangency governs admissible motion under a specified
+model, and residual evidence governs whether that model should be kept. We state a codelength criterion relative to an admissible class of extensions and a calibrated test for residual
+structure. The remaining sections extend the geometry to inference, contextual coherence,
+Morse dynamics, proxy optimization, and several social and cognitive settings, each labelled
+according to its evidential status. The experimental section is a protocol with stated null
+hypotheses and a calibration baseline, not a report of results.
+
+1
+
+Introduction
+
+Modern generative systems operate in spaces of very high dimension. Images occupy RH×W ×3 ,
+text occupies a large discrete vocabulary at every position, and sensorimotor streams are continuous and multimodal. Empirical data occupy a small, structured subset of these spaces. The
+manifold hypothesis states this precisely: natural data lie on or near a smooth, or piecewise
+smooth, submanifold M ⊂ Rn of dimension d  n [14]. The surrounding ambient space has
+no comparable structure. The central proposal of this paper is that a predictive system should
+allocate its predictive capacity along the tangent directions of M and none along the normal
+directions, which is the content of the title.
+The slogan is easy to misread, and most of the work below consists of making it precise. It
+does not prohibit stochasticity, since variation along tangent directions is how a model explores
+the admissible space. It does not identify rarity with noise, since a sparse region of M is part of
+M . And it does not make “noise” an intrinsic property of an observation. Whether a residual
+is noise depends on the claim under test and on the model class used to describe it (Section 4).
+The thesis therefore has two parts that must be kept apart. Tangency governs admissible motion
+under a specified model: given M , an update should not draw on normal directions. Residual
+evidence governs whether to retain that model: a normal residual that proves to be structured
+across observations is information about the adequacy of M . The Gaussian perturbation of
+1
+
+Section 2, the residual of a fitted manifold in Section 4, and the conditional noise estimate
+of Section 5 play different mathematical roles, and the title covers all three only in the sense
+that a model should avoid fitting unpredictable realizations while remaining able to learn the
+structure of its errors. A verified counterexample refutes a universal claim deductively, which
+no amount of statistical evidence can do, while a statistical exception rejects a noise model at
+a stated level, and neither says what should replace the rejected formulation. The practical
+question is therefore never “is this noise?” in the abstract, but “noise with respect to which
+claim, and under which model?”
+The paper has three layers. The first layer consists of results that are stated with proofs:
+the invariance characterization of tangent flows (Theorem 3.1), the concentration of noise in the
+normal space (Lemma 2.1), the exact Jacobian identities and small-noise limits of the optimal
+clean and noise predictors (Propositions 5.1 and 5.2), and a conservative rejection bound for a
+prespecified exception (Proposition 4.1). The second layer consists of conjectures with stated
+tests, chiefly the proposal that the coupling subspaces of attention heads carry the tangent
+structure of the data (Conjecture 6.4). The third layer is interpretive: the geometry is offered
+as a vocabulary for social, institutional and cognitive phenomena in Sections 11 and 12, and no
+theorem is claimed there.
+
+2
+
+Geometry of the Ambient Space
+
+2.1
+
+Manifolds, tangent and normal spaces
+
+Let M ⊂ Rn be a smooth embedded submanifold of dimension d. For x ∈ M the tangent
+space Tx M is the set of velocities of smooth curves in M through x, and the normal space
+is Nx M = (Tx M )⊥ , so that Rn = Tx M ⊕ Nx M orthogonally. We write PT (x) and PN (x) =
+I − PT (x) for the orthogonal projectors and ProjN for the normal component of a vector. The
+reach τ = reach(M ) is the largest r such that every point within distance r of M has a unique
+nearest point ΠM (x) ∈ M [13]. We assume τ > 0 throughout, which holds for compact C 2
+submanifolds.
+Nx M
+
+ε
+PN ε
+
+x
+Tx M
+
+PT ε
+
+Figure 1: Orthogonal decomposition of an ambient perturbation at a point of a surface patch.
+The patch is the graph of a smooth function in a 2+1 dimensional schematic, and the particular
+vector ε is one illustrative draw. It splits into PT ε in the tangent plane and PN ε along the normal
+line. For an isotropic perturbation in dimension n the squared-norm fraction in the tangent
+space has mean d/n, which is 2/3 in this drawing and small when d  n (Lemma 2.1). The
+same view and the same colors for tangent and normal displacement are used in every figure.
+
+2
+
+2.2
+
+Admissibility-induced geometry
+
+Positing M as a given object invites the objection that lawful structure has been assumed rather
+than derived. A more defensible position treats manifold structure as emergent from constraints
+on allowable transformations. Let H be a space of possible histories or configurations and let
+A ⊂ H be the subset satisfying three constraints at once: compatibility of successive states under
+the governing dynamics, conservation of designated invariants under transport, and coherence
+across overlapping contexts (Section 8). The working definition of the semantic manifold is a
+connected component of the admissible set, M := Conn(A), taken under the assumption that
+this component is a smooth embedded submanifold, or a Whitney stratified space when it is
+not. Tangent directions are then the directions along which admissible deformation exists, and
+normal directions are those blocked by constraint violation. This definition does not prove that
+any given dataset has such structure. It records what “lawful” is taken to mean when the word
+is used below, and it makes explicit that the manifold hypothesis is an empirical hypothesis
+about A and not an a priori fact.
+
+2.3
+
+Noise is almost entirely normal
+
+The following lemma is the quantitative core of the phrase “noise lives in the normal bundle.”
+Lemma 2.1 (Concentration of normal mass). Let T ⊂ Rn be a d-dimensional subspace and let
+ε ∼ N (0, In ). Then kPT εk2 /kεk2 ∼
+ Beta(d/2, (n − d)/2), independent of kεk, with mean d/n
+and variance 2d(n − d)/ n2 (n + 2) . In particular the normal fraction kPN εk2 /kεk2 has mean
+1 − d/n.
+Proof. Choose an orthonormal basis adapted to T ⊕T ⊥ . By rotation invariance of the Gaussian,
+kPT εk2 ∼ χ2d and kPN εk2 ∼ χ2n−d are independent. The ratio A/(A + B) of independent χ2d
+and χ2n−d variables is Beta(d/2, (n − d)/2), and is independent of A + B = kεk2 . The mean and
+variance are those of the Beta distribution.
+Remark 2.2. For n = 256 · 256 · 3 = 196,608 and intrinsic dimension d on the order of tens to low
+hundreds, which is the range reported by estimators for natural image data [31], the expected
+tangent fraction of isotropic noise is below 10−3 . A Monte Carlo check with n = 2000, d = 20
+and 3000 samples gave a mean tangent fraction of 0.00996 against the theoretical 0.01 and a
+variance of 9.7 × 10−6 against 9.9 × 10−6 . The original statement that the noise vector lies
+in Nx M is false for isotropic noise. The correct statement is that all but a fraction d/n of its
+squared norm does, and this is what the rest of the paper uses.
+
+3
+
+The No-Noise Criterion
+
+3.1
+
+Tangency is invariance
+
+The central criterion has a precise and non-tautological form. Let f be a locally Lipschitz vector
+field on a neighborhood of a closed embedded C 1 submanifold M and consider ẋ = f (x).
+Theorem 3.1 (Invariance characterization). The submanifold M is invariant under the flow
+of f (every solution that starts in M stays in M for as long as it exists, forward and backward
+in time) if and only if f (x) ∈ Tx M for every x ∈ M . Equivalently, ProjNx M f (x) = 0 on M .
+Proof. (⇐) If f is tangent on M , then f |M is a locally Lipschitz vector field on the manifold M ,
+so in any chart the Picard–Lindelöf theorem gives an integral curve contained in M . Its image
+is a solution of the ambient equation, and by uniqueness of ambient solutions it is the solution.
+Applying the same argument to −f , which is also tangent, gives backward invariance. (⇒) If
+the solution through x ∈ M stays in M , it is a C 1 curve in M whose velocity at time zero is
+f (x), so f (x) ∈ Tx M .
+3
+
+This is the Nagumo–Brezis invariance theorem specialized to submanifolds [27, 9], whose
+tangent cone is the tangent space. It is the exact sense in which “explanation is tangent and
+hallucination is normal”: a dynamics with a normal component ProjN f (x) 6= 0 at some point
+of M leaves M at first order.
+Lemma 3.2 (Exit from the manifold). Let x ∈ M and v ∈ Rn . Then dist(x + ηv, M ) =
+ηkProjNx M vk + O(η 2 ) as η → 0+ . If v ∈ Tx M then dist(x + ηv, M ) = O(η 2 ), with a constant
+depending on kvk and on the curvature of M near x. If M is an affine subspace, a tangent step
+stays on M exactly.
+Proof. The first statement expresses the directional derivative of the distance function to a C 2
+submanifold at a point of the manifold. For the second, choose a C 2 curve c in M with c(0) = x
+and c0 (0) = v, for instance in a chart. Taylor expansion gives kx + ηv − c(η)k = O(η 2 ), so
+dist(x + ηv, M ) ≤ kx + ηv − c(η)k = O(η 2 ). For an affine subspace the line x + ηv lies in M .
+A discrete tangent step can therefore leave M at second order, a step with a normal component leaves at first order, and on an affine subspace a tangent step does not leave at all. This is
+why every discrete tangent update in Appendix B is followed by a retraction Rx (v) = ΠM (x+v).
+x + hv
+ΠM (x + hv)
+x + hv
+ΠM (x + hv)
+
+Tx M
+x
+
+x
+Tx M
+
+Figure 2: Exact construction on the unit sphere with step size h = 1 and a unit tangent vector
+v at x. Left, the tangent plane at x contains the trial step, and its endpoint x + hv lies outside
+the sphere. Right, the cross-section
+by the plane through the center
+√
+√ containing x and v. The
+2
+endpoint is at distance 1 + h ≈ 1.414 from the center, so it is 1 + h2 − 1 ≈ 0.41 from the
+sphere, which is h2 /2 to leading order. The retraction ΠM moves it along the radial line to the
+sphere, and the displacement from x to ΠM (x + hv) is curved in the ambient space.
+
+3.2
+
+Generators and Jacobian rank
+
+Proposition 3.3 (Generator tangency). Let G : Z → Rn be C 1 with G(Z) ⊂ M . Then
+Range DG(z) ⊂ TG(z) M for every z. Conversely, if G has constant rank r and r > d, then
+G(Z) 6⊂ M , and the image is locally an r-dimensional submanifold of Hausdorff dimension
+r > d.
+Proof. For a C 1 curve z(t), the curve G(z(t)) lies in M , so its velocity DG(z)ż lies in TG(z) M .
+For the converse, the constant rank theorem makes G(Z) locally an r-dimensional embedded
+submanifold, which cannot be contained in a d-manifold when r > d.
+This replaces the earlier “off-manifold catastrophe” statement, which asserted a dimension
+increase without the constant-rank hypothesis that makes it true. The proposition says that a
+generator which stays on M has Jacobian range inside the tangent bundle, and that a generator
+whose Jacobian has more directions than M has cannot stay on it.
+4
+
+3.3
+
+Tangent noise and normal noise
+
+The criterion should not be read as a prohibition on variance. Decompose a perturbation as η =
+ηT + ηN with ηT ∈ Tx M and ηN ∈ Nx M . The tangent component is structured variation along
+directions the manifold supports. It drives exploration, allows variational inference to avoid
+degenerate fixed points, and corresponds to the controlled variability that underlies learning in
+biological systems. The normal component carries no persistent information under the current
+model, and the qualification matters: a normal residual that is structured across observations
+is evidence that the model is inadequate (Section 4). To “never predict noise” is to refrain
+from allocating predictive capacity to directions in Nx M , and it does not require eliminating
+uncertainty or collapsing a distribution to a point mass. The invariance criterion constrains the
+drift of the dynamics; it does not constrain the diffusion along M .
+Three roles of normal variation should be distinguished. The isotropic perturbation of
+Lemma 2.1 is a generative assumption about how observations are produced. The residual of
+a fitted manifold is data for criticizing the model, and is treated in Section 4. The conditional
+noise estimate E[ε | xt ] of Section 5 is a learning target. Tangency is a rule for admissible
+motion once the model is held fixed, and it does not decide whether the model should be held
+fixed.
+
+4
+
+What Is Called Noise, and With Respect to Which Claim
+
+The geometric account so far treats the manifold M as fixed. In practice M is a hypothesis, and
+the same observation may be noise relative to one hypothesis and evidence relative to another.
+This section makes that dependence explicit. It also separates the two roles a residual can play:
+as a case to be forecast, and as a test of a rule.
+
+4.1
+
+Forecast regime and test regime
+
+Consider N cases generated by an unknown rule and a model p̂ fitted to them. Three roles of
+an exceptional case must be separated. As a test of a universal claim ∀x ϕ(x), a verified case
+x0 with ¬ϕ(x0 ) refutes the claim deductively, and the refutation does not depend on how many
+cases agreed with it. As evidence against a probabilistic model, an observation can only reject
+the model at a stated level, since a Gaussian, for example, has unbounded support and no single
+observation is impossible under it. As a contribution to a forecast, one case has weight 1/N in
+a fixed empirical average, which is why a single exception tells a forecaster little about the next
+case. That weight is not a bound on influence: when the case introduces a previously unseen
+regime or has high leverage, its effect on a refitted model can be much larger than 1/N .
+Proposition 4.1 (Rejection of a noise model). Suppose x = y + σg with y ∈ M and g ∼
+N (0, In ). For a prespecified observation and every t > 0,
+
+
+√
+2
+Pr dist(x, M ) > σ( n + t) ≤ e−t /2 .
+If instead the observation is selected as the one with the largest distance among N √
+independent
+√
+2
+cases, then Pr[maxi dist(xi , M ) > σ( n + t)] ≤ N e−t /2 , so t must be of order 2 log N or
+larger before rejection at a given level.
+Proof. Since y ∈ M , dist(x, M ) ≤ kx − yk = σkgk. The map g 7→ kgk is 1-Lipschitz, so by
+√
+2
+Gaussian concentration Pr[kgk > Ekgk + t] ≤ e−t /2 , and Ekgk ≤ n. The selected-maximum
+statement follows from a union bound over the N cases.
+The bound is a level-controlled statistical rejection under the stated Gaussian model. It is
+valid for a prespecified observation, with the adjustment above for selection, and it is conservative, since it ignores the fact that the tangent part of g moves x along M and not away from it.
+5
+
+It should not be confused with the deductive refutation of a universal statement by a verified
+counterexample. A caution applies in the other direction. A run of counterexamples found
+by a search procedure measures the tractability of the problem under that search regime as
+much as it measures the falsity of the claims searched. When counterexamples are cheap to find
+and proofs are expensive, a high rate of counterexamples among attempted conjectures reflects
+selection by the search and not the base rate of false conjectures. The existence of a witness
+settles the negative case, and the positive case requires an argument over an entire domain.
+
+4.2
+
+Three things a model can learn
+
+A model that improves its predictions has done one of three things. It may have learned a
+genuine regularity, it may have fitted an accident of the sample, or it may have discovered that
+the original target grouped together cases governed by different rules. The third case is the
+one that most often looks like noise from
+P inside the original formulation. Suppose the true
+conditional law is a mixture p(y | x) = k πk pk (y | x) over latent regimes k, and a single-rule
+model q(y | x) is fitted. The residuals of q are then structured: conditional on the regime,
+they have nonzero mean, and they are predictable from any feature correlated with k. This
+is the structure behind Simpson-type reversals, and it is the sense in which stratified models,
+such as the Whitney stratified spaces of Appendix A, arise. An exception that sits on a lowerdimensional stratum is a counterexample to a smoothness claim on the whole and an expected
+feature of the stratified formulation.
+two sheets
+
+fitted surface and residuals
+
+B
+A
+
+Figure 3: The same sixteen observations under two models. Left, one fitted surface, with the
+residual of each observation along the normal drawn in red. The signs of the residuals follow
+a pattern across the surface. Right, the observation positions are unchanged, and two offset
+sheets A and B account for them. This is a schematic constructed for illustration and not a
+fit to data. The second sheet is one possible explanation of the residual structure, which the
+data alone do not force. Whether it counts as structure depends on the family of admissible
+extensions and the coding scheme of Definition 4.2.
+
+4.3
+
+A code-length criterion
+
+The distinction between noise and structure can be made operational by comparing description
+lengths in the sense of Rissanen [32]. The comparison is relative to two choices that must be
+stated: a family of admissible extensions and a coding scheme.
+Definition 4.2 (Structure relative to a model class). Let D be a dataset, H a model class
+with best total code length `(H) = L(H) + L(D | H), and E a specified family of admissible
+extensions H0 ⊃ H, for example additional tangent directions, latent regimes or strata, with
+a specified coding scheme that assigns L(H0 ). The residuals of the best model in H are noise
+relative to (H, E) if no H0 ∈ E satisfies `(H0 ) < `(H), and structure relative to (H, E) if some
+H0 ∈ E does.
+
+6
+
+The cost of the extension is charged once, inside L(H0 ). The criterion is relative in exactly
+the two respects the definition names: what extensions are admitted, and how they are coded.
+A residual that is noise for one family of extensions may be structure for a richer one.
+In the manifold setting a spectral diagnostic is available. Suppose the residuals of the fitted
+d-dimensional manifold are expressed in a fixed common normal space of dimension q = n − d
+and, under the null, are isotropic with variance σ 2 . The eigenvalues of their sample covariance
+over N samples then follow the Marchenko–Pastur law [25] with aspect ratio q/N , and as
+√
+q, N → ∞ with q/N → γ the largest eigenvalue concentrates at σ 2 (1 + γ)2 . This edge is an
+asymptotic reference point and not a finite-sample rejection threshold. An eigenvalue clearly
+above it shows that the residuals depart from the isotropic null. A spiked-covariance signal
+above the Baik–Ben Arous–Péché threshold [6] is one explanation, namely an omitted tangent
+direction. It is not the only one: anisotropic measurement error, curvature that the fit has not
+captured, and error in the estimated tangent spaces also produce outliers. When the normal
+spaces vary across observations, the residual coordinates need a common frame, or the test
+needs a null model that reproduces the whole fitting and projection procedure, for instance by
+parametric bootstrap. The result is a calibrated test for residual structure, and the planteddirection experiment of Section 14 measures when the procedure can recover a missing degree
+of freedom.
+
+4.4
+
+Search and reformulation
+
+The interview with Borcherds and Weinstein that motivates part of this paper [8] turns on a
+distinction between problem solving and theory building, and the present section gives that
+distinction a place in the geometry. Finding an exception to a conjecture is a search problem:
+the target is fixed, the success condition is recognizable, and a witness can be checked. Finding
+a formulation in which the exception is expected changes the target space. In the language
+above, the first operation lowers the loss within H, while the second replaces H by a class
+H0 that contains a stratum, a latent regime or an additional tangent direction in which the
+exception is unremarkable. Machine search is well suited to the first operation. The second
+requires deciding which objects to define and which hypotheses to vary, decisions that a named
+conjecture has already made on the solver’s behalf. The follow-up question to ask of any verified
+exception is therefore whether it exposes a missing hypothesis, or points to a family of cases
+that the original formulation concealed. Finding a witness settles a specified conjecture, and
+finding the formulation under which the witness becomes intelligible is a further mathematical
+achievement.
+The interpretation of dark energy provides a cosmological instance of this distinction. In
+their conversation on mathematics and artificial intelligence, Borcherds and Weinstein [8] turn
+from problems with specified solutions to questions for which even the form of an adequate
+answer remains open. Weinstein suggests that the cosmological constant is almost certainly the
+vacuum expectation value of a field. The suggestion brings together two questions with different
+evidential requirements. The first is whether a constant term in the gravitational equations
+adequately describes the observed expansion. The second is what physical mechanism accounts
+for that term, or for the apparent departure from it.
+A reproducible discrepancy in the expansion history can place pressure on the constant
+model even when the data leave several explanations open. A rolling scalar field, a change in
+the gravitational dynamics, and a systematic error in the observations can each produce residual
+structure under the original fit. The residual becomes evidence for a particular mechanism when
+that mechanism predicts some further relation that survives an independent test. In this case,
+the work of theory building consists in specifying what else should be observed if the proposed
+explanation is correct. The distinction is the same one that governs the revision of a fitted
+manifold. A departure can establish where the existing description loses adequacy while leaving
+the geometry of its replacement underdetermined.
+7
+
+5
+
+Clean Prediction and Noise Prediction
+
+Li and He report that diffusion-style models trained to predict the clean sample perform
+markedly better than otherwise identical models trained to predict the noise or a velocity, particularly when patches are large and the network is narrow relative to the data dimension [21].
+They attribute the effect to the manifold hypothesis. This section gives that attribution a
+precise form.
+
+5.1
+
+Exact identities and small-noise limits
+
+Write the observation √
+as Y = aX + bε with X distributed on M , ε ∼ N (0, In ) independent of
+√
+X, a = αt and b = 1 − αt , so that a2 + b2 = 1. Let fx∗ (y) = E[X | Y = y] be the optimal
+clean predictor and fε∗ (y) = E[ε | Y = y] = (y − afx∗ (y))/b the optimal noise predictor. The
+Gaussian observation model gives the Jacobians exactly.
+Proposition 5.1 (Exact Jacobian identities). Assume X has finite second moments and let
+Cov(X | Y = y) be the posterior covariance. Then fx∗ is smooth and
+a
+Dfx∗ (y) = 2 Cov(X | Y = y),
+b Dfε∗ (y) = I − a Dfx∗ (y).
+b
+In particular a Dfx∗ + b Dfε∗ = I at every y.
+2
+2
+Proof. The posterior density is proportional to
+R w(x, y) R= p(x) exp(−ky−axk /2b ), and ∂y log w =
+2
+(ax − y)/b . Differentiating E[X | Y = y] = xw dx/ w dx in y gives the posterior covariance
+of X with (aX − y)/b2 , namely (a/b2 )Cov(X | Y = y), because the term in y is constant
+given Y = y and has zero covariance with X. The second identity follows by differentiating
+fε∗ = (y − afx∗ )/b.
+
+This is a stronger starting point than differentiating a projection approximation to the
+posterior mean, since an approximation to the value of a function, even a small one, does not
+control its derivative. It also shows that the clean Jacobian at finite noise can have full ambient
+rank. If X is uniform on a circle, the posterior given any observation has positive density around
+the whole circle, so its covariance is positive definite, including in the normal direction at an
+observation on the scaled circle. The rank gap is therefore a statement about a limit of scaled
+Jacobians and not about the Jacobians at positive noise.
+Proposition 5.2 (Small-noise limit). Let M be a compact C 3 submanifold and let X have a
+positive C 1 density with
+√ respect to the volume measure of M . Fix x ∈ M and evaluate at y = ax.
+As b → 0, with a = 1 − b2 ,
+a Dfx∗ (ax) −→ PT (x),
+
+b Dfε∗ (ax) −→ PN (x).
+
+Consequently the participation ratios of the scaled Jacobians approach d and n − d respectively.
+Sketch. By Proposition 5.1, a Dfx∗ = (a2 /b2 )Cov(X | Y = ax). The posterior density of X
+is proportional to p(x0 ) exp(−a2 kx0 − xk2 /2b2 ), so the mass outside any fixed neighborhood of
+x in M is exponentially small in b−2 . In a chart u 7→ ϕ(u) with ϕ(0) = x, put u = (b/a)w.
+Then kϕ(u) − xk2 = kDϕ(0)uk2 + O(|u|3 ) and p is smooth and positive, so w converges in
+law to N (0, (Dϕ> Dϕ)−1 ) and X − x = (b/a)Dϕ(0)w + O(b2 ). Hence Cov(X | Y = ax) =
+(b2 /a2 ) Dϕ(Dϕ> Dϕ)−1 Dϕ> + o(b2 ) = (b2 /a2 )PT + o(b2 ), and multiplying by a2 /b2 gives the
+first limit. The second follows from b Dfε∗ = I − a Dfx∗ . The orthogonal projectors PT and PN
+have d and n − d unit singular values, which gives the participation ratios.
+Example 5.3 (Affine case, exact). Let X be Gaussian on an affine d-plane with tangent covariance λId . Then a Dfx∗ = c PT and b Dfε∗ = PN + (1 − c)PT with c = a2 λ/(a2 λ + b2 ). Even
+with zero curvature and infinite reach, the noise predictor retains a tangent response at positive
+b, and the scale of variation along the manifold matters as well as the reach.
+8
+
+Remark 5.4 (Scope and architecture). A bottleneck constrains the Jacobian rank of a map
+that factors through it. A direct-output network whose width is below n − d therefore cannot
+represent the limiting noise Jacobian PN , whereas a network of width at least d can represent
+the limiting clean Jacobian PT . An explicit input skip bypasses the constraint: a model that
+computes (y − afx (y))/b represents the noise predictor from the same learned clean predictor
+and a fixed linear path. The rank gap is therefore a statement about the targets of direct-output
+models, and not about every architecture. Protocol H1 compares direct-output models with a
+skip-connected control in order to measure how much of the advantage of clean prediction comes
+from requiring the learned path to carry the near-identity normal response. The limits above
+are evaluated at points √
+on the scaled manifold. For typical noisy observations, whose normal
+offset has size of order b n − d, the dependence of the Jacobian on that offset is not controlled
+√
+here, and the statement does not apply uniformly when b n is comparable to the reach. Large
+b is likewise outside the scope.
+
+w
+
+w
+PN w
+
+PT w
+
+x
+
+x
+
+Figure 4: Schematic of the small-noise limits in Proposition 5.2, drawn with d = 2 and n = 3.
+Left, the scaled clean Jacobian a Dfx∗ acts as PT on a vector w and retains the tangent plane.
+Right, the scaled noise Jacobian b Dfε∗ acts as PN and retains the normal direction. In ambient
+dimension n the two retained subspaces have dimensions d and n − d, and the participation
+ratios of the scaled Jacobians approach those values. The drawing shows the complementary
+subspaces only, and the rank comparison in the regime n − d  d is a statement about the
+limits and not something the picture displays.
+Remark 5.5 (Status of the earlier tangent-flow theorem). An earlier version of this paper stated
+that Transformer layers implement a tangent-flow update xt+1 = xt −η ΠT ∇L and justified it by
+the remark that backpropagation “automatically enforces tangent projection.” That justification
+does not hold: the gradient of a loss with respect to parameters has no reason to lie in the tangent
+space of the data manifold. The claims that survive are Propositions 5.1 and 5.2, which concern
+the targets, and Conjecture 6.4, which concerns the mechanism.
+
+5.2
+
+Patches are a cover without overlaps
+
+An earlier version also described patching in a Vision Transformer as learning charts φi stitched
+by attention into a sheaf with φi = φj on overlaps. Standard patch embeddings partition
+the image into disjoint patches, so there are no overlaps on which chart agreement could be
+imposed. Coherence across patches is imposed only through the attention coupling, and the
+sheaf language of Section 8 applies to that coupling and not to the patch geometry.
+
+6
+
+Near-Orthogonality and Learned Coupling
+
+Weinstein states the point informally in the interview: generic vectors in a large space are nearly
+orthogonal, and an inner product learned in an attention head is what makes particular pairs
+meaningful to each other [8]. The following results make the first half exact and the second half
+a testable conjecture.
+9
+
+Lemma 6.1 (Near-orthogonality). If u, v are independent and uniform on S n−1 , then Pr[|hu, vi| ≥
+2
+t] ≤ 2e−nt /2 for all t > 0.
+Proof. Fix v. The inner product hu, vi has the distribution of one coordinate of a uniform point
+2
+of S n−1 , and the measure of a spherical cap {u1 ≥ t} is at most e−nt /2 [7]. The two-sided
+bound doubles it.
+Corollary 6.2 (Packing). For 0 < t < 1 and m < ent /4 there exist m unit vectors in Rn with
+all pairwise inner products of absolute value less than t.
+
+Proof. Draw m independent uniform vectors. By Lemma 6.1 and a union bound over m
+2 pairs
+2 /2
+2
+−nt
+the probability that some pair has inner product at least t is at most m e
+, which is less
+2
+than 1 when m < ent /4 .
+2
+
+The corollary is the geometric content of superposition, in which a network stores many
+more nearly orthogonal feature directions than it has dimensions [12]. Orthogonality is the
+default state of a high-dimensional representation, and relatedness is the exception that has to
+be created.
+>
+For attention,
+√ the score between a query token hi and a key token hj is hi B hj with
+>
+B = WQ WK / dk [39].
+Proposition 6.3 (Coupling subspace). The matrix B has rank at most dk . The attention
+scores depend on the residual stream h ∈ Rdmodel only through WQ h and WK h. In particular
+the component of h in ker WQ ∩ ker WK , a subspace of dimension at least dmodel − 2dk , has no
+effect on any score of that head.
+Proof. B is a product through a dk -dimensional space. The scores are bilinear in WQ hi and
+WK hj . The kernel statement is the rank-nullity bound applied to the stacked map h 7→
+(WQ h, WK h) ∈ R2dk .
+Conjecture 6.4 (Coupling and tangency). In a trained Transformer the principal subspaces of
+the coupling forms B across heads and layers align with the tangent spaces of the data manifold
+in the residual stream, and the orthogonal complement of the union of those subspaces carries
+the normal residual.
+The conjecture is falsifiable. Estimate tangent spaces of residual-stream activations by local
+principal component analysis [35], compute the principal angles betweenpthose spaces and the
+row and column spaces of each B, and compare with the chance level d/dmodel implied by
+Lemma 2.1. The null hypothesis of no alignment predicts an average tangent fraction at the
+chance level. Section 14 gives the protocol. The conjecture is not established by the arguments
+in this paper, and the mechanism should be regarded as a hypothesis about learned coupling
+and not as a derived property of attention.
+
+7
+
+Inference on the Manifold
+
+7.1
+
+Active inference as Riemannian gradient flow
+
+Under the free-energy principle [15, 28] a system minimizes a variational free energy F [q] =
+Eq [log q − log p(o, z)]. Suppose the latent variable z ∈ Rk parameterizes a manifold through
+a decoder G and equip the latent space with the pullback metric gij (z) = h∂i G, ∂j Gi. The
+gradient flow of F with respect to this metric is
+ż i = −g ij (z) ∂j F (z),
+
+10
+
+a Riemannian gradient flow. It should not be called a geodesic flow: geodesics are the forcefree curves of the metric, whereas this flow follows the steepest descent of F and reduces
+to a geodesic only in the absence of a driving potential. The metric g = DG> DG is the
+pullback of the Euclidean metric and is not in general the Fisher information metric. The two
+coincide in the Gaussian decoder case p(x | z) = N (G(z), σ 2 I), where the Fisher metric equals
+σ −2 DG> DG, and in that case the flow is Amari’s natural gradient [4, 5]. This is the sense
+in which tangent-constrained inference and natural-gradient inference agree: the flow in latent
+coordinates, pushed forward by DG, is a vector field tangent to G(Z) by Proposition 3.3.
+
+7.2
+
+Sparse semantic projection
+
+Let E : Rn → Rk be an encoder and G : Rk → Rn a decoder with G(Rk ) = M . The semantic
+projection is Πsem = G ◦ E. If E(x) ∈ arg mins kx − G(s)k then Πsem (x) is a nearest point of
+M to x and, for dist(x, M ) < τ , equals the unique nearest point ΠM (x) [13]. A linear encoder
+E(x) = W x cannot realize this for a curved M globally, because ΠM is nonlinear. It can do
+so to first order near a base point, and a few Gauss–Newton iterations in the latent space
+(Appendix B) restore the exact projection. A sparsity penalty on W selects a small number
+of coordinates through which the coupling operates, which is the role the coupling subspaces
+play in Conjecture 6.4. The earlier “consistency theorem” for sparse projection reduces to this
+statement and is not stronger.
+
+8
+
+Contextual Coherence
+
+Perception and cognition are distributed across overlapping contexts such as visual, linguistic,
+temporal and proprioceptive ones. Each context provides partial information about a shared
+state. Sheaf theory is the natural language for how local information assembles into a global
+state, but it must be used with care, because the sheaf condition by itself guarantees less than
+is sometimes claimed.
+
+8.1
+
+Gluing defects and twisted gluing
+
+Let C be a site of contexts and let F assign to each context W a set of local semantic states,
+with restriction maps ρW V : F(W ) → F (V ) for V ⊂ W . If F is a sheaf, then local sections that
+agree exactly on overlaps glue uniquely to a global section. There is therefore no cohomological
+obstruction to gluing strictly compatible sections. Two distinct failure modes remain and they
+must be distinguished.
+The first is strict incompatibility:
+local sections disagree on an overlap. This is measured by
+P
+a defect such as Esheaf = W,V kρW,W ∩V (sW ) − ρV,W ∩V (sV )k2 , which is zero exactly when the
+data define a global section.
+The second is twisted gluing: local sections are meaningful only up to a gauge. Let {Wi } be a
+cover and let gij be transition elements of a sheaf of groups G relating the local descriptions, so
+that sj = gij · si on Wi ∩ Wj . These data define a global description only if the cocycle condition
+gij gjk gki = id holds, and whether the cocycle is a coboundary, which is to say whether a global
+gauge exists in which all transitions are trivial, is measured by the class [g] ∈ Ȟ 1 ({Wi }; G), a
+pointed set when G is non-abelian and a group when G is abelian [23, 33]. A nonzero class is a
+genuine global obstruction. In the earlier version of this paper the class O ∈ H 1 was attached
+to a sheaf of sets, for which no such group exists, and “failure to glue” was identified with
+hallucination. The corrected statement is that strict incompatibility and nontrivial twisting are
+two ways in which a collection of locally plausible states can fail to form a coherent whole, and
+either may accompany what is called hallucination without being identical to it. Contextual
+structures in physics exhibit the same phenomenon, where local consistency does not imply
+global consistency [2].
+11
+
+8.2
+
+Gauge equivalence and fibers
+
+A representation is a point of a parameter space Θ and a realization map Φ : Θ → F sends
+it to the semantic function it computes. The fiber Φ−1 (f ) is the set of representations of the
+same meaning. Fibers are typically positive dimensional. For a ReLU network each hidden unit
+admits a rescaling of incoming and outgoing weights that leaves the function unchanged, which
+is a one-parameter gauge group per unit, and permutations of units give a discrete gauge group.
+Two representations in the same fiber are gauge equivalent and carry identical content. Two
+representations in different fibers are semantically distinct however close they are in Θ. This is
+the sense in which coordinate proximity in parameter space is not semantic proximity, and it is
+why gauge-invariant quantities, not raw weights, are the appropriate objects for comparison.
+
+9
+
+Dynamics: Potentials, Transport and Curvature
+
+9.1
+
+Morse potentials and gradient-like cognitive loops
+
+Let U : M → R be a smooth potential. It is a Morse potential when all of its critical points
+are nondegenerate. Morse functions are generic, so a small perturbation of a smooth U is
+Morse [26], and the Morse property is imposed here as an assumption on U and not derived.
+The Riemannian gradient ∇M U is tangent to M because U is defined intrinsically, and the flow
+ẋ = −∇M U (x) is tangent by Theorem 3.1. A discretization xt+1 = Rxt (−η∇M U (xt )) with a
+retraction R is a step of the cognitive loop which this paper calls CLIO (Cognitive Loop via
+In-Situ Optimization).
+Definition 9.1 (CLIO family). A CLIO family is a smooth family of endomaps Cη : M → M
+with Cη (x) = x + ηV (x) + O(η 2 ), together with a Lyapunov function L, such that the fixed
+points are the equilibria of L; there is strict first-order descent, meaning that for small η > 0
+L(Cη (x)) − L(x) ≤ −η c(x) with c(x) > 0 off the equilibria; and the maps commute with a
+specified group of semantic symmetries.
+Proposition 9.2 (CLIO and Lyapunov flows). (a) Off the equilibria, h∇L, V i ≤ −c(x) < 0,
+so V is a descent field for L. (b) If V = −∇M U for a Morse potential U and the metric of
+M , then Cη is a first-order discretization of a Morse gradient flow. (c) If U and the metric are
+invariant under the symmetry group and the retraction is equivariant, then the gradient flow is
+equivariant and so is its retraction-based discretization.
+Proof. (a) Expanding L(Cη (x)) = L(x) + ηh∇L, V i + O(η 2 ), dividing the descent inequality by
+η and letting η → 0 gives the claim. (b) is the definition of a gradient flow. (c) The gradient of
+an invariant function in an invariant metric is equivariant, and composition with an equivariant
+retraction preserves equivariance.
+Remark 9.3. Strict descent for each small η does not by itself give first-order descent. For
+L(x) = x2 and Cη (x) = (1 − η 2 )x, L strictly decreases away from zero while V = 0, which is
+why the definition imposes the first-order inequality. A descent field also need not be a gradient:
+for a skew-symmetric J the field −x + Jx is a descent field for kxk2 and has a non-symmetric
+Jacobian, so it is not the gradient of any function. Gradient flows are the special case in which
+the loop has no circulation. The earlier “CLIO–Morse equivalence” overlooked both points.
+
+9.2
+
+Field interpretation
+
+In the RSVP (Relativistic Scalar-Vector-Entropy Plenum) picture the dynamics are described
+by a scalar field Φ (scalar capacity), a vector flow v and an entropy field S. The semantic
+manifold is modeled as a level set {Φ = Φ0 } of a, possibly vector-valued, constraint map at a
+regular value, which is a smooth submanifold by the regular value theorem. With a single scalar
+12
+
+field the level set is a hypersurface, and a lower dimension d requires several constraints. It is
+not a sublevel set, which has nonempty interior and full dimension. Meaningful dynamics have
+v(x) ∈ Tx M , which is the invariance criterion of Theorem 3.1, and the entropy field enters the
+master functional through the field energy below. The Morse potential U of the cognitive loop
+is a function on M assumed to be built from these fields, and its construction is not specified
+here. The symbol S is reserved throughout for the entropy field, and the semantic potential
+used for the Morse dynamics is always written U , so that the two roles are not conflated. This
+is a modeling convention for connecting the geometry to field language, and no dynamical law
+for the fields is derived.
+
+9.3
+
+Parallel transport and holonomy
+
+A trajectory can remain tangent at every step and still accumulate inconsistency through curvature. Let γ : [0, 1] → M and let V (t) be a vector field along γ. The Levi–Civita connection
+defines parallel transport by ∇γ̇ V = 0, and the quantity
+Z 1
+Dγ (V ) =
+
+k∇γ̇ V k2 dt
+
+0
+
+measures how far a given frame departs from parallel transport along the path. For a closed loop
+γ at x, transport defines the holonomy map Pγ : Tx M → Tx M . If M is flat, Pγ is the identity
+on loops that are contractible, but a flat manifold with nontrivial topology can have nontrivial
+holonomy around non-contractible loops, as the Möbius band shows, so flatness alone does not
+make holonomy vanish. For a small loop spanning an area element ω(X, Y ) the holonomy
+deviates from the identity by the curvature to leading order, and the holonomy algebra at x is
+generated by curvature operators, which is the content of the Ambrose–Singer theorem [3].
+N
+V0
+
+90◦
+
+V1
+
+B
+
+A
+
+Figure 5: Exact construction on the unit sphere. The loop runs from the north pole N down
+a meridian to A on the equator, along the equator through a quarter turn to B, and back
+up a meridian to N . It encloses an octant of area π/2. A tangent vector V0 at N is parallel
+transported along the loop. Each leg is a geodesic, along which a parallel vector keeps a constant
+angle with the path. It returns as V1 rotated by 90◦ , which equals the enclosed area for Gaussian
+curvature 1. The path and the transported vector are tangent at every point, so the criterion
+of Theorem 3.1 holds throughout, and the rotation is a holonomy effect.
+This separates two failure modes that the criterion of Theorem 3.1 cannot see. Local drift
+is a nonzero normal component at a point. Transport inconsistency is nontrivial holonomy
+accumulated along a loop on which every step was tangent. The twisted gluing class of Section 8
+13
+
+detects discrete incompatibility across patches, and holonomy detects continuous orientation
+drift along paths. A fully coherent system requires both to be trivial.
+
+9.4
+
+A coherence functional
+
+Define, for a trajectory γ in M ,
+Z 1
+C(γ) =
+
+k∇γ̇ γ̇k2 dt + λEsheaf (γ),
+
+0
+
+where the first term is the integrated squared acceleration, which vanishes exactly on geodesics,
+and Esheaf (γ) is the gluing defect of Section 8 evaluated along the contexts traversed. Large C
+indicates a trajectory that departs from force-free motion or crosses incompatible contexts. It
+is a regularizer and a diagnostic and is not claimed to characterize hallucination exactly.
+
+9.5
+
+Phase transitions and singularities
+
+When the metric g(t) of a time-dependent manifold Mt develops curvature that grows without
+bound, supx |Rm(x, t)| → ∞, the tangent–normal decomposition ceases to be defined at the
+singular points. Geometrically this corresponds to bifurcation, dimension drop or loss of connectivity, which are the transitions that a smooth Morse picture cannot describe. Ricci flow
+∂t gij = −2Rij is the standard example of a flow that smooths curvature, and in dimension three
+with positive Ricci curvature it converges to a round metric [17]. In general it forms singularities, and Perelman’s surgery theory handles them by controlled topological modification [29].
+The analogy to semantic dynamics, in which a controlled restructuring replaces a fractured region by a simpler coherent one, is offered as a formal analogy and not as a claim that semantic
+manifolds evolve by Ricci flow.
+
+10
+
+The Master Functional
+
+The ingredients above can be combined into a single variational objective, which is stated here
+as a definition and not as a theorem:
+J = F [q(s)] + λ1 kW k1 + λ2 Esheaf
+Z
+
+2
++ λ3 dist (G(s), M ) + λ4
+k∇Φk2 + kvk2 + S 2 dµ.
+M
+
+Its stationarity conditions with respect to s, W, G, S, Φ, v are the formal Euler–Lagrange equations of J . They are not derived or solved here, and no existence or uniqueness claim is made.
+The functional records which constraints a fully aligned system would trade off: free energy,
+sparsity of coupling, contextual coherence, proximity to M , and field regularity.
+
+11
+
+Two Failure Modes at Scale
+
+Two different pathologies are easily conflated, and the geometric language is useful precisely
+because it separates them. Table 1 summarizes the distinctions developed in this section.
+
+11.1
+
+Rarity is not noise
+
+A normal distribution describes concentration of samples around a local mean and says nothing
+about moral or semantic ranking. A point in a sparse region of M is unusual without being
+unstructured, and a point near the mode of a distribution is common without being semantically
+privileged. The statistical and the geometric are independent coordinates, and conflating them
+14
+
+Table 1: Failure modes distinguished by the geometry.
+Failure mode
+
+Geometric signature
+
+Diagnostic
+
+Normal drift
+
+ProjN f 6= 0; first-order
+exit (Lemma 3.2)
+
+Tangential
+collapse
+Blind tangent directions
+Twisted gluing
+Holonomy
+
+variance
+along
+Tx M
+shrinks; mode collapse
+ker Dπ ∩ Tx M 6= 0 for a
+proxy π
+nontrivial class in Ȟ 1
+Pγ 6= id on a tangent loop
+
+normal component of updates; tangent alignment
+score
+rank and spread of tangent
+covariance
+rank of Dπ|Tx M
+cocycle defect across contexts
+transport around closed loops
+
+produces tangential collapse: optimization that treats every departure from the empirical mode
+as an error compresses variation along M , which appears as mode collapse in generative models,
+as rigidity in cognition, and as normalization pressure in social systems. This is a failure
+within the tangent bundle, in which admissible variation is lost, and it is distinct from normal
+drift. A model that restricts itself to dense regions is predicting the mode and is not obeying
+the invariance criterion in any substantive sense. An earlier version of this paper described
+normalization as motion in a normal direction, which is incorrect: convergence toward a mean
+is motion along the manifold.
+
+11.2
+
+Proxy optimization
+
+Optimization rarely acts on the manifold directly. It acts on proxies: metrics, scores and
+compressed summaries. Let π : Rn → Rk be a proxy defined on the ambient state and let
+J = F ◦ π.
+Proposition 11.1 (Proxy blindness and leakage). (a) If k < d, then at every x ∈ M the
+restriction Dπ(x)|Tx M has a kernel of dimension at least d − k. Motion along these tangent
+directions produces no change in the proxy and receives no corrective pressure from J. (b) The
+gradient ∇J = Dπ > ∇F lies in (ker Dπ)⊥ , and its normal component ProjN Dπ > ∇F vanishes
+at x if and only if Dπ(x)> ∇F ∈ Tx M . Unless this tangency holds, the gradient step leaves M
+at first order by Lemma 3.2.
+Proof. (a) By rank–nullity, dim ker(Dπ|Tx M ) ≥ d − rank Dπ ≥ d − k. (b) The range of Dπ >
+is the orthogonal complement of ker Dπ, and the normal component is the projection onto
+Nx M .
+The earlier formulation required ker Dπ ∩ Tx M = {0} for a proxy to be admissible while also
+assuming k < d, a combination that cannot hold by part (a), so the criterion as stated could
+never be satisfied. The corrected statement identifies two separate harms: an unavoidable blind
+subspace of dimension at least d − k inside the tangent bundle, which is where Goodhart-type
+drift accumulates because nothing resists it [24], and first-order leakage into the normal bundle
+unless the proxy gradient happens to be tangent. A proxy is adequate for a given purpose only
+to the extent that k ≥ d on the directions that matter and its gradient is tangent there. This
+supplies a formal reading of recursive proxy construction X → M1 → M2 → · · · : each stage
+discards directions, so the blind subspace grows with depth.
+
+11.3
+
+Maps and territories
+
+All cognition projects. The pathology is projection closure, the identification π(X) ≡ X, which
+is always false because maps erase information. A system that optimizes entirely inside a
+15
+
+π=c
+π =c+∆
+PN Dπ > ∇F
+
+Dπ > ∇F
+x
+
+blind direction
+
+PT Dπ > ∇F
+
+Figure 6: Schematic with n = 3, d = 2 and a scalar proxy, so k = 1 < d. The solid and
+dashed curves are two level sets of the linear proxy π(y) = g · y restricted to the surface. The
+dashed blue line is a blind direction in ker Dπ(x) ∩ Tx M , along which the proxy is unchanged
+to first order. The ambient vector Dπ > ∇F is drawn with its tangent projection and its normal
+component. The normal component is the leakage of Proposition 11.1, and it coexists with the
+blind direction.
+compressed representation loses sensitivity to what was discarded. The remedy in the framework
+is re-grounding: every projection must preserve recoverable alignment with the structure it
+summarizes, and the system must be able to identify which dimensions have been compressed
+away.
+
+12
+
+Interpretive Extensions
+
+The following paragraphs apply the vocabulary of the preceding sections to social, cognitive
+and institutional settings. No theorem is claimed, and each paragraph is a proposal about how
+to describe a phenomenon, to be judged by whether the description organizes evidence better
+than alternatives.
+Social normalization. Institutions often evaluate individuals against a statistical center. If
+the center is treated as prescriptive, the institution applies pressure toward the mean, which
+is tangential collapse in the sense of Section 11, and it loses information carried by the tails,
+which are part of the population manifold. The location of a person relative to the center also
+depends on the reference population, so restricting the sampled contexts early mistakes a local
+average for a universal one.
+Category errors. Certain questions combine constraints whose solution sets do not intersect,
+such as the unstoppable force and the immovable object, so the question presupposes a point in
+an empty set. A fluent answer to such a question is a smooth trajectory in representation space
+with no point of the semantic manifold behind it. As a modelling choice, a factual error can be
+described as a wrong point on the manifold and a fluent unsupported answer as a departure from
+it. Whether a particular language-model output falls in one class or the other is an empirical
+question that this description does not settle.
+16
+
+Civilizational drift. Let Mreal be the manifold of physical, biological and social constraints
+and Mproxy the manifold of institutional representations that guide collective optimization. A
+usable measure of their divergence at corresponding points is δ(x) = kPTx Mproxy − PTx Mreal kop ,
+which equals the sine of the largest principal angle between the two tangent spaces and lies
+between 0 and 1. Drift toward δ → 1 means that optimization pressure in the proxy manifold
+has vanishing projection onto the tangent space of the real one. Self-reinforcement arises when
+performance is evaluated on the proxy, so that agents adapted to it displace agents who track
+the constraint, which is a selection effect and not a geometric necessity. Whether δ can be
+measured for any real institution is an open problem listed in Section 16.
+Exploration and admissible novelty. Novelty is admissible when a trajectory stays on M
+while visiting regions of low sampling density, and inadmissible when its velocity has a normal
+component. Systems that suppress all variance collapse the space of trajectories into a narrow
+attractor basin and become brittle, so adaptive systems retain bounded tangent exploration
+along saddle connections of the Morse landscape while holding the normal component at zero.
+Explanatory humility. Successful navigation of a manifold does not require reconstructing
+its geometry, so competence does not imply structural understanding, and fluent explanations
+can interpolate through semantic space without tracking any invariant. A claim to understand
+should therefore be separated from a claim to perform.
+Identity, language, memory. Identity can be described as bounded flow within an attractor
+basin of a semantic potential, so that continuity is continuity of the attractor structure and
+not of position within it. Language can be described as a transport map L : MA → MB
+between the semantic manifolds of speaker and listener, with communication succeeding when
+L∗ (Tx MA ) ≈ TL(x) MB . Memory can be described as persistence of a trajectory under a timedependent projection that retains relational invariants and discards surface detail. Each of these
+is a redescription, and the framework adds a testable claim only where it supplies a measure
+such as the transport fidelity above.
+Aesthetics, technology, ethics. Aesthetic interest can be placed between collapse to redundancy, in which the effective dimension of the object’s semantic space approaches zero, and
+collapse to noise, in which no manifold remains. Externalized cognition compounds the projection failures of the previous section when each layer of infrastructure compresses the layer below.
+In ethics the same vocabulary permits a description of harm as the introduction of curvature
+or constraint violation into a manifold shared by other agents, and benefit as tangent motion
+that leaves the shared space more navigable. None of these is a reduction of the corresponding
+domain to geometry.
+
+13
+
+Related Work
+
+Manifold learning methods such as Isomap [38] and locally linear embedding [34] established
+nonlinear dimensionality reduction, and the testing of the manifold hypothesis has its own
+sample-complexity theory [14, 1]. Diffusion and score-based models [18, 36] predict noise or
+scores that, have scaled Jacobians that converge to the normal projector by Proposition 5.2,
+and flow matching [22] learns vector fields on the ambient space. Work on diffusion models
+and manifolds shows that score fields reveal the dimension of the data manifold [37, 30], which
+is the empirical counterpart of the rank statements above. The free-energy principle [15] supplies the variational setting, geometric deep learning [10] the symmetry vocabulary, and neural
+ordinary differential equations [11] the continuous-time view. Sheaf methods for contextual
+17
+
+consistency [2, 33] supply the coherence conditions. What MAGI adds to these literatures is
+the combination of an invariance criterion for the dynamics, an explicit relativization of the
+word noise to a claim, and a set of corrections to commonly assumed equivalences.
+
+14
+
+Experimental Protocol
+
+This section specifies how the claims of the paper would be tested. It reports no results. Each
+hypothesis is stated together with the null it is meant to reject, and with a calibration baseline
+derived from Lemma 2.1, so that a reported effect can be compared with what chance alone
+would produce.
+Metrics. For a vector field v evaluated on samples from M with known or estimated tangent projectors, the tangent alignment score is TAS = E kPT vk/kvk and the normal p
+misalignment is NMC = E kPN vk/kvk. For an isotropic random field TAS concentrates near d/n by
+Lemma 2.1, and this is the chance level against which any reported alignment must be judged.
+The sheaf coherence error is the mean disagreement
+on
+P
+Poverlaps, Esheaf of Section 8. Effective
+rank of a Jacobian is the participation ratio ( σi )2 / σi2 of its singular values.
+Synthetic manifolds. Tangent spaces are known exactly for the following families: spheres
+S d , tori, and the Swiss roll, each embedded in Rn by a random isometric map so that the
+ambient dimension n and the intrinsic dimension d can be varied independently; cones and the
+Whitney umbrella supply stratified cases with known singular strata.
+H1 (rank gap). Train three denoisers on the same data, a direct-output clean predictor, a
+direct-output noise predictor, and a skip-connected noise predictor that computes (y −
+afx (y))/b from the clean network. At points on the scaled manifold and a range of noise
+levels b and widths, estimate the scaled Jacobians a Dfx and b Dfε and their participation
+ratios. Propositions 5.1 and 5.2 predict limits d and n − d for the exact optimal predictors
+as b → 0, and Example 5.3 gives an exactly solvable calibration case. The null is equal
+participation ratios for the two direct-output models. The skip-connected control tests
+how much of any advantage of clean prediction comes from the requirement that the
+learned path carry the near-identity normal response. The prediction should degrade as
+√
+b n/τ grows.
+H2 (alignment above chance). For each trained model, report TAS of
+p the learned update
+field and of a field built by randomly rotating it, with the baseline d/n and confidence
+intervals over seeds.
+H3 (coupling and tangency). On a Transformer trained on the synthetic data and on a
+public image model, estimate local tangent spaces of residual-stream activations by local
+PCA and compute principal angles to the row and column spaces of each head’s coupling
+matrix B. Conjecture 6.4 predicts angles significantly below the chance value. The null
+is alignment at chance, and a negative result is informative.
+H4 (calibrated test for residual structure). After fitting a d-dimensional manifold, express the residuals in a common frame and compare the leading eigenvalues of their
+covariance with a null distribution obtained by parametric bootstrap that reproduces
+the whole fitting and projection procedure, using the Marchenko–Pastur edge only as a
+reference. The null is isotropic residuals. Run the test on data with a planted extra direction of known strength to measure power, and on data with anisotropic measurement
+error and uncorrected curvature to measure the rate of false attribution to an omitted
+tangent direction (Definition 4.2).
+18
+
+Reporting. The number of seeds, sample sizes, the estimator for tangent spaces and its
+neighborhood radius, and the estimator for intrinsic dimension [20] should be fixed before
+running, and negative results reported with the same prominence as positive ones.
+
+15
+
+Limitations
+
+Estimating M from finite samples introduces bias that propagates into tangent estimates, curvature and normal directions, and the achievable rates depend on the dimension, the reach and the
+smoothness [1]. The smoothness assumption may fail for real data, which can be non-embedded,
+can contain singularities and can change topology over time, so a stratified treatment is needed.
+The rank-gap propositions describe scaled Jacobians at points of the scaled manifold in the
+√
+limit b → 0, and they are not uniform in b n/τ or valid at large noise levels. Conjecture 6.4 is
+untested here. The sheaf-theoretic formulation requires a specification of the context site, and
+a wrong site produces spurious defects. The interpretive extensions of Section 12 are proposals
+about description and carry no empirical support from this paper. The code in the appendix
+has not been run against the protocol above.
+
+16
+
+Future Work
+
+Natural directions
+S include dynamic manifolds M (t) with time-dependent embeddings, manifolds
+given as unions i Mi with tangent-constrained mixture flows, and persistent homology for detecting topological change in evolving representations. On the theoretical side, the quantitative
+control of the posterior mean beyond the leading order in b/τ , and a proof or refutation of Conjecture 6.4 for a tractable class of attention models, would convert the two main open claims
+into results. The divergence measure δ of Section 12 could be operationalized for a concrete
+institutional proxy, and the code-length criterion of Definition 4.2 could be applied to a corpus
+of verified exceptions to measure how often they were found to expose a missing hypothesis and
+how often they were absorbed as noise.
+
+Conclusion
+Reality is taken here to have lawful structure that a system can track or fail to track. The
+framework proposes that the tracking be understood geometrically: an update that keeps the
+data manifold invariant is tangent (Theorem 3.1), noise is almost entirely normal (Lemma 2.1),
+and the scaled Jacobians of the optimal clean and noise predictors converge to the tangent and
+normal halves of the identity (Propositions 5.1 and 5.2). The word noise, however, is never
+absolute. A residual is noise relative to a claim and a model class. A verified counterexample
+refutes a universal claim deductively, a statistical exception rejects a noise model only at a
+stated level, and a single case has weight 1/N in a fixed empirical average although it can move
+a refitted model further when it introduces a new regime. The question to press in each case is
+what is being called noise and with respect to which claim, and whether the exception exposes
+a missing hypothesis or a family of cases that the original formulation concealed. The thesis
+that intelligence is persistent admissibility under transformation is offered as the organizing
+principle of the framework and as a hypothesis to be tested by the protocol of Section 14, not
+as a consequence of the results proved here.
+
+A
+
+Background
+
+Reach and tubular neighborhoods. For a compact C 2 submanifold the reach is positive,
+the nearest-point map ΠM is C 1 on the open tube of radius reach(M ) around M , and every
+19
+
+point of the tube has a unique nearest point in M [13, 19].
+Whitney stratification. A Whitney stratification of a closed set X ⊂ Rn is a locally finite
+partition into smooth submanifolds (strata) satisfying the frontier condition, in which the closure
+of a stratum is a union of strata, and Whitney’s conditions A and B, which control the limits of
+tangent spaces and secant lines at points of lower strata. Every semialgebraic set admits such a
+stratification, and stratified Morse theory extends gradient-flow arguments to these spaces [16].
+The framework assumes a stratified structure whenever data are not globally smooth, and in
+the setting of Section 4 the strata are the natural carriers of exceptions.
+Morse functions. A smooth function U is Morse if every critical point is nondegenerate.
+Morse functions are generic in the C 2 topology, and near a nondegenerate critical point of index
+λ there are coordinates in which U is a quadratic form with λ negative squares [26].
+
+B
+
+Computational Methods
+
+Tangent estimation. Given samples
+{xi } from M , collect the neighbors of xi within radius
+P
+−1
+>
+r, form the covariance Σi = k
+j (xj − xi )(xj − xi ) , and take the top d eigenvectors as an
+estimate of Txi M . The angular error grows with the ratio of r to the reach and with the noise
+level [35], so r must be chosen from the data, and no fixed rate is assumed here.
+Chart learning and tangent bases. When a decoder G is available, the tangent space at
+G(z) is the range of the Jacobian DG(z), and an orthonormal basis is obtained from its singular
+value decomposition. The Jacobian must be that of the vector-valued map G, and not that of
+a scalar reduction of it.
+k ) is computed by Gauss–Newton iteration
+Projection. The nearest-point projection onto G(R
+
+in latent coordinates, z ← z − DG(z)+ G(z) − x , with the pseudoinverse supplied by a leastsquares solve.
+
+Intrinsic dimension. The maximum-likelihood estimator of Levina and Bickel is
+dˆ =
+
+h
+
+1
+k−1
+
+k−1
+X
+
+log rrki
+
+i−1
+
+,
+
+i=1
+
+with ri the distance to the ith neighbor [20].
+Reference code. The following unbatched sketch implements the tangent basis, the retraction, one tangent step of a CLIO loop, and the alignment diagnostics. It uses the clean-data
+denoising objective for the chart.
+1
+2
+3
+
+import torch
+import torch.nn as nn
+from torch.func import jacrev
+
+4
+5
+6
+7
+8
+9
+10
+11
+
+class Decoder (nn. Module ):
+def __init__ (self , k, n, hidden =256):
+super (). __init__ ()
+self.net = nn. Sequential (
+nn. Linear (k, hidden ), nn.SiLU (),
+nn. Linear (hidden , hidden ), nn.SiLU (),
+nn. Linear (hidden , n))
+
+20
+
+def forward (self , z):
+return self.net(z)
+
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+
+class Encoder (nn. Module ):
+def __init__ (self , n, k, hidden =256):
+super (). __init__ ()
+self.net = nn. Sequential (
+nn. Linear (n, hidden ), nn.SiLU (),
+nn. Linear (hidden , hidden ), nn.SiLU (),
+nn. Linear (hidden , k))
+def forward (self , x):
+return self.net(x)
+
+24
+25
+26
+27
+28
+29
+
+def tangent_basis (dec , z, d):
+# Jacobian of the vector - valued decoder , shape (n, k)
+J = jacrev (dec)(z)
+U, S, _ = torch. linalg .svd(J, full_matrices =False)
+return U[:, :d]
+
+30
+31
+32
+
+def project_tangent (U, v):
+return U @ (U.T @ v)
+
+33
+34
+35
+36
+37
+38
+39
+40
+
+def gauss_newton_project (dec , x, z0 , iters =5):
+z = z0.clone ()
+for _ in range (iters):
+J = jacrev (dec)(z)
+r = (dec(z) - x). unsqueeze (-1)
+z = z - torch. linalg .lstsq(J, r). solution . squeeze (-1)
+return z
+
+41
+42
+43
+44
+45
+46
+47
+
+def clio_step (dec , enc , grad_potential , x, d, eta):
+z = enc(x)
+U = tangent_basis (dec , z, d)
+v = -eta * project_tangent (U, grad_potential (x))
+z_new = gauss_newton_project (dec , x + v, z)
+return dec(z_new)
+
+48
+49
+50
+51
+52
+
+def tas_nmc (U, v):
+v_t = U @ (U.T @ v)
+nv = v.norm ()
+return v_t.norm () / nv , (v - v_t).norm () / nv
+
+53
+54
+55
+56
+57
+58
+59
+60
+61
+
+def denoising_step (enc , dec , opt , x, sigma):
+# clean -data target : predict x from the noised input
+xt = x + sigma * torch. randn_like (x)
+loss = (( dec(enc(xt)) - x) ** 2).mean ()
+opt. zero_grad ()
+loss. backward ()
+opt.step ()
+return loss.item ()
+
+Listing 1: Tangent step, retraction and diagnostics (unbatched).
+
+C
+
+Failure Cases and Boundary Conditions
+
+Tangent estimation degrades when the curvature is large relative to the neighborhood radius,
+and the nearest-point projection is not unique beyond the reach. At points of lower strata, such
+21
+
+as cusps, the gradient flow is ill posed because the tangent space is not defined, and trajectories
+can jump between components of a disconnected M if the transitions are not modeled. A
+wrong estimate of the global topology invalidates the projection and the potential. A near
+rank-deficient Jacobian DG(z) makes the Gauss–Newton projection unstable. A mis-specified
+context site produces spurious gluing defects. Each case is a place where the invariance criterion
+loses its meaning because the objects it refers to are not well defined.
+
+References
+[1] E. Aamari and C. Levrard. Nonasymptotic Rates for Manifold, Tangent Space and Curvature Estimation. Annals of Statistics, 47(1):177–204, 2019.
+[2] S. Abramsky and A. Brandenburger. The Sheaf-Theoretic Structure of Non-Locality and
+Contextuality. New Journal of Physics, 13:113036, 2011.
+[3] W. Ambrose and I. M. Singer. A Theorem on Holonomy. Transactions of the American
+Mathematical Society, 75:428–443, 1953.
+[4] S. Amari. Natural Gradient Works Efficiently in Learning.
+10(2):251–276, 1998.
+
+Neural Computation,
+
+[5] S. Amari and H. Nagaoka. Methods of Information Geometry. American Mathematical
+Society, 2000.
+[6] J. Baik, G. Ben Arous, and S. Péché. Phase Transition of the Largest Eigenvalue for
+Nonnull Complex Sample Covariance Matrices. Annals of Probability, 33(5):1643–1697,
+2005.
+[7] K. Ball. An Elementary Introduction to Modern Convex Geometry. In Flavors of Geometry,
+MSRI Publications 31, pages 1–58. Cambridge University Press, 1997.
+[8] R. Borcherds, E. Weinstein, and C. Jaimungal. Conversation on Mathematics and Artificial
+Intelligence. Theories of Everything (podcast), 2026.
+[9] H. Brezis. On a Characterization of Flow-Invariant Sets. Communications on Pure and
+Applied Mathematics, 23(2):261–263, 1970.
+[10] M. M. Bronstein, J. Bruna, T. Cohen, and P. Veličković. Geometric Deep Learning: Grids,
+Groups, Graphs, Geodesics, and Gauges. arXiv preprint arXiv:2104.13478, 2021.
+[11] R. T. Q. Chen, Y. Rubanova, J. Bettencourt, and D. Duvenaud. Neural Ordinary Differential Equations. In Advances in Neural Information Processing Systems, 2018.
+[12] N. Elhage et al. Toy Models of Superposition. Transformer Circuits Thread, 2022.
+[13] H. Federer. Curvature Measures. Transactions of the American Mathematical Society,
+93(3):418–491, 1959.
+[14] C. Fefferman, S. Mitter, and H. Narayanan. Testing the Manifold Hypothesis. Journal of
+the American Mathematical Society, 29(4):983–1049, 2016.
+[15] K. Friston. The Free-Energy Principle: A Unified Brain Theory? Nature Reviews Neuroscience, 11(2):127–138, 2010.
+[16] M. Goresky and R. MacPherson. Stratified Morse Theory. Springer, 1988.
+
+22
+
+[17] R. S. Hamilton. Three-Manifolds with Positive Ricci Curvature. Journal of Differential
+Geometry, 17(2):255–306, 1982.
+[18] J. Ho, A. Jain, and P. Abbeel. Denoising Diffusion Probabilistic Models. In Advances in
+Neural Information Processing Systems, 2020.
+[19] J. M. Lee. Introduction to Smooth Manifolds. Graduate Texts in Mathematics 218. Springer,
+2nd edition, 2013.
+[20] E. Levina and P. J. Bickel. Maximum Likelihood Estimation of Intrinsic Dimension. In
+Advances in Neural Information Processing Systems 17, 2004.
+[21] T. Li and K. He. Back to Basics: Let Denoising Generative Models Denoise. arXiv preprint,
+2025.
+[22] Y. Lipman, R. T. Q. Chen, H. Ben-Hamu, M. Nickel, and M. Le. Flow Matching for
+Generative Modeling. In International Conference on Learning Representations, 2023.
+[23] S. Mac Lane and I. Moerdijk. Sheaves in Geometry and Logic. Springer, 1992.
+[24] D. Manheim and S. Garrabrant. Categorizing Variants of Goodhart’s Law. arXiv preprint
+arXiv:1803.04585, 2018.
+[25] V. A. Marchenko and L. A. Pastur. Distribution of Eigenvalues for Some Sets of Random
+Matrices. Matematicheskii Sbornik, 72(114):507–536, 1967.
+[26] J. Milnor. Morse Theory. Princeton University Press, 1963.
+[27] M. Nagumo. Über die Lage der Integralkurven gewöhnlicher Differentialgleichungen. Proceedings of the Physico-Mathematical Society of Japan, 24:551–559, 1942.
+[28] T. Parr, G. Pezzulo, and K. J. Friston. Active Inference. MIT Press, 2022.
+[29] G. Perelman. The Entropy Formula for the Ricci Flow and Its Geometric Applications.
+arXiv preprint math/0211159, 2002.
+[30] J. Pidstrigach. Score-Based Generative Models Detect Manifolds. In Advances in Neural
+Information Processing Systems, 2022.
+[31] P. Pope, C. Zhu, A. Abdelkader, M. Goldblum, and T. Goldstein. The Intrinsic Dimension
+of Images and Its Impact on Learning. In International Conference on Learning Representations, 2021.
+[32] J. Rissanen. Modeling by Shortest Data Description. Automatica, 14(5):465–471, 1978.
+[33] M. Robinson. Topological Signal Processing. Springer, 2014.
+[34] S. T. Roweis and L. K. Saul. Nonlinear Dimensionality Reduction by Locally Linear
+Embedding. Science, 290(5500):2323–2326, 2000.
+[35] A. Singer and H.-T. Wu. Vector Diffusion Maps and the Connection Laplacian. Communications on Pure and Applied Mathematics, 65(8):1067–1144, 2012.
+[36] Y. Song, J. Sohl-Dickstein, D. P. Kingma, A. Kumar, S. Ermon, and B. Poole. ScoreBased Generative Modeling through Stochastic Differential Equations. In International
+Conference on Learning Representations, 2021.
+[37] J. Stanczuk, G. Batzolis, T. Deveney, and C.-B. Schönlieb. Your Diffusion Model Secretly
+Knows the Dimension of the Data Manifold. arXiv preprint arXiv:2212.12611, 2022.
+23
+
+[38] J. B. Tenenbaum, V. de Silva, and J. C. Langford. A Global Geometric Framework for
+Nonlinear Dimensionality Reduction. Science, 290(5500):2319–2323, 2000.
+[39] A. Vaswani et al. Attention Is All You Need. In Advances in Neural Information Processing
+Systems, 2017.
+
+24

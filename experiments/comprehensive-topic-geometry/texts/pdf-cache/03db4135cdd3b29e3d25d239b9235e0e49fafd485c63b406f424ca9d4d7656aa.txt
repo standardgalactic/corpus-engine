@@ -1,0 +1,1095 @@
+u Spherepop
+
+File
+
+Edit
+
+Address
+
+Command
+
+Ledger
+
+View
+
+Help
+
+Window
+
+Sun 20 Sep
+
+Ledger · session.evt
+
+RSVP Field Inspector
+
+Refuse
+
+Bind
+
+Collapse
+
+/
+
+H filter
+
+78BE9E94
+
+genesis
+
+#02
+
+Collapse
+
+Rejected
+
+BB9A5A76
+
+78BE9E94
+
+#03
+
+Pop
+
+Rejected
+
+1FAAB3F0
+
+BB9A5A76
+
+#04
+
+Collapse
+
+Admitted
+
+9DF090A5
+
+1FAAB3F0
+
+#05
+
+Bind
+
+Admitted
+
+78021EB1
+
+9DF090A5
+
+#06
+
+Refuse
+
+Admitted
+
+FD22EA46
+
+78021EB1
+
+#07
+
+Collapse
+
+Admitted
+
+F457FDA8
+
+FD22EA46
+
+#08
+
+Pop
+
+Admitted
+
+00CB0286
+
+F457FDA8
+
+~
+v vector
+
+SE
+
+A bubble is a scope.
+/
+
+S entropy
+
+To pop it is to open it, to refuse
+is to decline a merge that would break its
+
+λ coupling
+
+constraints, to bind is to let two scopes share a
+/POP
+
+name, and to collapse is to fold a scope into the log
+without losing how it was made. Nothing in the log is
+edited. What a viewer sees is a fold of that history, and
+
+∆t step
+
+what a screen shows is a rendering of that fold. When a
+step is refused the refusal is recorded and a repair may
+follow, so the system continues instead of stopping. Every
+
+L
+OL
+
+layer below can rebuild every layer above.
+/
+
+C
+
+show arrows
+lock ∇· v
+
+/
+
+SE
+BIND
+
+/
+
+Operation refused
+step 0384 · S = 2.31 · descent 62%
+
+Collapse refused
+The candidate merge of scopes 0007 and 0009 violates constraint set C. Nothing was
+written to the log.
+
+sp · ledger · 96×24
+
+A repair that restores admissibility is available.
+
+Toolbox
+
+Repair Queue
+
+Ledger
+
+Repair
+
+Continuation
+
+Pop
+show trace
+
+; address first, operator second
+
+Details
+
+Cancel
+
+Repair
+
+Refuse
+
+rejections / epoch
+
+Bind
+continuation
+
+0007 collapse
+
+Collapse
+
+0011 bind
+0014 pop
+
+l
+
+n
+
+H
+
+l
+
+m
+
+s
+
+t
+
+n
+
+0.62
+
+FU
+
+Φmax
+
+RE
+
+record trace
+Φmin
+
+10 admitted · 4 rejected · 2 repaired · chain intact
+
+sp@flyxion:~/ledger$ sp log -tail -chain
+#11 Collapse Rejected 64AFF06E > 50DD1A65
+#12 Pop
+Rejected 50DD1A65 > DFA8DC9B
+#13 Collapse Admitted DFA8DC9B > 941AD04E
+#14 Collapse Repaired 941AD04E > 763DD836
+#15 Refuse
+Repaired 763DD836 > D9AED6E2
+#16 Pop
+Admitted D9AED6E2 > 7F9E6F76
+sp> 3,5 bind
+sp> ,$ collapse refused: constraint C
+sp> % repair 0007
+sp>
+
+/
+
+Admitted
+
+SE
+
+Verdict
+
+P OP
+
+Parent
+
+Pop
+
+AP
+
+Operator
+
+E
+
+AP
+LL
+
+Digest
+
+#01
+
+US
+EF
+
+CO
+
+R
+
+Φ scalar
+#
+
+BI ND
+
+/
+
+Field
+
+Pop
+
+14:07
+
+u Spherepop
+
+File
+
+Edit
+
+Address
+
+Command
+
+View
+
+Ledger
+
+Help
+
+Window
+
+Sun 20 Sep
+
+Editor · ledger.rs
+
+sp-research · 6 items
+
+J
+
+I
+
+~
+
+› research
+
+› unpublished
+
+› processing
+
+ledger.rs
+
+H search
+
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+
+FAVORITES
+
+Research
+Essays
+essays
+
+Ledgers
+
+theory_tests
+
+unpublished
+
+macrolife
+
+Lean
+Desktop
+
+LOCATIONS
+
+Atlas
+
+spherepop-os.tex
+
+distinction.tex
+
+ledger.rs
+
+Kernel.lean
+
+Processing
+
+6 items . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4 folders, 4 files
+
+kernel.lean
+
+// history first: state and appearance are folds of the log
+enum Op { Pop, Refuse, Bind, Collapse }
+enum Verdict { Admitted, Rejected, Repaired }
+fn step(log: &mut Ledger, op: Op, c: &Constraints) -> Verdict {
+let cand = log.state().apply(&op);
+if c.admits(&cand) { log.append(op, Admitted); Verdict::Admitted }
+else if let Some(fix) = c.repair(&cand) {
+log.append(fix, Repaired); Verdict::Repaired
+} else { log.append(op, Rejected); Verdict::Rejected }
+}
+- kernel.lean
+theorem refuse_then_repair (s : State) (c : Constraints) :
+¬ c.admits s → ∃ f, c.admits (repair f s) := by
+intro h; exact c.repair_exists h
+;; an ed-style session against the same log: address first
+:3,5collapse | :$p
+
+NORMAL
+
+Layers · spherepop.local
+
+spherepop.tex
+
+main
+
+rust | utf-8 | 7:12 | 38%
+
+ledger.rs [+]
+
+Logic
+
+log
+
+layers
+
+SEP
+
+p → ¬q
+3 spherepop.local/layers
+
+7
+
+8
+
+9
+
+∧
+
+4
+
+5
+
+6
+
+∨
+
+1
+
+2
+
+3
+
+¬
+
+0
+
+>
+
+⊥
+
+→
+
+refuse first,
+repair second
+
+history is author
+ity;
+state is a fold;
+view is disposabl
+e
+
+appearance
+render
+
+state
+
+Each layer can be rebuilt from the one below it.
+Nothing is edited in place: a change is a new
+entry.
+
+fold
+
+Sunday
+
+address, then
+operator
+
+history
+
+l
+
+n
+
+H
+
+l
+
+m
+
+20
+
+s
+
+t
+
+n
+
+14:07
+
+File
+
+Edit
+
+Address
+
+Ledger
+
+View
+
+Command
+
+Help
+
+Window
+
+Sun 20 Sep
+
+Preferences
+u Spherepop
+
+Admissibility
+
+General
+
+Verdicts per epoch
+
+Screen Preview · scr1
+
+Repair
+
+File
+
+Edit
+
+Address
+
+Display
+
+Ledger
+
+View
+
+Command
+
+Help
+
+Window
+
+Sun 20 Sep 14:07
+
+Ledger · session.evt
+
+Field
+
+Pop
+
+Refuse
+
+Bind
+
+Collapse
+
+Admitted
+
+78BE9E94
+
+genesis
+
+Rejected
+
+BB9A5A76
+
+78BE9E94
+
+Pop
+
+Rejected
+
+1FAAB3F0
+
+BB9A5A76
+
+#04
+
+Collapse
+
+Admitted
+
+9DF090A5
+
+1FAAB3F0
+
+#05
+
+Bind
+
+Admitted
+
+78021EB1
+
+9DF090A5
+
+~
+v vector
+
+#06
+
+Refuse
+
+Admitted
+
+FD22EA46
+
+78021EB1
+
+#07
+
+Collapse
+
+Admitted
+
+F457FDA8
+
+FD22EA46
+
+#08
+
+Pop
+
+Admitted
+
+00CB0286
+
+F457FDA8
+
+SE /POP /
+
+Verdict
+
+S entropy
+λ coupling
+
+∆t step
+
+A bubble is a scope.
+To pop it is to open it, to refuse
+is to decline a merge that would break its
+constraints, to bind is to let two scopes share a
+
+name, and to collapse is to fold a scope into the log
+without losing how it was made. Nothing in the log is
+edited. What a viewer sees is a fold of that history, and
+what a screen shows is a rendering of that fold. When a
+step is refused the refusal is recorded and a repair may
+
+AP
+LL
+
+Operator
+
+RE
+
+Parent
+
+Pop
+Collapse
+
+#03
+
+follow, so the system continues instead of stopping. Every
+layer below can rebuild every layer above.
+
+O
+
+Φmax
+
+/ C
+
+10 admitted · 4 rejected · 2 repaired · chain intact
+
+Operation refused
+
+BIND
+
+record trace
+
+E /
+
+lock ∇· v
+
+Φmin
+
+20
+
+10
+
+0
+
+step 0384 · S = 2.31 · descent 62%
+
+Collapse refused
+
+Commit repairs without confirmation
+
+The candidate merge of scopes 0007 and 0009 violates constraint set C. Nothing was
+written to the log.
+
+sp · ledger · 96×24
+
+Constraint set
+
+Pop
+
+A repair that restores admissibility is available.
+
+Toolbox
+
+sp@flyxion:~/ledger$ sp log -tail -chain
+#11 Collapse Rejected 64AFF06E > 50DD1A65
+#12 Pop
+Rejected 50DD1A65 > DFA8DC9B
+#13 Collapse Admitted DFA8DC9B > 941AD04E
+#14 Collapse Repaired 941AD04E > 763DD836
+#15 Refuse
+Repaired 763DD836 > D9AED6E2
+#16 Pop
+Admitted D9AED6E2 > 7F9E6F76
+sp> 3,5 bind
+sp> ,$ collapse refused: constraint C
+sp> % repair 0007
+sp>
+
+Repair
+
+1
+
+2
+
+3
+
+4
+
+5
+
+6
+
+Ctrl P
+
+Repair Queue
+
+Ledger
+
+Repaired
+
+R
+
+Append rejected steps to the log
+
+US
+EF
+
+show arrows
+
+Rejected
+
+CO
+
+SE / POP /
+
+Refuse a step before attempting repair
+
+Digest
+
+#01
+#02
+
+BIND /
+E /
+
+AP
+LL
+
+S
+FU
+
+H filter
+
+Φ scalar
+#
+
+Verdicts
+
+Admitted
+
+30
+
+RSVP Field Inspector
+
+events
+
+u Spherepop
+
+Continuation
+
+Pop
+show trace
+
+; address first, operator second
+
+Details
+
+Cancel
+
+Refuse
+
+Ctrl R
+
+Repair
+
+Refuse
+
+rejections / epoch
+
+Bind
+
+Bind
+
+Ctrl B
+
+continuation
+
+C_lab (strict)
+
+Preset
+
+Name
+
+0007 collapse
+
+C_lab|
+
+Collapse
+
+0.62
+
+0011 bind
+
+Collapse
+
+Ctrl K
+
+Repair
+
+Ctrl Y
+
+0014 pop
+
+Max repairs
+
+3
+
+l
+
+n
+
+H
+
+l
+
+m
+
+s
+
+t
+
+n
+
+Ledger sealed
+
+tolerance ε
+
+3
+
+3
+
+Show trace
+
+.
+
+Layers
+
+Layer shown
+
+Colours
+
+history
+
+Properties
+
+appearance
+
+state
+
+Ctrl I
+
+Refusal recorded
+
+7
+
+Apply
+
+Cancel
+
+Restore Defaults
+
+Keyboard · eight columns
+
+W
+
+E
+
+R
+
+T
+
+I
+
+How it is built. Ledger digests are MD5 chain values computed at compile time (\pdf@mdfivesum); events come from an expl3 linear congruential generator. Window chrome dispatches through \csname; the bubble text is set with a computed \parshape; the
+ring text follows an arc; the dock icons are hyperlinks; every page carries a PDF transition.
+
+P
+
+O
+
+#5A3A93
+
+A
+
+D
+
+S
+
+Z
+
+X
+
+F
+
+C
+
+V
+
+J
+
+H
+
+G
+
+B
+
+N
+
+One repair restores admissibility. Review before commit.
+
+About this document
+
+U
+
+Y
+
+Collapse of 0007 was declined under constraint C.
+
+Repair available
+
+H
+
+Q
+
+Epoch 12 closed with 16 events. Chain intact.
+
+K
+
+M
+
+;
+
+L
+
+,
+
+.
+
+l
+
+/
+
+n
+
+H
+
+l
+
+m
+
+s
+
+t
+
+n
+
+14:07
+
+Left
+
+Files
+
+Commands
+Options
+Right
+Sun 20 Sep 14:07
+Ledger
+Field S
+Seq Operator Verdict Digest
++*##%%%%##**++++++**#%%@@@@@%%#*++==
+0001 Pop
+Admitted 78BE9E94
+#%%@@@@@%%#**+++++**##%%%%%##*+==-:
+0002 Collapse Rejected BB9A5A76
+#%@@@@%%##*+=======++******++=-::...
+0003 Pop
+Rejected 1FAAB3F0
+#######*++=-::::::-==+++++==-::....
+0004 Collapse Admitted 9DF090A5
+++***++==-::.....::-==++++++==-:::0005 Bind
+Admitted 78021EB1
+==++++==-::...::-=++**####**++====+
+0006 Refuse
+Admitted FD22EA46
+Refusal
+++****++==---==+*##%%@@%%##**+++++
+0007 Collapse Admitted F457FDA8
+###%%###*+++++++*##%%@@@@@%##*+++==+
+0008 Pop
+Admitted
+Collapse
+00CB0286
+0007 refused %@@@@%%##
+by constraint
+C.*##%%%%%%##*+==--**+++++
+0009 Refuse
+Admitted
+Nothing
+E17FE7BE
+was written to@@@@%%#
+the log.
+**+======++***##**++=-::....:
+0010 Refuse
+Admitted
+A repair
+64AFF06E
+is available.%%%##*+==-:::::-==++++++=-::....::
+Selected 0004 Collapse
+***++=-:......:-=++++++==-::::-=
+Verdict Admitted
+[Repair]
+[ Reject ] [ Cancel ]
+Digest
+9DF090A5
+Phi -1.42 ... 1.98
+Parent
+1FAAB3F0
+Descent [############........]
+Chain intact
+Totals
+10 admitted
+Repairs queued: 3
+4 rejected
+Step 0384
+2 repaired
+16 events A10 R4 P2 head 7F9E6F76
+C:\SPHEREPOP> sp repair 0007
+1 Pop
+2 Refus 3 Bind 4 Fold 5 Admit 6 Repair7 Log
+
+8 Diff
+
+9 Hash
+
+10Exit

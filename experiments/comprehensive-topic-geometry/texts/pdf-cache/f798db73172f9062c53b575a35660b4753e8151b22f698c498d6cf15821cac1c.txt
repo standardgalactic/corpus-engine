@@ -1,0 +1,547 @@
+Incompleteness, Null Signals, and the Cosmological
+Plenum
+Flyxion
+August 18, 2025
+Abstract
+This paper explores incompleteness as a unifying principle across logic, computation, cognition, thermodynamics, and cosmology. Beginning with Gödel’s incompleteness theorems,
+it examines how formal systems are inherently limited by their inability to encompass their
+embedding supersets. Karl Fant’s null convention logic (NCL) operationalizes this in hardware, using null states to signal incompletion, with parallels in everyday life such as learner’s
+permits and amber traffic lights. Monica Anderson’s critiques of Good Old-Fashioned Artificial Intelligence (GOFAI) highlight similar limitations in symbolic systems, advocating for subsymbolic adaptability. Functional programming’s monadic deferral of side-effects mirrors Ilya
+Prigogine’s dissipative structures, which export entropy to maintain order. The Relativistic
+Scalar-Vector-Potential (RSVP) model reframes cosmic expansion as an entropic “falling outward,” constrained by Cosmic Microwave Background (CMB) dipole observations to disfavor
+multiverse scenarios with varying Friedmann-Robertson-Walker-Lemaı̂tre (FRW) parameters.
+A categorical framework, the Law of Superset Entropy, unifies these domains: order requires
+exporting incompleteness to a superset or internalizing it via structural reorganization. The
+synthesis posits that the cosmos, like logic and computation, is a plenum of null signals, perpetually incomplete yet coherent within a greater whole.
+
+1
+
+Introduction
+
+Kurt Gödel’s incompleteness theorems revealed a profound limitation: any formal system sufficiently expressive to encode arithmetic contains true propositions that cannot be proven within
+its axioms [Gödel, 1931]. This structural feature of categoricity—defining a domain excludes its
+embedding metalevel—extends beyond mathematics to computation, cognition, thermodynamics, and cosmology. This paper traces the theme of incompleteness across these domains, linking Gödel’s logical insights, Karl Fant’s null convention logic (NCL), Monica Anderson’s critiques
+of Good Old-Fashioned Artificial Intelligence (GOFAI), functional programming’s monadic structures, Ilya Prigogine’s dissipative structures, and the Relativistic Scalar-Vector-Potential (RSVP)
+cosmological model.
+The paper is structured to build progressively from foundational logic to cosmic scales. Section 2 delves into Gödelian incompleteness, explaining self-reference and its implications for
+formal systems. Section 3 provides a comprehensive introduction to NCL, including prerequisites on synchronous and asynchronous logic, detailed mechanics, and everyday analogues to
+illustrate its embodiment of incompleteness. Section 4 expands on functional programming’s
+handling of side-effects and Prigogine’s thermodynamic principles, with examples from computation and economics. Section 5 details RSVP’s fields, dynamics, and “falling outward” analogy,
+drawing historical and observational context. Section 6 analyzes CMB dipole constraints, arguing against multiverse variability. Section 7 synthesizes these under the Law of Superset Entropy,
+with philosophical reflections. Appendices provide technical details on RSVP constraints and the
+“falling outward” mechanism.
+This interdisciplinary approach reveals incompleteness not as a flaw but as an architectural
+necessity, with null signals and entropy export ensuring continuity across domains, as exemplified by the scriptural metaphor of Matthew 26:29.
+
+1
+
+2
+
+Gödelian Incompleteness and the Limits of Categories
+
+Gödel’s incompleteness theorems (1931) are foundational to understanding systemic limits [Gödel,
+1931]. The first theorem states that in any consistent formal system capable of expressing basic
+arithmetic, there exist propositions that cannot be proved or disproved within the system. The
+second theorem shows that such a system cannot prove its own consistency. These results arise
+from self-reference: Gödel constructs a sentence that asserts “I am unprovable,” which is true if
+and only if it is unprovable, creating a paradox analogous to the liar sentence.
+As Nagel and Newman [1958] explain, Gödel uses arithmetization (Gödel numbering) to encode statements about the system within the system itself, turning meta-mathematical questions
+into arithmetic ones. This self-referential folding is akin to Russell’s paradox in set theory, where
+the set of all sets that do not contain themselves leads to contradiction if it contains itself [Tarski,
+1956]. Tarski’s work on semantics further shows that truth in a formal language requires a metalanguage, reinforcing that systems are blind to their supersets [Tarski, 1956].
+The implications are profound: truth outruns proof. Extending the system with new axioms
+resolves some undecidables but introduces others, leading to a pluralism of consistent frameworks. For instance, the Continuum Hypothesis is independent of Zermelo-Fraenkel set theory
+with the axiom of choice (ZFC), meaning it can be neither proved nor disproved from standard
+axioms [Gödel, 1931]. This pluralism underscores that no single system exhausts mathematical
+truth; each is locally coherent but globally incomplete.
+Philosophically, this suggests all ordered systems are provisional, requiring mechanisms to
+signal boundaries. Incompleteness is not an error but a feature of categoricity: defining a domain
+excludes its embedding. This baseline informs the subsequent sections, where incompleteness
+manifests in computational, cognitive, thermodynamic, and cosmological systems.
+
+3
+
+Null Convention Logic as Embodied Incompleteness
+
+Karl Fant’s Computer Science Reconsidered (2005) operationalizes Gödelian incompleteness in
+hardware through null convention logic (NCL), a paradigm for delay-insensitive circuits [Fant,
+2005]. Unlike synchronous logic, which relies on an external clock to enforce timing [Seitz, 1980],
+NCL introduces a null state to signal incompletion, enabling circuits to self-coordinate. This section provides a detailed introduction to NCL, including prerequisites for readers unfamiliar with
+computation, and connects it to Gödelian limits through everyday analogues and parallels with
+cognitive systems.
+
+3.1
+
+Prerequisites: Synchronous vs. Asynchronous Logic
+
+To appreciate NCL, it is essential to understand traditional digital logic. Synchronous circuits
+operate under a global clock, where each gate processes inputs assuming they are valid at clock
+ticks. However, varying propagation delays can cause glitches or hazards: temporary erroneous
+outputs that propagate through the system [Seitz, 1980]. For example, in a Boolean AND gate
+with inputs A and B, if A arrives before B due to delay, the gate may output 0 transiently before
+correcting to 1 if both are true. Synchronous systems externalize coordination to the clock, akin
+to a mathematician managing data flow [Fant, 2005].
+Asynchronous circuits eliminate the clock, relying on local handshaking to ensure correct
+operation. This eliminates timing assumptions but requires explicit mechanisms to signal data
+validity. Early asynchronous designs, such as those by Seitz [1980], used completion signals, but
+Fant’s NCL generalizes this by integrating null as a fundamental value, making circuits delayinsensitive and robust to propagation variations.
+
+3.2
+
+NCL Fundamentals
+
+NCL extends Boolean logic by incorporating a null state, creating a three-value (True, False, Null)
+or four-value (True, False, Null, Intermediate) system [Fant, 2005]. The key principle is the completeness criterion: a gate outputs a valid data value (True or False) only when all inputs are
+
+2
+
+valid data values; otherwise, it outputs Null. This ensures no premature computation, eliminating hazards.
+- **Three-Value Logic**: A gate’s truth table is extended to include Null. For an AND gate, if
+inputs are (True, True), (True, False), (False, True), or (False, False), it outputs the Boolean result;
+if either input is Null, it outputs Null [Fant, 2005]. This enforces input completeness, preventing
+partial states from propagating.
+- **Four-Value Logic**: Adding an Intermediate value ensures both data-to-null and null-todata transitions are complete. A gate outputs Null only when all inputs are Null, and data only
+when all inputs are data, with Intermediate for mixed states [Fant, 2005]. This provides robust
+symbolic determinacy, ignoring intermediates during monitoring.
+- **Two-Value Implementation**: For hardware practicality, NCL uses dual-rail encoding: two
+wires represent one logical signal (e.g., (1,0) for True, (0,1) for False, (0,0) for Null, (1,1) illegal).
+Mutually exclusive assertion groups ensure only one wire in a group carries data [Fant, 2005].
+Gates become threshold-based: a threshold-N gate outputs data if at least N inputs are data.
+The data resolution wavefront propagates when all inputs are valid, and a null wavefront
+resets the system, forming a self-synchronizing cycle. For example, in a combinational circuit, if
+one input remains Null, at least one output remains Null, ensuring the system waits for complete
+data before proceeding [Fant, 2005]. The null-data cycle ensures circuits return to all-Null before
+the next dataset, preventing state overlap.
+In the “shaking bag” analogy, Fant describes symbols interacting spontaneously, resolving
+only when conditions are complete, akin to biological self-organization without external control
+[Fant, 2005, Schneider and Sagan, 2005].
+
+3.3
+
+Null-Data Cycle and Wavefront
+
+The null-data cycle is central to NCL’s operation. Circuits start in an all-Null state, transition to
+all-data when inputs are valid, and return to all-Null before the next cycle [Fant, 2005]. This cycle
+is analogous to a handshake: the system signals its readiness (Null) and completion (data). The
+wavefront of validity propagates symbolically, not temporally, eliminating the need for a clock.
+In the four-value system, the Intermediate state ensures robust transitions. For instance, a
+gate with mixed inputs (some Null, some data) outputs Intermediate, which is ignored by downstream gates until full data or Null states are reached. This mirrors the “shaking bag” analogy
+in Fant [2005], where symbols interact spontaneously, resolving only when conditions are complete, akin to biological systems self-organizing without external control [Schneider and Sagan,
+2005].
+The feedback solution uses hysteresis: gates “remember” their previous state, transitioning
+only when inputs are fully consistent, making NCL effectively delay-insensitive [Fant, 2005].
+
+3.4
+
+Everyday Analogues
+
+NCL’s null state mirrors everyday control signals, illustrating its intuitive grounding:
+- Do Not Disturb Sign: Signals suspension of action, akin to Null preventing premature gate
+output. It informs others not to interpret the current state as actionable [Fant, 2005]. - Learner’s
+Permit: Marks an incomplete state, allowing limited driving under supervision, like Null awaiting full data validity. It signals partial readiness, deferring full authorization [Fant, 2005]. - Amber Traffic Light: Indicates a transitional state, neither go nor stop, akin to NCL’s Intermediate
+value signaling partial readiness before a full state change [Fant, 2005]. - Matthew 26:29: Jesus’
+refusal to drink wine until the kingdom signifies a null state, a suspension awaiting fulfillment,
+with the future act signaling completion.
+These analogues highlight null as a meta-signal of incompleteness, preventing misinterpretation, much like Gödel’s unprovable statements expose systemic limits.
+
+3.5
+
+GOFAI Critiques
+
+Monica Anderson’s critiques of Good Old-Fashioned Artificial Intelligence (GOFAI) align with
+NCL’s philosophy [Anderson, 2006]. GOFAI relies on explicit, programmer-defined rules, exporting semantic burden to human designers, rendering systems brittle in ambiguous contexts.
+
+3
+
+Sub-symbolic approaches, such as neural networks, embrace partial states, learning from data
+without predefined ontologies [Clark, 2013, Hohwy, 2013]. This mirrors NCL’s null, which allows
+circuits to defer action until inputs are complete, internalizing coordination.
+Anderson argues that GOFAI’s modular, rule-based models fail to capture the interactive,
+reuse-driven nature of cognition, much like synchronous logic fails in asynchronous environments [Anderson, 2006]. Predictive processing models, where brains minimize error via feedback loops, parallel NCL’s self-coordination [Clark, 2013, Hohwy, 2013].
+
+3.6
+
+Philosophical Resonance
+
+NCL embodies Gödelian incompleteness: synchronous logic hides timing in a superset (clock),
+while NCL internalizes coordination via null states. Fant’s critique parallels Gödel: conventional
+computer science assumes an external “mathematician” (clock or engineer) to ensure correctness, but NCL embeds this awareness in the system, akin to Gödel’s self-referential statements
+[Fant, 2005, Nagel and Newman, 1958]. This shift from external to internal coordination is a computational solution to incompleteness, setting the stage for broader applications in programming
+and thermodynamics.
+
+4
+
+Functional Programming and Deferred Entropy
+
+Functional programming, particularly in pure languages like Haskell, manages incompleteness
+by deferring side-effects through monads, preserving referential transparency until interaction
+with the external world [Wadler, 1992, Turner, 1979]. This section explores this parallel and
+extends it to thermodynamic systems, emphasizing the export of entropy as a universal strategy
+for maintaining order.
+
+4.1
+
+Monads in Functional Programming
+
+In imperative programming, side-effects (e.g., I/O, state changes) contaminate composition, requiring external coordination (e.g., runtime systems). Pure functional languages encapsulate
+side-effects in monads, such as the IO monad, which describes computations without executing
+them until runtime [Wadler, 1992]. For example, a function f : X → IO Y delays printing until
+the monad is evaluated, ensuring composition remains pure.
+The monad’s bind operator (≫=) sequences effects, analogous to NCL’s wavefront propagation, ensuring deterministic behavior without external timing [Turner, 1979]. This internalizes
+the coordination that synchronous systems externalize to a runtime, mirroring NCL’s shift from
+external clocks to null states [Fant, 2005].
+Functional programming thus defers incompleteness: monads allow designers to work with
+pure functions while the runtime handles “dirty” effects, similar to Gödel’s meta-level extensions
+[Wadler, 1992].
+
+4.2
+
+Dissipative Structures and Entropy Export
+
+Ilya Prigogine’s dissipative structures provide a thermodynamic analogue [Prigogine and Stengers,
+1984, Nicolis and Prigogine, 1977]. Systems like hurricanes, organisms, or economies maintain
+internal order by exporting entropy to their environment. The second law of thermodynamics states that total entropy increases (∆Suniverse ≥ 0), but locally, dissipative structures reduce
+entropy (∆Ssystem < 0) by increasing it externally (∆Senvironment > 0) [Nicolis and Prigogine, 1977].
+For instance, a hurricane organizes itself by dissipating heat into the atmosphere, increasing
+global entropy. Biological systems sustain complexity by expelling disorder, as detailed in Schneider and Sagan [2005]. In computation, garbage collection externalizes memory cleanup to a runtime process; in economics, platforms like Uber offload labor and maintenance costs to drivers.
+These systems defer incompleteness, exporting entropy to a superset, much like Gödelian systems rely on metalevels for truth [Tarski, 1956].
+Prigogine’s framework generalizes incompleteness to physics: order is provisional, dependent on environmental sinks, paralleling the Law of Superset Entropy.
+4
+
+4.3
+
+Law of Superset Entropy
+
+The parallels suggest a unifying principle, the Law of Superset Entropy: any ordered system
+maintains coherence by exporting incompleteness or entropy to a superset, or internalizing it
+through structural reorganization. In functional programming, monads internalize side-effects;
+in NCL, null states internalize timing; in dissipative structures, internal organization absorbs
+some entropy, reducing external export [Wadler, 1992, Fant, 2005, Prigogine and Stengers, 1984].
+This law frames incompleteness as a trade-off between external dependence and internal complexity, extending Gödel’s logical insights to physical and computational domains.
+
+5
+
+RSVP and the Cosmological Extension
+
+The Relativistic Scalar-Vector-Potential (RSVP) model reinterprets cosmic redshift as an entropic
+relaxation process, “falling outward,” rather than metric expansion [Whittle, 2015]. This section
+details RSVP’s fields and dynamics, connecting them to the incompleteness theme, and incorporates the “falling outward” analogy with inflationary extension.
+
+5.1
+
+RSVP Fields and Dynamics
+
+RSVP posits three interacting fields:
+• Scalar ϕ(x, η): Drives entropic smoothing, analogous to NCL’s null state, deferring structural
+relaxation by encoding spatial incompleteness.
+• Vector v(x, η): Represents bulk flows and local deviations, facilitating transport of matter
+and energy.
+• Entropy S(x, η): Quantifies disorder, redistributed during structure formation, aligning with
+Prigogine’s entropy export [Prigogine and Stengers, 1984].
+The entropic redshift potential is defined as:
+Υ ≡ δϕ − β(η)φm ,
+
+φm (k, η) =
+
+4πGa2 (η)ρ̄m (η)
+Tm (k, η)δm (k, η).
+k2
+
+Here, δϕ is the scalar perturbation, φm the dimensionless matter potential, and β(η) a timedependent coupling [Dodelson, 2003]. ϕ mediates void expansion, explaining acceleration without invoking exotic vacuum energy [Einstein, 1917, de Sitter, 1917, Peebles and Ratra, 2003]. The
+effective potential governing outward/inward acceleration is:
+aeff = −∇Φeff ,
+
+Φeff ≡ ϕ − γ(η)φm .
+
+This balances scalar capacity (outward fall) and matter density (inward pull), with γ(η) a coupling function.
+
+5.2
+
+Falling Outward
+
+Mark Whittle’s “falling outward” analogy describes vacuum energy driving expansion by reducing gravitational potential [Whittle, 2015, 2006]. In a matter-dominated sphere, the potential
+energy U = − GMr m becomes less negative as radius r increases, favoring collapse. In a vacuumdominated sphere, mass scales as M ∝ r3 , making U ∝ −r2 , so expansion is energetically favorable. RSVP reframes this: ϕ drives voids to “smooth outward,” generating entropy to fill expanded volumes, a self-sustaining process akin to Prigogine’s dissipative structures [Prigogine
+and Stengers, 1984, Whittle, 2015].
+Consider a spherical region in the RSVP plenum with a test particle at its boundary. For
+matter-rich regions, the effective energy is E ∼ − GMr m , driving inward collapse. For void-like
+regions dominated by ϕ, M (r) ∝ r3 , yielding E ∼ −r2 , driving outward relaxation. The entropy
+generated by the fall sustains the new capacity, mirroring Whittle’s self-generating expansion
+[Whittle, 2015].
+5
+
+5.3
+
+Inflationary Extension
+
+In the early universe, a high-density ϕ triggers a rapid “lamphron-lamphrodyne flash,” an explosive entropic smoothing akin to inflation [Whittle, 2015]. The effective energy scales steeply,
+leading to exponential outward relaxation:
+d2 r
+∝ ρϕ r.
+dt2
+This resolves horizon and flatness issues by smoothing entropic gradients, establishing causal
+uniformity. Post-flash, residual potentials drive observed void expansion, linking early smoothing to late-time acceleration [de Sitter, 1917].
+
+5.4
+
+Historical and Observational Context
+
+Einstein introduced the cosmological constant Λ for a static universe [Einstein, 1917], but de
+Sitter showed it yields exponential expansion without matter [de Sitter, 1917]. Observations by
+Riess et al. [1998] and Perlmutter et al. [1999] confirmed acceleration, interpreted as dark energy
+[Peebles and Ratra, 2003]. RSVP aligns with these but frames acceleration as entropic, consistent
+with Dodelson [2003]’s modern cosmology.
+This extension to cosmology shows incompleteness at universal scales: the plenum’s ϕ field
+encodes entropic boundaries, deferring relaxation until conditions align, much like NCL’s null
+states.
+
+6
+
+Dipole Constraints and the Absence of Multiverses
+
+RSVP imposes stringent constraints on beyond-horizon inhomogeneities through CMB dipole observations (Appendix A). A significant density or entropic gradient would produce a residual
+dipole misaligned with local gravitational flows (e.g., Great Attractor) [Riess et al., 1998, Perlmutter et al., 1999]. The observed dipole (εkin ∼ 10−3 ) aligns with reconstructions, and the intrinsic
+dipole is bounded by:
+∆Υ∗ ≡ ∥∇Υ∗ ∥R∗ ≲ few × 10−5 .
+This implies isotropy and homogeneity extend at least one horizon length beyond the observable,
+disfavoring bubble universes with varying FRW parameters [Dodelson, 2003]. The universe is
+constrained by inherent conditions, not sampling arbitrary parameters, resonating with predictive processing models in cognition that minimize environmental uncertainty [Clark, 2013,
+Hohwy, 2013].
+The alignment test reinforces this: RSVP bulk-flow estimators converge to the CMB dipole,
+indicating no super-horizon tilt. Long-mode consistency further tightens bounds, tying residuals
+to the small quadrupole [Whittle, 2006].
+This section expands the cosmological implications, showing how RSVP’s entropic framework
+naturally rejects multiverse variability, aligning with the essay’s theme of constrained incompleteness.
+
+7
+
+Synthesis
+
+Incompleteness is an architectural necessity across domains. Gödel’s theorems reveal logical
+limits; NCL’s null signals enable self-coordinating circuits; GOFAI critiques advocate adaptive
+systems; monads defer side-effects; dissipative structures export entropy; and RSVP’s ϕ drives
+cosmic relaxation. The Law of Superset Entropy unifies these: order requires exporting incompleteness to a superset or internalizing it through reorganization.
+In Matthew 26:29, Jesus’ refusal to drink wine until the kingdom signifies a null state, fulfilled
+by future action, opening a larger incompleteness. The cosmos, as a plenum of null signals, falls
+outward within a greater whole, never fully complete yet coherent.
+
+6
+
+Appendix: CMB Dipole Constraints in RSVP (Entropic Redshift
+Form)
+A.1 Fields, potential, and normalization
+We model the plenum with scalar capacity Φ, vector flow v, and matter density ρm . Perturbations
+define an entropic redshift potential Υ that controls photon redshift analogously to the Newtonian
+potential ΦN in ΛCDM.
+Convention (normalization). We normalize Υ so that the instantaneous Sachs–Wolfe (SW)
+contribution at last scattering is
+
+
+∆T
+= 13 Υ.(1)
+T SW
+To make contact with ΛCDM when desired, one can adopt the dictionary
+Υ ≡ δΦ − αm (η, k) δρm ,
+
+4πG a2 (η) ρ̄m (η)
+Tm (η, k),
+k2
+
+αm (η, k) =
+
+(2)
+
+where Tm is the RSVP transfer from δρm into the potential sector. Setting αΦ ≡ 1 recovers Υ → ΦN
+in the ΛCDM limit.
+
+A.2 Large-angle anisotropy decomposition
+For line-of-sight n̂,
+∆T
+(n̂) =
+T
+
+v0
+n̂·
+| {zc}
+
+1
+Υ(n̂)
+3
+| {z }
+
++
+
+kinematic (local flow)
+
+Z
++ 2
+
+entropic SW at last scattering
+
+,
+
+η η0Υ̇ dη
+
+|
+
+{z
+
+(3)
+
+}
+
+entropic ISW
+
+where v0 is our local bulk velocity.
+
+A.3 Super-horizon gradient bound (intrinsic dipole)
+Assume a nearly uniform super-horizon gradient across our patch,
+Υ(x, η) ≃ Υ0 (η) + G(η)·x,
+
+∥G∥ R≪1,(4)
+
+with R the comoving radius to last scattering. The intrinsic dipole amplitude then obeys
+
+int
+∆T
+1
+= ∥G∥ R
+Dint ≡
+R
+T ℓ=1
+3
++ O( Υ̇ dη ).(5)
+Imposing Dint ≲ εdip with εdip ∼ 10−5 yields the dimensionless gradient bound
+∥∇Υ∥ R ≲ 3 ε
+
+dip
+
+(6)
+
+.
+
+A.4 Linking to “falling outward” (effective potential form)
+RSVP kinematics of outward fall are governed by an effective scalar potential
+aout = − ∇Φeff ,
+
+Φeff ≡ Φ − γ(η, k) φm ,
+
+(7)
+
+with φm a dimensionless matter potential and γ a (model-dependent) coupling. For the linear
+redshift imprint, we identify Υ = N (η) Φeff for some normalization N compatible with (1). Then
+the last-scattering bounds can be stated as
+|δΦ| ≲ εdip ,
+
+|δρm |
+
+αΦ
+
+with αΦ ≡ ∂Υ/∂(δΦ) and αm as in (2).
+7
+
+≲
+
+εdip
+,
+αm
+
+(8)
+
+A.5 Vector alignment test (entropy-weighted convergence)
+Define the RSVP bulk-flow estimator inside radius R by entropy-weighted redshift fits:
+v0RSVP (R) := arg min
+v
+
+X
+
+
+2
+wi ziobs − ziRSVP (v) ,
+
+i: ri <R
+
+wi ∝
+
+1
+,
+σS,i
+
+where σS,i are semantic/entropy weights in RSVP. Convergence to the CMB dipole means
+
+∠ v0RSVP (R), dCMB → 0,
+v0RSVP (R) → c Dkin as R → ∞,
+
+(9)
+
+(10)
+
+with Dkin the measured kinematic dipole amplitude.
+
+A.6 Long-mode consistency (RSVP gauge)
+Super-horizon adiabatic Υ modes correspond to an RSVP semantic-slicing gauge redefinition.
+The leading dipole cancels as a gauge artifact, and any residual is tied to the quadrupole via the
+transfer of Υ̇ at horizon entry. Since the measured quadrupole is small, this tightens (6).
+
+A.7 Takeaway (RSVP)
+The entropic redshift potential Υ = Υ[Φ, ρm ] encapsulates how scalar capacity (falling outward)
+and mass (inward pull) imprint the CMB. The residual dipole forces Υ to be nearly uniform across
+the last-scattering sphere,
+∆Υ ≲ few×10−5 ,(11)
+so RSVP’s falling-outward cosmology must satisfy near-homogeneity in Υ at least one horizon
+scale beyond the visible patch.
+
+Appendix B: Falling Outward in the RSVP Framework
+Consider a spherical region in the RSVP plenum with a test particle at its boundary, governed by
+ϕ, u, and S.
+Case 1: Matter-Dominated Sphere. For matter-rich regions, the effective energy is:
+E∼−
+
+GM m
+,
+r
+
+driving inward collapse.
+Case 2: Entropic Vacuum-Dominated Sphere. In void-like regions dominated by ϕ, the
+“mass” scales as M (r) ∝ r3 , yielding:
+E ∼ −r2
+This drives outward relaxation, with entropy generated by the fall itself.
+Inflationary Extension. In the early plenum, a high-entropy ϕ dominates, producing a lamphronlamphrodyne flash:
+d2 r
+E ∼ −ρϕ r2 ,
+∝ ρϕ r
+dt2
+This rapid smoothing establishes causal uniformity, prefiguring void expansion. The CMB dipole
+constraint (∆Υ∗ ≲ few × 10−5 ) ensures this coherence persists, ruling out arbitrary parameter
+variations.
+
+8
+
+References
+Monica Anderson. After Phrenology: Neural Reuse and the Interactive Brain. MIT Press, 2006.
+Andy Clark. Whatever next? predictive brains, situated agents, and the future of cognitive science. Behavioral and Brain Sciences, 36(3):181–204, 2013.
+Willem de Sitter. On the relativity of inertia: Remarks concerning einstein’s latest hypothesis.
+Proceedings of the Royal Netherlands Academy of Arts and Sciences, 19:1217–1225, 1917.
+Scott Dodelson. Modern Cosmology. Academic Press, 2003.
+Albert Einstein. Kosmologische betrachtungen zur allgemeinen relativitätstheorie. Sitzungsberichte der Königlich Preussischen Akademie der Wissenschaften, pages 142–152, 1917.
+Karl Fant. Computer Science Reconsidered: The Invocation Model of Process Expression. MindShare Media, 2005.
+Kurt Gödel. Über formal unentscheidbare sätze der principia mathematica und verwandter systeme i. Monatshefte für Mathematik und Physik, 38:173–198, 1931.
+Jakob Hohwy. The Predictive Mind. Oxford University Press, 2013.
+Ernest Nagel and James Newman. Gödel’s Proof. New York University Press, 1958.
+G. Nicolis and Ilya Prigogine. Self-Organization in Nonequilibrium Systems. Wiley, 1977.
+P. J. E. Peebles and Bharat Ratra. The cosmological constant and dark energy. Reviews of Modern
+Physics, 75:559–606, 2003.
+S. Perlmutter et al. Measurements of omega and lambda from 42 high-redshift supernovae. The
+Astrophysical Journal, 517(2):565–586, 1999.
+Ilya Prigogine and Isabelle Stengers. Order Out of Chaos: Man’s New Dialogue with Nature. Bantam Books, 1984.
+A. G. Riess et al. Observational evidence from supernovae for an accelerating universe and a
+cosmological constant. The Astronomical Journal, 116(3):1009–1038, 1998.
+Eric D. Schneider and Dorion Sagan. Into the Cool: Energy Flow, Thermodynamics, and Life. University of Chicago Press, 2005.
+Charles L. Seitz. System timing. 1980.
+Alfred Tarski. Logic, Semantics, Metamathematics. Oxford University Press, 1956.
+D. A. Turner. A new implementation technique for applicative languages. Software: Practice and
+Experience, 9(1):31–49, 1979.
+Philip Wadler. Monads for functional programming. 1992.
+Mark Whittle. The Cosmic Symphony: The Universe Revealed. Cambridge University Press, 2006.
+Mark Whittle. Cosmology (astr 1230, university of virginia). lecture 12: “falling outward”. 2015.
+
+9

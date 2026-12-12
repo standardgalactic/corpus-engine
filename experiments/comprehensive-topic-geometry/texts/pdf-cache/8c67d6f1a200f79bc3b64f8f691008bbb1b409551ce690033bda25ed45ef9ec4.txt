@@ -1,0 +1,4730 @@
+The Compositional Keyboard
+Modal Editing and Programmable Environments
+
+Flyxion
+Independent Researcher
+December 2026
+
+Abstract
+Modal editing in the vi tradition is usually taught as a catalogue of keystrokes, and a catalogue
+is the wrong object for a learner to hold. The editor is better described as a small grammar in
+which operators, motions, selectors, counts and registers combine, together with a line-oriented
+language of addresses, patterns and filters, and the apparent breadth of several hundred
+commands is largely the product of a few generative rules. The book develops that grammar
+from the physical layer of the keyboard, through the operators and the pattern language of Vim,
+to the surrounding environment of key remapping, shell line editing and terminal multiplexing,
+and it treats each layer as an instance of one principle, that a useful interface provides a means
+of constructing operations that were never individually taught. Mathematical structures are
+introduced where the editor exhibits them: gesture cost, finite-state control, the algebra of
+operators and counts, regular languages, predicates over documents, function composition in
+filters, stored procedures as data, shortest paths in editing puzzles, and the bijection between
+commands and their definitions. Every example was executed in a headless instance of the
+editor. A recovered collection of 408 handwritten command cards supplies the reference corpus,
+and its uncertain readings are preserved and marked.
+Keywords: modal editing, Vim, compositional interfaces, procedural fluency, keyboard
+ergonomics, terminal environments
+
+Contents
+I
+
+The Physical Interface
+
+1
+
+1 The Keyboard as an Instrument
+1.1 The Cost of a Gesture . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1.2 Keyboard Topology . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1.3 Chords and Sequences . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1.4 Expected Ergonomic Cost . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+2
+3
+3
+4
+4
+
+2 Application-Independent Navigation
+2.1 Motor Invariance Across Applications . . . . . . . . . . . . . . . . . . . . . . .
+2.2 Interference Between Vocabularies . . . . . . . . . . . . . . . . . . . . . . . . .
+
+5
+5
+6
+
+3 Motor Vocabulary
+3.1 The Development of Automaticity . . . . . . . . . . . . . . . . . . . . . . . . .
+
+7
+8
+
+II
+
+9
+
+The Grammar of vi
+
+4 Historical Foundations
+4.1 Two Languages in One Program
+
+. . . . . . . . . . . . . . . . . . . . . . . . . .
+
+10
+11
+
+5 Modes and Transitions
+5.1 Modal Control as a State Machine . . . . . . . . . . . . . . . . . . . . . . . . .
+
+12
+12
+
+6 Motions and Addressing
+6.1 Characterwise, Linewise, Inclusive and Exclusive . . . . . . . . . . . . . . . . .
+
+14
+15
+
+7 Operators, Counts and Composition
+7.1 The Algebra of Operators and Motions . . . . . . . . . . . . . . . . . . . . . . .
+7.2 Quantification and Multiplicative Counts . . . . . . . . . . . . . . . . . . . . .
+
+16
+16
+17
+
+8 Registers, Marks, Jumps, Repetition and Undo
+8.1 Noncommutativity and the Algebra of Editing . . . . . . . . . . . . . . . . . .
+
+19
+20
+
+9 Editing as Constrained Problem Solving
+9.1 Editing as a Shortest-Path Problem . . . . . . . . . . . . . . . . . . . . . . . .
+
+21
+21
+
+iii
+
+iv
+
+CONTENTS
+9.2
+9.3
+
+III
+
+Monotone Acquisition of Vocabulary . . . . . . . . . . . . . . . . . . . . . . . .
+Registers as Addressable Storage . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+Text as a Computational Medium
+
+22
+23
+
+24
+
+10 Pattern Matching and Regular Expressions
+10.1 Patterns as Languages . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+10.2 Distinguishability and the Copy Language . . . . . . . . . . . . . . . . . . . . .
+
+25
+25
+27
+
+11 Substitution, Global Execution and Line Transformations
+11.1 Global Execution as Quantification . . . . . . . . . . . . . . . . . . . . . . . . .
+11.2 Invariants of Transformations . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+28
+28
+29
+
+12 Shell Escapes, Filters and External Processes
+12.1 Filters as Function Composition . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+30
+30
+
+13 Macros, Mappings and Abbreviations
+13.1 Registers, Quotation and Homoiconicity . . . . . . . . . . . . . . . . . . . . . .
+
+32
+33
+
+14 Expressions, Variables, Conditionals, Loops and Functions
+
+34
+
+15 Programmatic Editing and Noninteractive Execution
+
+36
+
+IV
+
+37
+
+Managing Computational State
+
+16 Files, Buffers and Argument Lists
+
+38
+
+17 Windows, Splits, Tabs, Views and Sessions
+
+39
+
+18 Quickfix, Location Lists, Tags and Multi-File Searches
+
+40
+
+19 Recovery, Persistent Undo, Diagnostics and Help
+
+41
+
+20 Menus, Language Mappings, Highlighting and Customization
+
+43
+
+V
+
+44
+
+Beyond the Editor
+
+21 AutoHotkey as a Translation Layer
+
+45
+
+22 Hotstrings and Compound Transformations
+22.1 Abbreviations as a Second-Order Language . . . . . . . . . . . . . . . . . . . .
+
+46
+46
+
+23 Anatomy of a Working Configuration
+23.1 The Two Home-Row Layers . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+48
+49
+
+CONTENTS
+23.2 Vocabulary Families . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+23.3 Text Normalization as Ex Programs . . . . . . . . . . . . . . . . . . . . . . . .
+23.4 Configuration as Typed Text . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+23.5 Executable Text . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+23.6 Collisions, Duplicates and Naming . . . . . . . . . . . . . . . . . . . . . . . . .
+23.7 Symbols by Mnemonic . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+v
+49
+49
+50
+51
+51
+51
+
+24 Vi-Style Shell Editing and Environment Configuration
+
+53
+
+25 Byobu: Sessions, Windows, Panes, Scrollback and Layouts
+
+54
+
+26 Coordinating Editing, Shell Processes and Multiplexed Execution
+
+56
+
+VI
+
+57
+
+The Acquisition of Procedural Fluency
+
+27 Flashcards and Active Recall
+27.1 The Lexicon as a Bijection . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+58
+58
+
+28 From Isolated Commands to a Generative Grammar
+28.1 Pedagogical Compression . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+60
+60
+
+29 Constructing and Verifying Reusable Procedures
+
+62
+
+30 Designing a Personal Computing Environment
+
+63
+
+A Alphabetical Command Reference
+A.1 Normal-Mode Keys and Key Notation . . . . . . . . . . . . . . . . . . . . . . .
+A.2 Ex Commands . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+64
+64
+65
+
+B Command Families, Abbreviations and Mode Distinctions
+B.1 Normal-mode keys and key notation (45) . . . . . . . . . . . . . . . . . . . . .
+B.2 Line editing, registers and marks (23) . . . . . . . . . . . . . . . . . . . . . . .
+B.3 Files, buffers and the argument list (64) . . . . . . . . . . . . . . . . . . . . . .
+B.4 Windows and splitting (22) . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+B.5 Tab pages (9) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+B.6 Tags (14) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+B.7 Quickfix and location lists (25) . . . . . . . . . . . . . . . . . . . . . . . . . . .
+B.8 Searching and pattern-directed execution (18) . . . . . . . . . . . . . . . . . . .
+B.9 Mappings and abbreviations (35) . . . . . . . . . . . . . . . . . . . . . . . . . .
+B.10 Scripting, control flow and execution (39) . . . . . . . . . . . . . . . . . . . . .
+B.11 Embedded language interfaces (14) . . . . . . . . . . . . . . . . . . . . . . . . .
+B.12 Autocommands (5) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+B.13 Undo, history and recovery (7) . . . . . . . . . . . . . . . . . . . . . . . . . . .
+B.14 Sessions and views (6) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+76
+76
+76
+76
+77
+77
+77
+77
+77
+77
+77
+78
+78
+78
+78
+
+vi
+
+CONTENTS
+B.15 Options, syntax and display (16) . . . . . . . . . . . . . . . . . . . . . . . . . .
+B.16 Modes and display (4) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+B.17 Folding (5) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+B.18 Diff mode (6) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+B.19 Spelling (5) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+B.20 Help (9) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+B.21 Menus and graphical dialogs (34) . . . . . . . . . . . . . . . . . . . . . . . . . .
+B.22 Miscellaneous and system (3) . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+B.23 Mode Letters in Mapping, Abbreviation and Menu Commands . . . . . . . . .
+
+78
+78
+78
+78
+79
+79
+79
+79
+79
+
+C Physical Keyboard and Modifier Reference
+
+80
+
+D Byobu Keybindings
+
+81
+
+E Selected AutoHotkey Definitions
+E.1 Home-Row Layers . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+E.2 Text Normalization . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+E.3 Editor and Shell Configuration . . . . . . . . . . . . . . . . . . . . . . . . . . .
+E.4 Executable Text and Symbols . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+83
+84
+84
+85
+86
+
+F Historical vi and Modern Vim
+
+88
+
+G Exercises and Verification Cases
+
+89
+
+H Regular-Expression Reference and Exercises
+
+91
+
+I
+
+92
+
+Original Constrained Editing Puzzles
+
+J Portable Configuration and Environment Setup
+
+93
+
+K Reproducible Verification Methodology
+
+94
+
+Part I
+
+The Physical Interface
+
+1
+
+Chapter 1
+
+The Keyboard as an Instrument
+A keyboard is usually described as a device for entering characters, and that description conceals
+nearly everything that matters to a person who spends years at one. The device is a grid of
+switches whose positions are fixed relative to a pair of hands, and the useful question concerns
+which trajectories of the fingers are cheap, which are expensive, and which can be rehearsed
+until they cost almost nothing. The home row, the row on which the fingers of a trained typist
+rest, defines the origin of that trajectory space. Every other key is described by its displacement
+from the home position of the finger that normally reaches it, and the shifted punctuation keys
+are described by two displacements at once, one for the shift key held by the opposite hand
+and one for the target key itself.
+Vim assigns its most frequent operations to keys that lie close to the home row, and the
+assignment follows the geometry of the right hand. The keys h, j, k and l form a contiguous
+block under the right hand, with j, k and l on the resting positions of the index, middle
+and ring fingers and h one step to the left of the index finger, so that leftward, downward,
+upward and rightward motion is available without moving the hand from the home row. The
+lower-case letters near them carry the next tier of motions, w, b and e for words, 0, ^ and $ for
+positions within a line, and the shifted forms of these letters carry variants of the same idea.
+The recovered card collection records this geometry explicitly in places, noting for the caret
+that it is Shift and the digit six, struck by the right index finger, one position up and left of
+the home key. The same cards record that the underscore is Shift and the minus key, reached
+by the right little finger, and that the plus sign is Shift and the equals key, one position further.
+These annotations are descriptions of a motor act, and they show that the unit of learning in
+modal editing is the gesture, with the symbol serving only as its label.
+The distinction has a practical consequence for how the early material of the book is
+organized. A command that is known only as a symbol must be translated into a gesture
+each time it is used, and that translation is the delay that separates reading a command
+reference from editing text. A command that has been rehearsed as a gesture is executed
+without translation, and what remains in memory is an association between an intention and
+a movement. The remaining chapters of this part concern the conditions under which that
+association forms and the ways in which it can be extended beyond a single program.
+
+2
+
+1.1. THE COST OF A GESTURE
+
+3
+
+1.1 The Cost of a Gesture
+Counting keystrokes is the usual measure of an editing command, and it is a poor one. A
+command that requires three keys struck in sequence by alternating hands may be executed
+faster and with less strain than a command that requires one key and a stretch of the wrist. A
+measure that is useful for comparison must therefore account for the effort of an individual
+gesture and also for the effort of passing from one gesture to the next. For a sequence of
+gestures g1 , . . . , gn , define
+C(g1 , . . . , gn ) =
+
+n
+X
+i=1
+
+c(gi ) +
+
+n−1
+X
+
+d(gi , gi+1 ),
+
+i=1
+
+where c(g) is the intrinsic cost of a gesture, taking into account the finger used, the distance
+from its home position and the number of modifiers held, and d(g, g 0 ) is the transition cost of
+following one gesture with another, taking into account whether the same finger must strike
+consecutive keys, whether a hand must leave the home row, and whether an established rhythm
+is interrupted.
+Several familiar facts about keyboards become instances of this definition. A dedicated arrow
+key sits outside the home block, so that reaching it adds a large displacement to c and returning
+to the letter keys adds a second displacement to d, whereas a two-key chord entirely within
+the home block adds a modifier to c and almost nothing to d. A single key is not necessarily
+cheaper than a chord, and the number of keys depressed is not a reliable proxy for effort. The
+expression also separates two kinds of economy that are often confused. Symbolic economy is
+the shortness of the written form of a command, and it is the quantity that a reference card
+makes visible. Motor economy is the value of C for the gesture that executes the command,
+and it is the quantity that determines whether the command will be used. The two diverge
+often, and the divergence is a recurring subject of later chapters.
+The coefficients in c and d are not constants of nature. Models in the tradition of Fitts’s
+law relate the time to move to a target to its distance and size, and the keystroke-level model
+of Card, Moran and Newell assigns empirically measured times to the primitive operations of
+keystroking, pointing and homing the hands [6, 3]. Any numerical assignment for a particular
+person on a particular keyboard would have to be measured and not stipulated, and the
+expression above is offered as a structure within which such measurements could be organized.
+Exercise. Choose two ways of moving the cursor five lines down, for example 5j and a
+sequence of five presses of an arrow key. For each, list the gestures and mark for every adjacent
+pair whether the hand leaves the home position. Rank the two by the value of C under any
+plausible assignment of coefficients, then vary the coefficients over a wide range and identify
+whether the ranking changes.
+
+1.2 Keyboard Topology
+The keyboard can be represented as a labelled metric space. Each key k has a position xk in the
+plane of the key tops, a preferred finger ϕ(k), and a set of modifier-dependent interpretations,
+
+4
+
+CHAPTER 1. THE KEYBOARD AS AN INSTRUMENT
+
+so that the pair of a key and a modifier state selects a symbol. The displacement of a key
+from the home position of its finger is then a distance in this space, and the quantity c(g) of
+the preceding section can be given geometric content as a function of that distance and of the
+number of modifiers held. Nothing in the construction depends on the arrangement of letters.
+A different letter layout changes the positions assigned to letters and leaves the formalism
+intact, so the analysis accommodates alternative layouts without treating the common one as a
+universal geometry. It also exposes a quiet assumption of the editor: the placement of h, j, k
+and l is a fact about one layout, and a person who changes layouts changes which commands
+are cheap.
+
+1.3 Chords and Sequences
+Two different mechanisms of composition are easily conflated. A chord is simultaneous composition, in which several keys are held at once and the result is a single symbol, as when Control
+is held while h is struck. A sequence is successive composition, in which keys are struck one
+after another and the editor interprets the whole, as when d is followed by h. The two are
+physically different, since a chord loads one hand with several simultaneous positions and a
+sequence loads time, and they are computationally different, since a chord is resolved before
+the program sees it while a sequence leaves the program in an intermediate state that must be
+represented. The cost function should treat them separately, with modifier load entering c for a
+chord and with the transition term d carrying most of the cost of a sequence. Modal editing
+replaces chords by sequences wherever it can, which moves effort from the fingers to memory,
+and the replacement is the main source of both its speed and its learning cost.
+
+1.4 Expected Ergonomic Cost
+A keyboard configuration should not be judged by the cost of its commands in isolation, because
+commands that are needed often deserve more weight than commands that are needed rarely.
+Let A be a set of operations, let p(a) be the frequency with which operation a is required, and
+let gK (a) be the gesture sequence that performs a under a keyboard configuration K. Define
+the expected cost
+X
+
+J(K) =
+p(a) C gK (a) ,
+a∈A
+
+so that customization becomes the problem K ∗ = arg minK∈K J(K) over a set K of admissible
+configurations, subject to constraints on conflicts, accessibility and portability. Two people
+with different distributions p may rationally arrive at different configurations. The model can
+be extended with the cost of learning a new configuration, which is paid once and weighed
+against the stream of savings, so that a configuration that is slightly better in J does not justify
+discarding years of accumulated fluency. The coefficients, again, are empirical quantities.
+
+Chapter 2
+
+Application-Independent Navigation
+The grammar of cursor movement in a modal editor is useful only inside that editor, and a
+person who works across many programs meets that limit constantly. A browser, a spreadsheet,
+a word processor, a terminal emulator and a chat window each interpret the arrow keys, but
+none interprets h, j, k and l as motion. The cost of this inconsistency is cognitive and not only
+mechanical, since each application demands that the person recall which movement vocabulary
+is currently in force. A response that has proved durable is to move the vocabulary below the
+applications, into a layer of the operating system that rewrites key events before any program
+sees them.
+A translation layer of this kind, for example a keyboard remapping program on a desktop
+system, can bind a modifier chord such as Control with h, j, k or l to the corresponding arrow
+key. The home-row chord then produces leftward, downward, upward and rightward motion in
+every program that responds to arrow keys, and the hand never leaves the home block. A second
+modifier layer, for example Alt with the same four letters, can be reserved for a different family
+of movements, such as the editing keys that sit near the arrows on a conventional keyboard.
+The design is a partition of the key space into layers, each layer assigned to a family of related
+functions, and its success depends on the layers being learned as families, so that a new member
+of a family can be guessed from the others.
+Conflicts are the central engineering problem. Control with h is the ASCII backspace
+character, and many terminal programs treat it as such, so that a global rebinding must be
+suppressed within applications that depend on the original meaning. Control with j is a line
+feed and Control with l requests a redraw in many terminals. Alt chords are frequently claimed
+by menu systems. Any binding that is made globally must therefore be accompanied by an
+account of the programs in which it must be disabled, and the management of those exceptions
+is a considerable part of the labour of maintaining such a layer.
+
+2.1 Motor Invariance Across Applications
+The purpose of a global remapping can be stated precisely. Let g be a physical gesture, let a be
+an application, and let φa (g) denote the interpretation of the gesture g within the application
+5
+
+6
+
+CHAPTER 2. APPLICATION-INDEPENDENT NAVIGATION
+
+a. The aim of remapping is to establish a class G of gestures for which
+φa (g) ≃ φb (g)
+
+for all g ∈ G and applications a, b,
+
+where the relation ≃ expresses equivalence of intention and not identity of effect. Moving left
+in a spreadsheet selects a different cell from the one that moving left in a text buffer selects,
+and the effects differ, but the directional intention is preserved and that is what the person
+must remember. Motor invariance is therefore a property of a gesture class across a family of
+programs, and the value of a remapping can be assessed by the size of the class G and the
+number of applications over which the relation holds.
+The same principle explains the value of choosing, wherever a choice exists, tools that share
+a grammar. A shell whose line editor is set to the vi style, an editor that is a compatible
+descendant of vi, and a pager that accepts the same motion keys form a set of programs over
+which a large class of gestures is invariant without any remapping layer at all. Practitioners of
+terminal-centred work have defended this choice on exactly the ground of reduced switching
+cost between interacting with the shell and editing text [16].
+
+2.2 Interference Between Vocabularies
+A remapping changes the meaning of gestures that already carry meaning, and a person who
+installs one should be able to say what it displaces. Every chord that is claimed by the new
+layer was previously interpreted by a terminal, an application or the system, and each such
+interpretation either survives under another gesture, is lost, or persists in a context in which
+the layer is disabled. Three questions organize the analysis. The first is precedence: when two
+layers interpret the same gesture, which wins, and can the other still be reached. The second is
+preservation: which previously acquired capabilities are removed, and how often they were used.
+The third is transfer: whether the habits formed under the layer remain useful in a context
+where the layer is absent. A remapping that wins on all three is rare, and the decision is better
+made with the list of displaced bindings in hand than from the appeal of the new ones.
+
+Chapter 3
+
+Motor Vocabulary
+Learning a command and being able to execute it are different achievements. A person can state,
+correctly and on request, that ciw replaces the word under the cursor, and still hesitate for a
+noticeable interval at the keyboard before producing it. The first achievement is declarative
+knowledge, an association between a name and a meaning that can be examined and recited.
+The second is procedural knowledge, a motor program that is triggered by an intention and
+runs to completion without being examined. Practice converts the first into the second, and
+the conversion is slow, uneven and specific to the gesture practised.
+Several consequences follow for the construction of a book. A reference that lists commands
+serves declarative knowledge and cannot by itself produce procedural knowledge, so exercises
+must require execution and not recognition. Commands must be practised in the form in which
+they will be used, which means within text and with the surrounding keystrokes, since a gesture
+rehearsed in isolation may not transfer to the context in which it is needed. Finally, the order
+of presentation should respect the fact that procedural knowledge accumulates by composition.
+A person who has made w automatic can acquire dw and cw as small extensions, whereas a
+person for whom w is still a symbol to be translated acquires each extension at the full cost of
+a new command.
+The recovered card collection is an instrument for the declarative half of this process, and
+its structure bears on the problem. A card pairs a command with a definition, and the common
+practice of testing in the reverse direction, from definition to command, converts recognition
+into recall. The conditions under which this pairing is well formed are examined in the last
+part of the book. The physical manipulation of cards, sorting those that are known from those
+that are not and moving errors to the bottom of the stack, is a form of action undertaken to
+ease thought and not to change the world, a category that the literature on situated cognition
+distinguishes from action undertaken to reach a goal [11]. The arrangement of the stack is itself
+a record of what has been learned, held outside the head, and it relieves the head of the task of
+keeping that record.
+
+7
+
+8
+
+CHAPTER 3. MOTOR VOCABULARY
+
+3.1 The Development of Automaticity
+Practice changes more than speed. Early in learning, a command is retrieved by deliberate
+recall, with a latency that is long and variable and an error rate that is high. With repetition
+the latency falls and the retrieval stops requiring attention, and a sequence of keys that was
+once assembled one key at a time is stored as a unit, a motor chunk, that is released by a single
+intention. The progression is the familiar passage from declarative to procedural knowledge
+studied in theories of skill acquisition [2]. Several measurable quantities mark it. Recall latency
+is the time between the intention and the first keystroke, error frequency is the proportion
+of executions that fail or must be corrected, and contextual transfer is the degree to which
+performance in a drill predicts performance inside a real editing task. The last is the most
+important and the least reliable, since a gesture that is fluent at a drill may be hesitant when
+text and goals are present. A final distinction separates recognizing a command, which a
+reference supports, from spontaneously selecting it in the middle of a task, which only practice
+in context produces, and the exercises of the book are designed around the second.
+
+Part II
+
+The Grammar of vi
+
+9
+
+Chapter 4
+
+Historical Foundations
+The editor now called Vim descends from a line of programs that began with the line editors of
+the early Unix period. The editor ed addressed a file by line numbers and patterns and changed
+it by issuing short textual commands, and its successors ex and vi retained that command
+language while adding a screen on which the effect of each command was visible. The program
+vi was written by Bill Joy at the University of California, Berkeley, as the visual mode of ex,
+and the two names refer to one program in two interaction styles that can be exchanged at any
+moment: the command : enters the line-oriented language from the screen, and the command
+Q returns to it as a standing mode [9]. Vim, written by Bram Moolenaar and first released
+publicly in 1991, began as an imitation of vi for another platform and grew into a substantially
+larger program whose documentation describes it as an improved version [21].
+The significance of this lineage for a student is that the two interaction styles retain separate
+vocabularies with a shared core. The line-oriented language is a language of addresses and
+commands, in which a range of lines is named first and an action is named second, and it
+is the source of the substitution, global and filter commands that make up much of Part
+III. The screen-oriented language is a language of motions and operators, in which a place is
+named by moving to it and an action is named by a single letter that waits for that movement.
+The recovered cards divide almost exactly along this line, with most of the 408 records being
+commands of the first kind and a smaller number being keys of the second kind, and the
+proportion reflects how much of Vim’s breadth lives in the line-oriented language.
+Historical handbooks written for commercial Unix systems at the end of the twentieth
+century document the behaviour of vi as it was commonly found in that period [8]. They
+remain useful because they describe a smaller and more stable core than the current editor,
+and because differences between that core and present behaviour mark the places where a
+command written long ago may fail on a modern installation, or where a modern command has
+no counterpart in older systems. Features such as text objects, the undo tree, multiple windows
+and the embedded scripting languages were later additions, and the corresponding sections of
+the book identify them as such.
+
+10
+
+4.1. TWO LANGUAGES IN ONE PROGRAM
+
+11
+
+4.1 Two Languages in One Program
+The two interaction languages can be placed side by side on the same operations. The table
+gives five tasks, each in the screen-oriented language and in the line-oriented language.
+Operation
+
+Normal mode
+
+Ex command
+
+Delete the current line
+Delete three lines from the current one
+Copy the current line below itself
+Move the current line to the top
+Delete through the end of the file
+
+dd
+3dd
+yyp
+ddggP
+dG
+
+:d
+:.,+2d
+:t.
+:m0
+:.,$d
+
+Each pair was executed and gives the same text. The equivalence concerns the resulting text
+under the stated initial conditions and not the cursor position, the register contents or the undo
+history, which differ between the two forms. The Ex forms leave the unnamed register untouched
+in the copy and move cases, whereas the Normal forms overwrite it, and the qualification is
+itself instructive, since it separates the effect on the document from the effect on the rest of the
+editor’s state.
+
+Chapter 5
+
+Modes and Transitions
+A modal editor interprets the same key differently depending on which mode is active. The
+mode in which text is inserted, Insert mode, treats keys as characters. The mode in which the
+editor is normally at rest, Normal mode, treats keys as commands. Replace mode overwrites
+existing characters, Visual mode extends a selection that subsequent commands act upon, and
+Command-line mode collects a line of text, which begins with a colon, a slash or a question
+mark, until it is executed or abandoned. A further mode, operator-pending, exists briefly
+between an operator and the motion that completes it. The key that returns from any of these
+to Normal mode is Escape, and the recovered cards record it simply as the key that restores
+Normal mode.
+
+5.1 Modal Control as a State Machine
+Let M be a set of editing modes and let Σ be a set of input symbols. A simplified model of the
+modal control layer is a transition function
+δ : M × Σ −→ M,
+under which the pair of the current mode and the next key determines the mode that follows.
+The same physical input has different meaning in different states, as the following small table
+shows for four keys.
+Key
+
+Normal mode
+
+Insert mode
+
+h
+i
+x
+Esc
+
+Move left
+Enter Insert mode
+Delete the character under the cursor
+Cancel any pending command
+
+Insert the letter h
+Insert the letter i
+Insert the letter x
+Return to Normal mode
+
+The model is a first example of state-dependent interpretation, and it explains the characteristic error of a beginner, which is to apply the meaning appropriate to one state while the
+editor is in another. It is not, however, a complete description of the editor. A finite automaton
+12
+
+5.1. MODAL CONTROL AS A STATE MACHINE
+
+13
+
+has no memory beyond its current state, whereas Vim carries buffers, registers, marks, counts,
+pending operators and an undo history, and these contribute computational state that the set
+M does not capture. The finite-state model describes the control layer only, and a full account
+would pair it with a store, so that each transition also reads or writes the store. The distinction
+between the modal layer and the data it controls reappears in the treatment of registers and
+macros.
+The simplified function above also cannot represent a pending command prefix. The
+interpretation of a key that follows g, z, " or an operator depends on more than the named
+mode, since after g the key u lowercases and after z it means something else. A more accurate
+model separates a control state Q, which includes the mode and any pending prefix together
+with its count, from a store S of buffers, registers, marks and history, and takes a transition to
+be a partial function
+δ : Q × S × Σ * Q × S,
+partial because some inputs are errors that leave the state unchanged. The control layer alone
+is a finite automaton, but the pair is not, and the later discussions of macros and command
+interpretation assume this fuller form.
+
+Chapter 6
+
+Motions and Addressing
+A motion names a place in the text by describing how to reach it from the cursor. The simplest
+motions move by one character, h and l, or by one line, j and k. Words are the next unit, with
+w moving to the start of the next word, b to the start of the previous word and e to the end of
+the current or next word. A word in this sense is a run of letters, digits and underscores or a
+run of other non-blank characters, and the capital letters W, B and E use a coarser definition
+in which a word is any run of non-blank characters. The cards record the capital form B as
+moving to the previous coarse word and G as moving to a line or to the end of the file.
+Within a line, 0 moves to the first column, ^ to the first non-blank character, and $ to the
+last character. The key - moves to the first non-blank character of the previous line and + to
+that of the next line, while _, which the cards record as the shifted minus key, moves to the
+first non-blank character of the current line and, with a count, down by one fewer lines than
+the count. The percent sign jumps to the matching parenthesis, bracket or brace, * searches
+forward for the identifier under the cursor, and n and N repeat the latest search in the same
+and opposite directions. The key M moves to the middle line of the screen, with H and L for the
+top and bottom, and the z family, of which the cards record zt, zz and zb, scrolls the window
+so that the current line lies at the top, the centre or the bottom. Searches within a line are
+made with f and t, which move to or just before the next occurrence of a character, and their
+backward forms F and T, with the comma reversing the direction of the most recent such search
+and the semicolon repeating it.
+Every motion is also an address in the line-oriented language, where a range is written before
+the command. The symbols . and $ name the current and last lines, the percent sign names
+the whole file, a quoted mark such as ’a names a marked line, and a pattern between slashes
+names the next line that matches. Offsets may be added, and the range 2,3 followed by a
+command acts on the second and third lines. The identity of the two systems is not exact, since
+motions that move within a line have no counterpart among addresses, but the correspondence
+is close enough that skill with one transfers to the other.
+
+14
+
+6.1. CHARACTERWISE, LINEWISE, INCLUSIVE AND EXCLUSIVE
+
+15
+
+6.1 Characterwise, Linewise, Inclusive and Exclusive
+A motion has a type, and the type decides what an operator does with it. A characterwise
+motion spans a range of characters, and it is either exclusive, in which case the character at the
+destination is not included, or inclusive, in which case it is. A linewise motion spans whole lines
+regardless of columns. The motion w is exclusive, so that dw on abc def leaves def, whereas
+e is inclusive, so that de leaves a leading space and then def. The motion j is linewise, so
+that dj removes the current line and the next whole line. Both outcomes were executed. The
+type of a motion can be overridden by following the operator with v, V or Control-V, which
+force characterwise, linewise and blockwise treatment respectively. The distinction matters in
+practice because a solution that appears reasonable can fail only because the range it selects is
+not of the type that the following command requires, for example when a put command places
+linewise text on its own line while characterwise text is placed inside the current one.
+
+Chapter 7
+
+Operators, Counts and Composition
+An operator is a command that waits for a motion and then acts on the text that the motion
+spans. The deletion operator is d, the change operator is c, which deletes and enters Insert
+mode, and the yank operator is y, which copies without deleting. The shift operators > and <,
+the filter operator !, the case operators gu, gU and g~, and the formatting operator gq complete
+the family. Doubling an operator applies it to the current line, so that dd, cc and yy act on
+whole lines, and a capital letter often acts from the cursor to the end of the line, so that D
+deletes and C changes the remainder of the current line. These are the abbreviations recorded
+on the cards for the same commands written longhand as d$ and c$.
+Vim extends the original pairing of operators with motions by adding text objects, which
+name regions in terms of structure and not distance. The object iw is the inner word, aw is a
+word with its surrounding space, ip and ap are the inner and surrounding paragraph, and the
+objects i(, a(, i" and a" select the interior or the whole of a parenthesized or quoted region.
+An operator followed by a text object acts on the region regardless of where within it the cursor
+happens to lie, so that ci( replaces the contents of the nearest enclosing parentheses from any
+position inside them. Text objects are an addition of Vim to the original editor and have no
+counterpart in the historical handbooks.
+One exception to the pure composition of operators and motions must be learned explicitly.
+The command cw, which the cards record as changing one word, behaves as ce when the
+cursor is on a non-blank character, so that it changes to the end of the word and not through
+the following space. Exceptions of this kind are rare, but they show that the grammar is an
+abstraction over an implementation and not a specification of it.
+
+7.1 The Algebra of Operators and Motions
+Let O be a set of operators and S a set of selectors, which include both motions and text
+objects. Every operator in the table below may be paired with every selector shown, giving
+twelve commands.
+16
+
+7.2. QUANTIFICATION AND MULTIPLICATIVE COUNTS
+Operator
+
+w
+
+$
+
+iw
+
+ap
+
+d
+c
+y
+
+dw
+cw
+yw
+
+d$
+c$
+y$
+
+diw
+ciw
+yiw
+
+dap
+cap
+yap
+
+17
+
+If there are m operators and n compatible selectors, the number of potential commands
+is N = mn. Adding a single new operator contributes n new commands without any further
+definition, and adding a single new selector contributes m. A finer account separates the two
+roles. Given an editor state s, a selector R determines a region R(s), and an operator O
+transforms the state with respect to that region,
+s0 = O s, R(s) .
+
+
+Selection and transformation are then independent functions that compose, a rudimentary
+form of typed functional composition in which the type of a selector is a region and the type
+of an operator is a function from a state and a region to a state. The abstraction is useful
+and not complete. Not every syntactically possible pairing is semantically admissible, so the
+available combinations are better described by a relation A ⊆ O × S of admissible pairs, and
+their number is
+N = |A| ≤ |O| |S|,
+with the product formula recovered when every operator is compatible with every selector.
+Context-sensitive rules such as the behaviour of cw, and restrictions on which selectors are
+valid in which modes, are what separate A from the full product. The distinction is between
+grammatical productivity, in which a small grammar generates many admissible operations,
+and unrestricted proliferation, in which arbitrary strings of symbols are produced.
+Exercise. Construct the twelve commands in the table on a paragraph of sample text and
+predict in advance the text that each will leave. Then find one pairing among those listed
+whose result differs from the prediction that the product structure would give.
+
+7.2 Quantification and Multiplicative Counts
+A numerical prefix repeats a command, and counts compose. The command 3d2w deletes
+across six words, because the count given to the operator and the count given to the motion
+multiply, so that 3 · 2 = 6 and the command is equivalent to d6w. For an elementary repeatable
+transformation T , iteration may be written
+Tn = T
+| ◦ T ◦{z· · · ◦ T},
+n
+
+and under suitable conditions the iterates obey T m ◦ T n = T m+n and (T m )n = T mn . These are
+the laws of exponents for a monoid generated by a single element, and they are encountered
+here in a form that the reader can execute at once.
+The correspondence has limits that a careful reader must respect. A counted Vim command
+
+18
+
+CHAPTER 7. OPERATORS, COUNTS AND COMPOSITION
+
+is not in every case equivalent to repeating the uncounted command. Register contents, undo
+boundaries, cursor placement and the semantics of counts for particular commands can differ,
+and a counted command is recorded as a single change in the undo history where repeated
+invocations are recorded separately. The algebra describes the effect on the text and omits
+these side conditions, and the divergence is a reminder that the model concerns text and not
+the whole editor.
+Exercise. Compare the result of 3d2w, d6w and six repetitions of dw on the same line, then
+compare the contents of the unnamed register and the number of presses of u needed to restore
+the line in each case.
+
+Chapter 8
+
+Registers, Marks, Jumps, Repetition
+and Undo
+Text that is deleted or yanked is stored in a register. The unnamed register holds the most
+recent deletion or yank, and a family of named registers, selected by prefixing a command
+with a quotation mark and a letter, retains text under the user’s control. The sequence "ayy
+yanks the current line into register a, and the sequence "Ayy appends to it. Numbered registers
+hold the most recent yank and a history of recent deletions, a black-hole register discards
+text without disturbing the others, and further registers hold the name of the current file, the
+last command line and the last search pattern. The cards record the register specifier as the
+quotation mark, and the commands :reg[isters] and :di[splay] list the contents.
+Marks name positions. The command ma sets mark a at the cursor, the backtick followed by
+the letter returns to the exact position, and the apostrophe followed by the letter returns to the
+line. The list of positions visited by large movements is the jump list, which can be traversed
+backward and forward, and the cards record the commands that list marks and jumps. The
+dot command repeats the last change, which makes any editing action that was performed once
+available as a single key thereafter, and it is the simplest case of the more general repetition
+facilities of Part III.
+Undo is bound to u, redo to Control-R, and the capital U restores the line to its state before
+the most recent sequence of changes made on it. Vim retains undo history as a tree and not as
+a line, so that changes undone and then followed by new changes remain reachable, and the
+commands :ea[rlier], :undol[ist] and :undoj[oin] on the cards operate on that structure.
+Chapter 19 returns to persistent undo and recovery.
+Vim keeps several different kinds of memory, and they are different architectures for retaining
+and recovering information. Registers retain text and recorded instructions. Marks retain
+named positions. The jump list retains a history of navigation, and the change list retains the
+locations of previous modifications, reached with g; and g,. The undo tree retains historical
+states of the document together with the changes that connect them. The command history and
+the search history retain previously issued instructions and patterns. Each answers a different
+question about the past, and recovering information from the wrong one is a common source of
+frustration.
+19
+
+20
+
+CHAPTER 8. REGISTERS, MARKS, JUMPS, REPETITION AND UNDO
+
+The undo tree repays closer study, since it is a rooted tree whose nodes are document states
+and whose edges are changes. Undoing a change and then making a different one creates a
+new branch and does not destroy the old, so that every state ever reached remains an ancestor
+or a relative of the present one. Moving to a state is not the same as executing an inverse
+operation. Stepping along the chronological order of states, with g- and g+ or :earlier and
+:later, visits branches that u and Control-R, which follow ancestry only, can never reach, and
+the choice between the two is the choice between navigating the tree and navigating its history.
+
+8.1 Noncommutativity and the Algebra of Editing
+Editing operations do not commute in general. Consider two substitutions applied to a buffer
+that contains the single letter a:
+:%s/a/b/ge
+:%s/b/c/ge
+
+Applied in this order they produce c. Applied in the reverse order, the first command
+finds nothing to replace and the second then produces b. Writing T1 and T2 for the two
+transformations,
+T2 ◦ T1 6= T1 ◦ T2 ,
+and the order of a sequence of transformations is part of its meaning. The flag e in these examples
+suppresses the error that a failed substitution would otherwise raise, and the suppression matters,
+since an error in a sequence joined by the bar character abandons the remainder of the sequence.
+Several other algebraic properties are visible in ordinary editing. The identity transformation
+changes nothing. Removing trailing whitespace is idempotent, since a second application finds
+nothing further to remove. Reversing the order of lines is an involution, since two applications
+restore the original. Deleting text without retaining history is irreversible in the sense that
+no function of the resulting buffer alone recovers the original. Sequential composition of
+transformations is associative, so that a long sequence may be grouped arbitrarily when it
+is converted into a single mapping or macro. The distinction between an operation that is
+mathematically invertible and an editor that has retained enough information to invert it leads
+directly to the undo tree, which exists because many useful operations are not invertible from
+their results.
+
+Chapter 9
+
+Editing as Constrained Problem
+Solving
+A command reference describes what each command does, and it says nothing about which
+command is best for a given task. That question has a definite answer only when the task
+is stated exactly and the available commands are fixed, and puzzle games that restrict the
+player to a set of commands and a budget of keystrokes supply those conditions. The browser
+game VIM Adventures, designed by Doron Linder in 2012, introduces commands progressively,
+so that the player begins with movement by single characters and acquires words, searches,
+operators, registers and text objects in turn, and each acquisition is followed immediately by
+problems that reward its use [14]. Public walkthroughs of the game record keystroke budgets
+for its puzzles and acknowledge that the recorded solutions are not necessarily optimal, which
+converts each puzzle from a task with one answer into a problem with a measurable cost that a
+reader may try to beat. The exercises in this book follow the same method, and the puzzles
+that appear in it are original and were executed in Vim to establish the stated costs.
+
+9.1 Editing as a Shortest-Path Problem
+An editing puzzle can be stated as a search problem. Let S be the set of editor states, each
+consisting of a buffer, a cursor position, register contents and a mode, and let E ⊆ S × S be
+the set of transitions that single commands produce, so that G = (S, E) is a directed graph.
+Given an initial state s0 , a predicate P describing the target condition, and a vocabulary A of
+available commands, the task is to find a sequence π = (a1 , . . . , an ) with ai ∈ A such that
+
+
+P an ◦ · · · ◦ a1 (s0 )
+holds, while minimizing
+C(π) =
+
+n
+X
+
+c(ai ).
+
+i=1
+
+When c counts keystrokes this is a shortest-path problem. When c is the gesture cost of the first
+part, the cost of a command depends on the command that preceded it through the transition
+21
+
+22
+
+CHAPTER 9. EDITING AS CONSTRAINED PROBLEM SOLVING
+
+term d, and an ordinary edge-weighted graph suffices only after the state is augmented to
+remember the previous gesture,
+Se = S × (G ∪ {⊥}),
+
+w = c(g) + d(gprev , g),
+
+where ⊥ marks the absence of a previous gesture. The augmented graph is larger, and it
+connects the cost function of the first chapter with the search problem of this one. The graph is
+far too large to search exhaustively, and the practical editor performs a heuristic search guided
+by the structure of the commands.
+A convention for counting is needed before any cost is stated. In this book a keystroke is one
+input symbol, so that a shifted character such as $ counts once, a named key such as Escape
+or Enter counts once, and a chord such as Control with v counts once. Other conventions,
+such as counting physical key depressions or chords, give different totals, and a stated cost is
+meaningful only relative to its convention. A first puzzle uses counts and motions. Given the
+line one two three four five six with the cursor on the first character, produce one four
+five six. The sequence wd2w, four keystrokes, moves to the second word and deletes two
+words, and it was verified to produce the target. A second puzzle exercises a register. Given
+two lines in the wrong order with the cursor on the first, interchange them. The sequence ddp,
+three keystrokes, deletes the first line into the unnamed register and puts it after the second,
+and it was verified to interchange them. A third puzzle is a family. Given five lines of unequal
+length, append a semicolon to every line. Successive solutions use the dot command, a recorded
+macro, a substitution and a block selection. The sequence A;<Esc>j.j.j.j. costs eleven
+keystrokes, and the substitution :%s/$/;/<CR> costs nine, while the sequence <C-v>G$A;<Esc>,
+which selects a block down to the last line, extends it to the end of every line and appends,
+costs six and was verified to produce the target. The ranking among these depends on the
+vocabulary that the solver has acquired, and a solver who has not met the block selection has no
+access to the cheapest path. Executing a solution establishes an upper bound on the minimum
+cost and not the minimum itself, since a verified six-keystroke solution does not exclude a
+five-keystroke one. A reported cost is therefore labelled an upper bound unless optimality has
+been established.
+Exercise. Produce a solution to the third puzzle that is shorter than six keystrokes, or
+establish that none exists under the assumption that each key counts once. A reader who finds
+a shorter path has discovered a gap in the argument above.
+
+9.2 Monotone Acquisition of Vocabulary
+Let A1 ⊆ A2 ⊆ · · · ⊆ An denote successive stages of command acquisition and let C ∗ (A) be
+the minimum attainable cost of a fixed puzzle when the vocabulary is A. Since every solution
+available under Ai remains available under Ai+1 ,
+C ∗ (Ai+1 ) ≤ C ∗ (Ai ).
+
+9.3. REGISTERS AS ADDRESSABLE STORAGE
+
+23
+
+The inequality is weak, and what it conceals is the interesting part. A new command does not
+merely add an alternative. It may shorten a path that was already known, make a previously
+unreachable state reachable, or combine with earlier commands to yield an entirely new family
+of operations, as the block selection above combines with an end-of-line motion. The inequality
+also reverses if earlier commands are removed. A game that withdraws previously acquired
+motions at a late stage forces the player to rebuild a navigational capability from a reduced
+vocabulary, which is a controlled demonstration of functional degeneracy, the existence of
+several distinct procedures for one result, and of the cost of recovering from loss.
+
+9.3 Registers as Addressable Storage
+A register is more than a clipboard. Let N be the set of register names. The state of the
+registers is a function
+R : N −→ Σ∗
+from names to strings, and writing to the lower-case register a replaces its contents while writing
+to the upper-case register A appends, so that in a simplified model R(a) ← R(a) · x. The model
+supports puzzles that require retaining fragments of text, assembling a new string by repeated
+appends, and recalling earlier deletions from the numbered registers. It omits the fact that Vim
+records for each register whether its contents are characterwise, linewise or blockwise, which
+determines how the text is placed when it is put, and a complete model would store a pair
+consisting of a string and a type. Registers are an introduction to assignment, concatenation
+and persistent intermediate state, and they are the first place at which the editor acquires a
+memory that the person can address by name.
+
+Part III
+
+Text as a Computational Medium
+
+24
+
+Chapter 10
+
+Pattern Matching and Regular
+Expressions
+A pattern describes a family of strings without listing them. The elementary components are
+shared by every tool of the Unix tradition and are taught in the historical handbooks as the
+foundation of searching and substitution. A caret at the start of a pattern anchors it to the
+beginning of a line and a dollar sign at the end anchors it to the end. A bracketed set matches
+any one of the characters it contains, a caret as the first character of the set complements it,
+a dot matches any one character, and a star repeats the preceding item zero or more times.
+A backslash removes the special meaning of the character that follows, which is how a literal
+dot or star is written. The command / searches forward for a pattern, ? searches backward,
+and the same patterns serve as addresses in the line-oriented language and as arguments to
+substitution.
+Vim extends this core in several directions. Its patterns accept alternation with the escaped
+bar, grouping with escaped parentheses, counted repetition with escaped braces, and a family
+of character-class shorthands. The default interpretation, called magic, treats some characters
+as literal unless escaped, and a prefix selects very magic, in which nearly all punctuation carries
+its special meaning without escaping and which is closer to the notation of other languages.
+Backreferences allow a later part of a pattern or a replacement to refer to the text matched
+by a group, and zero-width assertions allow a match to depend on its surroundings without
+consuming them.
+
+10.1 Patterns as Languages
+Fix a finite alphabet Σ and let Σ∗ denote the set of all finite strings over it. A language is a
+subset L ⊆ Σ∗ , and a pattern is a finite description of a language. The notation of patterns
+corresponds to the operations by which regular languages are built.
+25
+
+26
+
+CHAPTER 10. PATTERN MATCHING AND REGULAR EXPRESSIONS
+Mathematical concept
+
+Vim pattern
+
+Beginning boundary
+Ending boundary
+Character class
+Complemented class
+Concatenation
+Alternation
+Kleene star
+Empty line
+
+^
+$
+[abc]
+[^abc]
+abc
+a\|b
+a*
+^$
+
+The regular languages are exactly those described by expressions built from the empty
+language, the empty string and single symbols of the alphabet by concatenation, alternation
+and the star, and they are exactly the languages recognized by finite automata [12, 20]. The
+finite-state view explains why such patterns can be matched in a single pass over the text, and
+it identifies the boundary of what they can express. No regular expression in the mathematical
+sense can match strings with arbitrarily deep balanced parentheses. Practical engines routinely
+exceed this boundary, but the features that do so must be distinguished from those that do not.
+Backtracking is an implementation strategy and does not change which language a pattern
+describes. Lookaround assertions over regular subpatterns can still describe regular languages,
+though they may change how conveniently a language is written. A backreference, by contrast,
+genuinely increases expressive power, since it permits the pattern that matches a repeated word,
+a language that is not regular. A pattern that uses such features may also take far longer to
+evaluate on adversarial input, and the distinction matters to anyone who applies patterns to
+large files.
+A sequence of constructs of increasing expressive reach organizes the practical material. The
+examples assume the default magic setting unless a very magic prefix is stated.
+
+Concept
+
+Vim example
+
+Character class
+Optional occurrence
+Positive repetition
+Bounded repetition
+Word boundaries
+Grouping
+Alternation
+Backreference
+Match boundaries
+Positive lookahead
+Negative lookahead
+Multiline matching
+
+[a-z]
+a\?
+a\+
+a\{2,5}
+\<word\>
+\(abc\)
+cat\|dog
+\(\w\+\) \1
+\zs and \ze
+\(abc\)\@=
+\(abc\)\@!
+\_s and \_.
+
+10.2. DISTINGUISHABILITY AND THE COPY LANGUAGE
+
+27
+
+10.2 Distinguishability and the Copy Language
+Define the copy language L = { w#w | w ∈ {a, b}∗ }. A pattern with a backreference describes
+it, and the pattern ^\([ab]*\)#\1$ was executed on a file of four lines and selected exactly
+the two that belong to L. No finite automaton recognizes the language, and the reason is a
+statement about memory. Two strings x and y are distinguishable by a language when some
+continuation z is accepted after one and rejected after the other. The strings am and an with
+m 6= n are distinguished by the continuation #am , which completes a member of L after the
+first and not after the second. A finite automaton has finitely many states, and strings that
+reach the same state cannot be distinguished, so an infinite family of pairwise distinguishable
+strings is impossible for it. This is the Myhill–Nerode argument, and it shows that recognizing
+a continuation requires retaining information that grows with the length of what has been read
+[17]. The backreference supplies that memory.
+Exercise. Write a pattern that matches lines consisting of exactly two identical words
+separated by a single space, and use distinguishability to explain why the notion of regular
+language excludes it.
+
+Chapter 11
+
+Substitution, Global Execution and
+Line Transformations
+The substitution command replaces text that matches a pattern. In its standard form,
+:s/pattern/replacement/flags, it acts on the current line unless a range is given, and
+the range % extends it to the whole file. The flag g replaces every match on a line and not only
+the first, c requests confirmation of each replacement, i ignores case, and e suppresses the error
+that results when nothing matches. In the replacement, an ampersand stands for the whole
+match, a backslash followed by a digit stands for a captured group, and a backslash followed
+by the letter r introduces a line break. The commands :& and :~ on the cards repeat the last
+substitution, the second using the most recent search pattern in place of the pattern originally
+used.
+The global command executes an Ex command on every line that matches a pattern. The
+form :g/pattern/command marks the matching lines first and then runs the command on each,
+and :v/pattern/command, equivalently :g!, runs it on those that do not match. When no
+command is given the default is to print the line, which makes :g/pattern/ a search that
+lists all its results. The copy command :t, the move command :m, the delete command :d,
+and the :normal command, which executes keystrokes as though typed in Normal mode, are
+all valid in this position, so that the global command turns any sequence of editing actions
+into a repeated operation over a selected set of lines. One syntactic fact deserves emphasis.
+The global command takes the entire remainder of the line as its command, including any
+bar characters, so that a second command intended to run after the global command must be
+entered separately.
+
+11.1 Global Execution as Quantification
+A document is a finite sequence of lines D = (`1 , `2 , . . . , `n ). A predicate P defined by a pattern
+selects the indices IP = { i | P (`i ) }. The command :g/pattern/d deletes the lines indexed by
+IP , and the command :v/pattern/d deletes those indexed by the complement of IP within
+{1, . . . , n}. Selection by predicate, negation of the predicate as complementation of the selected
+set, and conditional execution on the selected set are therefore performed directly, and a small
+28
+
+11.2. INVARIANTS OF TRANSFORMATIONS
+
+29
+
+test on a short file exhibits all of them.
+The command
+:g/^/m0
+
+reverses the order of the lines. The pattern ^ matches every line, so every line is selected. The
+selected lines are then processed in their original order, and each is moved to the position after
+line zero, that is, to the top of the file. The first line is moved to the top and remains there,
+the second line is then moved above it, and so on, so that the final order is the reverse of the
+original,
+(`1 , . . . , `n ) 7−→ (`n , . . . , `1 ).
+Writing R for the reversal, R ◦ R = id, so that reversal is an involution. A reader can verify the
+property by running the command twice and observing that the original file returns, the second
+run being entered as a separate command and not joined to the first with a bar, since the global
+command absorbs everything after it. A mathematical property is discovered and confirmed in
+a few seconds in the editor, and the order of presentation, execution before formalization, is
+the order that the book follows throughout.
+Exercise. Using only the global command with :m, produce a command that reverses only
+the lines between two marked positions, and test it on a file whose first and last lines must
+remain in place.
+
+11.2 Invariants of Transformations
+Let I be an observable property of a document and T a transformation. The property is
+invariant under T on a domain of documents when I(T (D)) = I(D) for every D in the domain.
+Document transformations are usefully classified by what they preserve. Reversal preserves the
+multiset of lines and the line count and changes their order. Sorting with removal of duplicates
+preserves the set of distinct lines and loses their multiplicity. Deleting lines that satisfy a
+predicate may lose both content and position. Removing trailing whitespace preserves the line
+count and every non-whitespace character. The practice that follows is to name the invariants
+of a transformation before running it, then to check them afterwards, which converts an editing
+command into a small specification. A property test over random documents confirmed that
+reversal preserved the multiset of lines, that sorting with removal of duplicates preserved their
+set, and that both whitespace trimming and sorting were idempotent.
+Several useful transformations belong in this classification. The command :g/^$/d removes
+empty lines, :%s/\s\+$//e removes trailing whitespace, :%sort u sorts and removes duplicates,
+and :g/TODO/normal! I- prefixes every line that satisfies a predicate with a marker, and
+each was executed on a fixture.
+The qualification on reversal deserves to be stated precisely. It is an involution on the
+sequence of lines, and not on the whole state of the editor, since after two reversals the undo
+history and other components of the state differ from those of the original. The principle that
+a claim about the text is not a claim about the editor applies throughout.
+
+Chapter 12
+
+Shell Escapes, Filters and External
+Processes
+An editor is one program among many in a Unix environment, and its power increases when
+it can delegate work to the others. The Unix tradition holds that small programs that read
+from standard input and write to standard output can be combined indefinitely, and that the
+combination is itself a program [10]. The editor participates in this tradition through three
+mechanisms. A shell escape runs an external command and shows its output, as in :!ls, and
+:sh[ell] on the cards suspends the editor in an interactive shell. A read command inserts the
+output of a command into the buffer, as in :r !date. A filter replaces text with the output of
+a command to which the text has been supplied as input. A fourth relationship supplies text
+to a command without replacing it, as in :w !wc -l, which sends the buffer to a line counter
+and leaves the buffer unchanged, and the count of three lines it produced on a three-line file
+was confirmed by execution.
+The filter operator ! takes a motion and then a command line, so that !ip sort sorts
+the lines of the current paragraph, and doubling it, !!, applies it to the current line. The
+corresponding Ex form is a range followed by a bang, as in :%!sort, which sorts the whole
+file. The card recorded for :! describes it as filtering lines or executing an external command,
+depending on whether a range is present, with the repeat form :!! re-executing the previous
+command.
+
+12.1 Filters as Function Composition
+If D is a document, S the sorting transformation and U the removal of adjacent duplicate lines,
+then the command
+:%!sort | uniq
+
+produces D0 = U (S(D)). The bar here is interpreted by the shell and not by the editor, because
+the filter command takes the rest of the line, so that the pipeline is composed outside the editor
+and the result is returned as a replacement for the selected range. This is a direct instance
+30
+
+12.1. FILTERS AS FUNCTION COMPOSITION
+
+31
+
+of function composition, and the example brings along several related ideas. Sorting before
+removal of adjacent duplicates produces a canonical form, in which equal lines are adjacent,
+and the removal then discards information, since the number of repetitions is lost. The filter is
+a pure transformation when its output depends only on its input, and an operation with side
+effects when the command writes files or contacts a network, and the editor’s undo history
+can restore the changes that a filter made to the buffer, but it cannot reverse effects that the
+command had outside the buffer.
+The filter operator on a single line makes a further possibility available. When the line is
+itself a command, filtering it through the shell replaces the command with its output, so that the
+text being edited is no longer only data and has become a specification of a computation that
+the editor can run and then replace with its result. The editor thus acts as a surface on which
+representation, execution and result are exchanged, and the same line may be edited, evaluated
+and edited again. The distinction between the text and the world can be stated by splitting
+the state into an editor component and an environment component, S = Seditor × Senvironment .
+Undo can recover the first component and has no authority over the second. A command
+that writes a file, contacts a network or alters another process changes Senvironment , and the
+recoverability of the document says nothing about the recoverability of those changes. For
+this reason a line should be executed with !!bash only when its effects are understood, and a
+reader learning the technique should practise on disposable examples.
+
+Chapter 13
+
+Macros, Mappings and
+Abbreviations
+A macro is a recording of keystrokes. The command q followed by a register name begins
+recording, a further q ends it, and @ followed by the register name replays it, with @@ repeating
+the most recent replay and a count prefix repeating several times. The recorded keystrokes
+reside in an ordinary register and are therefore ordinary text. A macro that ends by invoking
+itself repeats until some command in it fails, such as a motion that has no further place to go,
+and this gives iteration whose stopping condition is the failure of an action and not a stated
+count. A macro recorded in register q that appends a semicolon and moves down one line, for
+example, will, when it ends with @q, run to the end of a file and stop. The register should be
+emptied before the recording by typing qqq, so that a leftover recursive call from an earlier
+attempt is not replayed while recording. The procedure is then to record the body, to end with
+a call to the register, to confirm that the macro stops by running it on a short file, and, if it
+does not stop, to interrupt it with Control-C. A macro that depends on failure to terminate
+fails to terminate when its motion never fails, and the test on a short file is what exposes the
+case. A recursive macro of this kind was executed on a three-line buffer and stopped after the
+last line.
+Four mechanisms for storing a procedure should be distinguished, since they differ in
+generality.
+Mechanism
+
+Stored representation
+
+Dot repetition
+Macro
+Mapping
+Function
+
+The most recent repeatable change
+A sequence of input events
+A translation from one key sequence to another
+An explicit program with parameters and control flow
+
+A macro reproduces one procedure, whereas a function parameterizes it and makes its
+assumptions explicit. Mappings accept modifiers that govern their scope and behaviour:
+<buffer> restricts a mapping to the current buffer, <silent> suppresses its echo, <expr>
+evaluates its right-hand side as an expression, <Plug> names an indirection that other mappings
+32
+
+13.1. REGISTERS, QUOTATION AND HOMOICONICITY
+
+33
+
+can target, and <Leader> stands for a user-chosen prefix key. When several mappings could
+apply, the more specific takes precedence, and a pending key sequence waits for a timeout
+before the shorter mapping is taken. The question of where a mapping was last defined is
+answered by :verbose map.
+Mappings give a name to a key sequence in a particular mode. The command :map defines a
+mapping for several modes, and the mode-specific variants :nmap, :imap, :vmap, :xmap, :omap,
+:cmap and their relatives restrict it. The recursive default means that the right-hand side of
+a mapping is itself subject to mapping, which can produce loops or unintended interactions,
+and the nonrecursive forms :noremap, :nnoremap and the others avoid this. Abbreviations
+expand a word as it is typed, in Insert mode with :iabbrev and in Command-line mode with
+:cabbrev, and they are the editor’s counterpart to the hotstrings of Part V. The large number
+of commands on the cards in this family, several dozen in all, reflects a single generative scheme
+of mode prefixes and stems, and the scheme is learned once.
+
+13.1 Registers, Quotation and Homoiconicity
+The register that holds a macro can contain ordinary text, and the same text can be interpreted
+as a sequence of editor instructions. A recording begins with qq, replays with @q, and may
+be constructed or altered by assignment, as with :let @q = ’...’, or by pasting the register
+into the buffer, editing it as text, and yanking it back. An executable representation therefore
+becomes an object that can itself be edited, and this separation of the instructions from their
+representation is the beginning of metaprogramming. Let Exec denote an interpretation that
+takes a string of keystrokes and a state of the editor and returns a new state,
+Exec : Σ∗ × S * S.
+The arrow is partial because not every sequence has a terminating, successful interpretation,
+since a command may fail and a recursive macro may not halt. The relationship between code
+and data that this exposes is that described by the term homoiconicity, in which a program’s
+representation is available as data of the language that it manipulates. Vim shows some of
+the characteristics of such a language, since instructions can be stored as text, edited and run
+again, but it is not homoiconic in the sense in which a Lisp is, because the stored text is a
+sequence of keystrokes and not a structured term, and no tree of the program is available.
+Exercise. Record a macro that increments the first number on a line and moves down, edit
+its register contents as text so that it increments by ten, and apply it to a column of numbers
+with a recursive call.
+
+Chapter 14
+
+Expressions, Variables, Conditionals,
+Loops and Functions
+Vim contains a scripting language, and its commands appear in the card collection as a coherent
+family. Variables are assigned with :let and removed with :unl[et], and a variable can be
+locked against change with :lockv[ar]. Conditional execution uses :if, :el[se], :elsei[f]
+and :en[dif], and loops use :wh[ile] with :endw[hile], with :brea[k] to leave a loop.
+Iteration over a list is written with :for and :endfo[r], and exceptions are raised by :th[row]
+and handled by :try, :fina[lly] and :endt[ry]. User functions end with :endf[unction]
+and are removed with :delf[unction], user commands are removed with :delc[ommand],
+and :exe[cute] evaluates an expression and runs the result as an Ex command, which is the
+bridge from computed strings to editor actions. The commands :ec[ho], :echon, :echom[sg],
+:echoe[rr] and :echoh[l] display values, differing in whether a newline follows, whether the
+message is retained in history, and how it is highlighted.
+Recent versions of Vim also provide a second scripting syntax, selected by placing vim9script
+at the top of a file, which is compiled and has stricter typing, and the two dialects differ in
+details that matter when copying code between them. The commands on the cards belong
+to the older and still widely used dialect. A script file is read with :so[urce], the cards
+list loaded scripts with :scrip[tnames], the command :fini[sh] ends a script early, and
+:scripte[ncoding] declares its character encoding.
+A minimal function with a range illustrates parameterization. The definition
+function! TrimWhitespace() range
+execute a:firstline . "," . a:lastline . "s/\s\+$//e"
+endfunction
+command! -range=% Trim <line1>,<line2>call TrimWhitespace()
+
+defines a command that removes trailing whitespace from the lines it is given and from the
+whole file when no range is given, and it was executed on a three-line buffer with the range 2,
+where it changed only the second line. The function can be extended to take a pattern and
+a replacement as arguments, and each extension turns an assumption that was implicit in a
+macro into a parameter that can be inspected.
+34
+
+35
+Three dialects must be kept apart. The legacy script language of the examples above is
+the one documented by the cards. The newer Vim9 script, selected by vim9script at the top
+of a file, is compiled and typed and differs in syntax and in the scoping of variables. Neovim
+provides a Lua interface that has no counterpart in Vim, and code written for one cannot be
+assumed to run in another.
+The language is not a replacement for general-purpose programming, and the interfaces
+to other languages on the cards, :perl, :py[thon], :py3, :lua and :tcl with their file and
+per-line variants, are present or absent depending on how a given build was compiled. The
+existence of the command name in the editor does not establish that the interpreter behind it
+is available, and a build should be queried before such a command is relied upon.
+
+Chapter 15
+
+Programmatic Editing and
+Noninteractive Execution
+The editor can be driven by a script. Started in silent Ex mode, it reads commands from its
+argument list or from a file and exits when they are complete, with no screen involved, so that
+the same commands that are issued interactively can be applied to many files from a shell
+script. A complete invocation makes the technique concrete.
+vim -Nu NONE -i NONE -n -es \
+-c ’%s/\s\+$//e’ \
+-c ’update’ \
+-c ’qa’ \
+example.txt
+
+The option -N selects the improved mode, -u NONE skips configuration, -i NONE suppresses
+the persistent information file, -n disables the swap file, and -es selects silent Ex mode. The
+substitution trims whitespace, update writes only if the file changed, and qa leaves. The
+invocation was executed on a two-line file and left both lines trimmed. The options -es, which
+selects silent Ex mode, -u NONE, which skips the startup file, and -c, which supplies a command
+to execute after loading, are the working set, and the option -S sources a file of commands.
+The commands :argdo and :bufdo, which execute a command in every file of the argument list
+or every buffer, and :windo for every window, apply a transformation across a set of files, and
+a typical use is a substitution followed by a write of each changed file. The :update command
+writes a file only if it has been modified, and combining it with a substitution that has the e
+flag gives a command that is safe to run over files that contain no match.
+This mode is also how the examples in this book were verified. A command stated in the
+text was executed in a headless instance on a small buffer and its output compared with the
+stated result, and the same technique can be used to build exercises that check themselves.
+Starting from a stated initial buffer and an expected final buffer, a script can load the buffer,
+apply a candidate sequence of keystrokes and compare the result, which is the machinery behind
+any automated assessment of an editing puzzle.
+
+36
+
+Part IV
+
+Managing Computational State
+
+37
+
+Chapter 16
+
+Files, Buffers and Argument Lists
+An editing session keeps three distinct collections of files, and confusing them is a frequent
+source of difficulty. The argument list is the list of file names given on the command line
+or assigned afterwards, shown by :ar[gs] and manipulated with :arga[dd], :argd[elete],
+:arge[dit], :argu[ment] and the local and global variants :argl[ocal] and :argg[lobal].
+The buffer list is the list of files that the editor has loaded into memory during the session,
+shown by :ls or :buffers, and it contains files that were opened by any means and not only
+those named at the start. A buffer may be added to the list, hidden, unloaded or wiped out,
+and the cards distinguish :bd[elete], which removes a buffer from the list, from :bun[load],
+which frees the memory while keeping the entry, and from :bw[ipeout], which removes every
+trace of it. A window is a view onto a buffer and is not the buffer itself.
+The relationships can be written as mappings among sets. Let F , B, W and T be the sets
+of files, buffers, windows and tab pages. A partial function f : B * F associates a buffer with
+its file, partial because a buffer need not have one. A function b : W → B associates each
+window with the buffer it shows, and it need not be injective since several windows may show
+one buffer. A function t : W → T associates each window with its tab page. The formalism
+prevents the importation of assumptions from graphical document editors, in which a tab, a
+window and a document are one thing. It also separates three kinds of state. Content state
+belongs to the buffer and is shared by every window that shows it. Presentation state, such as
+the cursor position and the scroll offset, belongs to the window. Persistent state belongs to the
+file on disk and changes only when the buffer is written.
+Navigation within each collection has its own commands. The family :n[ext], :N[ext],
+:prev[ious], :fir[st] and :la[st] moves through the argument list, and the family
+:bn[ext], :bN[ext], :bp[revious], :bf[irst] and :bl[ast] moves through the buffer
+list. The command :b[uffer] with a number or a name jumps to a particular buffer, and
+:e[dit] opens a file in the current window. The writing commands also form a family, in
+which :w[rite] saves the current buffer, :wa[ll] saves all modified buffers, :up[date] saves
+only if the buffer has changed, and :wn[ext] saves and moves on in the argument list. The two
+commands for saving and leaving differ in a small and important way, since :wq always writes
+the file and :x writes only if there are unsaved changes, which is why :x leaves the modification
+time of an unchanged file alone. The command :q! discards changes and leaves.
+38
+
+Chapter 17
+
+Windows, Splits, Tabs, Views and
+Sessions
+The screen can be divided into windows, each showing a buffer. The commands :sp[lit] and
+:vs[plit] divide the current window horizontally and vertically, :new and :vne[w] do the
+same with an empty buffer, and :on[ly] closes every window but the current one. Position
+modifiers such as :abo[veleft], :bel[owright], :to[pleft] and :bo[tright] control where
+the new window appears, and :vert[ical] makes the following command split vertically. The
+family of split-and-navigate commands prefixed with s combines a split with a movement in
+one of the lists, so that :sn[ext], :sbn[ext], :sf[ind], :sta[g] and others open the target
+in a new window, and the numerous entries of this kind on the cards follow a single rule, that
+the prefix s means to split first. Movement among windows uses the Control-W prefix, followed
+by h, j, k or l, with the command :winc[md] giving Ex access to the same operations and
+:windo running a command in every window.
+A tab page is a collection of windows, and the commands on the cards, :tabe[dit],
+:tabf[ind], :tabn[ext], :tabp[revious], :tabr[ewind], :tabl[ast], :tabm[ove] and
+:tabs, create, move among and list them. A tab is a layout and not a file, which distinguishes
+it from the tabs of most graphical editors, in which a tab is a document.
+A layout can be preserved. The command :mkvie[w] writes the view of the current window,
+including folds and cursor position, to a file, and :lo[adview] restores it. The command
+:mks[ession] writes a session, a script that restores the whole arrangement of windows, tabs,
+buffers and options, and sourcing it later reconstructs the working state. The commands
+:mk[exrc] and :mkv[imrc] write mappings and settings to a startup file. A session is thus
+a program that, when run, rebuilds a configuration of editor state, which is the same idea as
+the register that holds a macro: a procedure stored as data that can be inspected, edited and
+executed again.
+
+39
+
+Chapter 18
+
+Quickfix, Location Lists, Tags and
+Multi-File Searches
+A quickfix list is a list of positions in files, each with a message, and it is the editor’s central
+structure for working through results. The commands that populate one are those that run
+an external program and parse its output, :mak[e], which runs the program named by the
+makeprg option, and :gr[ep], which runs the program named by grepprg, and the internal
+search :vim[grep], which scans files for a pattern without an external program. The command
+:grepa[dd] and its relatives append to the current list and do not replace it. Movement
+through the list uses :cn[ext], :cN[ext], :cp[revious], :cfir[st] and :cla[st], the list
+is displayed in a window with :cope[n] and :cw[indow], and errors can be read from a file
+or an expression with :cf[ile] and :cex[pr]. An entry of the list can be abstracted as a
+tuple qi = (fi , `i , ci , mi ) of a file, a line, a column and a message, and the abstraction unifies
+otherwise unrelated activities. A compiler produces errors, a search produces occurrences and
+a linter produces warnings, and in each case the editor materializes a collection of outstanding
+obligations that can be navigated one by one. A document-preparation project illustrates the
+workflow. Setting the program to run to a LaTeX compiler with the option that prints errors
+as file and line, and running :make, populates the list with the compiler’s errors, and a build
+of a deliberately broken file was executed and produced one entry at the correct line. The
+reader then moves through the entries, corrects each, and builds again. A location list is a
+quickfix list that belongs to a window, and nearly every quickfix command has a location-list
+counterpart whose name begins with the letter l, so that the card collection contains the pairs
+:lgr[ep], :lvim[grep], :lne[xt], :lop[en] and many more, produced by the same scheme
+as the mapping commands.
+A tag is a named location, typically the definition of an identifier, recorded in a tags file
+by a separate program, and the editor jumps to it with Control-] and returns with ControlT. The commands :ts[elect], :tj[ump], :tn[ext], :tN[ext], :tp[revious], :tf[irst]
+and :tr[ewind] navigate among matching tags, :po[p] returns along the tag stack, and
+the preview-window variants prefixed with p show the target without leaving the current
+position. Searching for identifiers inside source with :ij[ump], :il[ist], :is[earch] and the
+corresponding definition commands :dj[ump] and :dl[ist] requires no tags file.
+40
+
+Chapter 19
+
+Recovery, Persistent Undo,
+Diagnostics and Help
+An editor must survive the failure of the machine on which it runs. While a file is open
+the editor maintains a swap file, and if the session ends abnormally the swap file allows the
+unsaved changes to be recovered, either by starting the editor with the recovery option or by
+the command :rec[over] on the cards. The command :sw[apname] shows the name of the
+swap file for the current buffer. Undo history can be written to a file as well, with :wu[ndo],
+and enabled for all files by an option, so that history persists across sessions and the undo tree
+survives the closing of the file. The commands :ea[rlier] and its counterpart move through
+time, and accept a count of changes, or a duration such as ten minutes, or a count of file writes,
+as the unit.
+For diagnostics, the commands :mes[sages] and :his[tory] show previous messages
+and command history, :ju[mps] and :marks show navigational state, :reg[isters] and
+:di[splay] show register contents, and :scrip[tnames] shows which scripts were sourced.
+The profiling commands :prof[ile] and :profd[el] measure where time is spent in scripts
+and functions, and :verb[ose] runs a command with extra reporting, which is the quickest
+way to learn where an option or mapping was last set.
+The built-in help is the authoritative reference for a given build. The command :h[elp]
+opens a help window, :helpg[rep] searches the help files by pattern, :helpt[ags] regenerates
+the tag index for a directory of help files, and :exu[sage] gives an overview of Ex commands.
+Because behaviour varies by version and by compiled features, the help of the installed editor
+is the final arbiter of what a command does, and a statement in this or any other book is a
+claim to be checked against it.
+Customization is largely a matter of binding procedures to events, and the autocommand is
+the editor’s mechanism for it. An autocommand is an event-conditioned procedure, a triple
+(e, P, A) of an event e, a predicate P that decides whether the procedure applies, and an action
+A. The definition
+augroup TextSettings
+autocmd!
+autocmd FileType markdown setlocal spell
+
+41
+
+42
+
+CHAPTER 19. RECOVERY, PERSISTENT UNDO, DIAGNOSTICS AND HELP
+
+augroup END
+
+enables spelling whenever a file of the markdown type is loaded, and it was executed on a file
+with that extension, where the option was set. The group name allows the whole set to be
+cleared and redefined, and the autocmd! inside the group is what prevents duplicate definitions
+when the file is sourced twice. The cards record :au[tocmd], :aug[roup], :do[autocmd],
+:doautoa[ll] and :noa[utocmd], and the event-driven style they support is a first example
+of programming in which the consequences of a definition are visible at once.
+
+Chapter 20
+
+Menus, Language Mappings,
+Highlighting and Customization
+A noticeable fraction of the card collection, twenty-six records whose command names contain
+the stem for menus, concerns graphical menus, and the whole menu subsystem follows the
+same scheme as the mapping commands. The stem :me[nu] defines a menu item, :noreme[nu]
+defines one whose action is not remapped, :unme[nu] removes one, and a prefix letter selects the
+mode, so that :nme[nu], :ime[nu], :vme[nu], :xme[nu], :sme[nu], :ome[nu], :cme[nu] and
+:ame[nu] (all modes) are defined by one rule. Menus are chiefly of use in the graphical interface.
+Their graphical presentation is absent in a plain terminal, but the definitions themselves remain
+usable there, since :emenu runs a menu item by name, and a definition made with :menu was
+executed through :emenu in a headless instance. Their role in a keyboard-centred workflow is
+small.
+Language mappings, :lm[ap], :lnoremap, :lmapc[lear], :lu[nmap] and :loadk[eymap],
+are for entering text in another language, in which one set of keys produces characters of another
+alphabet in Insert and Command-line modes while leaving Normal-mode commands untouched.
+Digraphs, shown by :dig[raphs], allow characters to be entered as a pair of mnemonic keys.
+Syntax highlighting is controlled by :sy[ntax] and :hi[ghlight], and file-type detection
+by :filet[ype], with :setf[iletype] applying a type only if none is already set. The
+command :mat[ch] highlights a pattern in the current window. The options themselves are set
+with :se[t], :setl[ocal] for the current buffer or window, and :setg[lobal] for the global
+value, and a startup file collects the settings that a person wants on every start. A policy of
+leaving the configuration at its defaults has an advantage that is easily overlooked: the same
+keystrokes then work on any machine on which the editor is installed, and skill acquired on one
+is skill available on all.
+
+43
+
+Part V
+
+Beyond the Editor
+
+44
+
+Chapter 21
+
+AutoHotkey as a Translation Layer
+The editing grammar of Vim ends at the boundary of the editor, and a person whose work spans
+many programs meets that boundary many times a day. AutoHotkey is a scripting language
+for Windows whose central facility is the remapping of keys and the definition of hotkeys,
+and it operates beneath the applications, so that a rewritten key event is indistinguishable
+to a program from one produced by the keyboard itself [1]. A hotkey definition consists of a
+key combination, a double colon, and an action. In the current dialect of the language, the
+definition
+^h::Send "{Left}"
+
+rewrites the chord Control with h into a press of the left arrow, and four definitions of this
+kind produce the navigation layer that Part I describes. The example is a generic illustration
+of the syntax and does not reproduce any particular configuration. Two incompatible dialects
+of the language are in circulation. The older dialect, version one, writes the same definition
+as ^h::Send {Left} with the key name unquoted, and the current dialect quotes the string.
+A configuration written in one will not load under the other without conversion, and the two
+should be documented side by side and never conflated.
+The engineering of such a layer is largely the management of exceptions. A global rebinding
+of Control with h masks the backspace character in terminal programs, and the layer must
+therefore be suspended, or must pass the key through unchanged, when a terminal has focus.
+The language provides context-sensitive hotkeys, which are active only when a condition on the
+active window holds, and this mechanism is how the same chord can be a cursor movement in
+one program and a literal control character in another. A second source of conflict is the set of
+shortcuts that applications define for themselves, and a systematic account of these, with the
+decisions made about each, is a necessary part of the documentation of any such layer. Selected
+definitions, with credentials and other secrets excluded, are collected in an appendix.
+Because a configuration file of this kind often accumulates other material, such as text
+snippets and paths, it should be audited before it is published. Anything that a person would
+not paste into a public message, including tokens, passwords and addresses, should be moved
+into a separate file that is not committed.
+
+45
+
+Chapter 22
+
+Hotstrings and Compound
+Transformations
+A hotstring replaces a typed abbreviation with a longer text as soon as the abbreviation
+is completed. The definition has the form of a colon, optional option letters, a colon, the
+abbreviation, two colons and the replacement, and it works in every application that accepts
+typed input. Hotstrings differ from the Insert-mode abbreviations of the editor in scope, since
+they work everywhere and not only inside Vim, and in expressive power, since the replacement
+can be computed, can send keystrokes and can invoke other hotkeys. A hotstring is a user-defined
+word, and a collection of them is a personal executable vocabulary.
+The compound case is what distinguishes a vocabulary from a list of shortcuts. A hotstring
+that expands into a command line, a boilerplate paragraph or a sequence of keystrokes that
+drives another application is a procedure bound to a name, and its use is a form of programming
+in which the program is a short typed token. The principles of the editor carry over directly.
+Names should be chosen so that they cannot occur in ordinary text, since an abbreviation
+that collides with a real word will fire when it is not wanted. Families of related abbreviations
+should share a prefix, so that they can be recalled as a group, and the vocabulary should be
+small enough to be held in memory, since a shortcut that has to be looked up has lost the
+advantage for which it was created.
+
+22.1 Abbreviations as a Second-Order Language
+Let L be the command language of the underlying environment and let H be a collection of
+user-defined abbreviations. A hotstring establishes a mapping h : H → L∗ from abbreviations
+to sequences of commands. The user is then no longer only selecting among operations supplied
+by an application, and has begun constructing a second language whose expressions expand into
+procedures of the first. The levels form a hierarchy in which a gesture produces a command,
+commands compose into a procedure, and a procedure acquires a name. The useful question is
+when a procedure recurs often enough to deserve its name. Let c(p) be the cost of performing
+procedure p by hand, c(h) the cost of invoking its abbreviation, f (p) its expected frequency
+of use and M (h) the cost of learning and maintaining the abbreviation. Introducing the
+46
+
+22.1. ABBREVIATIONS AS A SECOND-ORDER LANGUAGE
+
+47
+
+abbreviation is beneficial under the model when
+
+
+f (p) c(p) − c(h) > M (h).
+The inequality gives a rigorous form to the advice against excessive customization. A procedure
+that is rare, or that is nearly as cheap to perform directly as to invoke, fails the test, and the
+optimal personal vocabulary is neither empty nor indefinitely expanding.
+
+Chapter 23
+
+Anatomy of a Working Configuration
+A configuration that has been used daily for years records how a personal vocabulary actually
+behaves, including its accidents, and it is therefore better evidence than any constructed
+example. Two branches of one AutoHotkey configuration were examined for this part of the
+book. Both are written in the older dialect of the language, with the directive that disables
+environment-variable lookup and the setting that selects the input-based send mode at the head
+of the file, and both load shared function libraries through include directives, so the file is a thin
+layer of definitions over a larger body of code. The first branch contains about 870 hotstring
+definitions and 53 hotkeys, and the second about 950 hotstrings and 51 hotkeys. Counted by
+distinct trigger, there are 851 abbreviations in the first and 936 in the second. Of these, 685
+occur in both, so that four fifths of the first vocabulary survives in the second, and 49 of the
+shared abbreviations expand to different text in the two branches. The remaining triggers, 166
+in the first branch alone and 251 in the second, show that the branches diverged by accretion
+and not by design. An abbreviation that means one thing on one branch and another on the
+other is a hazard for the person who uses both, and the divergence is the strongest argument
+for keeping a small, stable core of definitions that is identical in every copy.
+The material admitted to this book is selected under a stated policy. A replacement text is
+admitted only if it is a command or an editing operation that is meaningful to any reader and
+contains no identifier of a person, a machine or an account. Lines that open remote sessions,
+that name key files or cookie files, that carry an address, a token or an embedded key in a
+request, that contain a user directory, or that expand into personal prose are excluded without
+exception, and the audit that identified such lines in both branches is the reason the files are not
+reproduced in full. The audit itself is mechanical because an abbreviation expands to a string,
+and a scan for addresses, long random strings, key-file suffixes and user directories followed
+by a reading of every candidate definition is sufficient to find what must be withheld. The
+same lines argue for a structural remedy. The include directive that already loads the function
+libraries can load a private vocabulary from a file that is never committed, and the public file
+then contains only definitions that can be shared.
+
+48
+
+23.1. THE TWO HOME-ROW LAYERS
+
+49
+
+23.1 The Two Home-Row Layers
+Both branches define the same nine hotkeys for the home row. The Control layer maps the
+chords Control with h, j, k and l to the left, down, up and right arrows and maps Control with
+the semicolon to Enter. The Alt layer maps Alt with h to Backspace, Alt with l to Space, and
+both Alt with j and Alt with k to Enter. The arrangement carries the spatial mnemonic of the
+editor into every application, and it has a structural logic that is easy to miss. In terminals
+the chord Control with h has long been the control character for backspace, and Control with
+m, which the semicolon chord is described as imitating in a comment of one branch, is the
+carriage return, so the Control layer displaces two traditional terminal meanings and the Alt
+layer relocates one of them, Backspace, to another home-row key. In the cost model of the first
+part each of these gestures is a single chord with no hand displacement, which is the whole of
+their value. The two files contain no definition conditioned on the active window, so the layer
+is unconditional in the form supplied, and the exceptions that the first chapter of this part says
+an engineered layer must manage are not implemented in it. A person who uses a terminal
+under such a layer must either accept the loss of the displaced control characters or add a
+window condition, and the choice is a design decision to be recorded and not left to accident.
+
+23.2 Vocabulary Families
+The vocabulary is organized by prefix and by sigil, and the organization is what makes about
+nine hundred abbreviations usable. Fifty-five abbreviations in the first branch and sixty-two in
+the second begin with get and name the acquisition of something, a download, a repository
+or a set of subtitles. Forty-nine and forty-one begin with no and mostly express removal or
+negation, and seventeen and eleven begin with make and name the generation of an artifact.
+The no family borrows the convention of the editor itself, in which an option is switched off by
+prefixing its name with no, as in the setting that turns off line wrapping, so that a person who
+knows the editor can guess the shape of the abbreviation before learning it. A second device
+is the sigil. Thirty-three abbreviations in the first branch and thirty-four in the second begin
+with a vertical bar, which does not occur at the start of a word in ordinary prose and therefore
+cannot fire by accident, and a handful end with an exclamation mark for the same reason. The
+sigil converts the problem of collision with real words into a problem of recall, and recall is
+cheaper because the sigil is uniform.
+
+23.3 Text Normalization as Ex Programs
+The most instructive group consists of abbreviations that expand into Ex commands, because
+each is a small program for transforming a document and each can be tested. They are written
+without the leading colon, so that the person types the colon, then the abbreviation, and the
+expansion completes the command line. One removes bracketed numbers by substituting the
+empty string for a pair of brackets that encloses only digits, one removes bracketed time stamps
+of the form number, colon, number, colon, number, and one removes every bracketed span with
+
+50
+
+CHAPTER 23. ANATOMY OF A WORKING CONFIGURATION
+
+a pattern that matches from the first opening bracket to the last closing bracket on the line.
+The last of these is greedy. On a line containing a bracketed note, ordinary text and a second
+bracketed note, it deletes the ordinary text between them as well, and execution confirms that
+the line is reduced to the text on either side. The greedy form is the right choice for a transcript
+in which every bracket is noise, and the wrong choice for a document in which brackets are
+scattered among text that must be kept, and the existence of the two neighbouring definitions
+shows that the author had met both situations. Two further definitions treat whitespace. The
+first deletes every line that consists only of whitespace, with a global command, and the second
+collapses a run of two or more empty lines to a single empty line by substituting two line breaks
+for three or more. A fourth removes leading whitespace from every line. Three definitions
+replace typographic punctuation, one the em dash with two hyphens and two the left and right
+curly double quotes with the straight quotation mark, and together they are the inverse of the
+typographic conversion that word processors perform.
+The reversal of line order is the definition from the verified core of the book, the global
+command that moves every line to the top of the buffer, and the same definition occurs twice
+under different abbreviations. A substitution that evaluates an expression for each line prefixes
+every line with its number formatted to a fixed width, and executing it on two lines gives the
+numbers one and two in a four-character field. The definitions are individually tested, each on
+small inputs in the editor in its unconfigured state, and their behaviour as stated in this section
+is the behaviour observed. What the group demonstrates is the thesis of the book in a small
+form. Each abbreviation is a sentence in the grammar of the editor, an operator applied over a
+range through a selector, that has been given a name so that its cost is the cost of typing the
+name.
+
+23.4 Configuration as Typed Text
+A third group delivers configuration. One abbreviation expands to the command that selects vi
+editing in the shell, and it is defined under four spellings, two of them courteous phrases, with a
+counterpart that selects the other editing mode. A multi-line abbreviation sets the shell editing
+mode and exports both the editor and the visual editor variables as Vim. Others append to
+the shell start-up file a command that exchanges the Caps Lock and Escape keys, reload the
+shell as a login shell, open the start-up file in the editor, and open and re-read the editor’s
+own configuration file from inside the editor. A group of editor settings is reached the same
+way: relative line numbers, the removal of the menu bar and the toolbar from the graphical
+editor, a cursor that does not blink, a scroll margin large enough to keep the cursor line at the
+middle of the window, the disabling of the mouse, and the choice of UTF-8 as the file encoding.
+One definition remaps the increment command from Control with a to Control with s, with a
+following movement that undoes the cursor shift of the increment. The remapping is consistent
+with a conflict that every user of the screen-style Byobu keymap meets, since Control with a is
+that keymap’s prefix, and it carries a caveat of its own, because in a terminal the chord Control
+with s is by default the flow-control character that suspends output unless flow control has
+been disabled.
+
+23.5. EXECUTABLE TEXT
+
+51
+
+The architectural point is that these abbreviations are a portable configuration of an
+unusual kind. The usual advice for portability is to carry a small configuration file, whereas
+an abbreviation lives at the keyboard and not on the machine, so it works in a remote shell,
+a container or a freshly installed system in which nothing has been configured, because what
+arrives is only the keystrokes. The method fits the preference for default environments developed
+in the chapter on shell editing, and it extends it, since the person applies each setting for the
+session that needs it and pays nothing for it in any session that does not. The multiplexer
+receives the same treatment, with one abbreviation that starts Byobu, one that attaches to the
+running session, and one that selects the screen-style prefix.
+
+23.5 Executable Text
+The most compact device in the configuration is an abbreviation defined with the option that
+fires it immediately, without waiting for a terminating character. It sends the Escape key and
+then the two-character filter command followed by the name of the shell and a line break. In
+the editor this replaces the current line by the output of running that line as a shell command,
+so that the buffer becomes a notebook in which any line can be evaluated in place. The same
+effect is available in the unconfigured editor with the filter command applied to the current
+line and the shell as the filter, and execution on a line holding an echo command replaces the
+line by the text it prints. The abbreviation therefore adds nothing to the capability of the
+editor and a great deal to its accessibility, and it illustrates the immediate option’s cost. An
+abbreviation with that option fires as soon as its last character is typed, so that it must never
+be a prefix of anything that is typed in ordinary use.
+
+23.6 Collisions, Duplicates and Naming
+Each branch defines between sixteen and seventeen abbreviations more than once. One of these
+is an abbreviation for turning off line wrapping, which in one place expands to the setting that
+disables wrapping of lines and in another to the setting that disables wrapping of searches
+around the end of the buffer, two different options under one name. Which definition prevails
+depends on the rules of the language for duplicate hotstrings and should not be left to them.
+The example shows the characteristic failure of an organically grown vocabulary, in which a
+name is reused because the earlier use was forgotten, and a short script that lists duplicated
+triggers, triggers that are prefixes of other triggers, and triggers that are ordinary words is the
+cheapest maintenance the configuration could receive. The few triggers that are ordinary words,
+for example a bare negation, are the most likely to fire in prose and are the first candidates for
+a sigil.
+
+23.7 Symbols by Mnemonic
+The last family produces characters that the keyboard does not provide. The digits zero to
+nine each have a superscript and a subscript abbreviation, so that twenty-six abbreviations in
+
+52
+
+CHAPTER 23. ANATOMY OF A WORKING CONFIGURATION
+
+each branch cover the digits, the signs and a few letters, and about thirty-three bar-prefixed
+abbreviations produce the multiplication sign, the proportionality sign, the inequality signs,
+fractions and arrows. The editor has its own mechanism for the same task in digraphs, entered
+in Insert mode with Control with k and a two-character code, and the built-in codes exist for
+the fraction one half, the multiplication sign, the greater-than-or-equal sign, the superscripts
+two and three, the degree sign, the infinity sign and the right arrow. The two mechanisms
+differ in scope and mnemonic. A digraph is available only inside the editor and uses codes that
+follow the convention of the digraph table, whereas an abbreviation works in every application
+and uses a name chosen by the typist, and the same chosen mnemonic can be used for the same
+symbol in a word processor, a chat window and a source file.
+
+Chapter 24
+
+Vi-Style Shell Editing and
+Environment Configuration
+The command line of a shell is a text editor with one line, and it can be given the grammar of
+the larger editor. The shell bash, through the readline library, offers a vi editing mode selected
+with set -o vi, in which the line begins in Insert mode, Escape enters Normal mode, and
+motions such as w, b and $, operators such as d and c, and the dot command work on the
+command line. The same setting is available in other shells in other forms. The advantage is
+the invariance discussed in Part I: the motions and operators acquired in the editor transfer
+without translation to the place where commands are typed, and the history of commands can
+be searched and edited with the same gestures [16].
+The vi mode of the shell and the editor are related and not identical. Their vocabularies
+overlap, but the shell implements a subset, some gestures acquire different meanings, and
+features such as text objects are absent. Three further mechanisms establish consistency of
+editing and should not be confused with one another. The variables $EDITOR and $VISUAL name
+the program that other programs start when they need text composed, the shell editing mode
+governs only the command line, and each application may have its own setting. A complete
+exercise set for the chapter edits shell history, recovers and modifies long commands, navigates
+their arguments, replaces file names, reuses pipelines and moves fragments between the editor
+and the shell. Environment configuration is the set of files that determine how programs behave
+at start. The choice of how much to configure is a design decision with consequences. A heavily
+configured environment is productive on the machine on which it was built and disorienting on
+any other, whereas an environment that is left at its defaults is available everywhere at once.
+Between the two lies the practice of keeping a small configuration under version control, so
+that it can be installed in moments on a new machine, and of resisting the accumulation of
+customizations whose benefit is smaller than the cost of carrying them.
+
+53
+
+Chapter 25
+
+Byobu: Sessions, Windows, Panes,
+Scrollback and Layouts
+A terminal multiplexer allows several programs to share one terminal and to continue running
+after the terminal is closed. The multiplexer maintains sessions, each containing windows, each
+of which may be divided into panes, and a client can detach from a session and attach again
+later, possibly from a different machine. Byobu is a front end for the multiplexers GNU Screen
+and tmux, and it supplies a consistent set of function-key bindings and a status line over either
+backend [15]. The default bindings in common use assign one key to each frequent action, and
+they are reproduced in an appendix with the caveat that they differ between versions and
+between backends.
+The reference sheet on which this book relies groups its bindings by function key, and its
+modifiers carry the structure [15]. Shift with F2 splits the current window horizontally and
+Control with F2 splits it vertically, with Control and Shift together creating a new session.
+Focus moves between splits with Shift and the arrow keys, between windows with Alt and the
+left and right arrows, and between sessions with Alt and the up and down arrows. Control
+with F3 or F4 moves a split, Control and Shift with them moves a window, and Shift and Alt
+with the arrow keys resizes a split. Shift with F6 detaches the session, Alt with F6 detaches
+all other clients, and Control with F6 kills the focused split. Scrollback is entered with Alt
+and Page Up, and Shift with F7 saves the history to a file. Layouts are managed with F8 and
+its modifiers, which rename the session, cycle through arrangements, and save and restore a
+layout. Commands can be broadcast to all windows or all splits with F9, and input can be
+mirrored to all splits. A split is zoomed with Shift and F11. The sheet does not document the
+differences between the two backends, and those must be checked on the system in use. The
+default function-key bindings shown by Byobu’s own help screen are a separate matter and are
+not reproduced from this sheet.
+The bindings are chosen so that no prefix key is needed, which suits a user who wishes to
+keep the prefix of the multiplexer free, but function keys sit far from the home row, which
+sets the economy of the binding against its motor cost in the sense of the first part, and a
+remapping layer can restore the balance by binding home-row chords to the function keys.
+A correspondence with the editor clarifies the structure, with the caveat that the analogies
+54
+
+55
+are architectural and not exact.
+Vim
+
+Byobu
+
+Buffer
+Window
+Tab page
+Editor session
+Window focus
+Saved view
+
+Terminal content tied to a process, approximately
+Pane
+Window containing panes
+Multiplexer session
+Pane focus
+Preserved layout
+
+A Vim buffer is an editable data structure, whereas a pane is an interface to a terminal and
+its processes, and a transfer of intuition from one to the other should stop at that difference.
+The structure of a multiplexed environment is a tree of sessions, windows and panes, and the
+persistence of the session decouples the lifetime of a process from the lifetime of the terminal.
+A long computation started in a window continues when the connection is lost, and a layout of
+windows once arranged remains until it is deliberately closed. The multiplexer therefore plays,
+for processes, the role that a session file plays for the editor.
+
+Chapter 26
+
+Coordinating Editing, Shell
+Processes and Multiplexed Execution
+The components described so far form a stack, and the interest lies in their coordination. A
+typical working arrangement keeps an editor in one pane, a shell in a second and a long-running
+process in a third, with the editor’s quickfix list populated by the shell’s output and the shell’s
+history searched by the same gestures used in the editor. Output of a process can be written to
+a file that the editor then opens, and a command typed in the editor can be sent to the shell
+through the filter and read mechanisms of Part III, so that the three are connected by text,
+which is the interface that all of them already share.
+The design principle is that each layer should present the same grammar upward. The
+remapping layer provides home-row motion to every application, the editor provides operators
+and motions to every text buffer, the shell line editor provides the same grammar to every
+command, and the multiplexer provides a persistent container for them all. A person who has
+learned the grammar once can move among the layers without relearning, and a change made
+in one layer, a remapped key or a new abbreviation, becomes available to all the layers above
+it. A capstone exercise uses the source of this book. The chapters are opened in the editor,
+a compilation runs in a multiplexer pane, the compiler’s errors are loaded into the quickfix
+list and corrected one by one, a global substitution applies a terminology change across the
+source files, the version-control differences are inspected, and the resulting file is checked. The
+exercise exercises every layer at once and shows why they belong in one book. The cost of the
+arrangement is the dependence on a particular set of programs, and the portable core, a small
+and stable set of operations that work in any terminal with a vi-compatible editor, is therefore
+worth identifying explicitly and practising to the point of automaticity.
+
+56
+
+Part VI
+
+The Acquisition of Procedural
+Fluency
+
+57
+
+Chapter 27
+
+Flashcards and Active Recall
+The oldest quantitative results on memory show that retention decays with time since learning
+and that review at increasing intervals restores it at a lower cost than review at regular intervals
+[5]. A simple mechanical scheme, in which a card answered correctly moves to a box that is
+reviewed less often and a card answered incorrectly returns to the box that is reviewed most
+often, implements the principle without any software [13]. The experimental literature on
+retrieval practice and on the spacing of study supports the general direction of these results, and
+shows that testing itself improves retention more than additional study of the same material
+[18, 4]. The specific claims about the comparative efficiency of particular review schedules
+are more delicate, and the optimal interval depends on the retention interval that the learner
+has in view, so the schedules described here should be read as reasonable practice and not as
+proven optima. The recovered card collection is an instance. Each card carries a command on
+one side and a definition on the other, the decks are small, and decks are drilled by turning
+cards over, returning errors to the bottom, and testing first in the direction from command
+to meaning and then in the direction from meaning to command. The second direction is the
+more demanding, because it requires producing the command from a description, which is the
+operation that editing itself requires.
+Shuffling matters for a reason that is easily missed. If a deck is always presented in the
+same order, the answer to one card becomes a cue for the next, and the learner is tested on
+the sequence and not on the item. Cards drawn in random order must stand alone. The same
+consideration applies to any software that stores a deck in a fixed order, and it is a reason to
+prefer systems in which order can be changed freely.
+
+27.1 The Lexicon as a Bijection
+Let C be a finite collection of commands and D a collection of discriminating definitions. A
+deck is well formed when it establishes a bijection
+f : C −→ D,
+58
+
+27.1. THE LEXICON AS A BIJECTION
+
+59
+
+so that both forward and reverse retrieval are defined and
+f −1 f (c) = c.
+
+
+A definition discriminates when no other command in the deck has the same definition. A
+bijection alone does not establish adequacy, since arbitrarily distinctive definitions can be
+unambiguous and still cumbersome to recall. Three criteria should therefore be distinguished.
+Correctness requires that the definition accurately describe the command. Discrimination
+requires that it separate the command from the alternatives that are relevant. Economy
+requires that it contain no more information than reliable retrieval needs. The third turns the
+construction of a card into an optimization, in which a definition d(c) is sought that minimizes
+its length |d(c)| subject to correctness and unique recoverability within the relevant command
+family.
+The relation to information theory is direct. If a definition D determines a unique command
+C, the conditional entropy H(C | D) = 0, and if several commands remain consistent with
+the same definition then H(C | D) > 0 [19]. Where synonyms are grouped deliberately, the
+random variable of interest is the equivalence class and not the spelling. The measure separates
+two different defects. An ambiguous definition is a defect of the instrument that no learner can
+overcome, and forgetting is a defect of the learner that no instrument can prevent, and a deck
+can suffer from either independently of the other. In the recovered collection, the entries for
+the Ex commands that differ only in the mode they apply to, such as the mapping commands
+for Normal mode and for Visual mode, have definitions that are nearly identical, and a card
+that read only “like :map” would fail to discriminate, which is why the cards state the mode in
+the definition.
+Where genuine synonyms exist, a command c1 and a command c2 with equivalent operational
+meaning under the relevant conditions, written c1 ∼ c2 , the correct domain of the bijection is
+the set of equivalence classes,
+f¯: C/∼ −→ D.
+The convention of placing two synonymous commands on a single card, and marking the reverse
+side to show that either answer is correct, is exactly the construction of a deck over equivalence
+classes, and the corpus contains cases, such as :exi[t] and :x[it], or :t and :co[py], that
+call for it. The framework also explains a common defect of automatically generated decks.
+Each card can be true individually while the deck fails to be injective, so that several cards
+share an answer and reverse retrieval is ambiguous.
+
+Chapter 28
+
+From Isolated Commands to a
+Generative Grammar
+A deck of several hundred cards presents the commands as a list, and a list is the form that
+conceals structure. The families of Appendix B show that most entries are generated from a
+small number of stems and a small number of prefixes, and that the apparent breadth of the
+collection is largely the product of a few rules. A student who studies the collection as a list
+must retain hundreds of independent facts, and a student who studies it as a grammar retains
+the rules and derives the facts.
+
+28.1 Pedagogical Compression
+Consider two learners. The first memorizes every command independently, and the second
+learns a small collection of operators, motions, selectors and combination rules from which the
+commands are constructed. Define a pedagogical compression ratio
+ρ=
+
+number of accessible operations
+.
+number of independently learned primitives and rules
+
+The quantity is a heuristic and not an established measure of learning difficulty, and counting
+primitives and rules assumes that each costs the same to acquire, which is unlikely. A
+weighted description cost accommodates the difference. Let P , R and E be the primitives, the
+compositional rules and the exceptions that must be learned separately, and let w assign each
+an acquisition cost. Then
+L(G) =
+
+X
+p∈P
+
+w(p) +
+
+X
+r∈R
+
+w(r) +
+
+X
+
+w(e)
+
+e∈E
+
+is compared with the cost of learning the same collection of commands independently. The
+exceptions, such as the behaviour of cw, the historical restrictions and the command families
+whose names are not perfectly systematic, enter through E at their own weight. Three kinds
+of compression should be separated. Lexical compression reduces the number of independent
+60
+
+28.1. PEDAGOGICAL COMPRESSION
+
+61
+
+definitions, procedural compression reduces the number of actions that a task requires, and
+motor compression reduces the physical and cognitive effort of execution. The three need
+not improve together, since a concise procedure can be hard to remember and a longer but
+well-rehearsed one easier to execute. For the first learner ρ is close to one, and for the second it
+may be several times larger, and the difference accounts for much of the power of a compositional
+interface. The structure it describes is the same as the structural compression of regularities in
+data, by which the number of facts needed to describe a collection falls as its regularities are
+identified. The objective is not to minimize what is memorized. Memorization produces the
+fluency of the practised gesture, and structural understanding makes that fluency extensible to
+commands that have not been individually learned.
+
+Chapter 29
+
+Constructing and Verifying Reusable
+Procedures
+A reusable procedure in this setting is a macro, a mapping, a function or a hotstring that has
+been tested and named. The standard of testing that the examples in this book receive is
+execution on a small buffer, with the initial text, the keystrokes and the expected result all
+stated. A procedure whose behaviour is described but never run is a claim, and claims about
+editing commands are surprisingly often wrong in details, as the corrections applied to several
+of the recovered cards show. A line-number command that prints the last line number when
+given no range, a card whose command and definition were interchanged, and a command
+whose name survives while its interface has been removed from the editor are all discoverable
+by running the command.
+The method generalizes into a habit. For every procedure, a minimal input, an expected
+output and an invocation are recorded together, and a script runs the invocation and compares
+the output. Such a record has the shape of a Hoare specification {P } T {Q} [7], in which P
+states the initial conditions, T is the procedure and Q the expected result. For a document
+transformation, Q should state preserved properties as well as the resulting text, so that a
+whitespace normalization is specified to preserve the line count, the non-whitespace characters
+and the encoding. A single example is weak evidence, and property-based testing strengthens
+it by generating many documents and checking a property for each. The reversal command
+was checked against one hundred and fifty random documents for the involution R(R(D)) = D
+and for the preservation of the multiset of lines, and each check passed. Such tests are not
+a proof, and they give substantially stronger evidence than an isolated example. The suite
+that accompanies this book, with its fixtures and execution records, is the working form of the
+method. The set of such triples is a regression suite for the personal environment, and it is
+what makes a change to the configuration safe, since the effect of the change on every recorded
+procedure can be checked at once. Procedures should also be written to fail loudly, because a
+macro that silently does the wrong thing on unexpected input is more dangerous than one that
+stops.
+
+62
+
+Chapter 30
+
+Designing a Personal Computing
+Environment
+The preceding chapters describe a set of layers, and the closing question is how much of each
+to adopt. Two considerations pull in opposite directions. Customization concentrates the
+benefit of the tools on one person’s habits and recurring tasks, and the vocabulary of hotstrings,
+mappings and remapped keys is a language shaped to its speaker. Portability preserves the
+ability to work on a machine that is not one’s own, and an environment that depends on a
+particular configuration is fragile whenever the configuration is absent.
+The resolution that this book recommends is a layered discipline. A portable core, consisting
+of the motions, operators, registers, global commands and filters that exist in every vi-compatible
+editor, is learned first and to the point of automaticity, because it is available everywhere. A
+thin layer of personal configuration is then added above it, small enough to be reinstalled from
+a version-controlled repository in minutes. Customizations are admitted when the saving they
+produce exceeds the cost of carrying them, and each is accompanied by a recorded example of
+its use. The question can be made precise. Let A(E) denote the set of operations accessible in
+an environment E. For a collection of environments E1 , . . . , En the portable vocabulary is
+Aportable =
+
+n
+\
+
+A(Ei ),
+
+i=1
+
+and it describes the capabilities that remain on every machine, whereas the customized
+vocabulary may be much larger. Graceful degradation asks what survives when a component
+is lost: when the remapping configuration is unavailable, when the editor has no embedded
+interpreter, when the multiplexer is absent. The operations that survive are those in the
+intersection, and the recommendation to acquire a portable core before building a personal
+environment is the recommendation to make the intersection large. The unifying thesis is
+that a well-designed computational interface provides more than a collection of operations: it
+provides a grammar for constructing operations that have never been individually taught, and
+the person who acquires the grammar can extend it indefinitely.
+
+63
+
+Appendix A
+
+Alphabetical Command Reference
+The recovered corpus contains 408 records on 408 cards. Entries are reproduced with their
+original abbreviation notation, in which the square brackets of an Ex command enclose the
+optional tail of its name, so that :bd[elete] may be typed as :bd, :bdel or :bdelete. A
+dagger marks a card whose transcription, or whose pairing of command and definition, was
+flagged as uncertain when the cards were photographed and transcribed. A double dagger marks
+a command that the Vim 9.1 build used for verification does not recognise. All remaining Ex
+commands were confirmed to exist in that build by querying the editor itself, which establishes
+existence and not the accuracy of each definition. Four commands appear on two cards each (C,
+D, :wq and the shifted backtick), and both cards are retained.
+
+A.1 Normal-Mode Keys and Key Notation
+Card
+
+Command
+
+Meaning
+
+400
+118
+131
+
+""""
+$
+%
+
+406
+407
+74
+115
+402
+403
+103
+369
+173
+104
+109
+132
+
+*
+,
+4x
+;
+^
+`
+A
+a
+B
+C
+C
+
+Register specification
+End of current line
+Move to matching parenthesis, bracket, or
+brace
+Shift 8
+Reverse t/T/f/F
+Previous line (one right of 0)
+Delete four characters after cursor
+Move down†
+Shift 6
+Go to mark (character)
+Append at EOL
+Insert after current character
+Previous WORD
+Change to EOL
+Change the rest of the current line
+64
+
+A.2. EX COMMANDS
+
+65
+
+Card
+
+Command
+
+Meaning
+
+130
+106
+
+Change current line
+Paste into file, if in paste mode
+
+44
+322
+380
+321
+408
+75
+116
+381
+108
+107
+396
+100
+330
+120
+
+cc
+Ctrl + Shift + V
+(C-V)
+cw
+D
+D
+d
+Esc
+G
+h
+i
+J
+j
+M
+N
+O
+o
+
+73
+105
+101
+401
+404
+331
+
+S
+s
+Shift + backtick
+Shift + backtick
+Shift + equals
+Shift + minus
+
+99
+98
+162
+112
+1
+102
+382
+405
+
+U
+u
+V
+v
+X
+x
+z
+}
+
+Change one word
+Delete rest of current line
+Delete to EOL
+Delete
+Normal mode
+EOF / go to line
+Move left
+Insert mode
+Join lines
+Jump down
+Screen middle
+Previous (find)
+Open above
+Insert a line below the current line, then enter
+Insert mode
+Subst line
+Substitute character
+~ (tilde), toggle case
+~ (tilde)
++ (plus), next line
+_ (soft BOL down); right pinky, semicolon
+finger, up and right one
+Undo line
+Undo (cmd)†
+Enter visual line mode (highlighting lines)
+Visual mode
+Delete character before the cursor
+Delete character
+Extra commands: zt top, zz centre, zb bottom
+Shift ]
+
+A.2 Ex Commands
+Card
+
+Command
+
+Meaning
+
+124
+
+:!
+
+Filter lines or execute an external command;
+repeat
+
+66
+
+APPENDIX A. ALPHABETICAL COMMAND REFERENCE
+Card
+
+Command
+
+Meaning
+
+163
+174
+164
+175
+56
+129
+14
+
+:&
+:<
+:=
+:>
+:@ ( :@@ )
+:abo[veleft]
+:al[l]
+
+148
+149
+
+:am[enu]
+:an[oremenu]
+
+23
+24
+12
+20
+45
+16
+19
+25
+48
+200
+182
+146
+9
+10
+7
+184
+33
+13
+26
+29
+
+:arga[dd]
+:argd[elete]
+:argdo
+:arge[dit]
+:argg[lobal]
+:argl[ocal]
+:ar[gs]
+:argu[ment]
+:as[cii]
+:aug[roup]
+:aun[menu]
+:au[tocmd]
+:bad[d]
+:ba[ll]
+:bd[elete]
+:be[have]
+:bel[owright]
+:bf[irst]
+:bN[ext]
+:bo[tright]
+
+119
+153
+5
+11
+171
+35
+39
+376
+32
+
+:bp[revious]
+:brea[k]
+:bro[wse]
+:b[uffer]
+:buffers
+:bun[load]
+:bw[ipeout]
+:ca[bbrev]
+:cabc[lear]
+
+Repeat last :substitute
+Shift lines one ’shiftwidth’ left
+Print the cursor line number†
+Shift lines one ’shiftwidth’ right
+Execute contents of a register; repeat
+Make split window appear left or above
+Open a window for each file in the argument
+list
+Enter new menu item for all modes
+Enter a new menu for all modes that will not
+be remapped
+Add items to the argument list
+Delete items from the argument list
+Do a command on all items in the argument list
+Add item to the argument list and edit it
+Define the global argument list
+Define a local argument list
+Print the argument list
+Go to a specific file in the argument list
+Print ASCII value of character under the cursor
+Select autocommand group to use
+Remove menu for all modes
+Enter or show autocommands
+Add buffer to the buffer list
+Open a window for each buffer in the buffer list
+Remove a buffer from the buffer list
+Set mouse and selection behaviour
+Make split window appear right or bottom
+Go to first buffer in the buffer list
+Go to previous buffer in the buffer list
+Make split window appear at bottom or far
+right
+Go to previous buffer in the buffer list
+Break out of a while loop
+Use file selection dialog
+Go to specific buffer in the buffer list
+List all files in the buffer list
+Unload a specific buffer
+Really delete a buffer
+Like :abbreviate but for Command-line mode
+Clear all abbreviations for command-line mode
+
+A.2. EX COMMANDS
+
+67
+
+Card
+
+Command
+
+Meaning
+
+378
+377
+128
+152
+197
+168
+229
+227
+228
+232
+231
+225
+224
+223
+222
+220
+230
+221
+219
+218
+217
+215
+216
+214
+
+:cad[dexpr]
+:caddf[ile]
+:cex[pr]
+:c[hange]
+:cN[ext]
+:cs[cope]
+:cu[nmap]
+:cunme[nu]
+:cw[indow]
+:delc[ommand]
+:delf[unction]
+:diffg[et]
+:diffo[ff]
+:diffp[atch]
+:diffs[plit]
+:diffthis
+:dif[fupdate]
+:dig[raphs]
+:di[splay]
+:dj[ump]
+:dl[ist]
+:doautoa[ll]
+:do[autocmd]
+:dr[op]
+
+114
+263
+262
+261
+260
+259
+258
+264
+257
+256
+255
+253
+252
+254
+251
+249
+
+:dsp[lit]
+:ea[rlier]
+:ec[ho]
+:echoe[rr]
+:echoh[l]
+:echom[sg]
+:echon
+:e[dit]
+:el[se]
+:elsei[f]
+:em[enu]
+:endfo[r]
+:endf[unction]
+:en[dif]
+:endt[ry]
+:endw[hile]
+
+Add errors from expression
+Add error messages to current quickfix list
+Read errors from expr and jump to first
+Replace a line or a series of lines
+Go to previous error
+Execute cscope command
+Like :unmap but for Command-line mode
+Remove menu for Command-line mode
+Open or close quickfix window
+Delete user-defined command
+Delete a user function
+Remove differences in current buffer
+Switch off diff mode
+Apply a patch and show differences
+Show differences with another file
+Make current window a diff window
+Update diff buffers
+Show or enter digraphs
+Display registers
+Jump to #define
+List #defines
+Apply autocommands for all loaded buffers
+Apply autocommands to current buffer
+Jump to window editing file or edit file in
+current window
+Split window and jump to define
+Go to older change, undo
+Echoes result of expressions
+Like :echo, show like an error and use history
+Set highlighting for echo commands
+Same as :echo, put message in history
+Same as :echo but without EOL
+Edit a file
+Part of an :if command
+Part of an :if command (elif)
+Execute a menu by name
+End previous :for
+End of a user function
+End previous :if
+End previous :try
+End previous :while
+
+68
+
+APPENDIX A. ALPHABETICAL COMMAND REFERENCE
+Card
+
+Command
+
+Meaning
+
+250
+248
+247
+246
+245
+244
+243
+314
+95
+313
+315
+316
+317
+318
+67
+66
+87
+52
+49
+50
+92
+93
+94
+186
+332
+333
+335
+334
+348
+337
+339
+345
+346
+344
+340
+341
+347
+343
+342
+338
+350
+
+:ene[w]
+:exe[cute]
+:exi[t]
+:exu[sage]
+:f[ile]
+:files
+:filet[ype]
+:fina[lly]
+:fin[d]
+:fini[sh]
+:fir[st]
+:fix[del]
+:fo[ld]
+:foldc[lose]
+:folddoc[losed]
+:foldd[oopen]
+:foldo[pen]
+:g[lobal]
+:gr[ep]
+:grepa[dd]
+:gu[i] / :gv[im]
+:ha[rdcopy]
+:h[elp]
+:helpf[ind]
+:helpg[rep]
+:helpt[ags]
+:hid[e]
+:hi[ghlight]
+:his[tory]
+:ia[bbrev]
+:iabc[lear]
+:if
+:ij[ump]
+:il[ist]
+:im[ap]
+:imapc[lear]
+:ime[nu]
+:ino[remap]
+:inoreme[nu]
+:i[nsert]
+:int[ro]
+
+Edit a new unnamed buffer
+Execute result of expressions
+Same as :xit
+Overview of Ex commands
+Show or set current file name
+List all files in buffer list
+Switch file type detection on/off
+Part of a :try command
+Find file in ’path’ and edit it
+Quit sourcing a Vim script
+Go to first file in argument list
+Set key code of Del
+Create a fold
+Close folds
+Execute command on lines in a closed fold
+Execute command on lines not in a closed fold
+Open folds
+Execute commands for matching lines
+Run ’grepprg’ and jump to first match
+Like :grep, but append to current list
+Start the GUI
+Send text to the printer
+Open a help window
+Dialog to open a help window
+Like :grep but searches help files
+Generate help tags for a directory
+Hide current buffer for a command
+Specify highlighting methods
+Print a history list
+Like :abbrev but for Insert mode
+Like :abclear but for Insert mode
+Execute commands when condition met
+Jump to definition of identifier
+List line where identifier matches
+Like :map but for Insert mode
+Like :mapclear but for Insert mode
+Add menu for Insert mode
+Like :noremap but for Insert mode
+Like :noremenu but for Insert mode
+Insert text
+Print the introductory message
+
+A.2. EX COMMANDS
+
+69
+
+Card
+
+Command
+
+Meaning
+
+349
+353
+
+:is[earch]
+:isp[lit]
+
+351
+352
+355
+354
+358
+356
+357
+359
+70
+267
+268
+269
+266
+265
+226
+320
+389
+
+:iuna[bbrev]
+:iu[nmap]
+:iunme[nu]
+:j[oin]
+:ju[mps]
+:k
+:keepa[lt]
+:keepj[umps]
+:laddb[uffer]
+:lb[uffer]
+:lc[d]
+:lch[dir]
+:lcl[ose]
+:lcs[cope]
+:le[ft]
+:lefta[bove]
+:lex[pr]
+
+89
+323
+312
+72
+51
+384
+329
+336
+375
+383
+395
+
+:lf[ile]
+:lfir[st]
+:lgetb[uffer]
+:lgete[xpr]
+:lgr[ep]
+:lgrepa[dd]
+:lh[elpgrep]
+:ll
+:lla[st]
+:lli[st]
+:lmak[e]
+
+371
+111
+391
+388
+390
+360
+385
+328
+
+:lm[ap]
+:lmapc[lear]
+:lnew[er]
+:lne[xt]
+:lnf[ile]
+:ln[oremap]
+:loadk[eymap]
+:lo[adview]
+
+List one line where identifier matches
+Split window and jump to definition of
+identifier
+Like :unabbrev but for Insert mode
+Like :unmap but for Insert mode
+Remove menu for Insert mode
+Join lines
+Print the jump list
+Set a mark
+Following command keeps the alternate file
+Following command keeps jump list and marks
+Add location from buffer
+Parse locations and jump to first location
+Change directory locally
+Change directory locally (long)
+Close location window
+Like :cscope but uses location list
+Left align lines
+Make split window appear left or above
+Read locations from expression and jump to
+first
+Read file with locations and jump to first
+Go to specified location, default first one
+Get locations from buffer
+Get locations from expr
+Run ’grepprg’ and jump to first match
+Like :grep but append to current list
+Like :helpgrep but uses location list
+Go to a specific location
+Go to specified location, default last one
+List all locations
+Execute external command makeprg and parse
+error messages
+Like :map! but includes Lang-Arg mode
+Like mapclear! but includes Lang-Arg mode
+Go to newer location list
+Go to next location
+Go to first location in next file
+Like :noremap! but includes Lang-Arg mode
+Load following keymaps until EOF
+Load view for current window from a file
+
+70
+
+APPENDIX A. ALPHABETICAL COMMAND REFERENCE
+Card
+
+Command
+
+Meaning
+
+362
+
+:loc[kmarks]
+
+363
+372
+366
+300
+326
+361
+370
+392
+
+:lockv[ar]
+:lol[der]
+:lope[n]
+:lpf[ile]
+:lp[revious]
+:lr[ewind]
+:ls
+:lt[ag]
+
+368
+373
+387
+393
+364
+367
+394
+374
+
+:lua
+:luad[o]
+:luaf[ile]
+:lu[nmap]
+:lv[imgrep]
+:lvimgrepa[dd]
+:lw[indow]
+:mak[e]
+
+325
+58
+365
+397
+386
+324
+327
+399
+38
+398
+34
+4
+379
+205
+30
+206
+207
+208
+209
+211
+210
+
+:map
+:mapc[lear]
+:ma[rk]
+:marks
+:mat[ch]
+:me[nu]
+:menut[ranslate]
+:mes[sages]
+:mk[exrc]
+:mks[ession]
+:mkv[imrc]
+:mod[e]
+:m[ove]
+:new
+:N[ext]
+:n[ext]
+:nm[ap]
+:nmapc[lear]
+:nme[nu]
+:nn[oremap]
+:nnoreme[nu]
+
+Following command keeps marks where they
+are
+Lock variables
+Go to older location list
+Open location window
+Go to last location in previous file
+Go to previous location
+Go to specified location, default first one
+List all buffers
+Jump to tag and add matching tags to location
+list
+Execute Lua command
+Execute Lua command for each line
+Execute Lua script file
+Like :unmap! but includes Lang-Arg mode
+Search for pattern in files
+Like :vimgrep but append to current list
+Open or close location window
+Execute external command makeprg and parse
+error messages
+Show or enter a mapping
+Clear all mappings for Normal and Visual
+Set a mark
+List all marks
+Define a match to highlight
+Enter a new menu item
+Add a menu translation item
+View previously displayed messages
+Write current mappings and settings to a file
+Write session info to a file
+Write view of current window to a file†
+Show or change the screen mode
+Move lines
+Create a new empty window
+Go to previous file in the argument list
+Go to next file in argument list
+Like :map but for Normal mode
+Clear all mappings for Normal mode
+Add menu for Normal mode
+Like :noremap but for Normal mode
+Like :noremenu but for Normal mode
+
+A.2. EX COMMANDS
+
+71
+
+Card
+
+Command
+
+Meaning
+
+213
+
+:noa[utocmd]
+
+18
+212
+8
+125
+126
+127
+6
+202
+203
+199
+37
+151
+204
+201
+
+:noh[lsearch]
+:no[remap]
+:norm[al]
+:nun[map]
+:nunme[nu]
+:ol[dfiles]
+:on[ly]
+:ono[remap]
+:onoreme[nu]
+:o[pen]
+:opt[ions]
+:ou[nmap]
+:ounme[nu]
+:ow[nsyntax]
+
+155
+158
+36
+40
+159
+156
+157
+15
+55
+53
+54
+42
+160
+
+:pc[lose]
+:ped[it]
+:pe[rl]
+:perld[o]
+:po[p]
+:pop[up]
+:pp[op]
+:prev[ious]
+:profd[el]
+:prof[ile]
+:pro[mptfind]
+:promptr[epl]
+:ps[earch]
+
+161
+319
+136
+233
+234
+235
+237
+239
+238
+236
+
+:pt[ag]
+:ptj[ump]
+:ptN[ext]
+:pu[t]
+:pw[d]
+:py3
+:py3f[ile]
+:pyf[ile]
+:py[thon]
+:python3
+
+Following command does not trigger
+autocommands
+Suspend ’hlsearch’ highlighting
+Enter a mapping that will not be remapped
+Execute Normal mode commands
+Like :unmap but for Normal mode
+Remove menu for Normal mode
+List files that have marks in the viminfo file
+Close all windows except the current one
+Like :noremap but for operator-pending mode
+Like :noremenu but for operator-pending mode
+Start open mode (not implemented)
+Open the options window
+Like :unmap but for operator-pending mode
+Remove menu for operator-pending mode
+Set new local syntax highlighting for this
+window
+Close preview window
+Edit file in the preview window
+Execute Perl command
+Execute Perl command for each line
+Jump to older entry in tag stack
+Pop up a menu by name
+:pop in preview window
+Go to previous file in argument list
+Stop profiling a function or script
+Profiling functions and scripts
+Open GUI dialog for searching
+Open GUI dialog for search/replace
+Like :ijump but shows match in preview
+window
+Show tag in preview window
+:tjump and show tag in preview window
+Like :tNext in preview window
+Insert contents of register in text
+Print current directory
+Execute Python 3 command
+Execute a Python 3 script file
+Execute Python script file
+Execute a Python command
+Same as :py3
+
+72
+
+APPENDIX A. ALPHABETICAL COMMAND REFERENCE
+Card
+
+Command
+
+Meaning
+
+183
+241
+240
+
+:q!
+:qa[ll]
+:q[uit]
+
+242
+311
+310
+96
+97
+140
+180
+
+:r[ead]
+:rec[over]
+:red[o]
+:redr[aw]
+:reg[isters]
+:sav newname
+:sbm[odified]
+
+176
+195
+
+:sbn[ext]
+:sbp[revious]
+
+28
+
+:sbr[ewind]
+
+143
+177
+47
+134
+139
+2
+27
+135
+144
+137
+
+:scripte[ncoding]
+:scrip[tnames]
+:scs[cope]
+:se[t]
+:set nopaste
+:setf[iletype]
+:setg[lobal]
+:setl[ocal]
+:sf[ind]
+:sfir[st]
+
+165
+22
+3
+21
+198
+17
+188
+194
+196
+
+:sh[ell]
+:sig[n]
+:sil[ent]
+:sim[alt]
+:sla[st]
+:sl[eep]
+:sma[p]
+:sme[nu]
+:sn[ext]
+
+145
+167
+138
+
+:sno[magic]
+:snor[emap]
+:snoreme[nu]
+
+Close a file without saving
+Quit Vim
+Quit current window (when one window, quit
+Vim)
+Read file into text
+Recover a file from a swap file
+Redo one undone change
+Force a redraw of the display
+Display the contents of registers
+Save file as ’newname’, edit new file
+Split window and go to modified file in the
+buffer list
+Split window and go to next file in the buffer
+Split window and go to previous file in buffer
+list
+Split window and go to first file in the buffer
+list
+Encoding used in sourced Vim script
+List names of all sourced Vim scripts
+Split window and execute cscope command
+Show or set options
+Exit paste mode
+Set ’filetype’, unless it was set already
+Show global values of options
+Show or set options locally
+Split current window and edit file in ’path’
+Split window and go to first file in the
+argument list
+Escape to a shell
+Manipulate signs
+Run a command silently
+Win32 GUI, simulate Windows ALT key
+Split window and go to last file in argument list
+Do nothing for a few seconds
+Like :map but for Select mode
+Add menu for Select mode
+Split window and go to next file in argument
+list
+:substitute with ’nomagic’
+Like :noremap but for Select mode
+Like :noremenu but for Select mode
+
+A.2. EX COMMANDS
+
+73
+
+Card
+
+Command
+
+Meaning
+
+191
+41
+172
+193
+46
+31
+178
+154
+
+:so[urce]
+:spelld[ump]
+:spe[llgood]
+:spelli[nfo]
+:spellu[ndo]
+:spellw[rong]
+:sp[lit]
+:spr[evious]
+
+166
+
+:sre[wind]
+
+181
+150
+76
+189
+190
+141
+147
+69
+91
+82
+81
+64
+86
+117
+113
+122
+68
+60
+88
+80
+84
+110
+61
+121
+57
+79
+83
+123
+71
+65
+
+:sta[g]
+:startr[eplace]
+:stj[ump]
+:sts[elect]
+:sun[hide]
+:sunm[ap]
+:sunme[nu]
+:sus[pend]
+:sv[iew]
+:sw[apname]
+:sy[ntax]
+:t
+:tab
+:tabe[dit]
+:tabf[ind]
+:tabl[ast]
+:tabm[ove]
+:tabn[ext]
+:tabp[revious]
+:tabr[ewind]
+:tabs
+:tc[l]
+:tcld[o]
+:tclf[ile]
+:te[aroff]
+:tf[irst]
+:th[row]
+:tm[enu]
+:tN[ext]
+:to[pleft]
+
+Read Vim or Ex commands from a file
+Split window and fill with all correct words
+Add good word for spelling
+Show info about loaded spell files
+Remove good or bad word
+Add spelling mistake
+Split current window
+Split window and go to previous file in the
+argument list
+Split window and go to the first file in the
+argument list
+Split window and jump to a tag
+Start Replace mode
+Do :tjump and split window
+Do :tselect and split window
+Same as :unhide
+Like :unmap but for Select mode
+Remove menu for Select mode
+Same as :stop
+Split window and edit file read-only
+Show the name of the current swap file
+Syntax highlighting
+Same as :copy
+Create new tab when opening new window
+Edit a file in a new tab page
+Find file in ’path’, edit it in a new tab page
+Go to last tab page
+Move tab page to other position
+Go to next tab page
+Go to previous tab page
+Go to first tab page
+List the tab pages and what they contain
+Execute Tcl command
+Execute Tcl command for each line
+Execute Tcl script file
+Tear off a menu
+Jump to first matching tag
+Throw an exception
+Define menu tooltip
+Jump to previous matching tag
+Make split window appear at top or far left
+
+74
+
+APPENDIX A. ALPHABETICAL COMMAND REFERENCE
+Card
+
+Command
+
+Meaning
+
+142
+179
+63
+43
+78
+85
+62
+77
+133
+90
+185
+297
+292
+59
+296
+306
+305
+308
+309
+
+:tp[revious]
+:tr[ewind]
+:ts[elect]
+:una[bbreviate]
+:undoj[oin]
+:undol[ist]
+:unl[et]
+:unlo[ckvar]
+:unme[nu]
+:uns[ilent]
+:up[date]
+:verb[ose]
+:vert[ical]
+:v[global]
+:vie[w]
+:vim[grep]
+:vimgrepa[dd]
+:vi[sual]
+:vmapc[lear]
+
+307
+295
+287
+288
+289
+290
+291
+192
+271
+274
+272
+282
+276
+273
+270
+
+:vme[nu]
+:vne[w]
+:vn[oremap]
+:vnoreme[nu]
+:vs[plit]
+:vu[nmap]
+:vunme[nu]
+:w
+:wa[ll]
+:wh[ile]
+:winc[md]
+:windo
+:winp[os]
+:wi[nsize]
+:wN[ext]
+
+284
+
+:wn[ext]
+
+283
+
+:wp[revious]
+
+Jump to previous matching tag
+Jump to first matching tag
+List matching tags and select one
+Remove abbreviation
+Join next change with previous undo block
+List leaves of the undo tree
+Delete variable
+Unlock variables
+Remove menu
+Run a command not silently
+Write buffer if modified
+Execute command with verbose set
+Make following command split vertically
+Execute command for not matching lines
+Edit a file read-only
+Search for pattern in files
+Like :vimgrep but append to current list
+Same as :edit but turns off Ex mode
+Remove all mappings for Visual and Select
+mode
+Add menu for Visual and Select mode
+Create a new empty window, vertically split
+Like :noremap but for Visual and Select mode
+Like :noremenu but for Visual and Select mode
+Split current window vertically
+Like :unmap but for Visual and Select mode
+Remove menu for Visual and Select mode
+Save the current file
+Write all changed buffers
+Execute loop for as long as condition met
+Execute a window (CTRL-W) command
+Execute command in each window
+Get or set window position
+Get or set window size (obsolete)
+Write to a file and go to previous file in
+argument list
+Write to a file and go to next file in argument
+list
+Write to a file and go to previous file in
+argument list
+
+A.2. EX COMMANDS
+
+75
+
+Card
+
+Command
+
+Meaning
+
+187
+
+:wq
+
+302
+303
+301
+304
+293
+294
+169
+170
+299
+
+:wq
+:wqa[ll]
+:w[rite]
+:ws[verb]
+:wu[ndo]
+:wv[iminfo]
+:X
+:x
+:x[it]
+
+286
+285
+280
+281
+277
+278
+279
+275
+298
+
+:xm[ap]
+:xmapc[lear]
+:xme[nu]
+:xn[oremap]
+:xnoreme[nu]
+:xu[nmap]
+:xunme[nu]
+:y[ank]
+:~
+
+Save current file and close it, exit Vim if no
+open files remain
+Write to a file and quit window or Vim
+Write all changed buffers and quit Vim
+Write to a file
+Pass the verb to Workshop over IPC‡
+Write undo information to a file
+Write to viminfo file
+Ask for encryption key
+Write any changes to the file and close it
+Write if buffer changed and quit window or
+Vim
+Like :map but for Visual mode
+Remove all mappings for Visual mode
+Add menu for Visual mode
+Like :noremap but for Visual mode
+Like :noremenu but for Visual mode
+Like :unmap but for Visual mode
+Remove menu for Visual mode
+Yank lines into a register
+Repeat last :substitute
+
+Notes on flagged cards. Card 34 (:mkv[imrc]): Photos 8521/8523; lightly normalized;
+deck numbering provisional; command and definition appear mismatched on original card.
+Card 98 (u): Photos 8569/8570; lightly normalized; deck numbering provisional; parenthetical
+handwriting uncertain. Card 164 (:=): Photos 8573/8574; lightly normalized; deck numbering
+provisional; original definition retained, not verified. Card 402 (;): Front uncertain; meaning
+inconsistent with standard Vim semicolon. The pairing on card 34 is resolved by the editor itself:
+:mkv[imrc] writes mappings and settings to a startup file, whereas the definition recorded on
+the card, writing the view of the current window, belongs to :mkvie[w]. Card 164 records :=
+as printing the cursor line number, whereas without a range it prints the number of the last line
+and :.= prints the current line. Card 402 records the semicolon as moving down, which does
+not match any Normal-mode meaning of the key in Vim, where it repeats the latest f, F, t or
+T search in the same direction; the transcription is retained unchanged and the discrepancy is
+left unresolved.
+
+Appendix B
+
+Command Families, Abbreviations
+and Mode Distinctions
+The 408 records divide into families whose members differ by a prefix, a mode letter or a
+destination, and the regularity of those families is what makes the corpus compressible. The
+assignment below was made by the structure of each command name, with explicit exceptions
+for commands whose names mislead, and each record appears in exactly one family.
+
+B.1 Normal-mode keys and key notation (45)
+"""", $, %, *, ,, -, 4x, ;, ^, `, a, A, B, C, C, cc, Ctrl + Shift + V (C-V), cw, d, D, D, Esc, G,
+h, i, j, J, M, N, o, O, S, s, Shift + backtick, Shift + backtick, Shift + equals, Shift +
+minus, u, U, v, V, X, x, z, }.
+
+B.2 Line editing, registers and marks (23)
+:&, :<, :>, :@ ( :@@ ), :as[cii], :c[hange], :di[splay], :i[nsert], :j[oin],
+:ju[mps], :k, :keepj[umps], :le[ft], :loc[kmarks], :ma[rk], :marks, :m[ove], :pu[t],
+:reg[isters], :sno[magic], :t, :y[ank], :~.
+
+B.3 Files, buffers and the argument list (64)
+:al[l], :arga[dd], :argd[elete], :argdo, :arge[dit], :argg[lobal], :argl[ocal],
+:ar[gs], :argu[ment], :bad[d], :ba[ll], :bd[elete], :bf[irst], :bN[ext],
+:bp[revious], :b[uffer], :buffers, :bun[load], :bw[ipeout], :e[dit], :ene[w],
+:exi[t], :f[ile], :files, :fin[d], :fir[st], :hid[e], :keepa[lt], :lc[d], :lch[dir],
+:ls, :N[ext], :n[ext], :prev[ious], :pw[d], :q!, :qa[ll], :q[uit], :r[ead], :sav
+newname, :sbm[odified], :sbn[ext], :sbp[revious], :sbr[ewind], :sfir[st], :sla[st],
+:sn[ext], :spr[evious], :sre[wind], :sun[hide], :up[date], :vie[w], :w, :wa[ll],
+:wN[ext], :wn[ext], :wp[revious], :wq, :wq, :wqa[ll], :w[rite], :X, :x, :x[it].
+76
+
+B.4. WINDOWS AND SPLITTING (22)
+
+77
+
+B.4 Windows and splitting (22)
+:abo[veleft], :bel[owright], :bo[tright], :lefta[bove], :new, :on[ly], :pc[lose],
+:ped[it], :sf[ind], :sp[lit], :sta[g], :stj[ump], :sts[elect], :sv[iew], :to[pleft],
+:vert[ical], :vne[w], :vs[plit], :winc[md], :windo, :winp[os], :wi[nsize].
+
+B.5 Tab pages (9)
+:tab, :tabe[dit], :tabf[ind], :tabl[ast], :tabm[ove], :tabn[ext], :tabp[revious],
+:tabr[ewind], :tabs.
+
+B.6 Tags (14)
+:cs[cope], :lcs[cope], :lt[ag], :po[p], :pp[op], :pt[ag], :ptj[ump], :ptN[ext],
+:scs[cope], :tf[irst], :tN[ext], :tp[revious], :tr[ewind], :ts[elect].
+
+B.7 Quickfix and location lists (25)
+:cad[dexpr], :caddf[ile], :cex[pr], :cN[ext], :cw[indow], :laddb[uffer], :lb[uffer],
+:lcl[ose], :lex[pr], :lf[ile], :lfir[st], :lgetb[uffer], :lgete[xpr], :ll,
+:lla[st], :lli[st], :lnew[er], :lne[xt], :lnf[ile], :lol[der], :lope[n], :lpf[ile],
+:lp[revious], :lr[ewind], :lw[indow].
+
+B.8 Searching and pattern-directed execution (18)
+:dj[ump], :dl[ist], :dsp[lit], :g[lobal], :gr[ep], :grepa[dd], :ij[ump], :il[ist],
+:is[earch], :isp[lit], :lgr[ep], :lgrepa[dd], :lv[imgrep], :lvimgrepa[dd],
+:ps[earch], :v[global], :vim[grep], :vimgrepa[dd].
+
+B.9 Mappings and abbreviations (35)
+:ca[bbrev], :cabc[lear], :cu[nmap], :ia[bbrev], :iabc[lear], :im[ap], :imapc[lear],
+:ino[remap], :iuna[bbrev], :iu[nmap], :lm[ap], :lmapc[lear], :ln[oremap],
+:loadk[eymap], :lu[nmap], :map, :mapc[lear], :nm[ap], :nmapc[lear], :nn[oremap],
+:no[remap], :nun[map], :ono[remap], :ou[nmap], :sma[p], :snor[emap], :sunm[ap],
+:una[bbreviate], :vmapc[lear], :vn[oremap], :vu[nmap], :xm[ap], :xmapc[lear],
+:xn[oremap], :xu[nmap].
+
+B.10 Scripting, control flow and execution (39)
+:!, :brea[k], :delc[ommand],
+:echom[sg], :echon, :el[se],
+
+:delf[unction], :ec[ho], :echoe[rr], :echoh[l],
+:elsei[f], :endfo[r], :endf[unction], :en[dif],
+
+78APPENDIX B. COMMAND FAMILIES, ABBREVIATIONS AND MODE DISTINCTIONS
+:endt[ry], :endw[hile], :exe[cute], :fina[lly], :fini[sh], :if, :lmak[e], :lockv[ar],
+:mak[e], :norm[al], :profd[el], :prof[ile], :scripte[ncoding], :scrip[tnames],
+:sh[ell], :sil[ent], :sl[eep], :so[urce], :sus[pend], :th[row], :unl[et],
+:unlo[ckvar], :uns[ilent], :verb[ose], :wh[ile].
+
+B.11 Embedded language interfaces (14)
+:lua, :luad[o], :luaf[ile], :pe[rl], :perld[o], :py3, :py3f[ile], :pyf[ile],
+:py[thon], :python3, :tc[l], :tcld[o], :tclf[ile], :ws[verb].
+
+B.12 Autocommands (5)
+:aug[roup], :au[tocmd], :doautoa[ll], :do[autocmd], :noa[utocmd].
+
+B.13 Undo, history and recovery (7)
+:ea[rlier], :rec[over], :red[o], :sw[apname], :undoj[oin], :undol[ist], :wu[ndo].
+
+B.14 Sessions and views (6)
+:lo[adview], :mk[exrc], :mks[ession], :mkv[imrc], :ol[dfiles], :wv[iminfo].
+
+B.15 Options, syntax and display (16)
+:dig[raphs], :filet[ype], :fix[del], :hi[ghlight], :mat[ch], :noh[lsearch],
+:opt[ions], :ow[nsyntax], :redr[aw], :se[t], :set nopaste, :setf[iletype],
+:setg[lobal], :setl[ocal], :sig[n], :sy[ntax].
+
+B.16 Modes and display (4)
+:mod[e], :o[pen], :startr[eplace], :vi[sual].
+
+B.17 Folding (5)
+:fo[ld], :foldc[lose], :folddoc[losed], :foldd[oopen], :foldo[pen].
+
+B.18 Diff mode (6)
+:diffg[et], :diffo[ff], :diffp[atch], :diffs[plit], :diffthis, :dif[fupdate].
+
+B.19. SPELLING (5)
+
+79
+
+B.19 Spelling (5)
+:spelld[ump], :spe[llgood], :spelli[nfo], :spellu[ndo], :spellw[rong].
+
+B.20 Help (9)
+:exu[sage], :h[elp], :helpf[ind], :helpg[rep], :helpt[ags], :his[tory], :int[ro],
+:lh[elpgrep], :mes[sages].
+
+B.21 Menus and graphical dialogs (34)
+:am[enu], :an[oremenu], :aun[menu], :be[have], :bro[wse], :cunme[nu], :em[enu],
+:gu[i] / :gv[im], :ime[nu], :inoreme[nu], :iunme[nu], :me[nu], :menut[ranslate],
+:nme[nu],
+:nnoreme[nu],
+:nunme[nu],
+:onoreme[nu],
+:ounme[nu],
+:pop[up],
+:pro[mptfind], :promptr[epl], :sim[alt], :sme[nu], :snoreme[nu], :sunme[nu],
+:te[aroff], :tm[enu], :unme[nu], :vme[nu], :vnoreme[nu], :vunme[nu], :xme[nu],
+:xnoreme[nu], :xunme[nu].
+
+B.22 Miscellaneous and system (3)
+:=, :dr[op], :ha[rdcopy].
+
+B.23 Mode Letters in Mapping, Abbreviation and Menu Commands
+Mapping commands are generated from a small set of independent choices, and the corpus
+contains many of them. A prefix letter restricts the command to a mode: n for Normal, v
+for Visual and Select together, x for Visual only, s for Select, o for operator-pending, i for
+Insert, c for Command-line and l for the Insert, Command-line and language-argument modes
+together. The stem is map to define, unmap to remove and mapclear to remove all, and the
+variant noremap defines a mapping whose right-hand side is not itself subject to remapping.
+Abbreviation commands follow the same scheme with stems abbreviate, unabbreviate and
+abclear, restricted to Insert (i) and Command-line (c) modes, and menu commands follow it
+again with the stems menu, noremenu and unmenu. The prefix letters therefore multiply with
+the stems, and the number of commands in this region is far larger than the number of ideas
+required to produce them.
+
+Appendix C
+
+Physical Keyboard and Modifier
+Reference
+The recovered cards annotate several shifted keys with the finger and displacement that produce
+them, and the annotations are collected here without modification. The caret is Shift with
+the digit six, struck by the right index finger, one position up and left of the home key. The
+underscore is Shift with the minus key, struck by the right little finger, one position up and
+right. The plus sign is Shift with the equals key, struck by the right little finger, two positions
+up and right. The closing brace is Shift with the right bracket, struck by the little finger two
+positions to the right of the letter p. The asterisk is Shift with the digit eight, struck by the
+right middle finger. The tilde is Shift with the backtick key.
+The home-row keys for the right hand are j, k, l and the semicolon, with h reached by
+extending the index finger. In the translation layer described in Part V, Control with these four
+letters produces the four arrow keys, and a second layer is assigned to Alt. The known conflicts
+of the Control layer are Control-H, which is the backspace character, Control-J, which is the
+line feed, and Control-L, which requests a redraw in many terminals, and a Control-modified
+chord that the editor itself defines, such as Control-W for window commands and Control-V
+for block selection, must be left to the editor.
+
+80
+
+Appendix D
+
+Byobu Keybindings
+The bindings below follow the reference sheet cited for this book, grouped as it groups them,
+with its descriptions paraphrased [15]. The sheet does not distinguish the two backends, and
+the bindings should be verified on the installed system.
+Key
+
+Action
+
+Shift with F1
+Shift with F2
+Control with F2
+Control and Shift with F2
+Alt with Left or Right
+Alt with Up or Down
+Shift with an arrow key
+Shift with F3 or F4
+Control with F3 or F4
+Control and Shift with F3 or F4
+Shift and Alt with an arrow key
+Alt with F5
+Shift with F5
+Control with F5
+Control and Shift with F5
+Shift with F6
+Alt with F6
+Control with F6
+Alt with Page Up or Page Down
+Shift with F7
+Control with F8
+Shift with F8
+Alt and Shift with F8
+Control and Shift with F8
+Control with F9
+
+Show help
+Split the window horizontally
+Split the window vertically
+Create a new session
+Move between windows
+Move between sessions
+Move between splits
+Move between splits
+Move a split
+Move a window
+Resize a split
+Toggle UTF-8 support and refresh the status
+Toggle the status lines
+Reconnect ssh, gpg and dbus sockets
+Change the status bar color at random
+Detach the session without logging out
+Detach all other clients
+Kill the focused split
+Enter and move through scrollback
+Save the history to a file in the run directory
+Rename the current session
+Cycle through split arrangements
+Restore a saved split layout
+Save the current split layout
+Run a command in all windows
+81
+
+82
+
+APPENDIX D. BYOBU KEYBINDINGS
+Key
+
+Action
+
+Shift with F9
+Alt with F9
+Alt with F11
+Shift with F11
+Control with F11
+Shift with F12
+Alt with F12
+Control and Shift with F12
+
+Run a command in all splits
+Toggle sending keyboard input to all splits
+Expand a split to a full window
+Zoom a split in or out
+Join a window into a vertical split
+Toggle the keybindings on and off
+Toggle mouse support
+Arrange the splits in the Mondrian layout
+
+Appendix E
+
+Selected AutoHotkey Definitions
+The two branches of the configuration studied in Part V are not reproduced in full, because
+files of this kind can contain credentials, addresses, paths and personal text, and the audit
+of both branches found such lines in each. An entry is admitted here only if its expansion is
+a command or an editing operation that is meaningful to any reader and names no person,
+machine or account, and each Ex expansion was executed on a small input in the editor in
+its unconfigured state. The files are written in the older dialect of the language, whose Send
+command takes its argument without quotation marks, and the home-row definitions of both
+branches are reproduced below in that dialect. In the current dialect the same definitions quote
+the key names, as in ^h::Send "{Left}".
+^h::Send, {Left}
+^j::Send, {Down}
+^k::Send, {Up}
+^l::Send, {Right}
+^;::Send, {Enter}
+!h::Send, {Backspace}
+!j::Send, {Enter}
+!k::Send, {Enter}
+!l::Send, {Space}
+
+Both branches define the same nine home-row hotkeys, and the definitions of Alt with j and Alt
+with k are separate hotkeys with an identical action. A hotstring has the form of an optional
+option field between two colons, the abbreviation, two colons and the replacement, so that
+::btw::by the way expands the abbreviation to the phrase, and the option * between the first
+two colons fires the expansion at once. Multi-line replacements are written between parentheses
+on lines of their own.
+
+83
+
+84
+
+APPENDIX E. SELECTED AUTOHOTKEY DEFINITIONS
+
+E.1 Home-Row Layers
+Definition
+
+Chord
+
+Action
+
+^h
+^j
+^k
+^l
+^;
+!h
+!j
+!k
+!l
+
+Control and h
+Control and j
+Control and k
+Control and l
+Control and semicolon
+Alt and h
+Alt and j
+Alt and k
+Alt and l
+
+Left arrow
+Down arrow
+Up arrow
+Right arrow
+Enter
+Backspace
+Enter
+Enter
+Space
+
+E.2 Text Normalization
+Each expansion is typed after the colon of the editor’s command line and is written here as it
+appears in the file, without that colon.
+Abbreviation
+
+Expansion typed after the
+colon
+
+Effect
+
+nonums
+
+%s#\[\d*\]##g
+
+notags
+
+%s#\[\d*\:\d*\:\d*\]##g
+
+nonotes
+
+%s#\[.*]##g
+
+no un
+
+s/_/ /ge | s/\.\w\+$//e
+
+no blanks
+
+%g/^\s*$/d
+
+blanksonly
+
+%s!\n\n\n\+!\r\r!g
+
+no spaces
+
+%s/^\s*//g
+
+Removes bracketed numbers; an
+empty pair of brackets is removed
+as well.
+Removes bracketed time stamps
+of three numeric fields.
+Removes from the first opening
+bracket to the last closing bracket
+on each line; greedy, so text between two bracketed spans is removed as well.
+Applies to the current line: turns
+underscores into spaces and removes a trailing file extension.
+Present in the second branch only.
+Deletes every line that is empty or
+whitespace only.
+Collapses a run of two or more
+empty lines to one empty line.
+Removes leading whitespace from
+every line.
+
+E.3. EDITOR AND SHELL CONFIGURATION
+
+85
+
+Abbreviation
+
+Expansion typed after the
+colon
+
+Effect
+
+re verse
+
+g/^/m 0
+
+add line
+numbers
+
+%s/^/\=printf('%-4d',
+line('.'))
+
+Reverses the order of all lines; applying it twice restores the original.
+Prefixes each line with its number
+in a field of four characters.
+
+Three further abbreviations in the same family replace typographic punctuation by plain
+equivalents, namely the em dash by two hyphens and the left and right curly double quotation
+marks by the straight quotation mark, each as a substitution over the whole buffer.
+
+E.3 Editor and Shell Configuration
+Abbreviation
+
+Expansion
+
+Effect
+
+numb
+noblink
+
+set relativenumber
+set guicursor=a:blinkon0
+
+nomenu
+
+set guioptions-=m
+
+notools
+
+set guioptions-=T
+
+noscroll
+
+set scrolloff=9999
+
+scrollon
+turn off
+mouse
+utff
+myvim
+source ~
+
+set scrolloff=0
+set mouse-=a
+
+Relative line numbers.
+Cursor does not blink in every
+mode.
+Hides the menu bar of the graphical
+editor.
+Hides the toolbar of the graphical
+editor.
+Keeps the cursor line at the middle
+of the window.
+Restores the default scroll margin.
+Disables the mouse in all modes.
+
+set fileencoding=utf8
+e $MYVIMRC
+source $MYVIMRC
+
+move inc
+
+nnoremap <C-s> <C-a>h
+
+Writes the file in UTF-8.
+Opens the editor configuration file.
+Re-reads the editor configuration
+file.
+Moves the increment command to
+Control and s; in a terminal this requires that flow control be disabled.
+
+86
+
+APPENDIX E. SELECTED AUTOHOTKEY DEFINITIONS
+Abbreviation
+
+Expansion
+
+Effect
+
+setvi, vi
+please,
+vim please,
+viplease
+emacs please,
+emacsplease
+ee
+
+set -o vi
+
+Selects vi editing of the command line.
+
+set -o emacs
+
+Selects the other editing mode.
+
+export EDITOR=vi
+
+editmy
+
+vim ~/.bashrc
+
+sm, sourcemy
+
+exec bash -l
+
+swapmy
+
+add2path
+
+echo '/usr/bin/setxkbmap
+-option "caps:swapescape"'
+» ~/.bashrc
+export PATH=$PATH:$(pwd)
+
+byo
+bya
+
+byobu
+byobu attach
+
+bseta
+
+byobu-ctrl-a
+
+Names the editor that other
+programs start.
+Opens the shell start-up file in
+the editor.
+Replaces the shell by a new
+login shell.
+Appends the exchange of Caps
+Lock and Escape to the startup file.
+Adds the current directory to
+the search path of the session.
+Starts the multiplexer.
+Attaches to the running session.
+Selects the screen-style prefix.
+
+E.4 Executable Text and Symbols
+The abbreviation ruun, defined with the immediate option, sends Escape, then the characters
+of the filter command that applies to the current line, then the name of the shell and a line
+break, so that the current line is replaced by the output of running it. The same effect in the
+unconfigured editor is obtained by applying the filter command to the current line with the
+shell as filter. The symbol families are summarized below, and the built-in alternative is the
+digraph entered in Insert mode with Control and k.
+Abbreviation
+
+Result
+
+Built-in alternative
+
+sup0 to sup9
+
+digits as superscripts
+
+sub0 to sub9
+|times
+|>=
+|1/2
+degC
+
+digits as subscripts
+multiplication sign
+greater-than-or-equal sign
+vulgar fraction one half
+degree sign and capital C
+
+Insert-mode 2S gives a superscript two
+no digraph is relied on here
+Insert-mode *X
+Insert-mode >=
+Insert-mode 12
+Insert-mode DG gives the degree
+sign
+
+E.4. EXECUTABLE TEXT AND SYMBOLS
+
+87
+
+Abbreviation
+
+Result
+
+Built-in alternative
+
+infinity!
+
+infinity sign
+
+Insert-mode 00
+
+Appendix F
+
+Historical vi and Modern Vim
+The core of the historical editor is the set of modes, the motions of Chapter 6, the operators d,
+c and y, the registers, the marks and the line-oriented language with its substitution, global
+and filter commands. The commands and facilities that Vim added include text objects, the
+undo tree with multiple levels and persistent history, multiple windows and tab pages, Visual
+mode and its block form, the quickfix mechanism, syntax highlighting, folding, spelling, diff
+mode, the embedded interpreters and the scripting language. The card collection contains
+entries from both sides of this division, and a command from the second group will not exist in
+a historical editor. The command :o[pen], which starts the open mode of the historical editor,
+is recorded on its card as not implemented, and the command :ws[verb], which passed a verb
+to an external workshop environment, is not recognized by the editor used to verify this book.
+Behaviour that differs between the two, such as the number of undo levels, the treatment of
+the cw command and the default of options, should be checked against the help of the installed
+program.
+
+88
+
+Appendix G
+
+Exercises and Verification Cases
+Each case gives an initial buffer, a sequence of commands and the expected result, and each
+is stored as a machine-readable fixture that was executed in a headless instance of the editor
+with no startup configuration. All forty fixtures passed on Vim 9.1. The table lists them by
+identifier, and the accompanying files contain the exact buffers and commands. A reader should
+write, before running a fixture, the result that is expected, and should write the initial buffer,
+the keystrokes and the expected result for each exercise of the preceding chapters in the same
+format.
+Id
+
+Subject
+
+Property checked
+
+F01
+
+Operators, Counts and
+Composition
+Operators, Counts and
+Composition
+Operators, Counts and
+Composition
+Operators, Counts and
+Composition
+Motions and Addressing
+Motions and Addressing
+Motions and Addressing
+Historical Foundations
+Historical Foundations
+Historical Foundations
+Historical Foundations
+Historical Foundations
+Historical Foundations
+Historical Foundations
+Historical Foundations
+Constrained Problem Solving
+Constrained Problem Solving
+Constrained Problem Solving
+Constrained Problem Solving
+Registers and Undo
+
+Count multiplication
+
+F02
+F03
+F04
+F05
+F06
+F07
+F08
+F09
+F10
+F11
+F12
+F13
+F14
+F15
+F16
+F17
+F18
+F19
+F20
+
+Counted form equals single count
+Equivalent single count
+Text object from inside parentheses
+dw is exclusive
+de is inclusive
+dj is linewise
+3dd equals :.,+2d
+Ex form of the same deletion
+yyp equals :t.
+Ex copy
+ddggP equals :m0
+Ex move
+dG equals :.,$d
+Ex delete to end
+Register swap of two lines
+Block append, six keys
+Dot repetition, eleven keys
+Substitution, nine keys
+Substitutions in order give c
+
+89
+
+90
+
+APPENDIX G. EXERCISES AND VERIFICATION CASES
+Id
+
+Subject
+
+Property checked
+
+F21
+F22
+F23
+F24
+F25
+F26
+F27
+F28
+F29
+F30
+F31
+F32
+F33
+F34
+F35
+F36
+F37
+F38
+F39
+F40
+
+Registers and Undo
+Global Execution
+Global Execution
+Global Execution
+Global Execution
+Global Execution
+Global Execution
+Global Execution
+Global Execution
+Filters
+Filters
+Macros
+Macros
+Patterns
+Quickfix
+Customization
+Puzzles
+Puzzles
+Puzzles
+Puzzles
+
+Substitutions in reverse order give b
+Reversal
+Reversal twice as separate commands
+Complement deletion
+Remove empty lines
+Trailing whitespace removal
+Trailing whitespace removal is idempotent
+Sort unique
+Prefix lines satisfying a predicate
+Sort then remove adjacent duplicates in the shell
+Undo restores buffer after a filter
+Recursive macro stops at the last line
+Global with normal and a register
+Copy language via backreference
+cgetexpr parses file:line:col
+Menus run in a terminal through emenu
+Swap adjacent letters, cursor on e, two keys
+Conditional substitution with global, twenty keys
+Quote a word with change and put, seven keys
+Collapse repeated lines with uniq, eight keys
+
+Appendix H
+
+Regular-Expression Reference and
+Exercises
+The default interpretation treats ., *, ^, $, [ and ~ as special and requires a backslash for
++, ?, |, (, ), { and the shorthand classes. A prefix of \v selects very magic, in which most
+punctuation is special without a backslash, \m selects the default, \M selects nomagic and \V
+selects very nomagic. The shorthand classes include \s for white space, \d for a digit, \w for a
+word character and \a for a letter, and a form with an underscore, such as \_s, also matches a
+line break. A match can be reported in part with \zs and \ze, which set its start and end.
+Greedy repetition is the default, and \{-} gives the minimal form. Exercises that use the
+reference should be stated with an initial buffer, a pattern and an expected set of matches, so
+that the claim about the pattern can be executed.
+
+91
+
+Appendix I
+
+Original Constrained Editing Puzzles
+Each puzzle is stated with an initial buffer, a cursor position, a target and a convention for
+counting, which is the convention of the problem-solving chapter, and each reported cost is an
+upper bound established by execution, not a proven minimum. In the first puzzle the buffer is
+teh with the cursor on the letter e, and the target is the. The sequence xp costs two. In the
+second, the buffer is three lines, two containing the word keep and the word foo, and the target
+replaces foo by bar only on the lines that contain keep. The command :g/keep/s/foo/bar/g
+followed by Enter costs twenty. In the third the buffer is say hello now with the cursor on the
+word hello, and the target puts that word in quotation marks. The sequence ciw""<Esc>P
+costs seven, and it works because the change operator leaves the deleted word in the unnamed
+register. In the fourth the buffer has consecutive repeated lines and the target collapses each
+run to a single line. The filter :%!uniq followed by Enter costs eight. Each puzzle can be
+revisited with a larger vocabulary, first with motions alone, then with text objects, then with a
+macro and finally with a global command, and a reader who finds a shorter path has established
+a better upper bound.
+
+92
+
+Appendix J
+
+Portable Configuration and
+Environment Setup
+The recommended baseline is to start the editor with no configuration, since a person who
+is fluent without configuration is fluent everywhere. A short list of options is worth carrying,
+and each should be added only when its benefit exceeds the cost of carrying it. The startup
+file should be small, kept under version control, and installed by a single command on a new
+machine. Anything that depends on an interpreter or a plugin should be marked as optional,
+so that the environment degrades to the portable core when a component is missing. The same
+discipline applies to the shell and to the multiplexer, and a record of what each customization
+displaces, in the sense of the discussion of interference, should be kept next to it.
+
+93
+
+Appendix K
+
+Reproducible Verification
+Methodology
+The verification suite consists of three parts. A fixture file lists cases, each with an identifier,
+an initial buffer, a sequence of commands and an expected buffer. A runner starts a headless
+instance with no configuration for each fixture, applies the commands, writes the buffer to
+a temporary file and compares it with the expectation. A property runner generates seeded
+random documents and checks algebraic properties such as the involution of reversal and the
+idempotence of trimming. Execution records are produced by running both programs, and
+a failure of either exits with a nonzero status. The methodology distinguishes three levels of
+claim: that a command exists in a given build, which is established by querying the editor; that
+a command produces a stated result on a stated input, which is established by a fixture; and
+that a definition is correct in general, which requires reading the documentation and cannot be
+established by a fixture alone. Cards in the corpus carry a field that records which of these
+levels has been reached.
+
+94
+
+Bibliography
+[1] AutoHotkey
+Foundation.
+https://www.autohotkey.com/docs/.
+
+AutoHotkey
+
+Documentation.
+
+[2] Anderson, J. R. Acquisition of Cognitive Skill. Psychological Review 89(4), 369–406, 1982.
+[3] Card, S. K., Moran, T. P., and Newell, A. The Keystroke-Level Model for User Performance
+Time with Interactive Systems. Communications of the ACM 23(7), 396–410, 1980.
+[4] Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., and Rohrer, D. Distributed Practice in
+Verbal Recall Tasks: A Review and Quantitative Synthesis. Psychological Bulletin 132(3),
+354–380, 2006.
+[5] Ebbinghaus, H. Uber das Gedachtnis. Duncker and Humblot, Leipzig, 1885.
+[6] Fitts, P. M. The Information Capacity of the Human Motor System in Controlling the
+Amplitude of Movement. Journal of Experimental Psychology 47(6), 381–391, 1954.
+[7] Hoare, C. A. R. An Axiomatic Basis for Computer Programming. Communications of the
+ACM 12(10), 576–580, 1969.
+[8] Hewlett-Packard Company. UNIX User’s Handbook: vi. 2000.
+[9] Joy, W. N., and Horton, M. An Introduction to Display Editing with Vi. In UNIX User’s
+Supplementary Documents, 4.3 Berkeley Software Distribution, University of California,
+Berkeley, 1986.
+[10] Kernighan, B. W., and Pike, R. The UNIX Programming Environment. Prentice-Hall,
+Englewood Cliffs, 1984.
+[11] Kirsh, D., and Maglio, P. On Distinguishing Epistemic from Pragmatic Action. Cognitive
+Science 18(4), 513–549, 1994.
+[12] Kleene, S. C. Representation of Events in Nerve Nets and Finite Automata. In Automata
+Studies, 3–41, Princeton University Press, 1956.
+[13] Leitner, S. So lernt man lernen. Herder, Freiburg, 1972.
+[14] Linder, D. VIM Adventures. Browser game, 2012. https://vim-adventures.com.
+95
+
+96
+
+BIBLIOGRAPHY
+
+[15] Mikkelsen,
+M.
+Byobu
+Keybindings
+Cheat
+Sheet.
+https://cheatography.com/mikemikk/cheat-sheets/byobu-keybindings/.
+
+2017.
+
+[16] Muhlestein, R. S. Terminal Velocity: Master the Fastest Human-Computer Interface. Online
+book, version 0.0.1, 2025. https://rwxrob.github.io/books/terminal-velocity.
+[17] Nerode, A. Linear Automaton Transformations. Proceedings of the American Mathematical
+Society 9(4), 541–544, 1958.
+[18] Roediger, H. L., and Karpicke, J. D. Test-Enhanced Learning: Taking Memory Tests
+Improves Long-Term Retention. Psychological Science 17(3), 249–255, 2006.
+[19] Shannon, C. E. A Mathematical Theory of Communication. Bell System Technical Journal
+27, 379–423 and 623–656, 1948.
+[20] Thompson, K. Programming Techniques: Regular Expression Search Algorithm. Communications of the ACM 11(6), 419–422, 1968.
+[21] Moolenaar, B. Vim Reference Documentation. Distributed with Vim 9.1 and read with
+:help.

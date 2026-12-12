@@ -1,0 +1,1483 @@
+Spherepop OS: A Deterministic Semantic Operating System
+Formal Specification and Architectural Rationale
+Flyxion
+August 25, 2026
+Abstract
+Spherepop OS is a semantic operating system whose primary abstraction is not the process,
+file, or thread, but a deterministic, append-only relational event substrate. The system is
+designed to support collaborative, time-aware, and introspectable computation by enforcing
+strict causal ordering, replayability, and separation between authoritative state transitions and
+derived views. This document presents a formal specification of Spherepop OS, together with
+the rationale for each architectural choice, and establishes that the kernel’s six event types
+reduce to four causal primitives (Pop, Refuse, Bind, Collapse) plus a small set of structural
+composition rules, with one event type shown to fall genuinely outside the causal basis. Building
+on this reduction, the specification extends the kernel with a full complement of Linux-inspired
+operating-system responsibilities — process management, scheduling, a syscall boundary, a
+virtual object namespace, loadable modules, and capability-based permissions — each given as
+a proven or explicitly flagged-as-conditional composition over the causal basis, rather than as
+an architectural aspiration stated only in prose. Particular emphasis is placed on determinism,
+observational purity, the treatment of geometry and metadata as non-causal, and the precise
+conditions under which multiple observers’ divergent renderings of shared state remain free of
+contradiction. The resulting system occupies an intermediate position between an operating
+system kernel, a distributed database, and a semantic field theory of computation.
+
+1
+
+Motivation and Design Goals
+
+Contemporary operating systems are historically organized around mutable global state, imperative
+control flow, and opaque side effects. While these designs have proven effective for single-user,
+single-machine computation, they exhibit deep structural limitations when extended to collaborative,
+distributed, or semantically rich environments. In particular, traditional systems struggle to provide
+strong guarantees of determinism, introspectability, and time-consistent reasoning.
+Spherepop OS is motivated by the following design goals:
+G1. Deterministic Replay: Any system state must be reproducible exactly from an authoritative
+log.
+G2. Total Causal Order: All state transitions must admit a global, unambiguous ordering.
+G3. View–Cause Separation: Observations, visualizations, and speculative reasoning must not
+interfere with authoritative state.
+1
+
+G4. Semantic Primacy: Relations, equivalence, and meaning precede processes and files as
+first-class concepts.
+G5. Collaborative Introspection: Multiple observers may join, leave, rewind, and speculate
+without destabilizing the system.
+These goals jointly rule out large classes of conventional kernel and database architectures,
+motivating a log-centric, event-sourced design with strict discipline around causality and derivation.
+
+2
+
+Core Ontology
+
+Definition 2.1 (Semantic Object). A semantic object is an abstract entity identified by a stable
+handle. Objects have no intrinsic meaning except insofar as they participate in relations, equivalence
+classes, and events.
+Definition 2.2 (Relation). A relation is a typed, directed association between two semantic objects.
+Relations are first-class and may carry flags or metadata.
+Definition 2.3 (Equivalence). An equivalence relation over objects identifies multiple handles
+as representing a single canonical representative. Equivalence is induced by merge events and
+maintained via a union–find structure.
+Importantly, objects, relations, and equivalence classes exist only as consequences of event replay.
+There is no mutable object table independent of the log.
+
+3
+
+Authoritative Event Log
+
+Axiom 3.1 (Append-Only Authority). All authoritative state transitions in Spherepop OS are
+recorded as events in a single append-only log. No other structure is permitted to introduce or modify
+semantic state.
+Each event is assigned a strictly increasing sequence identifier (EID) by a single authoritative
+arbiter. The log is therefore totally ordered.
+Proposition 3.1 (Deterministic State). Given an initial empty state and a prefix of the event log,
+the resulting semantic state is uniquely determined.
+Proof. All kernel transitions are pure functions of prior state and the next event. Since the log is
+totally ordered and immutable, replay is deterministic.
+This property elevates the log from an implementation detail to the primary artifact of the
+system.
+
+2
+
+4
+
+Kernel Semantics
+
+The Spherepop kernel is a deterministic interpreter of events. It maintains derived state such as
+equivalence classes and relation tables, but these structures are caches, not authorities.
+Definition 4.1 (Kernel). The kernel is the minimal deterministic machine that replays events and
+emits derived changes (diffs). It has no external side effects and no hidden state.
+Kernel operations include:
+ Object creation (POP)
+ Merge (MERGE, inducing equivalence)
+ Relation creation (LINK) and removal (UNLINK)
+ Region collapse (COLLAPSE)
+ Metadata attachment (SET META)
+
+Each operation is represented as a canonical event type with a fixed binary schema.
+
+5
+
+Formal Execution Semantics
+
+We now make the kernel transition function explicit by presenting a small-step operational semantics for event application. The goal is not to specify implementation details, but to provide an
+unambiguous mathematical description of how authoritative state evolves in response to events.
+
+5.1
+
+Kernel State
+
+Definition 5.1 (Kernel State). A kernel state is a tuple
+σ = (O, U, R, M )
+ O is a finite set of object identifiers,
+ U : O → O is a union–find parent map representing equivalence,
+ R ⊆ O × O × T is a multiset of typed relations,
+ M : O → K ⇀ V is a partial metadata map.
+
+We write repσ (o) for the canonical representative of o under U , after path compression.
+
+5.2
+
+Transition Relation
+
+Kernel execution is defined by a labeled transition relation
+e
+
+σ→
+− σ′
+3
+
+5.3
+
+POP (Object Creation)
+o∈
+/O
+POP(o)
+
+(O, U, R, M ) −−−−−→ (O ∪ {o}, U [o 7→ o], R, M )
+
+5.4
+
+MERGE (Equivalence Induction)
+o1 , o2 ∈ O
+MERGE(o1 ,o2 )
+
+σ −−−−−−−−−→ σ ′
+where σ ′ differs from σ only in U , with
+U ′ (rep(o2 )) = rep(o1 ).
+This rule is idempotent: merging already-equivalent objects yields no further change.
+
+5.5
+
+LINK (Relation Creation)
+(o1 , o2 , t) ∈
+/R
+LINK(o1 ,o2 ,t)
+
+σ −−−−−−−−→ (O, U, R ∪ {(rep(o1 ), rep(o2 ), t)}, M )
+
+5.6
+
+UNLINK (Relation Removal)
+(o1 , o2 , t) ∈ R
+UNLINK(o1 ,o2 ,t)
+
+σ −−−−−−−−−−→ (O, U, R \ {(rep(o1 ), rep(o2 ), t)}, M )
+
+5.7
+
+COLLAPSE (Bulk Equivalence)
+
+Let S ⊆ O be a region to be collapsed, with chosen representative or ∈ S.
+S⊆O
+COLLAPSE(S,or )
+
+σ −−−−−−−−−−−→ σ ′
+where for all o ∈ S, U ′ (rep(o)) = rep(or ). Objects not equal to or remain in O but are no longer
+representatives.
+
+5.8
+
+SET META (Metadata Attachment)
+o∈O
+SET META(o,k,v)
+
+σ −−−−−−−−−−−→ (O, U, R, M [o 7→ (k 7→ v)])
+Metadata updates do not affect O, U , or R.
+
+5.9
+
+Semantic Properties
+
+Proposition 5.1 (Determinism). For any kernel state σ and event e, there exists at most one state
+e
+σ ′ such that σ →
+− σ′.
+
+4
+
+Proposition 5.2 (Merge Confluence). The final equivalence relation induced by a set of MERGE
+events is independent of their order.
+Proof. Union–find union is associative and commutative over equivalence classes. The induced
+partition is given by the reflexive–transitive closure of the merge relation and therefore does not
+depend on merge order.
+Proposition 5.3 (View Consistency). Derived views that collapse non-representative objects preserve
+semantic equivalence.
+
+5.10
+
+MERGE-Induced Relation Normalization
+
+We now make explicit the interaction between equivalence induction and relations.
+Axiom 5.1 (Representative Normalization). All relations are stored and interpreted in representativenormalized form. That is, for any relation (o1 , o2 , t) ∈ R, it is invariant that o1 = rep(o1 ) and
+o2 = rep(o2 ).
+Proposition 5.4 (Relation Rewriting under MERGE). When an event MERGE(oa , ob ) is applied,
+all relations incident to rep(ob ) are rewritten to reference rep(oa ).
+Proof. After MERGE, rep(ob ) = rep(oa ). Any relation previously referencing rep(ob ) is therefore
+normalized to reference rep(oa ). No semantic information is lost, since oa and ob are equivalent by
+definition.
+
+6
+
+Replay Equivalence
+
+We now formalize the equivalence between full replay and incremental observation.
+Theorem 6.1 (Replay Equivalence). Let ℓ = e1 , e2 , . . . , en be an event sequence. Let σreplay be the
+state obtained by replaying ℓ from the initial state σ0 . Let σdiff be the state obtained by applying the
+sequence of diffs derived from e1 , . . . , en to σ0 . Then σreplay and σdiff are semantically equivalent.
+Proof. Each diff is a deterministic function of a single event application. Since kernel transitions are
+deterministic and diffs are derived without side effects, incremental application of diffs reconstructs
+the same representative-normalized state as direct replay of the log. Equivalence follows by induction
+on the length of ℓ.
+Proposition 6.1 (Merge Confluence). The final equivalence relation induced by a set of MERGE
+events is independent of their order.
+Proposition 6.2 (View Consistency). Derived views that collapse non-representative objects preserve
+semantic equivalence.
+
+5
+
+7
+
+Meta-Theorem: Functoriality of Derived Views
+
+The core philosophical discipline of Spherepop OS is the separation of cause (events) from views
+(snapshots, diffs, geometry). The following meta-theorem states this separation as a functoriality
+principle: any admissible view is a structure-preserving map out of the event-sourced semantics.
+
+7.1
+
+Event Prefix Category
+
+Definition 7.1 (Prefix Category). Fix an event log ℓ = (e1 , e2 , . . .). Define the prefix category
+Pref (ℓ) as follows.
+ Objects are natural numbers n ∈ N, interpreted as prefixes ℓ≤n := (e1 , . . . , en ).
+ There is a unique morphism mn→n+k : n → n + k for each k ≥ 0, representing prefix extension
+by k events.
+ Composition is given by addition: mn→n+k ◦ mn+k→n+k+j = mn→n+k+j .
+
+7.2
+
+State Semantics as a Functor
+
+Definition 7.2 (State Semantics). Let State be the category whose objects are kernel states σ and
+whose morphisms are deterministic state updates induced by event application. Define the state
+semantics functor
+Sℓ : Pref (ℓ) → State
+by Sℓ (n) := σn , the state obtained by replaying ℓ≤n from σ0 , and by mapping each generator mn→n+1
+to the single-step transition
+en+1
+σn −−−→ σn+1 .
+Proposition 7.1 (Functoriality of Replay). The assignment Sℓ is a functor.
+Proof. Identity morphisms correspond to applying zero events and therefore map to identity
+state updates. Composition in Pref (ℓ) corresponds to sequential event application, which equals
+composition of deterministic transitions in State by definition.
+
+7.3
+
+Derived Views
+
+Definition 7.3 (Admissible View). An admissible view is any functor
+V : State → View
+into some category of observer representations View (e.g. JSON graphs, NDJSON diffs, geometric
+layouts), such that V is non-interfering: it does not feed back into Sℓ .
+Theorem 7.1 (View Functoriality Meta-Theorem). For any log ℓ and any admissible view functor
+V : State → View, the composite
+V ◦ Sℓ : Pref (ℓ) → View
+6
+
+exists and is a functor. In particular:
+(i) Causal Respect: view updates compose according to event order;
+(ii) Snapshot Coherence: V(σn ) is uniquely determined by the prefix ℓ≤n ;
+(iii) Transport Independence: any two admissible transports realizing the same V are observationally equivalent;
+(iv) Gauge Freedom: if V quotients by a metadata gauge (e.g. layout hints), semantic content is
+preserved.
+Proof. Since Sℓ is a functor and V is a functor, their composite is a functor. Items (i)–(iv) are
+immediate restatements: functoriality enforces respect for composition (event order), object mapping
+enforces prefix-determined snapshots, transport choices refine the same arrow in View, and gauge
+quotienting corresponds to functoring into a category that identifies gauge-equivalent metadata.
+Corollary 7.1 (Diffs and Snapshots as Two Views). Let Vsnap be the view that serializes full state
+(snapshot) and Vdiff be the view that serializes incremental changes. Both are admissible views,
+hence both factor functorially through Sℓ . The Replay Equivalence theorem is the statement that
+these two views agree on semantic content up to the observer’s equivalence relation.
+Corollary 7.2 (Late-Joiner Correctness). A late-joining observer that first receives Vsnap (σk ) and
+then receives Vdiff for subsequent events reconstructs the same view as an observer that applied Vdiff
+from the beginning.
+
+8
+
+Diffs and Incremental Observation
+
+While the log is authoritative, clients require efficient incremental observation.
+Definition 8.1 (Diff). A diff is a derived, non-authoritative description of how kernel state changes
+as a result of applying a single event.
+Diffs may include object additions, removals, relation changes, or metadata updates. They are
+broadcast to observers but are never logged themselves.
+Axiom 8.1 (View Non-Interference). Diffs do not influence kernel state and may be dropped,
+reordered, or ignored by observers without affecting correctness.
+This separation permits high-frequency visualization without compromising determinism.
+
+9
+
+Snapshots as Derived Views
+
+Definition 9.1 (Snapshot). A snapshot is a complete serialization of kernel state derived by
+replaying a prefix of the event log.
+Snapshots are used for bootstrapping late-joining clients and for historical inspection.
+7
+
+Proposition 9.1 (Snapshot Purity). Snapshots introduce no new information beyond what is
+contained in the log prefix they represent.
+Snapshots are never logged and never assigned sequence identifiers. They are observational
+artifacts only.
+
+10
+
+Seekable Time and Historical Inspection
+
+Spherepop OS supports time navigation by allowing clients to request snapshots at arbitrary past
+EIDs.
+Definition 10.1 (Seek-to-EID Snapshot). A seekable snapshot is a snapshot derived by replaying
+the log up to a specified EID.
+This operation is implemented using a temporary kernel instance, ensuring isolation from live
+state.
+Corollary 10.1. Historical inspection cannot affect the present state of the system.
+
+11
+
+Speculative Branches
+
+Speculation is treated as a local, non-authoritative overlay.
+Definition 11.1 (Speculative Branch). A speculative branch consists of a base EID and a client-local
+overlay log of hypothetical events.
+Branches are replayed by applying the authoritative log up to the base EID, followed by the
+overlay events. Branches may be discarded or rebased freely.
+Axiom 11.1 (Speculative Isolation). Speculative events have no effect on authoritative state unless
+explicitly re-submitted as proposals.
+This design permits safe exploration without timeline pollution.
+
+12
+
+Layout and Geometry as Metadata
+
+Spherepop OS distinguishes sharply between semantic structure and geometric presentation.
+Definition 12.1 (Layout Hint). A layout hint is non-causal metadata attached to an object,
+expressing advisory geometric information such as position, scale, or clustering intent.
+Layout hints may be modified freely by clients and are never interpreted by the kernel as semantic
+operations.
+Proposition 12.1. Geometry in Spherepop OS is a gauge choice, not a semantic constraint.
+This permits rich visualization while preserving semantic invariants.
+8
+
+13
+
+Arbiter and Collaboration Model
+
+The arbiter is responsible for assigning sequence identifiers and appending events to the log.
+Definition 13.1 (Arbiter). The arbiter is the sole authority permitted to commit events to the log.
+Clients submit proposals, which are either accepted and sequenced or rejected. Accepted
+proposals are broadcast as diffs to all observers, including the originator.
+Axiom 13.1 (Single Sequencer). There exists exactly one arbiter per authoritative log.
+This ensures total causal order.
+
+14
+
+Reduction of OS Events to the Causal Calculus
+
+The preceding sections specified six kernel event types — POP, MERGE, LINK, UNLINK, COLLAPSE, SET META — as primitive to the operational semantics of Section 5. This section
+establishes that only two of them, POP and COLLAPSE, are primitive in the stronger sense of
+corresponding directly to Spherepop’s underlying causal calculus, whose four operators are Pop,
+Refuse, Bind, and Collapse. The remaining four kernel events are typed compositions over that
+calculus, and one of them, SET META, is not a composition over it at all. Stating this precisely
+narrows the completeness claim this specification has been informally trading on: the four-operator
+calculus is complete for causal history transformation, not for every event the kernel exposes.
+
+14.1
+
+The Term Grammar, Extended
+
+The causal calculus’s term grammar types judgments of the form Γ ⊢ t : State under rules for
+state-introduction, Bind, Pop, Refuse, Collapse, and sequential composition. That grammar is
+single-history throughout: no rule combines two independently constructed terms t1 , t2 into one.
+LINK and MERGE both require exactly this, and the calculus’s own framing — histories compose
+via the tensor product of a strict monoidal category — already asserts the operation exists without
+supplying its typing rule. We supply it here.
+Axiom 14.1 (Tensor Composition). For Γ ⊢ t1 : State and Γ ⊢ t2 : State,
+Γ ⊢ t1 : State
+Γ ⊢ t2 : State
+Γ ⊢ t1 ⊗ t2 : State
+
+(tensor)
+
+t1 ⊗ t2 denotes the joint state whose option space and history are the monoidal composition of t1 ’s
+and t2 ’s, in the sense already named, but not formalized, in the companion essay’s discussion of
+concurrency as composition of histories.
+Proposition 14.1 (Tensor Is Structural, Not Causal). ⊗ is not a fifth causal operator alongside
+Pop, Refuse, Bind, and Collapse. It performs no selection, rejection, narrowing, or projection on
+any option space; it constructs the multi-history term on which those four operators subsequently
+act. Its addition to the grammar does not enlarge the causal algebra, in the same sense that the
+pre-existing sequence rule does not.
+9
+
+Proof. Immediate from Axiom 14.1’s premises and conclusion sharing the same type State: ⊗
+introduces no new judgment form, no new observable type, and no rule targeting Opt or H directly.
+It is a structural rule in the same sense sequence is, differing only in combining two terms rather
+than ordering one term after another.
+
+14.2
+
+POP and COLLAPSE as Already Primitive
+
+Proposition 14.2 (POP Reduces Trivially). Kernel event POP(o), object creation, is the causal
+
+term Popexists Bindtrue ({existso , absento }) : a trivial Bind over the unconditionally admissible twoelement option space {exists, absent}, followed by a Pop committing existence. No structural
+composition is required, since object creation concerns a single new identity rather than a relation
+between existing ones.
+Proposition 14.3 (COLLAPSE Reduces to Collapse Plus an Identity-Designation Step). Kernel
+
+N
+event COLLAPSE(S, or ) is Collapse
+o∈S Ho — an instance of the causal Collapse operator
+applied to a tensor-composed region history — together with an external identity-designation step
+selecting or as the representative for every o ∈ S, recorded in the kernel-state update U ′ (rep(o)) =
+rep(or ) (Section 5.7).
+N
+Proof. The projection Collapse( o∈S Ho ) accounts for the observable value produced by bulk
+collapse, exactly as the causal Collapse operator is defined. It does not account for U ′ ’s reassignment
+of every o ∈ S’s representative to or : by Proposition 14.1, ⊗ is silent on identity, and nothing in the
+causal Collapse operator’s own definition (Definition 19.1, Axiom 19.1) specifies which of several
+composed objects’ identities should be designated canonical afterward. Choosing or is therefore an
+external policy decision, structurally identical to the one Proposition 14.6 already found necessary
+for MERGE, here generalized from a pair to an arbitrary finite S.
+Corollary 14.1 (COLLAPSE Is Hybrid, Not Directly Primitive). Kernel event COLLAPSE(S, or )
+is not directly primitive in the sense Proposition 14.2 shows POP to be. It is derived, combining the
+causal Collapse operator, the structural tensor rule, and an identity-designation policy external to
+both — the same three-part hybrid structure Proposition 14.6 established for MERGE, not a clean
+single-primitive reduction.
+Proof. Immediate from Proposition 14.3: the kernel event’s full behavior requires the identitydesignation step in addition to the causal Collapse operator and tensor composition, so no single
+causal primitive alone accounts for it, unlike POP (Proposition 14.2).
+This corrects a classification error in an earlier draft of this reduction table, which treated kernel
+COLLAPSE as directly primitive alongside POP. It is not: only POP is primitive among the six
+kernel event types without further qualification.
+
+14.3
+
+LINK
+
+Definition 14.1 (LINK Reduction).
+
+
+LINK(a, b, r) := Collapse Refuser′ Popr(a,b) BindCr (Ha ⊗ Hb )
+10
+
+where Cr is the admissibility condition for relation type r, and r′ ranges over any relation candidates
+excluded from the current option space by the choice of r(a, b) (empty when r is not exclusive with
+any sibling relation type).
+Proposition 14.4 (LINK Well-Typedness). LINK(a, b, r) is well-typed under Axiom 14.1 and the
+bind, pop, refuse, and collapse rules of the causal calculus, given Γ ⊢ Ha : State and Γ ⊢ Hb : State.
+Proof. By Axiom 14.1, Ha ⊗ Hb : State. Bind applies Cr to the resulting option space, typed by the
+bind rule. Pop commits r(a, b) from the filtered space, typed by the pop rule provided r(a, b) is
+admissible under Cr . Refuse discharges any excluded sibling r′ against the original unfiltered option
+space, per the causal calculus’s stated division between Bind’s filtering and Refuse’s recording.
+Collapse projects the result to Obs, typed by the collapse rule. Each step is licensed by an existing
+or newly supplied grammar rule; no untyped step occurs.
+
+14.4
+
+UNLINK
+
+Definition 14.2 (UNLINK Reduction).
+
+
+UNLINK(a, b, r) := Collapse Poprevoker Bindfvalid Ha,b ⊕ {revoker , retainr }
+where Ha,b is the joint history already containing the prior Popr(a,b) from a previous LINK, and
+{revoker , retainr } is a freshly opened option space concerning the relation’s continued standing.
+Proposition 14.5 (UNLINK Does Not Erase). UNLINK(a, b, r) never removes, rewrites, or targets
+the earlier Popr(a,b) event. Ha,b after UNLINK strictly contains every event it contained before, plus
+Poprevoker .
+Proof. Refuse’s typing rule requires its target to lie in the current option space Optt ; an event
+already committed via Pop has left Optt and entered Ht , and is therefore not a legal target for
+Refuse under the grammar as given. Definition 14.2 accordingly does not attempt to Refuse the
+original Pop; it opens a disjoint, freshly introduced option space and commits within that. No rule
+in the grammar permits deletion from or rewriting of Ht ; append is the only operation the grammar
+exposes on history.
+Which of two conflicting Pop events concerning the same relation slot is reported in the
+operational (i.e. Collapsed) state is a modeling choice, not a fact forced by the four primitives —
+exactly as the companion essay’s own worked example leaves the collapse rule uninstantiated at the
+level of the core grammar. This specification adopts most-recent-event precedence as its collapse rule
+for relation slots: a Collapse over Ha,b reports the relation as active if the most recent event tagged
+r(a, b) or revoker in Ha,b is a Pop of the former, and inactive if it is a Pop of the latter. This rule
+is stated here as an explicit application-layer choice, not derived from Pop/Refuse/Bind/Collapse
+themselves.
+
+11
+
+14.5
+
+MERGE
+
+Definition 14.3 (MERGE Reduction).
+
+
+MERGE(o1 , o2 ) := Collapse Refusedistinct Bindfcompat (Ho1 ⊗ Ho2 )
+where fcompat filters the composed option space to continuations consistent with treating o1 and o2 as
+identical, and Refusedistinct records the elimination of the alternative in which they remain separate.
+Proposition 14.6 (MERGE Requires Identity Absorption Beyond Tensor). Definition 14.3 alone
+is insufficient to specify MERGE’s effect on kernel state, because ⊗ (Axiom 14.1) composes two
+histories without asserting anything about the immutable identities I(o1 ) and I(o2 ) underlying them.
+MERGE additionally requires that one representative’s identity be designated to resolve future
+references to both, matching the union–find update U ′ (rep(o2 )) = rep(o1 ) already given for the
+MERGE rule in Section 5.4.
+Proof. By Axiom 14.1, Ho1 ⊗ Ho2 is well-typed and yields a single composed State, but tensor’s
+definition places no constraint on I; it is silent on identity by construction, since it is a structural
+rule (Proposition 14.1) rather than a causal one. A term satisfying Definition 14.3 can therefore be
+well-typed while leaving unresolved which of I(o1 ), I(o2 ) a future LINK or query should resolve
+through. Some additional assignment, external to the four primitives and to ⊗, is required to
+designate the surviving representative — precisely the role Section 5.4’s union–find update already
+plays operationally, here made explicit as a necessary supplement to, not a consequence of, the
+causal reduction.
+
+14.6
+
+SET META
+
+Proposition 14.7 (SET META Is Outside the Causal Algebra). SET META(o, k, v) admits no
+well-typed reduction to a composition of Pop, Refuse, Bind, Collapse, and ⊗.
+Proof. Every rule in the causal grammar — bind, pop, refuse, collapse, sequence, and tensor
+(Axiom 14.1) — is defined over State terms whose meaning is given in terms of an option space and
+a history. By Section 5’s own kernel semantics, SET META(o, k, v) updates M alone and leaves O,
+U , and R unchanged, meaning it modifies no option space and appends nothing causally observable
+to any Ho . Forcing a reduction would require introducing a fictitious option space with a single
+admissible candidate purely to give the event a place in the grammar, which is exactly the “hidden
+state or new semantics” the completeness claim is required not to smuggle in. No such reduction is
+therefore given, and none should be.
+This is consistent with, rather than a defect of, the kernel state definition σ = (O, U, R, M )
+given in Section 5.1: M was already kept structurally separate from (O, U, R), and Section 13’s
+treatment of Layout Hints as “a gauge choice, not a semantic constraint” already anticipates exactly
+this exclusion for a different class of metadata.
+
+12
+
+14.7
+
+The Boundary, Stated
+
+Theorem 14.1 (Scope of the Four-Primitive Completeness Claim). Spherepop OS has four primitive
+causal operators: Pop, Refuse, Bind, and Collapse. Of the six kernel event types, only POP is
+directly primitive without qualification. LINK and UNLINK are typed compositions over histories
+constructed using structural rules — sequence and tensor — that are not themselves causal operators
+(Proposition 14.1). MERGE and kernel COLLAPSE are hybrid: each requires that same structural
+composition plus an identity-designation step external to the four primitives and to tensor alike
+(Propositions 14.6, 14.3) — kernel COLLAPSE, despite sharing a name with the causal Collapse
+primitive, is not a direct instance of it, but the n-ary generalization of MERGE. SET META is not
+derived from the four primitives at all, because it operates on the non-causal annotation channel M ,
+outside the option-space algebra (Proposition 14.7). The four-primitive completeness claim therefore
+applies to causal history transformation, not to every operation exposed by the operating-system
+interface, and applies without qualification to only one of the six kernel event types.
+Proof. Immediate from Propositions 14.2, 14.3 and its Corollary 14.1, 14.4, 14.5, 14.6, and 14.7,
+which jointly classify all six kernel event types: one primitive without further qualification (POP);
+two derived via structural composition alone (LINK, UNLINK); two hybrid, requiring structural
+composition plus an identity-designation step external to the causal algebra proper (MERGE,
+COLLAPSE); and one excluded outright (SET META).
+
+15
+
+Branch as a Structural Rule
+
+Section 14 supplied tensor (Axiom 14.1) as the structural rule composing independently constructed
+histories into one term. fork and speculative execution both need the reverse relationship: one
+existing history giving rise to two, sharing an immutable prefix and diverging afterward. Nothing in
+the grammar as extended so far supplies this. This section adds it as its own structural rule, Branch,
+deliberately not reusing tensor and deliberately not typed as an unconstrained Cartesian pair.
+
+15.1
+
+The Branch Judgment
+
+Definition 15.1 (Branch). Branch introduces a distinguished judgment form rather than an ordinary
+product type:
+Γ ⊢ t : State
+(branch)
+Γ ⊢ t =⇒e (tp , tc ) : Branch
+with elimination rules recovering each projection as an ordinary state term:
+Γ ⊢ (tp , tc ) : Branch
+Γ ⊢ πp (tp , tc ) : State
+
+Γ ⊢ (tp , tc ) : Branch
+Γ ⊢ πc (tp , tc ) : State
+
+The subscript e names the branch event distinguishing this application of the rule from any other
+branching of the same t.
+The judgment form exists precisely so that Branch can carry an invariant State × State cannot:
+that tp and tc are not an arbitrary pair of states but two continuations of one prior history. The
+13
+
+typing rules alone do not yet enforce this — they only give the pair a place to be typed correctly.
+The enforcement is a separate axiom.
+Axiom 15.1 (Branch Prefix Coherence). If Γ ⊢ t =⇒e (tp , tc ) : Branch, then
+Htp ↾|Ht | = Htc ↾|Ht | = Ht .
+Both projections’ histories, truncated to the length Ht had at the moment of branching, equal Ht
+exactly. Events appended after the branch point are unconstrained by this axiom and may differ
+freely between tp and tc .
+Without Axiom 15.1, Definition 15.1 would license exactly the unconstrained pairing this section
+exists to avoid, merely relocated behind a new type name. With it, “Branch” names a real invariant
+rather than asserting one.
+
+15.2
+
+Identity Is Left Open by Branch
+
+Proposition 15.1 (Branch Does Not Resolve Identity). Definition 15.1 and Axiom 15.1 impose no
+constraint on I(tp ) or I(tc ) relative to I(t).
+Proof. Neither the branch rule nor the coherence axiom mentions I; both are stated entirely in
+terms of State typing and H. This is the same gap Proposition 14.6 identified for tensor: a structural
+rule concerning histories is silent on identity by construction, and silence is not a default value.
+This silence is deliberate rather than an oversight to be patched uniformly, because Branch
+serves two consumers with opposite identity requirements. fork (Section 16) needs πp to inherit I(t)
+unchanged — the parent continues under its existing identity — while πc receives a freshly minted
+identity distinct from every identity currently in scope, since the child is a new process. Speculative
+execution needs the opposite policy: both πp and πc retain I(t), because a speculative branch is an
+alternative continuation of the same object under consideration, not the creation of a second one.
+A single Branch Identity Axiom fixed at this level of generality would be wrong for one of these two
+consumers no matter which policy it chose. Identity policy is therefore supplied at each use site,
+not by Branch itself; Section 16 states fork’s policy explicitly when fork is defined.
+
+15.3
+
+Branch and Tensor Are Not Inverse
+
+Proposition 15.2 (Non-Invertibility). For Γ ⊢ t =⇒e (tp , tc ) : Branch, tp ⊗ tc ̸= t in general.
+Proof. By Axiom 15.1, Htp and Htc agree with Ht only up to |Ht |; each may accumulate independent
+events beyond that point once πp (tp , tc ) and πc (tp , tc ) are used separately. Tensor (Axiom 14.1)
+composes tp and tc into a joint state whose history is their monoidal composition, containing both
+post-branch extensions rather than discarding either. Whenever either projection has accumulated
+at least one event beyond the branch point, Htp ⊗tc strictly contains Ht , so tp ⊗ tc =
+̸ t. Equality
+holds only in the degenerate case where neither projection has yet been extended, which is not the
+general case this proposition concerns.
+
+14
+
+Branch and tensor have opposite arities — Branch : 1 → 2 against ⊗ : 2 → 1 — and it is
+tempting on that basis alone to call them inverse. Proposition 15.2 shows this is the wrong reading.
+Composing two branches back together does not undo the branch; it produces a new state recording
+both continuations, their shared ancestry, and their divergence, which is a richer object than the
+pre-branch t, not a return to it. wait (Section 16) depends on exactly this: it recomposes parent
+and child via ⊗ specifically because that recomposition preserves what each side did independently,
+rather than erasing it to reconstruct a single prior state that no longer corresponds to what either
+process has since done.
+
+15.4
+
+Relation to Speculative Branches
+
+The Speculative Branch mechanism specified in Section 11 — a base EID plus a client-local overlay
+log, retained until explicitly resubmitted or discarded — is Definition 15.1 under a different name,
+arrived at operationally before this section gave it a typing discipline. The base EID is the branch
+point at which Axiom 15.1 anchors agreement; the authoritative continuation and the speculative
+overlay are πp and πc ; and Axiom 11.1 (Speculative Isolation) — no effect on authoritative state
+unless resubmitted — is the statement that πc remains an unresolved projection of an unresolved
+Branch term until some later event promotes it. Nothing in this section changes that mechanism’s
+behavior; it gives the mechanism a place in the calculus rather than leaving it as a kernel-level
+convenience with no corresponding causal term.
+
+16
+
+Process Management as Derived Kernel Functions
+
+Process management is the first derived-function layer to draw on both structural rules established
+so far: tensor (Section 14) for wait, and Branch (Section 15) for fork. Per Theorem 14.1’s stated
+boundary, nothing in this section enlarges the causal basis; every operation defined here is a typed
+composition over Pop, Refuse, Bind, Collapse, sequence, and tensor/Branch.
+
+16.1
+
+Process
+
+Definition 16.1 (Process). A process is a tuple π = (Iπ , Hπ , Optπ , Resπ ): an immutable identity
+Iπ , a causal history Hπ , a current admissible option space Optπ , and a set of owned resource objects
+Resπ ⊆ O. The process’s current observable state is Collapse(Hπ ).
+This is Definition 21.5’s object of study given a concrete inhabitant: a process is exactly the
+kind of continuing State term the causal calculus was built to describe, with Resπ naming which
+objects in O the process’s subsequent Binds and Pops are entitled to act on.
+
+16.2
+
+fork
+
+Axiom 16.1 (Fork Identity). For Hπ =⇒e (tp , tc ) : Branch invoked by fork, I(πp (tp , tc )) = Iπ
+unchanged, and I(πc (tp , tc )) = Inew , a freshly assigned identity distinct from every identity currently
+in scope.
+
+15
+
+This is the use-site policy Proposition 15.1 left open: fork is the consumer of Branch for which
+the parent continues under its existing identity and the child is genuinely new.
+Definition 16.2 (fork). fork(π) invokes Hπ =⇒e (tp , tc ) : Branch, and produces two process records:
+π ′ = (Iπ , πp (tp , tc ), Optπ , Resπ ),
+
+πchild = (Inew , πc (tp , tc ), Optπ , Resπ )
+
+per Axiom 16.1, both option spaces and resource sets initialized identically at the branch point.
+Proposition 16.1 (Resource Visibility at the Branch Point). Every o ∈ Resπ at the moment of fork
+is visible, with identical history, to both π ′ and πchild immediately after forking; subsequent Binds or
+Pops asserting exclusive ownership over any such o may diverge independently between the two.
+Proof. Immediate from Axiom 15.1: Htp and Htc agree with Hπ up to |Hπ |, and every o ∈ Resπ
+has its history up to the branch point recorded within Hπ by Definition 16.1. Divergence after the
+branch point follows from Proposition 15.2, which places no constraint on events appended past
+|Hπ |.
+Resource reconciliation after divergent post-fork ownership claims — what happens if both π ′
+and πchild independently Bind exclusive access to the same o ∈ Resπ — is not resolved by this
+proposition and is left to the scheduler’s arbitration (Section 17), which is the general mechanism
+for adjudicating competing Binds regardless of whether the competitors arose from a common fork.
+
+16.3
+
+exec
+
+Definition 16.3 (exec). exec(π, img) := (Iπ , Popimage=img (Hπ ), Optimg , Resπ ), replacing π’s
+option space with the one appropriate to the new image while appending, not replacing, its history.
+Proposition 16.2 (exec Does Not Erase Prior Image History). Hπ after exec strictly contains Hπ
+before it.
+Proof. Immediate from the pop rule: Popa (t) appends a to Ht and does not modify or remove any
+existing entry, by the same argument as Proposition 14.5.
+Iπ is unchanged by exec, matching the POSIX convention that exec preserves process identity
+while replacing the executing image — here made structurally forced rather than a convention
+the implementation happens to follow, since nothing in the grammar permits I to be reassigned
+mid-history.
+
+16.4
+
+exit
+
+
+Definition 16.4 (exit). exit(π, code) := Collapse Popterminate(code) Bindfvalid (Hπ ⊕{continue, terminate})
+This is exit modeled exactly on the UNLINK reduction (Definition 14.2): a freshly opened
+option space concerning π’s own continued standing, rather than an external relation’s. It inherits
+UNLINK’s non-erasure property by the same proof, and inherits UNLINK’s honesty about the
+collapse rule being an application-layer choice: whether a namespace renderer treats a terminated
+process as absent, zombie, or reapable is governed by R (Definition 21.8), not fixed by exit itself.
+16
+
+
+
+16.5
+
+wait
+
+Definition 16.5 (wait).
+
+
+wait(πparent , πchild ) := Collapse Popresume Bindfterminated (Hπparent ⊗ Hπchild )
+
+
+where fterminated (resume) := ∃ terminate(code) ∈ Hπchild -component of the joint term .
+Proposition 16.3 (wait Blocks Structurally, Not Operationally). resume ∈
+/ Opt′ after Bindfterminated
+whenever πchild ’s history contains no terminate(·) event, and Popresume is therefore inadmissible
+under the pop rule until the child terminates.
+Proof. By Bind’s definition (bind rule), fterminated filters resume out of Opt exactly when the
+existential condition is false, since Opt′ = {o ∈ Opt : f (o)}. The pop rule requires its target to lie
+in Opt′ ; resume ∈
+/ Opt′ makes Popresume untypeable until re-evaluation of the Bind, after further
+child events, admits it.
+Corollary 16.1 (wait Recomposes Without Inverting fork). wait’s use of ⊗ to join Hπparent and
+Hπchild does not reconstruct the pre-fork Hπ ; by Proposition 15.2, the joint term retains both processes’
+independent post-branch histories in full.
+Proposition 16.3 is the precise sense in which wait blocks: not as an operational suspension
+the scheduler must special-case, but as an ordinary instance of Bind narrowing an option space to
+empty for the option under consideration, identical in kind to the scheduler’s general admissibility
+filtering in Section 17 — wait is the special case of scheduling arbitration where the admissibility
+condition happens to be phrased over another process’s history rather than over priority or resource
+availability.
+
+17
+
+Scheduling
+
+Section 16’s wait was shown, in Proposition 16.3, to be an ordinary instance of Bind narrowing an
+option space to exclude an inadmissible candidate — no special blocking mechanism was needed
+beyond what the grammar already had. Scheduling is the general case of that same pattern,
+applied across every runnable process rather than a single parent-child pair, and this section is
+correspondingly short: it generalizes rather than introduces.
+
+17.1
+
+The Runnable Set
+
+Definition 17.1 (Runnable Set). At kernel state σ, let Πrun (σ) ⊆ {π : π a process} be the processes
+not currently blocked by an empty admissible continuation set (per Proposition 16.3 or equivalent).
+The scheduling option space is constructed as
+n
+o
+Optsched (σ) = continueπ : π ∈ Πrun (σ)
+N
+over the joint term π∈Πrun (σ) Hπ , the ⊗-composition (Axiom 14.1, extended associatively to more
+than two terms) of every runnable process’s history.
+17
+
+The joint tensor is necessary rather than cosmetic: admissibility conditions below routinely need
+cross-process facts (whether a resource o a candidate process wants is currently held elsewhere),
+which are not visible from any single Hπ in isolation.
+
+17.2
+
+Admissibility Versus Selection
+
+Definition 17.2 (Scheduling Reduction).
+
+
+N
+schedule(σ) := Collapse Refuse{π′ :π′ ∈Optsched \Opt′sched } Popcontinueπ∗ Bindfelig
+π Hπ
+where felig filters Optsched to Opt′sched by dependency satisfaction, resource availability, and hard
+policy constraints (quota, permission), and π ∗ is selected from Opt′sched by a priority function
+external to the grammar.
+Proposition 17.1 (Priority Is Not Admissibility). The choice of π ∗ from among several candidates
+surviving Bindfelig is not itself a Bind, Pop, Refuse, or Collapse operation, and requires no Refuse
+for the candidates in Opt′sched not chosen.
+Proof. By the pop rule, Popa (t) requires only a ∈ Opt′t ; it does not require that every other
+admissible option be separately disposed of. This matches the worked arithmetic example precedent:
+at a step where both options remain admissible after filtering, only the chosen option is Popped,
+and the unchosen one remains an unresolved element of the residual option space rather than being
+Refused. A candidate π ′ ∈ Opt′sched \ {continueπ∗ } therefore requires no Refuse; it remains eligible
+and may be selected on a future scheduling reduction.
+Corollary 17.1 (Refuse Records Exactly the Filtered Set). Definition 17.2’s Refuse targets exactly
+Optsched \ Opt′sched — the candidates Bind’s filter removed from admissibility — and no others. This
+is forced by the grammar, not a scheduling policy choice: Refuse’s typing rule requires its target to
+be drawn from the original unfiltered option space precisely because that option is no longer available
+for Pop, matching the causal calculus’s stated division of labor between Bind’s filtering and Refuse’s
+recording.
+Corollary 17.1 corrects the original specification’s looser phrasing — “Refuse could record an
+explicitly rejected candidate when that rejection matters.” Whether a rejection “matters” is not
+a judgment call available to the scheduler: any process failing felig (dependency unmet, resource
+unavailable, quota exceeded, permission revoked) is Refused, always; any process merely outranked
+by π ∗ on priority is never Refused, always. History records every enforced exclusion and no
+mere non-selections, avoiding both silent rejection and an unbounded history of routine priority
+comparisons.
+
+17.3
+
+Rendering the Run Queue
+
+N
+Reading the current run queue or CPU allocation is a Collapse over
+π Hπ exactly as every
+current-state read a mainstream system performs silently. What a mainstream system treats as an
+invisible implementation detail this specification makes an explicit, namespace-mediated operation:
+18
+
+a run queue view is a namespace renderer (Definition 21.5) like any other, subject to Definition 21.9
+if more than one namespace observes scheduling state, and to Proposition 21.4 if that observation is
+to be trusted across namespaces rather than merely within one.
+
+17.4
+
+Scheduling and Log Sequencing Are the Same Arbitration Pattern
+
+Proposition 17.2 (Arbiter Generalization). The Arbiter’s role (Section 11 and following) —
+accepting or rejecting client proposals and assigning sequence identifiers — is an instance of
+Definition 17.2 with Optsched replaced by the set of pending proposals, felig replaced by well-formedness
+and permission checking, and π ∗ replaced by whichever proposal is sequenced next.
+Proof. Both reduce to the same shape: Bind filters a candidate set by an admissibility condition,
+Pop commits one survivor, Refuse records exactly the filtered-out remainder per Corollary 17.1,
+and Collapse projects the result — an assigned EID in the Arbiter’s case, a scheduling decision
+here. Axiom 13.1 (exactly one arbiter per log) is the further constraint that exactly one entity
+performs this reduction for the authoritative log, which Definition 17.2 does not itself require for
+CPU scheduling, since multiple schedulers across isolated namespaces may run the same reduction
+independently over disjoint Πrun .
+This is not merely an analogy noted in passing. It means the syscall boundary (Section 18)
+requires no new reduction pattern of its own — a syscall is a proposal, and that section proceeds
+by instantiating Definition 17.2 rather than deriving a fourth version of the same structure from
+scratch.
+
+18
+
+The Syscall Boundary
+
+The original specification described a syscall informally: “The kernel would Bind it against permissions and current constraints, Pop the accepted transition or Refuse the proposal, and Collapse
+the result into the value returned to the caller.” Proposition 17.2 already showed this shape is not
+novel to syscalls — it is the same arbitration pattern proven for scheduling and for the Arbiter’s
+own sequencing role. This section instantiates that pattern precisely rather than re-deriving it, and
+states the one genuinely new content: what a syscall proposal is permitted to reference, which is
+where privilege separation actually lives in this calculus.
+
+18.1
+
+Syscall as a Degenerate Scheduling Reduction
+
+Definition 18.1 (Syscall Proposal). A syscall proposal is a tuple p = (π, op, args): the requesting
+process π, a requested causal operation op (itself a Bind, Pop, Refuse, or Collapse target), and args
+referencing only fact keys in Kns(π) (σ) (Definition 21.3), where ns(π) is π’s namespace.
+The restriction to Kns(π) (σ) is not a permission check; it is a well-formedness condition on what
+the proposal can even be built to say. A process cannot propose an operation over an object it is
+not authorized to observe, independent of whether that operation would otherwise be permitted —
+the two failure modes are kept distinct below.
+19
+
+Definition 18.2 (Syscall Reduction). Let Optp = {admitp } and let fperm (admitp ) hold iff p is
+well-formed per Definition 18.1 and satisfies the kernel’s permission and capability constraints at σ.
+Then
+
+
+Collapse Popadmit (Bindfperm (Optp ))
+if admitp ∈ Opt′p ,
+p
+syscall(p) :=
+
+Collapse Refuse
+otherwise.
+admitp (Bindfperm (Optp ))
+Proposition 18.1 (Syscall Reduction Is a Degenerate Case of Definition 17.2). Definition 18.2 is
+Definition 17.2 with |Optsched | = 1: a single candidate, no priority selection required, admission and
+denial both handled by the same Bind-then-commit shape already proven for scheduling and for the
+Arbiter.
+Proof. Immediate by comparison of the two definitions: both filter a candidate set by an admissibility
+predicate via Bind, commit the admissible survivor via Pop, and record the excluded alternative
+via Refuse per Corollary 17.1. Where Definition 17.2 additionally selects π ∗ from among several
+survivors, Definition 18.2’s Optp has cardinality one, making that selection step vacuous rather than
+absent.
+This degeneracy is why syscall denial reuses Refuse rather than introducing a distinct denyp
+option: a rejected proposal is not a different kind of event from an accepted one, only a differently
+tagged entry in the same history, and Definition 18.2’s case split is exactly that tagging, not a fork
+in the underlying mechanism.
+Corollary 18.1 (Concurrent Syscalls Are Ordinary Scheduling). When multiple processes submit
+proposals contending for the same resource within one scheduling quantum, the reduction is not several
+independent applications of Definition 18.2 but a single application of the general Definition 17.2
+over Optsched = {admitp1 , . . . , admitpn }, with felig specialized to fperm for each candidate.
+Proof. Contention for a shared resource is exactly the condition under which fperm for one proposal
+N
+depends on facts affected by another’s admission — the case Definition 17.1’s joint tensor π Hπ
+was constructed to make visible. Evaluating each pi against Optp = {admitpi } in isolation would
+not see this dependency; only the joint reduction does.
+
+18.2
+
+Privilege Separation as Namespace Asymmetry
+
+Proposition 18.2 (Syscalls Cross a Namespace Boundary, Not a New Boundary). The user/kernel
+privilege boundary is an instance of Definition 21.5’s authorized-domain asymmetry: the kernel
+namespace has Kkernel (σ) = K (every fact key), and a user namespace i has Ki (σ) ⊊ K. Evaluating
+fperm may reference any fact in Kkernel (σ), including facts outside Kns(π) (σ); this does not violate
+namespace coherence, because Definition 21.9 constrains agreement only over Dij (σ) = Ki (σ)∩Kj (σ),
+and a fact the kernel consults but never reports back into Ki (σ) is never part of any Dij (σ) a user
+namespace participates in.
+Proof. fperm is evaluated kernel-side, prior to and independent of Collapse’s projection into the
+caller’s returned value; it is not itself a namespace renderer in the sense of Definition 21.5 and is not
+subject to Definition 21.9. Only syscall(p)’s output, Collapse(·) as rendered back through πns(π) , is
+20
+
+a namespace-rendered fact, and it is restricted to Kns(π) (σ) by Definition 18.1’s own well-formedness
+condition on what args — and hence what the returned value can meaningfully describe — was
+permitted to reference.
+This is the precise content of “privilege separation” in this calculus: not a separate mechanism
+bolted onto the causal core, but the ordinary consequence of Kkernel (σ) ⊋ Ki (σ) for every user
+namespace i, together with Proposition 21.4’s requirement that whatever is reported back must use
+the same version-pinned rule library the kernel used internally. A permission check consulting facts
+the caller can never see is not a special case requiring justification; it is the default shape of any
+renderer pair where one side’s authorized domain strictly contains the other’s.
+
+19
+
+Virtual Object Namespace
+
+The original specification’s description of a Spherepop VFS — “a path would resolve to a historybearing object rather than merely a mutable inode” — can now be made exact, with less new
+machinery than the previous sections needed. Naming is not a fourth kind of structure alongside
+objects, relations, and metadata; it is itself a relation, and path resolution, write, read, rename,
+deletion, and mount all reduce to instances of apparatus already proven in Sections 14 and 18.
+
+19.1
+
+Extending the State Term
+
+The identity-preservation proofs of prior sections argued informally from “the definition does not
+mention I,” which proves non-interference only given a frame property this specification has not yet
+stated. Fixing this requires first making I an explicit component of a causal State term, which the
+grammar so far has left implicit.
+Definition 19.1 (State Term, Extended). A State term is a triple t = (It , Optt , Ht ): immutable
+identity, current admissible option space, and history. Bind, Pop, and Refuse write only to Optt
+and Ht :
+Bindf (t) = (It , {o ∈ Optt : f (o)}, Ht ),
+
+Popa (t) = (It , Optt \{a}, Ht ·[sel : a]),
+
+Refusea (t) = (It , Optt \{a}, Ht ·[rej :
+
+Sequence composes operations on one t and inherits It trivially. Collapse(t) : State → Obs produces
+no new State term, so I-preservation does not apply to its output.
+e
+
+Axiom 19.1 (Frame). For t →
+− t′ where e is an instance of Bind, Pop, Refuse, Collapse, or sequence,
+It′ = It .
+Tensor and Branch are deliberately excluded from Axiom 19.1’s scope. Tensor’s silence on
+identity (Proposition 14.6) and Branch’s open identity (Proposition 15.1) are not oversights Frame
+should paper over; they are exactly the two places a use site must supply an explicit identity policy.
+Frame licenses every identity proof built entirely from Bind/Pop/Refuse/Collapse/sequence without
+re-deriving non-interference each time; it says nothing about tensor or Branch, by design.
+
+21
+
+19.2
+
+Paths, Naming, and Content as Fact Keys
+
+Definition 19.2 (Path Object and Naming Relation). A path is an object p ∈ O of designated type
+Path. Naming is a relation type named ∈ T : rnamed (p, o) asserts that path p currently designates
+object o. Cnamed , the admissibility condition for this relation type, is exclusive on its first argument:
+at most one rnamed (p, ·) may be active for a given p at once, though a given o may be the target of
+several distinct active rnamed (·, o) (hard links).
+This is not a new mechanism. Cnamed ’s exclusivity is exactly the case Definition 14.1 already
+anticipated — “empty when r is not exclusive with any sibling relation type” — now instantiated
+rather than left as an unused generality.
+Definition 19.3 (Path Resolution). resolveσ (p) = o iff active(named, p, o) ∈ D and R(active(named, p, o), σ) =
+true, using the shared version-pinned rule library (Definition 21.8) and its adopted most-recent-event
+precedence for relation activity (Section 14). resolveσ (p) is undefined if no such o exists.
+Definition 19.4 (Fact Key, Extended). K (Definition 21.6) is extended with content(o) alongside
+exists(o), rep(o), active(r, a, b). R(content(o), σ) is evaluated by the shared version-pinned library
+from Ho ’s sequence of committed content events; whether successive commits replace, append, or
+patch the reported value is that library’s choice, exactly as UNLINK’s superseding rule was — not
+fixed by Pop or Bind themselves.
+
+19.3
+
+read
+
+Definition 19.5 (read).
+
+readi (p) := πi R(content(resolveσ (p)), σ) ,
+
+defined only if content(resolveσ (p)) ∈ Ki (σ).
+
+read is a direct instance of Definition 21.5’s factorization: semantic evaluation via R, presentation
+via πi , with no intermediate Obs value that a state-to-view functor would need to consume after the
+fact. Cross-namespace read agreement is exactly Proposition 21.4, applied to the single fact key
+content(o).
+
+19.4
+
+write
+
+Definition 19.6 (write). write(p, ∆) is a syscall proposal in the sense of Definition 18.1, with
+op = Popcontent=∆ and fperm = fwritable , resolved by Definition 18.2.
+Proposition 19.1 (write Non-Erasure Holds Only on Admission). Hresolveσ (p) after write(p, ∆)
+strictly contains Hresolveσ (p) before it if admitp ∈ Opt′p ; otherwise Hresolveσ (p) is unchanged.
+Proof. By Definition 18.2’s case split: the admitted branch applies Popcontent=∆ , appending per
+Definition 19.1; the refused branch applies Refuseadmitp to Optp itself, never touching Hresolveσ (p) .
+
+22
+
+19.5
+
+rename
+
+Definition 19.7 (Atomic Composition). ⟨⟨t1 ; t2 ⟩⟩ denotes a compound term admitted to the log
+under a single EID: the Arbiter sequences it as one indivisible unit, and no Collapse computed
+against any intermediate point between t1 ’s and t2 ’s internal commits is possible. This is a new
+capability of the Arbiter (Axiom 13.1), not a causal or structural rule.
+Definition 19.8 (rename). Let o := resolveσ (p), bound once, before construction.
+
+⟨⟨ UNLINK(p, o, named) ; UNLINK(p′ , resolve (p′ ), named) ; LINK(p′ , o, named) ⟩⟩
+σ
+rename(p, p′ ) :=
+⟨⟨ UNLINK(p, o, named) ; LINK(p′ , o, named) ⟩⟩
+Proposition 19.2 (rename Preserves Identity). I(o) is unchanged by rename(p, p′ ).
+Proof. o is bound once by Definition 19.8 and referenced, never re-resolved. Every step inside ⟨⟨·⟩⟩ is
+Bind, Pop, Refuse, or sequence (per Definitions 14.2, 14.1), so Axiom 19.1 applies directly to each,
+and hence to their atomic composition.
+Atomicity is stated here as a capability the Arbiter must supply, not derived from anything
+already proven — Definition 19.7 is honestly a new primitive at the interface tier (Section 22’s
+“syscalls and compatibility interfaces” tier), sitting outside the causal/structural/derived-function
+stack rather than reducing into it.
+
+19.6
+
+Deletion
+
+Corollary 19.1 (Deletion Is Path-Named UNLINK). delete(p) := UNLINK(p, resolveσ (p), named).
+By Proposition 14.5 directly, Hresolveσ (p) is untouched; only rnamed (p, ·)’s activity is revoked.
+No new proof is required or offered — this corollary’s entire content is that deletion needed no
+new apparatus, which is itself the claim worth recording. An object with every naming relation
+revoked becomes unreachable by path resolution while its history remains addressable by I(o)
+directly: “revoke reachability while preserving historical existence,” now identified as literally the
+same operation already proven for relation revocation generally rather than a filesystem-specific
+behavior.
+
+19.7
+
+mount
+
+Definition 19.9 (mount).
+
+
+mount(ppoint , oroot , v) := Collapse Refusev′ Popmounted(ppoint ,oroot ,v) Bindfvalid (Hlocal ⊗ Horoot )
+where mounted ∈ T is exclusive on ppoint (at most one active mount per mount point, matching
+named’s exclusivity discipline), fvalid checks ppoint is a valid, currently-unmounted directory object,
+and v ′ ranges over any competing mount proposals for the same point.
+
+23
+
+if resolveσ (p
+otherwise.
+
+This follows exactly the ⊗ → Bind → Pop shape (with optional Refuse) that Definition 14.1
+already established, differing only in operating over a whole external namespace rather than a single
+relation candidate.
+
+Definition 19.10 (Path Resolution Under Mount). For p = ppoint /prest where R(active(mounted, ppoint , oroot , v), σ) =
+true, resolveσ (p) defers to the mounted namespace’s own naming relations, resolving prest relative
+to oroot .
+Proposition 19.3 (mount Preserves External Identity). I(o) is unchanged for every o reachable
+through the mounted subtree.
+Proof. ⊗ (Axiom 14.1) does not unify any object’s identity with another’s — unlike MERGE,
+mount never asserts o1 ∼ o2 for distinct objects, so tensor’s silence on identity (Proposition 14.6) is
+inapplicable here rather than a gap: no identity question is being asked of tensor in the first place.
+The subsequent Bind, Pop, and Refuse steps preserve I directly by Axiom 19.1.
+
+20
+
+Modules and Drivers
+
+Modules are the point at which design goal G1 (Deterministic Replay, Section 1) is genuinely at risk
+for the first time. Every prior section extended the causal basis’s reach — LINK, scheduling, syscalls,
+the VFS — without touching what makes Proposition 3.1 true. Modules touch it directly, because
+they are the mechanism by which R itself becomes pluggable and upgradeable, and Proposition 3.1’s
+proof did not account for that.
+
+20.1
+
+Driver as Typed Interpreter
+
+Definition 20.1 (Driver). A driver for device class d is a partial function Dd : RawSignal ⇀ State,
+translating a raw device signal into a term built from Pop, Refuse, Bind, Collapse, sequence, and
+tensor. A driver-originated event is admitted as a syscall proposal (Definition 18.1) whose requesting
+“process” is a kernel-designated device namespace rather than an ordinary user process, resolved by
+the existing Definition 18.2 without modification.
+Treating driver input as an ordinary syscall proposal is deliberate: it means device admission
+inherits Corollary 18.1 for free when multiple devices signal within one scheduling quantum, rather
+than needing a separate arbitration mechanism invented for hardware specifically.
+
+20.2
+
+Module Loading Does Not Enlarge the Causal Basis
+
+Definition 20.2 (Module). A module is a pair (id, v) contributing, to the shared rule library, some
+subset of: driver translators (Definition 20.1), and fact-key evaluator functions for object or relation
+types the module introduces.
+Proposition 20.1 (Module Loading Is Not a Fifth Primitive). Loading (id, v) extends dom(R)
+without introducing any new causal operator, judgment form, or rule schema.
+
+24
+
+Proof. By Definition 20.2, a module contributes only evaluator functions (consumed inside Definition 21.5’s semantic-view construction) and driver translators producing terms already built from
+existing operators. This is the same structural-vs-causal distinction Proposition 14.1 established for
+⊗, and the same application-layer-choice pattern Section 14 already acknowledged for collapse rules
+generally: modules are pluggable providers of exactly that already-licensed flexibility, extended to relation and object types beyond the kernel’s built-in set, never a change to Pop/Refuse/Bind/Collapse
+themselves.
+
+20.3
+
+Module Version Attribution and Deterministic Replay
+
+S
+Definition 20.3 (Modular Rule Library). R = Rcore ∪ (id,v)∈Mod(σ) Rid,v , where Mod(σ) is the
+set of currently loaded module-version pairs and Rid,v is (id, v)’s evaluator contribution.
+Definition 20.4 (Module-Attributed Fact Key). A fact key k is module-attributed to (id, v) at σ if
+R(k, σ) is computed by Rid,v rather than Rcore .
+Axiom 20.1 (Module Attribution Recording). For every event ek whose committed interpretation
+depended on a module-attributed fact key, the log records modattr(ek ) = (id, v), the specific module
+version whose evaluator governed that interpretation at commit time.
+Definition 20.5 (Module-Consistent Replay). A replay of ℓ≤n is module-consistent if, for every ek
+with modattr(ek ) recorded, the replaying kernel evaluates any fact key depending on ek using exactly
+Rmodattr(ek ) , regardless of which module versions the replaying kernel currently has loaded.
+Proposition 20.2 (Replay Determinism Requires Module-Version Pinning). Without Axiom 20.1
+enforced, two replays of the same ℓ≤n can produce different states σn , contradicting Proposition 3.1.
+Proof. Let module (sensor, v1 ) define Rsensor,v1 (content(o), σ) as the raw signal value. Let event
+ek = Popcontent=raw be committed while (sensor, v1 ) is Mod(σ)’s active version. Let (sensor, v2 ) later
+be loaded, redefining Rsensor,v2 (content(o), σ) = raw × calibration. A replay performed immediately
+after ek ’s commit, under Mod(σ) = {(sensor, v1 )}, computes content(o) = raw . A replay of the
+identical prefix ℓ≤k performed later, under Mod(σ) = {(sensor, v2 )} and without Axiom 20.1’s
+pinning enforced, computes content(o) = raw × calibration. Both replay the same ℓ≤k from the
+same σ0 ; they produce different σk , contradicting Proposition 3.1’s claim that a log prefix uniquely
+determines the resulting state.
+Proposition 3.1’s original proof — “all kernel transitions are pure functions of prior state and
+the next event... replay is deterministic” — is not wrong, but it is incomplete once modules exist: it
+implicitly assumed a fixed, unchanging R, an assumption every prior section of this specification was
+free to make and modules are the first to break. Proposition 20.2 does not weaken that proposition;
+it identifies the hypothesis modules must not violate for it to keep holding, and Definition 20.5
+states exactly what a replay implementation must do to satisfy it.
+Corollary 20.1 (Deterministic Replay Under Modules). If every module-attributed event carries a
+recorded modattr per Axiom 20.1, and every replay is module-consistent per Definition 20.5, then
+Proposition 3.1 holds unconditionally, including across module upgrades.
+25
+
+Proof. Under these two conditions, every fact-key evaluation during replay uses exactly the evaluator
+that was in effect at commit time, regardless of what the replaying kernel currently has loaded —
+collapsing the two divergent branches of Proposition 20.2’s construction into one, since Mod(σ) at
+replay time no longer affects the evaluator selected for any already-committed module-attributed
+event.
+
+21
+
+Permissions, Capabilities, and Namespace Isolation
+
+Section 18’s syscall reduction referred to “the kernel’s permission and capability constraints” without
+defining what a capability is. This section closes that gap, then uses it to give namespace isolation
+the coherence guarantee it needs and honestly cannot get for free.
+
+21.1
+
+Capabilities as Relations
+
+Definition 21.1 (Capability Object and Grant Relation). A capability is an object c ∈ O of type
+Capability, carrying a fixed description authorizes(c): either a fact key k ∈ K or an operationtarget pair (op, target). grants ∈ T is a relation type; rgrants (i, c) asserts subject i (a process or
+namespace identity) currently holds c. grants is not exclusive: a subject may hold several capabilities
+simultaneously.
+Definition 21.2 (Grant and Revoke).
+grant(i, c) := LINK(i, c, grants),
+
+revoke(i, c) := UNLINK(i, c, grants).
+
+Both are direct instantiations of Definitions 14.1 and 14.2, contributing no new causal or
+structural machinery. grant’s admissibility condition Cgrants checks that the granting party itself
+holds authority to grant c (an ordinary Bind filter over the granting party’s own capability set);
+revoke inherits Proposition 14.5 directly, so a revoked capability remains in history — auditable,
+never erased — while ceasing to be currently active under most-recent-event precedence, exactly as
+a revoked LINK does.
+Definition 21.3 (Authorized Fact Domain).
+Ki (σ) =
+
+
+
+k ∈ K : ∃ c. R(active(grants, i, c), σ) ∧ authorizes(c) = k .
+
+Definition 21.4 (Operation Authorization). authorized(i, op, target, σ) holds iff ∃ c with R(active(grants, i, c), σ)
+and authorizes(c) = (op, target).
+Proposition 21.1 (fperm Is Operation Authorization). Definition 18.2’s fperm (admitp ), for p =
+(π, op, args), is authorized(ns(π), op, args, σ) conjoined with p’s well-formedness (Definition 18.1).
+Similarly, write’s fwritable and mount’s fvalid each reduce to authorized(·) for their respective
+(op, target) pairs.
+Proof. Immediate by definition: every capability-gated Bind filter introduced in Sections 18–19
+was informally described as “checking permissions”; each such check is, by Definition 21.4, exactly
+26
+
+membership of the relevant (op, target) pair in some active capability’s authorizes(c). No filter
+introduced so far required anything authorized(·) does not already express.
+
+21.2
+
+Namespace as Bundled Renderer
+
+
+b i (σ) ,
+Definition 21.5 (Namespace Renderer). A namespace renderer Vi factors as Vi (σ) = πi V
+b i (σ) = {(k, R(k, σ)) : k ∈ Ki (σ)} evaluates every authorized fact key
+where the semantic view V
+against one shared R, and πi is a presentation map (naming, formatting) applied afterward. A
+namespace i is the pair (Ki (σ), πi ), with Ki (σ) constructed by Definition 21.3.
+Proposition 21.2 (Isolation Is Enforced at Proposal Construction, Not Only at Rendering). A
+process π in namespace i cannot construct a well-formed syscall proposal referencing args outside
+Ki (σ) (Definition 18.1), independent of whether readi ’s domain restriction (Definition 19.5) would
+also have blocked the corresponding read.
+Proof. Definition 18.1 restricts args to Kns(π) (σ) as a well-formedness condition prior to and
+independent of fperm evaluation; Definition 19.5 restricts readi ’s domain as a separate condition
+on the rendering side. Neither implies the other, and both hold simultaneously for any process
+operating normally within its namespace: it cannot propose what it cannot name, and cannot read
+what it is not authorized to have rendered, and these are two independent enforcement points rather
+than one mechanism described twice.
+Corollary 21.1 (Revocation Narrows Isolation Boundaries in Real Time). If revoke(i, c) commits
+at σ → σ ′ and authorizes(c) = k, then k ∈
+/ Ki (σ ′ ) even though k ∈ Ki (σ), and any syscall proposal
+from a process in namespace i referencing k becomes ill-formed from σ ′ onward.
+Proof. Immediate from Definition 21.3 under most-recent-event precedence: R(active(grants, i, c), σ ′ )
+evaluates false once revoke(i, c)’s UNLINK-derived supersession is the most recent event concerning
+(i, c), by the same argument as Section 14’s original collapse rule for revoked relations.
+
+21.3
+
+Namespace Isolation Requires View Coherence
+
+Theorem 7.1 guarantees that a single admissible view V composes coherently with itself across time.
+It says nothing about two different views, Vi and Vj , applied to the same σ. Namespace isolation
+requires exactly this: different processes receiving different Collapses of the same underlying world.
+The guarantee this needs does not follow from Theorem 7.1 and must be established, or shown
+unattainable, on its own terms.
+Definition 21.6 (Observable Fact Key). An observable fact key is a term of the form exists(o),
+rep(o), or active(r, a, b), for o ∈ O, r ∈ T , a, b ∈ O (extended by Definition 19.4). Let K denote the
+set of all such keys.
+Definition 21.7 (Shared Observable Domain). For namespace renderers Vi , Vj , Dij (σ) = Ki (σ) ∩
+Kj (σ).
+
+27
+
+A fact key absent from Ki (σ) is legitimate redaction, full stop — it is not part of Dij (σ) and
+imposes no agreement obligation on namespace i at all, including for other facts about the same
+object. Only keys both namespaces are authorized to report enter the domain over which coherence
+is required.
+Definition 21.8 (Version-Pinned Rule Library). A rule library R assigns to each fact-key type a
+function computing its semantic value from σ. R is version-pinned relative to log ℓ if every event
+ek ∈ ℓ carries a recorded library-version tag vk , and evaluating any fact key at prefix ℓ≤n uses exactly
+the rule definitions in effect at vn — never a later library’s reinterpretation of earlier events.
+b i (σ) ↾D (σ) = V
+b j (σ) ↾D (σ)
+Definition 21.9 (Compatibility Relation). Vi (σ) ↾Dij (σ) ∼ Vj (σ) ↾Dij (σ) iff V
+ij
+ij
+(exact semantic equality) and πi , πj differ, on that equal semantic content, only in naming or format.
+Proposition 21.3 (Determinism and Shared Source Do Not Imply Coherence). There exist
+admissible namespace renderers Vi , Vj and a state σ with active(r, a, b) ∈ Dij (σ) on which they
+disagree.
+Proof. Ha,b contains Popr(a,b) then Poprevoker . Ri evaluates active(r, a, b) by most-recent-event
+precedence (false); Rj by first-committed-event precedence (true). Both are functors on Pref (ℓ),
+both non-interfering, hence both admissible under Definition 7.3 — that definition fixes only
+functoriality and non-interference, neither a canonical current-state interpretation nor revocationsensitivity. active(r, a, b) ∈ Ki (σ) ∩ Kj (σ) = Dij (σ) by hypothesis that both namespaces are
+authorized to report relation activity. The two libraries disagree on its value.
+This is not a pathological edge case. It is the generic situation whenever two namespace renderers
+are permitted to instantiate their own collapse rules independently, which nothing prior forbids.
+Determinism per renderer and a shared source were the only hypotheses Theorem 7.1 required;
+Proposition 21.3 shows they are not enough once more than one renderer is in play.
+Definition 21.10 (Namespace-Coherent Renderer Family). A family {Vi } is namespace-coherent
+if, for every i, j and every σ, Vi (σ) ↾Dij (σ) ∼ Vj (σ) ↾Dij (σ) .
+Theorem 21.1 (Conditional Namespace Isolation Safety). If {Vi } is namespace-coherent, then no
+two namespaces derive incompatible causal claims about any shared visible object.
+Proof. Immediate from Definition 21.10: ∼ is defined to permit exactly the legitimate divergences
+of Definition 21.9 and no others, so namespace-coherence is the absence of incompatible claims
+on Dij (σ), restated. The content of this theorem is not in its proof but in what it refuses to
+claim: it does not assert that isolation, as architecturally proposed, automatically produces a
+namespace-coherent family. Proposition 21.3 already shows it does not, in general.
+Proposition 21.4 (Shared-Library Divergence Suffices). If every namespace renderer uses the same
+version-pinned R (Definition 21.8) to compute every shared observable fact, and namespaces differ
+b i (σ) ↾D (σ) = V
+b j (σ) ↾D (σ) exactly,
+only in Ki (σ) and πi , then {Vi } is namespace-coherent, with V
+ij
+ij
+prior to any presentation-level comparison via ∼.
+
+28
+
+b i (σ) and V
+b j (σ) evaluate k as R(k, σ), the same function applied to
+Proof. For k ∈ Dij (σ), both V
+the same σ under the same pinned version, by hypothesis. Equality follows key-by-key, hence as
+sets over Dij (σ). πi , πj act only afterward, on already-equal semantic content, so any resulting
+difference is representational, satisfying Definition 21.9 via ∼ trivially once semantic equality is
+established.
+Proposition 21.4 is the operational payoff: it turns “coherence must be imposed as an admissibility
+condition” into a concrete, enforceable design rule — namespace renderers must share one canonical,
+version-pinned collapse-rule library (Section 20) and diverge only by authorized-domain masking
+(Section 21.1–21.2), never by redefining what a relation or object evaluates to.
+
+22
+
+Architectural Layering
+
+22.1
+
+The Five-Way Taxonomy
+Spherepop OS distinguishes causal operators, structural rules, derived kernel functions,
+interface operations, and non-causal annotations. Pop, Refuse, Bind, and Collapse
+constitute the causal basis. Sequence, tensor, and Branch construct the terms over
+which that basis operates. Process management, scheduling, namespace operations,
+messaging, and revocation are derived kernel functions. Syscalls expose those functions
+across the privilege boundary. Metadata remains a separate annotation channel and
+does not participate in causal reduction.
+
+22.2
+
+Where Everything Landed
+
+Tier
+
+Members
+
+Causal operators
+Structural rules
+Derived kernel functions
+Hybrid (structural +
+external identity policy)
+Interface operations
+Non-causal annotations
+
+Pop, Refuse, Bind, Collapse
+sequence, tensor (⊗), Branch
+LINK, UNLINK, fork, exec, exit, wait, schedule, write, read, rename,
+delete, mount, grant, revoke
+MERGE, bulk COLLAPSE(S, or )
+
+syscall boundary, Atomic Composition (⟨⟨·⟩⟩), driver admission
+SET META, layout hints, debugging labels, presentation maps (πi )
+
+Two placements are worth flagging rather than leaving implicit in the table. Atomic Composition
+sits in the interface tier, not the derived tier, because Section 19 showed it is not reducible to the
+causal or structural rules — it is a new capability the Arbiter must supply, honestly placed outside
+the reduction rather than forced into it. Presentation maps sit in the annotation tier alongside
+metadata, not the derived tier, because Definition 21.5 factored every namespace renderer into a
+
+29
+
+semantic evaluation (causal, via R) and a presentation step (non-causal, via πi ) precisely to keep
+these two kinds of difference from being confused with each other, per Definition 21.9.
+
+22.3
+
+Comparative Rationale
+
+The comparison to POSIX kernels, CRDT-based systems, and version control can now be stated
+against the taxonomy rather than in general terms.
+Unlike POSIX kernels, every derived kernel function in this specification is a typed composition
+traceable to four causal operators and three structural rules, rather than an opaque syscall whose
+internal state mutation is invisible outside a debugger; Section 14’s reduction table and Sections 16–
+21’s extensions are the traceability, not a claim about it.
+Unlike CRDT-based systems, a single total order is enforced at every tier — Axiom 13.1 governs
+not only ordinary events but the Atomic Composition construct of Section 19, which exists specifically
+because even an interface-layer convenience must still resolve to one position in one total order, not
+a conflict-free merge of concurrent writes.
+Unlike version control systems, speculation is structurally identical to ordinary branching rather
+than a separate workflow: Section 15 showed the Speculative Branch mechanism (Section 11) is
+Definition 15.1 under a different name, meaning a Spherepop OS process’s fork and a client’s
+speculative overlay are the same term at the same tier, differing only in which identity policy
+(Section 16’s fork policy vs. speculation’s identity-preserving policy) governs their two projections.
+
+22.4
+
+What This Specification Establishes, Assumes, and Leaves Open
+
+Established unconditionally. Theorem 14.1 (the four-primitive causal basis is complete for
+causal history transformation, precisely scoped to exclude SET META); Proposition 14.1 and
+Proposition 15.2 (tensor and Branch are structural, not causal, and are not inverse); non-erasure for
+UNLINK, exec, and write on its admitted branch (Propositions 14.5, 16.2, 19.1); every identitypreservation result built from Axiom 19.1 (rename, mount, LINK, UNLINK).
+Established conditionally. Theorem 21.1 holds given a namespace-coherent renderer family —
+Proposition 21.4 gives one sufficient, checkable way to satisfy that hypothesis, but does not claim it
+is the only way, and Proposition 21.3 shows the hypothesis cannot simply be assumed. Corollary 20.1
+holds given Axiom 20.1 is actually enforced by every module and every replay implementation —
+a real deployment obligation, not a consequence of the grammar alone. rename’s atomicity holds
+given Definition 19.7’s Arbiter capability is implemented, which Section 19 was explicit is a new
+primitive supplied at the interface tier, not derived from anything proven earlier.
+Left open. The priority function selecting π ∗ among several admissible scheduling candidates
+(Proposition 17.1 deliberately leaves this external); the concrete replace/append/patch semantics
+for any given content fact key (deferred to R’s design per object type, exactly as UNLINK’s
+supersession rule was deferred in Section 14); reclamation of history behind permanently Refused or
+superseded branches — a cost the retention discipline incurs without a matching reclamation story,
+still unaddressed by anything in this specification; the identity-designation policy MERGE and bulk
+COLLAPSE both require beyond the causal-plus-structural reduction (Propositions 14.6 and 14.3) —
+this specification fixes one instance of that policy operationally (union–find representative assignment)
+30
+
+but does not state the policy in general, leaving open whether a merged or collapsed identity must
+always be selected from among its inputs or may in principle be freshly minted; and a conflictresolution procedure for competing LINK or mount proposals beyond “the losing candidates are
+Refused,” which says what is recorded but not how contention among several simultaneously valid
+candidates is adjudicated when priority, not mere admissibility, is what distinguishes them.
+
+22.5
+
+Conclusion
+
+Spherepop OS presents a disciplined rethinking of operating system structure grounded in determinism, causal clarity, and semantic primacy. Sections 14–21 add to the original specification not a
+change of ambition but a change of evidential standard: every Linux-like capability absorbed into
+this design — processes, scheduling, a syscall boundary, a virtual namespace, modules, permissions
+— is now either a proven composition over four causal primitives and three structural rules, or an
+explicitly named exception to that reduction, rather than an architectural aspiration stated in prose
+and left there. The system’s future extensions, including richer semantic types, entropy-driven
+scheduling, and distributed arbitration, inherit a taxonomy precise enough to say, of any proposed
+addition, exactly which tier it belongs to and what obligations that placement carries.
+
+31

@@ -1,0 +1,694 @@
+Admissibility Before Truth
+On the Domain of Truth Predicates
+Flyxion
+Independent Researcher
+June 25, 2026
+
+Abstract
+Standard epistemology treats truth as the primary predicate and asks which
+beliefs satisfy it. This paper argues that truth is not primary but derived:
+it is a partial predicate whose domain is determined by a prior structure,
+the observer’s admissibility manifold. We prove the Domain Restriction Theorem: every well-defined truth predicate 𝒯 factors through the inclusion
+𝜄 ∶ Rest(ℛ) ↪ 𝒟 of the restorable distinction space into the full distinction
+space, so that dom(𝒯 ) ⊆ Rest(ℛ). Distinctions outside the admissible set
+are not false; they are unevaluable, receiving the third value ⟂ in a natural three-valued extension. The theorem is not a philosophical claim but a
+structural consequence of the repair-theoretic framework developed in the
+companion papers [1, 2]: truth-evaluation is itself a repair process, and can
+only operate where repair capacity exists. Consequences are derived for
+Bayesian inference, machine learning, legal admissibility, language acquisition, and the Kuhnian account of scientific revolutions. In each case, what
+had appeared to be a domain-specific epistemic constraint is revealed to be
+an instance of the same domain restriction. The paper is the third in a fivepaper program; an appendix summarises the definitions required from the
+companion papers so that the central theorem can be read independently.
+
+1. The Program and This Paper’s Place in It
+This paper is the third in a sequence of five, each of which introduces one genuinely new layer of mathematical structure while relying on the previous layers
+rather than rebuilding them. The architecture is as follows.
+1
+
+The first paper, Observability Is Restorability [1], defines the primitive objects:
+repair operators, restorable distinctions, the admissibility manifold 𝒜(ℛ), and
+the repair pseudometric. Its central theorem is that the set of observable distinctions coincides with the set of restorable distinctions.
+The second paper, Erasure Is Deformation [2], defines the dynamics of loss:
+repair-repertoire reduction deforms the admissibility manifold, generating metric singularities at the irrestorability boundary. Its central object is the pullback
+deformation tensor 𝐸𝑡 = 𝜄𝑡∗ 𝑔0 − 𝑔𝑡 measuring how erasure distorts the geometry
+of what remains.
+The present paper establishes the logical consequences: truth is a partial
+predicate whose domain is the admissible distinction space. The central theorem is the Domain Restriction Theorem (Theorem 4.1).
+The fourth paper, The Geometry of Witnesses, will explain why admissibility
+persists over historical time, introducing second-order repair operators (witnesses that maintain repair operators rather than distinctions directly).
+The fifth paper, Conservation of Ambiguity, will describe how finite repair resources are allocated across a living distinction space, with ambiguity, repair
+cost, and interference as competing claims on the same budget.
+The present paper is designed to serve as a conceptual entry point to the program. Its central theorem is stated and proved using only the definitions in Section 2 and the Appendix; a reader encountering the program for the first time
+may read this paper first and return to the companion papers for full derivations.
+Standard epistemology begins with truth and asks which beliefs satisfy it.
+This ordering is standard but not mandatory. The repair-theoretic account reverses it: an observer must first establish which distinctions it can maintain (admissibility), then identify which of those distinctions it can discriminate in context (the observable subset), and only then assign truth values. The ordering
+𝒜(ℛ) → 𝒟𝑂 → 𝒯 |𝒟𝑂 is not a philosophical preference. It is a theorem.
+The paper proceeds as follows. Section 2 reviews the repair framework. Section 3 defines truth predicates formally. Section 4 states and proves the Domain
+Restriction Theorem. Section 5 demonstrates that a state-of-the-art hierarchical
+classification architecture (SAHC) independently implements the same structure, and derives the Hierarchy Consistency Corollary. Section ?? develops the
+three-valued semantics. Sections 6–10 derive consequences for Bayesian infer2
+
+ence, machine learning, legal admissibility, language acquisition, and scientific
+revolutions. Section 11 shows the ordering does not reverse. Section 12 states
+open problems. Section 13 draws broader consequences. The Appendix collects
+required definitions from the companion papers.
+
+2. Background: Repair, Distinctions, and Admissibility
+We recall the definitions required from the companion papers. Full derivations
+appear in [1]; we state here only what is needed for the Domain Restriction Theorem.
+A substrate 𝑆 = (𝑋𝑆 , 𝒫, 𝒟) consists of a locally compact Hausdorff state space
+𝑋𝑆 , a perturbation semigroup 𝒫, and a closed distinction relation 𝒟 ⊆ 𝑋𝑆 × 𝑋𝑆 .
+A repair repertoire ℛ ⊆ 𝐶(𝑋𝑆 , 𝑋𝑆 ) is a sequentially compact set of continuous
+maps. The minimal repair cost of distinction 𝑑 under ℛ is
+𝐶𝑅 (𝑑, ℛ) = sup
+
+inf
+𝑝
+
+𝑝∈𝒫𝑑 𝛾∈Γ𝑑 (ℛ)
+
+cost(𝛾),
+
+setting 𝐶𝑅 (𝑑, ℛ) = +∞ when no finite repair path exists. The restorable distinction
+space is
+Rest(ℛ) = {𝑑 ∈ 𝒟 ∣ 𝐶𝑅 (𝑑, ℛ) < +∞}.
+The admissibility manifold is
+𝒜(ℛ) = {𝑥 ∈ 𝑋𝑆 ∣ ∀ 𝑑 ∈ Rest(ℛ), 𝐶𝑅 (𝑑, ℛ) < +∞ from 𝑥}.
+The Repair Boundary Theorem [1] states that 𝑥 ∈ 𝜕𝒜(ℛ) if and only if 𝐶𝑅 (𝑑, ℛ) →
++∞ for some 𝑑 ∈ Rest(ℛ) as the system approaches 𝑥.
+Remark 2.1. An observer is, in the repair-theoretic account, a pair (𝑆, ℛ). What
+the observer can observe is exactly Rest(ℛ). What the observer cannot observe is
+not hidden from it; it is simply not part of the observer’s world. The admissibility
+manifold 𝒜(ℛ) is the geometric structure of that world.
+
+3
+
+3. Truth as a Partial Predicate
+The classical notion of a truth predicate takes the form 𝒯 ∶ 𝒟 → {0, 1}, assigning
+a truth value to every distinction in the full distinction space. We argue that this
+is the wrong domain.
+Definition 3.1 (Truth predicate). A truth predicate for observer (𝑆, ℛ) is a function 𝒯 ∶ 𝑋 → {0, 1, ⟂} defined on some subset 𝑋 ⊆ 𝒟, where 0 denotes falsity, 1
+denotes truth, and ⟂ denotes unevaluability. The predicate is total if 𝑋 = 𝒟; it is
+partial if 𝑋 ⊊ 𝒟.
+Definition 3.2 (Evaluability). A distinction 𝑑 ∈ 𝒟 is evaluable by observer (𝑆, ℛ)
+if assigning a truth value to 𝑑 is well-defined, i.e., if 𝑑 ∈ dom(𝒯 ) with 𝒯 (𝑑) ∈
+{0, 1}. A distinction is unevaluable if 𝒯 (𝑑) = ⟂.
+The classical picture assumes total truth predicates. We show this assumption
+is incoherent for finite observers.
+Lemma 3.3 (Truth-evaluation is repair). Any procedure for evaluating the truth of
+distinction 𝑑 must be capable of discriminating 𝑑 from its negation after arbitrary admissible perturbation. Formally, truth-evaluation of 𝑑 requires the existence of a finite-cost
+repair path restoring 𝑑 after perturbation. Therefore truth-evaluation of 𝑑 presupposes
+𝑑 ∈ Rest(ℛ).
+Proof. Evaluating whether 𝑑 holds requires the evaluator to be in a state from
+which 𝑑 is discriminable: the evaluator must be able to distinguish the case
+(𝑥, 𝑦) ∈ 𝒟 from the case (𝑥, 𝑦) ∉ 𝒟. If 𝑑 has been erased by an admissible
+perturbation 𝑝, the evaluator must restore discriminability before it can evaluate. The restoration of discriminability after perturbation is precisely the repair
+𝑝
+of 𝑑: a finite-cost repair path 𝛾 ∈ Γ𝑑 (ℛ) returning the system to a state where
+𝑑 is discriminable. If no such path exists — if 𝐶𝑅 (𝑑, ℛ) = +∞ — then no evaluation procedure can operate, because there is no state the evaluator can reach
+from which the discrimination can be made. Hence 𝑑 ∉ Rest(ℛ) implies 𝑑 is
+unevaluable.
+Remark 3.4. Lemma 3.3 does not claim that truth-evaluation literally requires
+executing a repair sequence. It claims that the capacity to evaluate truth requires
+the existence of such a sequence. An observer that cannot in principle restore 𝑑
+4
+
+cannot in principle evaluate 𝑑, because it cannot reliably distinguish the truth
+condition from states reached by perturbation. This is an operational constraint,
+not a claim about the phenomenology of evaluation.
+
+4. The Domain Restriction Theorem
+Theorem 4.1 (Domain Restriction Theorem). Let (𝑆, ℛ) be an observer and let 𝒯
+be a well-defined truth predicate for this observer. Then 𝒯 factors through the inclusion
+𝜄 ∶ Rest(ℛ) ↪ 𝒟:
+𝒯 = 𝒯̃ ∘ 𝜄,
+where 𝒯̃ ∶ Rest(ℛ) → {0, 1} is the restriction of 𝒯 to the restorable distinction space.
+Consequently,
+dom(𝒯 ) ⊆ Rest(ℛ).
+A well-defined truth predicate cannot assign truth values outside the admissible distinction space.
+Proof. By Lemma 3.3, every distinction in dom(𝒯 ) must be in Rest(ℛ). Therefore dom(𝒯 ) ⊆ Rest(ℛ).
+Define 𝒯̃ ∶ Rest(ℛ) → {0, 1} by 𝒯̃ (𝑑) = 𝒯 (𝜄(𝑑)) = 𝒯 (𝑑) for all 𝑑 ∈ Rest(ℛ).
+Since 𝜄 is the inclusion map (the identity on its domain), 𝒯 = 𝒯̃ ∘ 𝜄 on dom(𝒯 ).
+For 𝑑 ∉ Rest(ℛ), 𝒯 (𝑑) = ⟂ by definition of unevaluability, which is consistent
+with 𝒯̃ being undefined outside Rest(ℛ).
+Remark 4.2 (The categorical reading). The factorization 𝒯 = 𝒯̃ ∘ 𝜄 is a universal property: every truth predicate factors through 𝜄. In categorical terms,
+𝜄 ∶ Rest(ℛ) ↪ 𝒟 is the unique morphism through which all well-defined truth
+predicates factor. This means that the inclusion of the admissible distinction
+space into the full distinction space is the domain object for truth predicates: any
+construction involving truth automatically inherits the admissibility constraint
+via this factorization.
+Corollary 4.3 (The strict ordering). The ordering
+𝒜(ℛ) ⟶ Rest(ℛ) ⟶ 𝒯 |Rest(ℛ)
+
+5
+
+is strict at each arrow. Admissibility determines the observer’s world; restorability determines the domain of truth; truth is a predicate on that domain. No step in this sequence
+can be reversed or collapsed without contradiction.
+Proof. The first arrow is strict because 𝒜(ℛ) is a subset of 𝑋𝑆 , not of 𝒟; the map
+sends the state manifold to the distinction space via the induced discrimination
+structure. The second arrow is strict because Rest(ℛ) ⊊ 𝒟 in general: there exist
+distinctions in 𝒟 that are not restorable. The third arrow is strict because 𝒯 is a
+partial function on Rest(ℛ), not all of Rest(ℛ) is evaluable in practice even if it
+is admissible in principle.
+Theorem 4.4 (Geometry of the evaluability boundary). The boundary of dom(𝒯 )
+within 𝒟 coincides with the irrestorability boundary: the set of distinctions 𝑑 for which
+𝐶𝑅 (𝑑, ℛ) → +∞. The domain of truth therefore inherits the geometric structure of the
+admissibility manifold: it has a well-defined metric (the repair pseudometric), a boundary (where repair cost diverges), and topological invariants (the homology groups of the
+admissibility manifold).
+Proof. dom(𝒯 ) ⊆ Rest(ℛ) by the Domain Restriction Theorem. The boundary of Rest(ℛ) within 𝒟 is exactly the set of distinctions approaching which
+𝐶𝑅 (𝑑, ℛ) → +∞, by the Repair Boundary Theorem of [1]. The repair pseudometric 𝑑𝑅 on Rest(ℛ) and the homology groups 𝐻∗ (𝒜(ℛ)) are defined in [1, 2]
+and are inherited by dom(𝒯 ) via the inclusion dom(𝒯 ) ⊆ Rest(ℛ).
+Remark 4.5. Theorem 4.4 means that evaluability is not a flat binary partition of
+all possible claims into evaluable and unevaluable. The domain of truth has
+boundary structure: some distinctions are marginally evaluable (near the irrestorability boundary, with high repair cost), and the geometry of that margin
+is non-trivial. Near-boundary evaluability corresponds to claims that can barely
+be assessed, that require enormous epistemic effort, or that become unevaluable
+under small perturbation. This is the formal correlate of the philosophical notion
+of “borderline cases.”
+
+5. Hierarchical Domain Restriction: Empirical Instantiation
+The Domain Restriction Theorem is a mathematical result. This section argues
+that it is also an empirical one: a state-of-the-art deep learning architecture for
+6
+
+satellite image classification independently converged on the same structure,
+and its performance gains over non-hierarchical baselines constitute evidence
+that the domain restriction is a genuine design principle, not a philosophical
+preference.
+5.1. The Architecture as Factorization
+Weikmann et al. [3] propose the Semantics-Aware Hierarchical Consensus (SAHC)
+method for multi-level remote sensing classification. Their architecture introduces 𝐻 classification heads 𝑔ℎ ∘ 𝑓, one per hierarchical level, together with train′
+able hierarchy log-joint matrices 𝐽 ℎ,ℎ that project predictions between levels,
+and a consensus loss 𝐿𝐻𝐶 penalising disagreement among all projected predictions at a target level. The headline result is consistent improvement over nonhierarchical baselines across every level of a 90-class taxonomy [3].
+We claim that this architecture is an empirical instance of the Domain Restriction Theorem applied at multiple levels simultaneously. Let ℎ = 1 (coarse),
+ℎ = 2 (intermediate), ℎ = 3 (fine) denote the three classification granularities.
+Define:
+• ℛ1 : the repair repertoire sufficient to restore coarse-level distinctions (vegetation vs. non-vegetation; urban vs. rural);
+• ℛ2 ⊇ ℛ1 : the repair repertoire sufficient to restore intermediate distinctions (forest vs. shrub; residential vs. industrial);
+• ℛ3 ⊇ ℛ2 : the repair repertoire sufficient to restore fine-grained distinctions (deciduous forest vs. coniferous; compact residential vs. sparse residential).
+By Repair Monotonicity [1], Rest(ℛ1 ) ⊆ Rest(ℛ2 ) ⊆ Rest(ℛ3 ), so the admissibility manifolds are nested: 𝒜(ℛ1 ) ⊆ 𝒜(ℛ2 ) ⊆ 𝒜(ℛ3 ). The Domain Restriction
+Theorem then yields a chain of inclusions for the truth predicates at each level:
+𝒯𝑓 = 𝒯̃ 𝑓 ∘ 𝜄𝑓 ,𝑚 ∘ 𝜄𝑚,𝑐 ,
+where 𝜄𝑚,𝑐 ∶ Rest(ℛ2 ) ↪ Rest(ℛ1 ) and 𝜄𝑓 ,𝑚 ∶ Rest(ℛ3 ) ↪ Rest(ℛ2 ) are the
+admissibility-preserving inclusions. This says: the fine-level truth predicate 𝒯𝑓
+7
+
+factors through the intermediate admissibility domain, which in turn factors
+through the coarse admissibility domain. A pixel cannot be truthfully classified as “deciduous forest” unless it is first admissible as “forest” and before that
+as “vegetation.”
+5.2. Hierarchy Matrices as Approximate Inclusion Maps
+′
+
+ℎ
+
+ℎ′
+
+SAHC’s trainable matrices 𝐽 ℎ,ℎ ∈ [0, 1]|Ω |×|Ω | are initialised from a user-defined
+binary hierarchy and then learned from data. In the repair-theoretic reading,
+′
+𝐽 ℎ,ℎ is an empirical approximation of 𝜄ℎ,ℎ′ : it encodes the learned conditional
+probability that a fine-level class 𝜔𝑖ℎ lies within the admissibility domain of a
+′
+′
+coarser class 𝜔𝑗ℎ . Where the user-defined hierarchy is rigid, 𝐽 ℎ,ℎ learns which
+semantic overlaps the rigid taxonomy missed.
+The heatmap of the learned joint probability matrix 𝐽 ℎ2,ℎ1 on the ELU dataset
+(reported in [3]) confirms this interpretation: the highest-weight entries align
+with the predefined hierarchy, but off-diagonal weights reveal genuine semantic adjacencies — “water basins” and “aquaculture in the marine environment,”
+“continuous urban fabric” and “road networks” — that the rigid taxonomy excluded but the data supports. These off-diagonal weights are not noise. They
+are the learned repair cost relationships: two classes are semantically adjacent
+precisely when the repair operators for one partially restore the other.
+5.3. The Consensus Loss as Domain Restriction Penalty
+SAHC’s hierarchical consensus loss 𝐿𝐻𝐶 penalises the Jensen–Shannon diver̃
+gence between the consensus prediction 𝑝ℎ𝐻𝐶
+̂ and the projected predictions from
+every other level:
+𝐿𝐻𝐶 =
+
+1
+1
+̃
+̃
+̃
+∑∑
+∑ JSDℎ,ℎ (𝑝ℎ𝐻𝐶
+̂ ‖ 𝑝ℎ→
+̂ ℎ ).
+̃
+𝑁 𝑛 ̃ log |Ωℎ | ℎ
+ℎ
+
+In the repair-theoretic reading, this is the penalty for violating the Domain Restriction Theorem:
+𝐿𝐻𝐶 ≈ 𝑑(𝒯̃ ∘ 𝜄, 𝒯) ,
+where 𝑑 is a divergence between the admissibility-restricted prediction and the
+unconstrained prediction. When 𝐿𝐻𝐶 = 0, the classifier’s fine-level outputs are
+8
+
+exactly consistent with their coarse-level projections: fine distinctions are admissible at every level above them. When 𝐿𝐻𝐶 > 0, the classifier has assigned a truth
+value to a fine distinction that cannot be projected into the coarser admissibility
+domains — it has predicted “deciduous forest” where the coarse head predicts
+“urban area.” SAHC penalises this prediction as inadmissible.
+The ablation study in [3] isolates this penalty’s contribution: adding 𝐿𝐻𝐶
+to the multi-head baseline raises fine-grained OA from 96.44% to 96.52%, and
+adding both consensus training and consensus inference raises it further to 96.63%.
+The performance gains are not large in absolute terms, but their mechanism
+is precisely the domain restriction: forcing fine-level truth assignments to be
+restorable through coarser admissibility levels reduces inadmissible predictions
+and improves accuracy.
+5.4. Generalisation: From SAHC to TARTAN
+SAHC assumes a fixed semantic hierarchy: levels are defined by a human-specified
+taxonomy, and hierarchy matrices encode transitions between taxonomy levels.
+This is one concrete instance of a more general structure.
+In the TARTAN framework, reality is represented as a hierarchy of interacting
+tiles at arbitrary resolutions. Each level carries its own admissibility constraints,
+and cross-scale consistency is maintained through transport operators 𝑇𝑖→𝑗 that
+need not follow a fixed semantic taxonomy. The TARTAN coherence functional,
+𝐿TARTAN = ∑ 𝑑(𝑇𝑖→𝑗 (𝑥𝑖 ), 𝑥𝑗 ) ,
+𝑖<𝑗
+
+enforces the Domain Restriction Theorem simultaneously across spatial, tempo′
+ral, semantic, and computational scales. SAHC’s 𝐽 ℎ,ℎ matrices are one specific
+parameterisation of 𝑇𝑖→𝑗 in the semantic hierarchy case; SAHC’s 𝐿𝐻𝐶 is one specific instance of 𝐿TARTAN under Jensen–Shannon divergence.
+The formal correspondence is:
+
+9
+
+Hierarchy levels ℎ ∈ [1, 𝐻]
+
+⟷
+
+Resolution levels 𝑖 ∈ 𝐼
+
+⟷
+
+Transport operator 𝑇𝑖→𝑗
+
+Projected prediction 𝑝ℎ→ℎ
+̂
+
+⟷
+
+Transported state 𝑇𝑖→𝑗 (𝑥𝑖 )
+
+Consensus loss 𝐿𝐻𝐶
+
+⟷
+
+Coherence functional 𝐿TARTAN
+
+Semantic taxonomy
+
+⟷
+
+Arbitrary resolution hierarchy
+
+Hierarchy matrix 𝐽 ℎ,ℎ
+
+′
+
+′
+
+SAHC is therefore not merely a hierarchical classifier but a specific instance
+of admissibility-preserving multiscale computation. Its empirical success across
+two datasets with very different hierarchical complexity suggests that the Domain Restriction Theorem is not only a logical consequence of the repair framework but a productive engineering principle when implemented at scale.
+5.5. A Formal Consequence
+Corollary 5.1 (Hierarchy Consistency Corollary). Let ℛ1 ⊆ ℛ2 ⊆ ⋯ ⊆ ℛ𝐻 be a
+hierarchy of repair repertoires with admissibility-preserving inclusions 𝜄ℎ,ℎ′ ∶ Rest(ℛℎ ) ↪
+Rest(ℛℎ′ ) for all ℎ > ℎ′ . Suppose a prediction architecture produces truth predicates
+𝒯ℎ at each level satisfying
+𝒯ℎ = 𝒯̃ ℎ ∘ 𝜄ℎ,ℎ′
+
+for all ℎ > ℎ′ .
+
+Then each 𝒯ℎ satisfies the Domain Restriction Theorem at its own level, and the composition 𝒯𝐻 = 𝒯̃ 𝐻 ∘ 𝜄𝐻,𝐻−1 ∘ ⋯ ∘ 𝜄2,1 satisfies it simultaneously at all levels.
+Proof. By the Domain Restriction Theorem applied to each level: dom(𝒯ℎ ) ⊆
+Rest(ℛℎ ) for each ℎ. Since 𝒯ℎ = 𝒯̃ ℎ ∘ 𝜄ℎ,ℎ′ and 𝜄ℎ,ℎ′ maps Rest(ℛℎ ) into Rest(ℛℎ′ ),
+evaluability at level ℎ implies evaluability at level ℎ′ . The composed factorization
+follows by induction on the number of levels.
+Remark 5.2. Corollary 5.1 is the formal statement that SAHC-style architectures,
+when their hierarchy matrices exactly implement the admissibility-preserving
+inclusions 𝜄ℎ,ℎ′ , simultaneously satisfy the Domain Restriction Theorem at ev′
+ery level. SAHC’s learned matrices 𝐽 ℎ,ℎ are approximate implementations of
+𝜄ℎ,ℎ′ ; the consensus loss 𝐿𝐻𝐶 is the gradient signal that drives them toward exactness. The residual violation — 𝐿𝐻𝐶 > 0 at convergence — measures the extent to which the architecture departs from strict multi-level domain restriction.
+10
+
+Architectures with smaller 𝐿𝐻𝐶 at convergence are, in this precise sense, better
+implementations of the theorem.
+The Domain Restriction Theorem introduces ⟂ as a third truth value for unevaluable distinctions. This is not a mere convenience; the three-valued structure
+follows necessarily from the repair framework.
+Proposition 5.3 (Unevaluability is not falsity). If 𝑑 ∉ Rest(ℛ), then 𝒯 (𝑑) ≠ 0.
+An unevaluable distinction is not false.
+Proof. Assigning 𝒯 (𝑑) = 0 (falsity) would itself be a truth assignment, which
+by the Domain Restriction Theorem requires 𝑑 ∈ dom(𝒯 ) ⊆ Rest(ℛ). But
+we assumed 𝑑 ∉ Rest(ℛ). Contradiction. Therefore 𝒯 (𝑑) ≠ 0. By the same
+argument, 𝒯 (𝑑) ≠ 1. Hence 𝒯 (𝑑) = ⟂.
+Remark 5.4. Proposition 5.3 resolves a persistent confusion in accounts of semantic unevaluability. Unevaluable distinctions are sometimes treated as “false
+by default” (no truth-maker, no truth) or as “indeterminate” (neither true nor
+false). The repair-theoretic account gives a precise meaning to neither: ⟂ is not
+a weakened form of falsity or truth but a distinct value arising from the failure
+of the precondition for evaluation. The natural semantic framework is Kleene’s
+strong three-valued logic [5], in which ⟂ propagates through connectives in a
+specific way. Whether the repair-theoretic ⟂ satisfies the Kleene truth tables exactly is a question for the logic paper this framework suggests; we leave it as an
+open problem.
+Proposition 5.5 (Admissibility expansion increases evaluability). If ℛ1 ⊆ ℛ2 ,
+then dom(𝒯 (1) ) ⊆ dom(𝒯 (2) ). Acquiring more repair operators strictly expands the
+domain of truth.
+Proof. By the Repair Monotonicity Theorem of [1], ℛ1 ⊆ ℛ2 implies Rest(ℛ1 ) ⊆
+Rest(ℛ2 ). Since dom(𝒯 (𝑖) ) ⊆ Rest(ℛ𝑖 ), the inclusion follows.
+Remark 5.6. Proposition 5.5 is the logical analogue of the “Learning enlarges
+worlds” corollary from [1]. There it meant that acquiring repair operators expands the observer’s perceptual world. Here it means acquiring repair operators
+expands the domain of truth: claims that were unevaluable become evaluable.
+Learning is not merely acquiring new true beliefs; it is expanding the space of
+evaluable claims.
+11
+
+6. Bayesian Inference
+Standard Bayesian inference assigns a prior 𝑃 ∶ 𝒟 → [0, 1] to every distinction in
+the full distinction space, with 𝑃(𝑑) interpreted as the probability that 𝑑 is true.
+The Domain Restriction Theorem imposes a constraint on this picture that has
+not previously been made explicit.
+Proposition 6.1 (Coherence requires admissibility). A Bayesian prior 𝑃 is coherent
+for observer (𝑆, ℛ) only if supp(𝑃) ⊆ Rest(ℛ). Assigning a non-trivial prior to an
+inadmissible distinction is incoherent.
+Proof. A non-trivial prior 𝑃(𝑑) ∈ (0, 1) presupposes that 𝑑 can in principle be
+evaluated: otherwise the probability cannot be updated by evidence. But by
+the Domain Restriction Theorem, 𝑑 is evaluable only if 𝑑 ∈ Rest(ℛ). Therefore
+𝑃(𝑑) ∉ {0, 1} requires 𝑑 ∈ Rest(ℛ), and the support of any coherent prior lies
+within Rest(ℛ).
+Remark 6.2. Proposition 6.1 does not prohibit assigning 𝑃(𝑑) = 0 to inadmissible
+distinctions; it prohibits treating that assignment as meaningful. A prior that
+places zero probability on 𝑑 ∉ Rest(ℛ) is technically coherent but trivially so:
+it says nothing about 𝑑 because 𝑑 cannot be evaluated. The operationally meaningful content of a Bayesian prior is entirely concentrated on Rest(ℛ).
+This has a practical consequence: bounded rationality is not a cognitive limitation requiring separate modelling. It is the necessary consequence of finite
+Rest(ℛ). A perfectly rational Bayesian agent with finite repair capacity has a
+prior supported on a proper subset of all logically possible distinctions. The
+shape of that subset is determined by the agent’s admissibility manifold, not by
+computational constraints.
+
+7. Machine Learning
+A classifier trained to distinguish class 𝐴 from class 𝐵 is, in repair-theoretic terms,
+constructing an approximation to a repair operator for the distinction 𝑑 = (𝐴, 𝐵).
+Training is the process of building ℛ such that 𝑑 ∈ Rest(ℛ).
+Proposition 7.1 (Out-of-distribution failure is inadmissibility). Let 𝑑train be the
+distinction for which a classifier was trained and let 𝑑deploy be the distinction it faces
+12
+
+at deployment. Out-of-distribution failure occurs when 𝑑deploy ∉ Rest(ℛtrain ): the
+distinction to be evaluated was not in the admissibility manifold of the training repair
+repertoire.
+Proof. Training builds repair operators sufficient to restore 𝑑train after the perturbations seen during training. At deployment, if 𝑑deploy differs from 𝑑train in ways
+that require repair operators not in ℛtrain , then 𝐶𝑅 (𝑑deploy , ℛtrain ) = +∞ and the
+classifier cannot evaluate 𝑑deploy . This is the formal content of out-of-distribution
+failure.
+Remark 7.2. The standard account of distribution shift appeals to statistical distance between training and deployment distributions. The repair-theoretic account gives a geometric alternative: the relevant quantity is whether the deployment distinction lies within or outside the admissibility manifold of the trained
+repair repertoire. These accounts are not equivalent. Two distributions can be
+statistically close while the deployment distinction lies outside the training admissibility manifold (if the distributions agree on most features but differ on the
+specific repair-relevant features). Conversely, distributions can be statistically
+distant while the deployment distinction remains admissible. The geometric account is more fundamental.
+
+8. Legal Admissibility
+Legal systems provide the most explicit real-world instance of the domain restriction structure. Rules of evidence define which distinctions are admissible for
+truth-evaluation in legal proceedings. The phrase “admissibility of evidence” is
+not a metaphor for the formal structure developed here; it is the same structure
+at the institutional level.
+Definition 8.1 (Legal admissibility manifold). The legal admissibility manifold of a
+legal system is 𝒜(ℛlegal ), where ℛlegal consists of the evidentiary and procedural
+rules that constitute the system’s repair repertoire. A distinction 𝑑 between legal
+and illegal conduct is evaluable by the court if and only if 𝑑 ∈ Rest(ℛlegal ).
+Proposition 8.2 (Verdicts are domain-restricted). A legal verdict assigns a truth
+value (1 = guilty, 0 = not guilty) to a distinction 𝑑. By the Domain Restriction Theorem, this is only coherent if 𝑑 ∈ Rest(ℛlegal ). Evidence that falls outside the legal
+13
+
+admissibility manifold does not make a verdict false; it makes the verdict unevaluable
+through that evidence.
+Remark 8.3. This accounts for two features of legal reasoning that seem paradoxical from a purely truth-theoretic perspective. First, an inadmissible piece of evidence is not excluded because it is false or unreliable; it is excluded because the
+legal system’s repair repertoire cannot incorporate it. The distinction it would
+resolve is not within Rest(ℛlegal ). Second, a verdict of “not guilty” is not a verdict of “innocent”; it is a verdict that the distinction between guilt and innocence
+was not established within the admissibility manifold of the proceeding. Both
+features follow immediately from the domain restriction.
+
+9. Language Acquisition
+A child acquiring a language is expanding Rest(ℛ) in a specific domain: the
+phonological, syntactic, and semantic distinctions that the language encodes.
+Proposition 9.1 (Grammaticality is admissibility). A sentence 𝑠 is grammatical in
+language 𝐿 if and only if the distinctions 𝑠 expresses are in Rest(ℛ𝐿 ), where ℛ𝐿 is the
+repair repertoire associated with competence in 𝐿. An ungrammatical sentence does not
+express a false proposition; it fails to express a proposition at all, receiving 𝒯 (𝑠) = ⟂.
+Proof. Grammaticality is the condition under which a sentence picks out a recoverable distinction in the language’s semantic space. An ungrammatical sentence
+is one for which no repair path exists from the noisy or degraded signal to a
+well-formed distinction: 𝐶𝑅 (𝑑𝑠 , ℛ𝐿 ) = +∞. By the Domain Restriction Theorem, 𝒯 (𝑑𝑠 ) = ⟂.
+Remark 9.2. Proposition 9.1 makes precise a claim that linguists and philosophers
+have approached informally: that truth-conditional semantics presupposes grammaticality. A sentence must be grammatical before it can be true or false. The
+repair-theoretic account gives this presupposition a formal home: grammaticality is admissibility, and admissibility is prior to truth by the domain restriction.
+Language acquisition is repair-repertoire expansion. A child who learns a
+new grammatical construction acquires a new class of repair operators, expanding Rest(ℛ) and therefore expanding dom(𝒯 ). The child gains not merely new
+true beliefs but the capacity to evaluate a larger class of claims.
+14
+
+10. Kuhn Without Relativism
+The Kuhnian account of scientific revolutions holds that scientists in different
+paradigms inhabit different conceptual worlds and that their claims are incommensurable. Critics have argued that this collapses into relativism: if there is no
+shared domain of evaluation, there is no fact of the matter about which paradigm
+is better.
+The repair-theoretic account dissolves this debate by making the structure
+precise.
+Theorem 10.1 (Paradigm shifts as domain transitions). Let ℛold and ℛnew be the
+repair repertoires of two paradigms. A non-trivial paradigm shift satisfies
+Rest(ℛold ) △ Rest(ℛnew ) ≠ ∅,
+where △ denotes symmetric difference. By the Domain Restriction Theorem, the domains
+of truth differ:
+dom(𝒯 old ) △ dom(𝒯 new ) ≠ ∅.
+Some previously evaluable claims become unevaluable; some previously unevaluable
+claims become evaluable.
+Proof. The first statement is the Paradigm Shift Theorem proved in [1]. The second follows immediately by applying the Domain Restriction Theorem to both
+repertoires.
+Remark 10.2. Theorem 10.1 gives precise content to Kuhnian incommensurability
+without relativism. Incommensurability is not the claim that two paradigms
+disagree about the same facts. It is the structural claim that their domains of
+truth differ: dom(𝒯 old )△ dom(𝒯 new ) ≠ ∅. Claims in the symmetric difference
+are evaluable in one paradigm and unevaluable in the other.
+This is not relativism because the structure is observer-relative, not truthrelative. There is no claim that the same distinction is both true and false. There
+is only the structural fact that different repair repertoires generate different domains of evaluability. Whether one paradigm is better than another is a question
+about which admissibility manifold is more productive, more robust, or more
+adequate to the phenomena — a comparison that is perfectly meaningful without requiring a view from nowhere.
+15
+
+11. The Limits of the Ordering
+The Domain Restriction Theorem establishes that admissibility precedes truth.
+A natural question is whether this ordering can be reversed: can truth-evaluation
+expand the admissibility manifold?
+Proposition 11.1 (The ordering does not reverse). Truth-evaluation cannot expand Rest(ℛ). Evaluating the truth of 𝑑 ∈ Rest(ℛ) does not add any distinction
+to Rest(ℛ).
+Proof. Truth-evaluation operates on distinctions already in Rest(ℛ): it assigns
+0 or 1 to 𝑑. It does not create new repair operators. Therefore Rest(ℛ) is unchanged by truth-evaluation. Only acquiring new repair operators (expanding
+ℛ) can expand Rest(ℛ), and that is a separate act from evaluation.
+Remark 11.2. The ordering 𝒜(ℛ) → Rest(ℛ) → 𝒯 |Rest(ℛ) therefore forms a
+strict hierarchy with no feedback from truth to admissibility. Feedback does exist in practice: discovering that a distinction is evaluable and important can motivate acquiring new repair operators, thereby expanding admissibility. But this
+feedback passes through the agent’s actions, not through the logical structure
+of truth-evaluation itself. The logical ordering is irreversible; the causal story is
+richer.
+
+12. Open Problems
+1. Three-valued semantics. Does the repair-theoretic ⟂ satisfy Kleene’s strong
+three-valued truth tables exactly, or does it require a different connective
+structure? The propagation of ⟂ through conjunction, disjunction, and
+negation in the repair framework may differ from Kleene’s tables in cases
+where one conjunct is evaluable and the other is not. A formal comparison
+with paraconsistent and partial-logic frameworks [5] is needed.
+2. The topology of evaluability. Theorem 4.4 establishes that dom(𝒯 ) inherits the topology of 𝒜(ℛ). What are the topological invariants of the
+evaluability domain for various natural observers (logical agents, scientific communities, legal systems)? Is the evaluability domain always connected? What is the significance of non-trivial 𝐻1 (dom(𝒯 ))?
+16
+
+3. Degrees of evaluability. The current framework is binary: a distinction
+is either evaluable or not. A graded generalisation would define evaluability as a function of 𝐶𝑅 (𝑑, ℛ): high repair cost corresponds to marginal
+evaluability, low repair cost to robust evaluability. This would give a natural account of “hard cases” in law, “borderline cases” in vagueness, and
+“underdetermined” hypotheses in philosophy of science.
+4. Joint evaluability and interference. When is a set of distinctions jointly
+evaluable? The interference matrix from [1] measures repair conflict between distinctions. High interference (𝐼(𝑑1 , 𝑑2 ) > 0) means jointly evaluating 𝑑1 and 𝑑2 costs more than evaluating each separately. Is there a notion
+of a consistent evaluation domain: a maximal set of distinctions that can be
+jointly evaluated within a given repair budget?
+5. Truth predicates across paradigms. Theorem 10.1 identifies the symmetric difference of evaluability domains across a paradigm shift. Can the repair pseudometric be used to define a distance between paradigms: how
+much does the evaluability domain change? A small symmetric difference
+with low repair cost corresponds to a minor revision; a large or topologically complex one corresponds to a major revolution.
+
+13. Consequences
+Taking the Domain Restriction Theorem seriously reorganises a range of standing debates.
+Epistemology. The classical problem of the criterion — how do we know what
+we know without already knowing how to know it — is dissolved by the domain restriction. The criterion is not epistemic but operational: the admissibility
+manifold 𝒜(ℛ) is determined by the observer’s repair capacity, not by a prior
+epistemic standard. The regress terminates not in a foundational truth but in a
+repair repertoire.
+Philosophy of science. Scientific progress is not merely the accumulation of
+true beliefs. It is the expansion of the domain of evaluability: acquiring repair
+operators that make previously unevaluable distinctions evaluable. The history
+of science is the history of Rest(ℛ) growing.
+17
+
+Philosophy of language. Meaning is not prior to truth; admissibility is prior to
+both. A meaningful sentence is one that picks out an admissible distinction; a
+true sentence is one that correctly characterises that distinction. The admissibility manifold is the formal home for what Wittgenstein called the limits of one’s
+world.
+Formal logic. Classical two-valued logic is the limiting case in which the observer’s repair repertoire is unlimited: Rest(ℛ) = 𝒟. Three-valued and paraconsistent logics are not alternatives to classical logic but natural consequences
+of finite repair capacity. The logical framework appropriate to a finite observer
+is determined by its admissibility manifold.
+Admissibility is not a property truth has or lacks. It is the precondition for
+truth having anything to say.
+
+A. Summary of Required Definitions
+This appendix collects the definitions from [1] required for the main results. It
+is included so that the Domain Restriction Theorem (Theorem 4.1) can be read
+independently. Full derivations, axioms, and proofs appear in [1].
+A.1 Substrate. A substrate 𝑆 = (𝑋𝑆 , 𝒫, 𝒟) consists of a locally compact Hausdorff state space 𝑋𝑆 , a perturbation semigroup 𝒫, and a closed distinction relation 𝒟 ⊆ 𝑋𝑆 × 𝑋𝑆 .
+A.2 Repair repertoire. A repair repertoire ℛ ⊆ 𝐶(𝑋𝑆 , 𝑋𝑆 ) is a sequentially compact set of continuous maps (repair operators) under the compact-open topology.
+A.3 Minimal repair cost. 𝐶𝑅 (𝑑, ℛ) = sup𝑝∈𝒫 inf𝛾∈Γ𝑝(ℛ) cost(𝛾), with 𝐶𝑅 (𝑑, ℛ) =
+𝑑
+𝑑
++∞ if no finite repair path exists.
+A.4 Restorable distinction space. Rest(ℛ) = {𝑑 ∈ 𝒟 ∣ 𝐶𝑅 (𝑑, ℛ) < +∞}.
+A.5 Admissibility manifold. 𝒜(ℛ) = {𝑥 ∈ 𝑋𝑆 ∣ ∀ 𝑑 ∈ Rest(ℛ), 𝐶𝑅 (𝑑, ℛ) < +∞ from 𝑥}.
+A.6 Repair pseudometric. 𝑑𝑅 (𝑑𝑖 , 𝑑𝑗 ) = inf𝛾∶𝑑𝑖⇝𝑑𝑗 ∫𝛾 𝑐 d𝑠, defining a metric on
+Rest(ℛ) in the reversible case.
+18
+
+A.7 Repair Boundary Theorem (proved in [1]). 𝑥 ∈ 𝜕𝒜(ℛ) if and only if 𝐶𝑅 (𝑑, ℛ) →
++∞ for some 𝑑 ∈ Rest(ℛ) as the system approaches 𝑥.
+A.8 Repair Monotonicity Theorem (proved in [1]). ℛ1 ⊆ ℛ2 implies Rest(ℛ1 ) ⊆
+Rest(ℛ2 ).
+A.9 Paradigm Shift Theorem (proved in [1]). A non-trivial repair-repertoire
+change produces Rest(ℛold )△ Rest(ℛnew ) ≠ ∅.
+
+B. The Evaluability Measure
+The main text treats evaluability as binary: a distinction 𝑑 is either evaluable
+(𝑑 ∈ Rest(ℛ)) or unevaluable (𝑑 ∉ Rest(ℛ)). This appendix develops a graded
+version in which evaluability is a real-valued measure on the distinction space,
+vanishing at the irrestorability boundary and positive in the interior.
+Definition B.1 (Evaluability measure). Let 𝑓 ∶ [0, +∞] → [0, 1] be a continuous,
+strictly decreasing function with 𝑓 (0) = 1 and lim𝑐→∞ 𝑓 (𝑐) = 0. The evaluability
+measure of distinction 𝑑 under repertoire ℛ is
+𝜇ℛ (𝑑) = 𝑓(𝐶𝑅 (𝑑, ℛ)) ∈ [0, 1].
+Natural choices include 𝑓 (𝑐) = 𝑒−𝑐 (exponential decay) and 𝑓 (𝑐) = (1 + 𝑐)−1
+(hyperbolic decay).
+The evaluability measure extends the binary domain restriction to a soft version: 𝜇ℛ (𝑑) = 1 for costlessly restorable distinctions, 𝜇ℛ (𝑑) ≈ 0 for near-irrestorable
+distinctions, and 𝜇ℛ (𝑑) = 0 precisely when 𝑑 ∉ Rest(ℛ). The binary Domain
+Restriction Theorem is the {0, 1}-valued special case obtained by thresholding at
+any level 𝜖 > 0.
+Proposition B.2 (Monotonicity of the evaluability measure). If ℛ1 ⊆ ℛ2 , then
+𝜇ℛ1 (𝑑) ≤ 𝜇ℛ2 (𝑑) for all 𝑑 ∈ 𝒟. Acquiring more repair operators increases evaluability
+pointwise.
+Proof. By Repair Monotonicity [1], 𝐶𝑅 (𝑑, ℛ2 ) ≤ 𝐶𝑅 (𝑑, ℛ1 ) for all 𝑑: a larger
+repertoire can only reduce or maintain minimal repair cost. Since 𝑓 is strictly
+decreasing, 𝑓 (𝐶𝑅 (𝑑, ℛ2 )) ≥ 𝑓 (𝐶𝑅 (𝑑, ℛ1 )), giving 𝜇ℛ2 (𝑑) ≥ 𝜇ℛ1 (𝑑).
+19
+
+Proposition B.3 (Boundary behaviour). 𝜇ℛ (𝑑) → 0 as 𝑑 approaches the irrestorability boundary 𝜕𝒜(ℛ) in the repair pseudometric.
+Proof. By the Repair Boundary Theorem [1], 𝐶𝑅 (𝑑, ℛ) → +∞ as 𝑑 → 𝜕𝒜(ℛ).
+Since 𝑓 (𝑐) → 0 as 𝑐 → +∞, 𝜇ℛ (𝑑) = 𝑓 (𝐶𝑅 (𝑑, ℛ)) → 0.
+Definition B.4 (Total evaluability). Let 𝜈 be a reference measure on 𝒟. The total
+evaluability of observer (𝑆, ℛ) is
+𝐸(ℛ) = ∫ 𝜇ℛ (𝑑) d𝜈(𝑑) = ∫ 𝑓 (𝐶𝑅 (𝑑, ℛ)) d𝜈(𝑑).
+𝒟
+
+𝒟
+
+Proposition B.5 (Total evaluability and repair-repertoire reduction). Let (ℛ𝑡 )𝑡≥0
+be an erasure path in the sense of [2]. Then 𝐸(ℛ𝑡 ) is non-increasing in 𝑡: progressive
+erasure weakly reduces total evaluability.
+Proof. For each 𝑑, 𝐶𝑅 (𝑑, ℛ𝑡 ) is non-decreasing in 𝑡 along the erasure path (by the
+monotonicity of hysteresis under progressive erasure, proved in [2]). Since 𝑓 is
+decreasing, 𝜇ℛ𝑡 (𝑑) is non-increasing in 𝑡 for each 𝑑. By dominated convergence
+(each integrand is bounded in [0, 1]), 𝐸(ℛ𝑡 ) = ∫ 𝜇ℛ𝑡 d𝜈 is non-increasing.
+Remark B.6. Proposition B.5 connects the evaluability measure to the erasure geometry of [2]: the total evaluability 𝐸(ℛ𝑡 ) is the integral of the evaluability measure over the distinction space, and it decreases monotonically as the admissibility manifold deforms under erasure. The rate −d𝐸/d𝑡 is a scalar measure of
+how fast the observer’s domain of truth is shrinking — a global version of the
+boundary migration measure defined in [2]. When 𝑓 = 𝑒−𝑐 , total evaluability
+𝐸(ℛ) is the Laplace transform of the repair cost distribution, evaluated at 𝑠 = 1,
+giving a direct connection to the moment-generating function of 𝐶𝑅 .
+
+C. Domain Restriction in Continuous Resolution Towers
+Section 5 showed that SAHC’s finite hierarchy ℎ ∈ {1, … , 𝐻} instantiates the
+Domain Restriction Theorem at each level. This appendix extends the Hierarchy
+Consistency Corollary (Corollary 5.1) to continuous resolution towers, which is
+the setting required for the full TARTAN framework.
+Definition C.1 (Resolution tower). A resolution tower is a directed family of repair repertoires (ℛ𝑠 )𝑠∈[0,∞) indexed by a continuous resolution parameter 𝑠,
+20
+
+with ℛ𝑠 ⊆ ℛ𝑠′ whenever 𝑠 ≤ 𝑠′ . Higher 𝑠 corresponds to finer resolution.
+The associated restorable distinction spaces form a nested family: Rest(ℛ𝑠 ) ⊆
+Rest(ℛ𝑠′ ) for 𝑠 ≤ 𝑠′ , by Repair Monotonicity.
+Definition C.2 (Transport operator). A transport operator between resolutions
+𝑠 ≤ 𝑠′ is a map 𝑇𝑠→𝑠′ ∶ Rest(ℛ𝑠 ) → Rest(ℛ𝑠′ ) satisfying:
+1. 𝑇𝑠→𝑠 = id (identity at equal resolutions);
+2. 𝑇𝑠→𝑠″ = 𝑇𝑠′→𝑠″ ∘ 𝑇𝑠→𝑠′ for all 𝑠 ≤ 𝑠′ ≤ 𝑠″ (cocycle condition);
+3. 𝑇𝑠→𝑠′ is admissibility-preserving: if 𝒯𝑠 (𝑑) ∈ {0, 1} then 𝒯𝑠′ (𝑇𝑠→𝑠′ (𝑑)) ∈
+{0, 1}.
+The cocycle condition makes the family (𝑇𝑠→𝑠′ ) into a continuous analogue
+of the composition 𝜄𝐻,𝐻−1 ∘ ⋯ ∘ 𝜄2,1 from the finite hierarchy case. Condition (3)
+is the continuous version of admissibility-preservation.
+Theorem C.3 (Continuous Hierarchy Consistency Theorem). Let (ℛ𝑠 )𝑠∈[0,∞) be
+a resolution tower with transport operators (𝑇𝑠→𝑠′ ). Suppose a family of truth predicates
+(𝒯𝑠 )𝑠≥0 satisfies
+𝒯𝑠 (𝑑) = 𝒯𝑠′ (𝑇𝑠→𝑠′ (𝑑))
+
+for all 𝑠 ≤ 𝑠′ and all 𝑑 ∈ Rest(ℛ𝑠 ).
+
+Then each 𝒯𝑠 satisfies the Domain Restriction Theorem: dom(𝒯𝑠 ) ⊆ Rest(ℛ𝑠 ). Moreover, the assignment 𝑠 ↦ dom(𝒯𝑠 ) is monotone: coarser resolutions have smaller evaluability domains.
+Proof. Fix 𝑠 ≥ 0. Suppose 𝑑 ∈ dom(𝒯𝑠 ), so 𝒯𝑠 (𝑑) ∈ {0, 1}. We must show 𝑑 ∈
+Rest(ℛ𝑠 ).
+By Lemma 3.3 applied at resolution 𝑠, truth-evaluation of 𝑑 at resolution 𝑠 requires the existence of a finite-cost repair path under ℛ𝑠 . Therefore 𝐶𝑅 (𝑑, ℛ𝑠 ) <
++∞, so 𝑑 ∈ Rest(ℛ𝑠 ).
+Monotonicity: for 𝑠 ≤ 𝑠′ , if 𝑑 ∈ dom(𝒯𝑠 ) then 𝑑 ∈ Rest(ℛ𝑠 ) ⊆ Rest(ℛ𝑠′ ),
+so 𝑇𝑠→𝑠′ (𝑑) ∈ Rest(ℛ𝑠′ ) and 𝒯𝑠′ (𝑇𝑠→𝑠′ (𝑑)) = 𝒯𝑠 (𝑑) ∈ {0, 1}, giving 𝑇𝑠→𝑠′ (𝑑) ∈
+dom(𝒯𝑠′ ). Therefore the evaluability domain grows with resolution: 𝑇𝑠→𝑠′ (dom(𝒯𝑠 )) ⊆
+dom(𝒯𝑠′ ).
+
+21
+
+Definition C.4 (TARTAN coherence functional). Given a resolution tower with
+transport operators, the TARTAN coherence functional at resolutions 𝑠1 < 𝑠2 <
+⋯ < 𝑠𝑛 is
+𝐿TARTAN = ∑ 𝑑𝑅 (𝑇𝑠𝑖→𝑠𝑗 (𝑥𝑠𝑖 ), 𝑥𝑠𝑗 ) ,
+𝑖<𝑗
+
+where 𝑑𝑅 is the repair pseudometric and 𝑥𝑠 denotes the observer’s distinctionspace representation at resolution 𝑠.
+Proposition C.5 (Zero coherence implies consistent domain restriction). If 𝐿TARTAN =
+0 for all pairs (𝑠𝑖 , 𝑠𝑗 ), then the truth predicates (𝒯𝑠 ) satisfy the consistency condition of
+Theorem C.3 and the Domain Restriction Theorem holds at every resolution.
+Proof. 𝐿TARTAN = 0 implies 𝑇𝑠𝑖→𝑠𝑗 (𝑥𝑠𝑖 ) = 𝑥𝑠𝑗 in the repair pseudometric for all
+pairs, which is exactly the consistency condition 𝒯𝑠𝑖 = 𝒯𝑠𝑗 ∘ 𝑇𝑠𝑖→𝑠𝑗 . Theorem C.3
+then applies.
+Remark C.6. Proposition C.5 gives a precise sense in which 𝐿TARTAN is a penalty
+for violating the Domain Restriction Theorem across the continuous resolution
+tower. Minimising 𝐿TARTAN during training drives the system toward a state
+where truth assignments at every resolution are mutually consistent and each
+is restricted to its own admissibility domain. SAHC’s consensus loss 𝐿𝐻𝐶 is the
+finite, discrete-hierarchy instance of 𝐿TARTAN : it penalises the same violation at
+finitely many resolution levels using Jensen–Shannon divergence as the specific
+choice of 𝑑𝑅 . The continuous version in Definition C.4 applies equally to spatial resolution towers (pixels at 10 m, 100 m, 1 km), temporal resolution towers
+(daily, monthly, annual), and semantic resolution towers (species, genus, family), and to systems where all three hierarchies are active simultaneously.
+
+References
+[1] Flyxion. Observability is restorability: Restorable distinctions and the geometry of perceptual access. Preprint, 2026.
+[2] Flyxion. Erasure is deformation: Repair-repertoire reduction and the geometry of memory loss. Preprint, 2026.
+[3] Weikmann, Giulio, Gianmarco Perantoni, and Lorenzo Bruzzone. A
+semantics-aware hierarchical consensus approach to satellite image time
+22
+
+series classification. arXiv:2510.04916, under review for IEEE Transactions
+on Geoscience and Remote Sensing, 2026.
+[4] Kuhn, Thomas S. The Structure of Scientific Revolutions.
+Chicago Press, Chicago, 1962.
+
+University of
+
+[5] Kleene, Stephen C. Introduction to Metamathematics. North-Holland, Amsterdam, 1952.
+[6] Tarski, Alfred. The semantic conception of truth and the foundations of
+semantics. Philosophy and Phenomenological Research, 4(3):341–376, 1944.
+[7] Frege, Gottlob. Über Sinn und Bedeutung. Zeitschrift für Philosophie und
+philosophische Kritik, 100:25–50, 1892.
+[8] Quine, Willard Van Orman. Two dogmas of empiricism. The Philosophical
+Review, 60(1):20–43, 1951.
+[9] Wittgenstein, Ludwig. Tractatus Logico-Philosophicus. Kegan Paul, Trench,
+Trubner & Co., London, 1922.
+[10] Munkres, James R. Topology. Prentice Hall, Upper Saddle River, NJ, 2nd
+edition, 2000.
+
+23

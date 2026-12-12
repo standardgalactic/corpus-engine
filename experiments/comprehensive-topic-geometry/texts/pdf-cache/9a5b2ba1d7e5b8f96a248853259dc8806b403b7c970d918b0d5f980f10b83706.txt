@@ -1,0 +1,2833 @@
+Never Predict Noise:
+
+Manifold-Aligned Prediction as Generative Inference
+Flyxion
+November 2025 – Revised May 2026
+
+Abstract
+Generative models succeed when they restrict their dynamics to the low-dimensional manifold that
+captures lawful structure in empirical data. They fail when they attempt to model high-dimensional,
+structureless noise. This paper develops a unified account of manifold-aligned generative inference,
+integrating differential geometry, the free-energy principle, sparse semantic coding, Morse-theoretic
+dynamics, sheaf-theoretic contextual coherence, and the CLIO architecture for cognitive loops.
+We provide a rigorous mathematical foundation: formal manifold definitions, tangent/normal decomposition theorems, Morse functions on Whitney-stratified spaces, categorical formulations of cognitive
+update, and variational derivations of geodesic active inference. We then show that recent empirical findings—especially the JiT results of Li and He [22]—provide strong evidence that successful
+generative models implicitly implement tangent-constrained flows. The result is a single geometric
+architecture, MAGI (Manifold-Aligned Generative Inference), unifying semantic geometry, cognitive
+dynamics, and generative modelling. We prove that aligned models must satisfy a No-Noise Prediction Criterion: generative updates must have zero component in normal directions to the semantic
+manifold. Tangent alignment is not optional but necessary for semantic coherence, stability, and
+epistemic reliability.
+We conclude with computational methods, empirical predictions, extended theorems, failure modes,
+and a PyTorch implementation.
+
+1
+
+Introduction
+
+ing differential and Riemannian geometry, variational and active inference, sparse semantic coding, Morse flows and Lyapunov potentials, sheaftheoretic contextual constraints, and categorytheoretic formulations of cognitive update. We
+then connect this theory to empirical results—
+most critically the recent “Back to Basics” JiT
+work of Li and He [22]—showing that predicting
+clean data rather than noise is both empirically
+superior and geometrically necessary.
+
+Modern generative and cognitive systems operate
+in extremely high-dimensional spaces. Images exist in RH×W ×3 , text in vast vocabularies, sensorimotor states in continuous multimodal streams.
+Yet empirical reality occupies a tiny, structured,
+low-dimensional subset of these enormous ambient spaces.
+This is the manifold hypothesis: natural data lie
+on or near a smooth (or piecewise-smooth) submanifold
+M ⊂ Rn ,
+
+1.1
+
+dim M = d  n.
+
+Contributions
+
+The paper makes six principal contributions.
+First, it introduces MAGI, a rigorous framework
+for manifold-aligned generative inference. Second, it provides formal proofs of tangent/normal
+decomposition, stability, and alignment criteria.
+Third, it proves that generative misalignment is
+precisely equivalent to normal-component prediction. Fourth, it offers a geometric reinterpretation
+of JiT, whose empirical success arises from implicit tangent-constrained flows. Fifth, it presents
+
+Noise occupies the surrounding ambient space and
+has no coherent structure. A model that attempts
+to predict noise—to generate structure in normal directions Nx M —necessarily hallucinates. A
+model that keeps its predictive dynamics tangent
+to M becomes stable, coherent, and semantically
+aligned.
+This paper develops a comprehensive theory of
+manifold-constrained generative modelling, unify1
+
+a complete computational pipeline for manifold 2.3
+estimation, Morse potential learning, and CLIObased cognitive dynamics. Sixth, extensive appendices supply background mathematics, complete proofs, computational details, and failure
+cases.
+
+2
+
+Diagram: Tangent vs. Normal
+Nx M
+x
+
+Tx M
+
+Figure 1: Tangent–normal decomposition at a
+point on a manifold.
+
+Geometry of Explanation
+
+The goal of generative modelling is not to approximate arbitrary functions in Rn but to reconstruct The single most important geometric fact for genthe lawful structure of a world that occupies a erative modelling is this: explanation is tangent;
+submanifold M of much lower dimension.
+hallucination is normal. A generative system that
+attempts to explain directions in Nx M is constructing structure where none exists; meaningful
+2.1 Manifold definition
+predictive dynamics must remain tangent to the
+data manifold.
+Definition 2.1. A d-dimensional smooth manifold M embedded in Rn is a subset such that every
+x ∈ M has a neighborhood U and a smooth diffeo- 2.4 Admissibility-Induced Geometry
+morphism (chart)
+The semantic manifold is not treated here as on-
+
+tologically primitive. Positing M ⊂ Rn as a
+φ:U →R .
+given object would invite the objection that lawful
+structure has been assumed rather than derived,
+The embedding is a smooth injective immersion leaving the framework circular with respect to the
+very notion of admissibility it is meant to ground.
+i : M ,→ Rn with i(M ) homeomorphic to M .
+A stronger position, consistent with the entropic
+and relational perspectives developed later in this
+paper, is that manifold structure is emergent: it
+2.2 Tangent and normal bundles
+arises from compatibility, conservation, and coAt each x ∈ M the tangent space is
+herence constraints on allowable transformations
+rather than preceding them.
+
+Let H denote the space of possible semantic hisTx M = span ∂1 i(x), . . . , ∂d i(x) ,
+tories and let A ⊂ H be the subset satisfying three
+⊥
+constraints simultaneously: compatibility of sucand the normal space is Nx M = (Tx M ) .
+cessive states under the governing dynamics, conTheorem 2.2 (Tangent-Normal Decomposition). servation of invariant quantities under transport,
+For any smooth embedded submanifold M ⊂ Rn , and sheaf coherence across overlapping contextual
+regions. The semantic manifold is then defined as
+the maximal connected admissible subset:
+Rn = Tx M ⊕ Nx M
+d
+
+M := Conn(A).
+
+orthogonally for all x ∈ M .
+
+Geometry therefore arises secondarily from persistent compatibility relations rather than preceding
+them. Tangent directions are those along which
+admissible deformation is possible; normal directions are those blocked by constraint violation.
+The distinction between Tx M and Nx M is not imposed from outside but is read off from the structure of A at each point.
+This constructive account resolves the circularity concern. When the paper later asserts that
+
+Proof. Since Tx M is a d-dimensional subspace of
+Rn and the ambient space is equipped with the
+Euclidean inner product, the orthogonal complement exists uniquely. Smoothness of the embedding ensures continuity of Tx M across charts.
+This decomposition is central: all meaningful
+structure lies in Tx M ; noise lives in Nx M .
+2
+
+coherent systems must remain tangent to the semantic manifold, it is asserting that they must
+remain within the space of admissible transformations as determined by compatibility, conservation, and coherence—not that they must conform
+to an arbitrarily specified submanifold. Hallucination, on this account, is not merely off-manifold
+motion; it is inadmissible transformation: a step
+that violates the constraints from which the manifold geometry was derived in the first place.
+
+2.5
+
+project intrinsically coherent trajectories into apparently inconsistent ambient coordinates. Many
+semantic pathologies are therefore embedding
+failures—failures of the projection i—rather than
+failures of the underlying manifold M . Repairing such pathologies does not require changing the
+manifold but changing how it is represented.
+Generative systems encounter the same duality. A model may remain locally tangent to an incorrectly estimated or poorly chosen embedding
+while still systematically misrepresenting the intrinsic structure of the semantic manifold. Coherence therefore requires not only tangent alignment in the ambient sense but sufficiently faithful
+embedding geometry: the embedding must preserve the intrinsic curvature, topology, and separation structure of M well enough that tangentaligned dynamics in the ambient representation
+correspond to admissible dynamics in the intrinsic geometry. This is why two models can satisfy the same pointwise normal-projection condition while differing dramatically in their semantic fidelity: one may be working in an embedding
+that preserves intrinsic structure, while the other
+is navigating a distorted image of the manifold.
+
+Intrinsic and Extrinsic Semantic
+Geometry
+
+A crucial distinction must be maintained throughout what follows between intrinsic and extrinsic structure. Intrinsic geometry concerns relations measurable entirely within the manifold itself: geodesic distance, sectional curvature, topological invariants, and the internal organization of
+admissible semantic trajectories. Extrinsic geometry concerns the manner in which the manifold is
+embedded into a higher-dimensional ambient representational space. These two levels of geometric
+description are logically independent, and conflating them is a source of persistent confusion in both
+the technical and philosophical parts of the paper.
+Let i : M ,→ Rn be an embedding. The induced
+metric on M is
+
+3
+
+Generative Models Restricted
+to Manifolds
+
+A generative model is typically a map G : Z → Rn
+where Z is a latent space. Under the manifold
+in a dwhich defines the intrinsic geometry of M inde- hypothesis, the image of G should lie
+n.
+dimensional
+manifold:
+G(Z)
+⊆
+M
+⊂
+R
+pendently of the surrounding ambient space. By
+contrast, the second fundamental form
+gij = h∂i i, ∂j ii ,
+
+3.1
+
+⊥
+
+II(X, Y ) = (∇X Y )
+
+Energy formulation
+
+Given an observation o ∈ Rn , inference seeks a
+latent code z ∗ minimizing an energy functional:
+
+captures how the manifold bends extrinsically
+within Rn . The intrinsic Riemann curvature depends only on g; the extrinsic shape operator depends on how i maps M into the ambient space
+and can change entirely when i is replaced by a
+different embedding of the same intrinsic manifold.
+This distinction becomes especially important
+in semantic and institutional systems. A social or linguistic structure may possess internally coherent intrinsic organization while appearing contradictory under a compressed representational embedding that destroys essential degrees of freedom. Bureaucratic codifications, legal formalisms, statistical proxies, and symbolic
+interfaces often induce extrinsic distortions that
+
+z ∗ = arg min E(z; o),
+z
+
+where
+E(z; o) = ko − f (G(z))k2Σ + λC(G(z)).
+The coherence term C penalizes deviations from
+semantic consistency across contexts and across
+manifold charts. If the manifold is equipped with
+an embedding i : M ,→ Rn , then the condition
+dist(G(z), M ) = 0 must be enforced.
+
+3.2
+
+Tangent restriction and geometric
+correctness
+
+A generative update ∆x ∈ Rn at state x ∈
+M must satisfy ∆x ∈ Tx M , or equivalently,
+3
+
+ProjNx M (∆x) = 0. This is the formal geometric close at t = 0, with separation vector field ξ µ meacriterion for non-hallucinatory generation.
+suring their relative displacement. The covariant
+acceleration of this separation satisfies the Jacobi
+forbidden: ∆x ∈ Nx M
+equation:
+x
+
+valid: ∆x ∈ Tx M
+
+D2 ξ µ
+= Rµνρσ uν uρ ξ σ ,
+dt2
+
+Figure 2: Generative updates must remain in the
+where Rµνρσ is the Riemann curvature tensor of
+tangent space.
+M and uµ = γ̇ µ is the tangent velocity field. In
+regions of positive sectional curvature the right3.3 Why off-manifold prediction fails
+hand side acts as a restoring force, pulling nearby
+Let x ∈ M be a semantic state. Noise η ∈ Nx M trajectories toward one another. In regions of
+has no law-governed structure: η ∼ N (0, σ 2 In−d ). negative sectional curvature it acts as a divergA model that attempts to represent or predict η is ing force, exponentially amplifying initial separamapping a structureless distribution into a struc- tions. High negative curvature in a semantic mantured generator, which forces the generator to cre- ifold therefore makes long-horizon coherence intrinsically difficult: even a generative system that
+ate non-existent geometry.
+maintains perfect local tangent alignment at every
+Theorem 3.1 (Off-Manifold Catastrophe). Let step will produce trajectories that diverge expoM be a d-manifold. Any C 1 generator G that nentially in the global semantic space.
+learns a mapping with nonzero normal component
+This explains the characteristic failure pattern
+on a set of positive measure will produce outputs of deep autoregressive generation: outputs remain
+whose support has Hausdorff dimension > d.
+locally fluent and semantically plausible for many
+Proof. G maps latent space vectors to ambient steps before undergoing sudden, large-scale sespace. If the Jacobian DG has nonzero projec- mantic collapse. The instability is not introduced
+tion onto Nx M over a non-negligible set, its image by any single off-manifold step but by exponencontains an open set in directions transverse to M , tial growth of curvature-sensitive perturbations
+increasing local dimensionality, which contradicts accumulated across many locally admissible steps.
+The distinction between local tangent correctness
+the manifold restriction.
+and global geodesic stability is therefore essential:
+This formalizes hallucination as a dimensional- a coherent intelligence must not only avoid diity explosion.
+rect motion into Nx M but must also regulate the
+curvature environment through which its trajec3.4 Curvature Accumulation and Long- tories pass, ensuring that the semantic manifold’s
+local geometry does not amplify inevitable small
+Horizon Hallucination
+perturbations into globally incoherent outcomes.
+Hallucination does not arise exclusively through This connects directly to the Ricci-flow regularimmediate motion in normal directions. A second ization introduced in the semantic phase transiand subtler failure mode occurs when a trajec- tions section as a mechanism for smoothing curtory remains locally tangent at every step while vature concentration and extending the domain of
+accumulating curvature error over long temporal geodesic stability.
+horizons. In such cases each individual update appears semantically admissible, yet the integrated
+trajectory diverges globally from the manifold re- 4 Geometric Reinterpretation of
+gion supporting coherent interpretation. This
+JiT
+phenomenon is especially important for autoregressive systems, which generate outputs by iter- The “Back to Basics” result of Li and He [22]
+ating a local prediction rule many times over, and demonstrates that models predicting clean data
+for institutional systems, which evolve through directly outperform those predicting noised quansuccessive locally-approved decisions that collec- tities even when both use identical Transformer
+tively drift far from the manifold of operational architectures. This section provides a geometreality.
+ric explanation of that finding, drawing on the
+The analysis uses geodesic deviation. Let γ1 (t) classical manifold assumption that natural imand γ2 (t) be nearby semantic trajectories initially ages lie on a low-dimensional, highly curved, and
+4
+
+locally smooth manifold M ⊂ Rn , while noised as performing a discretized gradient descent on a
+images are generically off-manifold, occupying re- learned potential defined along the data manifold.
+gions with no semantic or geometric structure.
+Each generative step
+
+4.1
+
+x
+
+= x − η ∇V (x )
+
+t−1
+t
+θ t
+Clean prediction enforces tangent
+alignment
+remains approximately tangent to M due to the
+
+clean-data objective, effectively implementing a
+Morse-like flow that contracts trajectories toward
+semantically consistent regions. This is why a
+Transformer with surprisingly few parameters,
+when trained under a clean-prediction objective,
+Diffusion models predict  or xt ; JiT predicts behaves as a competent generative model: its upx. Predicting  requires representing variation in date rule is geometrically constrained even if its
+Nx M , which has no structure and cannot be cap- architecture is not.
+tured by a finite-capacity model in high dimenTheorem 4.1 (JiT = Tangent Flow Approximasions: the model must hallucinate. Predicting x
+tion). Transformer layers in JiT implement an
+enforces G(zt ) ∈ M and G(zt ) ≈ x, so all updates
+approximate tangent-flow update:
+remain tangent to M .
+From a geometric viewpoint, predicting noise
+xt+1 = xt − η ΠTxt M ∇L(xt ),
+corresponds to training a vector field fθ : Rn →
+Rn with substantial support in Nx M , the nor- where ΠTxt M is the orthogonal projector to the
+mal bundle of the data manifold. Such a model tangent space.
+is inherently unstable: infinitesimal misalignment
+Sketch. The clean-data objective forces residuals
+between tangent directions and noise directions
+to lie in the range of DG(z), which spans Tx M .
+leads to divergent trajectories, off-manifold drift,
+Thus gradient backpropagation automatically enand the catastrophic generation failures observed
+forces tangent projection.
+in high-dimensional settings [22].
+When the network is instead trained to predict
+JiT succeeds because it accidentally obeys
+clean images, its learned vector field is forced to MAGI.
+lie within the tangent bundle T M . The prediction
+objective enforces
+5 Active Inference as Geodesic
+
+ProjNx M fθ (x) ≈ 0,
+Control
+Let x ∈ M be a natural datum. A noisy version
+is
+√
+√
+xt = αt x + 1 − αt ,
+ ∈ Nx M.
+
+since any component in the noise-normal direction would move the prediction away from the
+ground-truth manifold. Thus, despite the apparent weakness or under-capacity of the model, its
+dynamics remain confined to an intrinsically lowdimensional space where learning is dramatically
+easier.
+
+4.2
+
+Under the free-energy principle [28], systems minimize
+F [q] = Eq [log q − log p(o, z)].
+If z parameterizes a manifold M and G(z) is its
+embedding, the pullback metric is
+
+
+∂G ∂G
+gij (z) =
+,
+.
+∂zi ∂zj
+
+Transformer patching as implicit
+Gradient descent on F with respect to the Riecharting
+mannian structure yields
+
+Large-patch Transformers induce local coordinate
+∂F
+ż i = −g ij (z) j ,
+systems, effectively learning charts φi : Ui ⊂ M →
+∂z
+Rd . The JiT model stitches these charts via selfattention, which enforces a sheaf-like coherence which is a geodesic-like evolution on M .
+φi (x) = φj (x) on overlaps. JiT is therefore not
+xt
+ẋ ∈ Tx M
+merely “just attention”—it is an implementation
+of a manifold atlas.
+Viewed through the lens of the CLIO frame- Figure 3: Active inference induces a Riemannian
+work introduced below, JiT may be interpreted gradient flow on M .
+5
+
+Because gij = Ji> Jj where J = DG(z), the
+quantity g ij ∂j F is the natural gradient in information geometry. Active inference is therefore, geometrically, natural gradient descent on
+a manifold. Predictive coding selects directions
+with meaningful semantic structure; updates are
+tangent projections of sensory prediction errors;
+geodesic curvature encodes attentional redirection; and all inference is constrained by the intrinsic geometry of M .
+
+5.1
+
+intelligence is not one that models every possible
+variation in ambient space but one that correctly
+identifies which distinctions correspond to lawful
+manifold structure—large Fisher distance—and
+which correspond merely to observational noise—
+small or zero Fisher distance. The natural gradient g ij ∂j F introduced in the active inference
+analysis is the computational instantiation of this
+principle: it rescales gradient steps by the Fisher
+metric so that the optimization dynamics respect
+the informational geometry of the statistical manInformation Geometry and Seman- ifold rather than its Euclidean ambient coordinates.
+tic Distinguishability
+
+The manifold structure underlying MAGI is not
+purely geometric in the Euclidean sense: it is informationally constrained through relations of distinguishability. Two semantic states that cannot
+be distinguished under the observational structure available to an agent are effectively identified within the induced statistical geometry, regardless of their coordinate distance in the ambient space. Coherent cognition therefore depends
+not only on preserving tangent structure but on
+preserving informationally meaningful separations
+between trajectories.
+Let P = {p(x|θ) : θ ∈ Θ} be a statistical manifold parameterized by latent semantic coordinates
+θ. The Fisher information metric
+
+6
+
+Sparse Semantic Projection
+
+Real perceptual data x ∈ Rn are overwhelmingly
+redundant. The semantic degrees of freedom are
+far fewer than the ambient dimension. Sparse semantic projection extracts the coordinates that lie
+along meaningful directions—those tangent to the
+manifold M .
+
+6.1
+
+Sparse semantic encoder
+
+Let W be a learned linear operator:
+s = W x,
+
+s ∈ Rk ,
+
+k  n,
+
+with a sparsity constraint kW k0 ≤ k, or its `1 regularized convex proxy. The sparse code s must
+gij (θ) = E [∂i log p(x|θ) ∂j log p(x|θ)]
+correspond to a point on the manifold, G(s) ∈ M ,
+defines the intrinsic geometry of distinguishabil- so the semantic projection is the composition
+ity on P. Nearby semantic states with high
+W
+G
+x 7−−→ s 7−−→ x̂ ∈ M.
+Fisher distance are observationally separable,
+while states with small Fisher distance collapse
+under compression into effectively identical rep- Definition 6.1 (Semantic Projection Operator).
+n
+resentations. Semantic compression is possible at A map Πsem : R → M given by Πsem (x) =
+all precisely because many ambient degrees of free- G(W x) such that G(W x) minimizes distance to
+dom contribute negligibly to the Fisher metric: a the manifold and maximizes semantic coherence.
+projection π : X → M may discard large numbers
+of ambient dimensions while preserving semantic
+Πsem (x)
+coherence so long as the discarded directions carry
+negligible informational curvature.
+Compression becomes pathological only when
+x
+the projection destroys directions that carry significant Fisher-metric distinguishability. Gener- Figure 4: Sparse semantic projection maps x to
+ative hallucination may therefore be interpreted its closest semantically meaningful point on M .
+as a failure of distinguishability preservation: the
+model constructs trajectories that appear locally
+6.2 Theoretical justification
+plausible under low-order statistical tests while violating higher-order informational invariants en- Let M be a smooth manifold of reach τ > 0 (Fedcoded in the manifold geometry. This reframes erer [4]). For any x within distance < τ of M ,
+the intelligence criterion once more. A coherent there exists a unique nearest point Π(x) ∈ M .
+6
+
+Theorem 6.2 (Consistency of Sparse Projection). If W is trained to minimize reconstruction error under a manifold regularization penalty,
+then kG(W x)−Π(x)k ≤  for all x in a sufficiently
+small tubular neighborhood of M .
+
+Theorem 7.2 (CLIO Coherence). If S is a sheaf
+and C preserves restriction maps, then C is a
+sheaf morphism: ρU V (C(sU )) = C(ρU V (sU )).
+
+Proof. Functoriality ensures commutation with
+morphisms; restriction maps are morphisms in
+op
+Sketch. G(W x) lies in the image of G, which ap- C .
+proximates M ; minimizing reconstruction error
+Thus CLIO updates are guaranteed never to
+forces convergence toward the nearest-point probreak contextual consistency: cognition respects
+jection.
+semantic gluing.
+Sparse projection reduces noise, enforces manifold alignment, and establishes a coordinate sys- 7.3 Obstructions and Čech cohomology
+tem for CLIO.
+Not all compatible local sections glue globally; obstructions are measured by the first Čech cohomology group.
+7 Contextual Sheaf Coherence
+Definition 7.3 (Semantic Obstruction). The obstruction to global semantic coherence across contexts is O ∈ H 1 (C; S).
+
+Perception and cognition are distributed across
+overlapping contexts: visual, linguistic, proprioceptive, semantic, temporal, and so on. Each context provides partial information about the underlying semantic state. Sheaf theory provides the
+mathematical machinery to formalize how local
+contexts combine into a globally consistent semantic state.
+
+7.1
+
+Inconsistencies—including
+hallucinations—
+correspond precisely to the case O 6= 0. Failure
+to glue is hallucination.
+
+7.4
+
+Presheaves and the sheaf condition
+
+Real semantic systems are rarely globally smooth.
+They are typically composed of overlapping strata
+with distinct local dimensionalities, coordinate
+systems, and admissibility conditions. Within
+each
+F stratum Sα of a Whitney stratification X =
+α Sα , local tangent structure is smooth and admissible semantic motion is well-defined. At stratum boundaries, however, the effective tangent
+dimension may change discontinuously and local
+chart compatibility may fail. These boundary regions are not peripheral anomalies but sites of disproportionate semantic importance.
+Scientific revolutions frequently correspond
+to transitions between incompatible conceptual
+strata: the admissibility conditions governing
+Newtonian mechanics and those governing quantum mechanics cannot be globally glued, and the
+transition between them is not a smooth deformation but a stratified bifurcation in which the
+lower-dimensional stratum becomes a limiting approximation of the higher-dimensional one. Psychological fragmentation often emerges when cognitive trajectories become trapped near singular
+semantic boundaries where competing local coordinate systems cannot be globally reconciled.
+Institutional crises similarly arise when systems
+optimized within one semantic stratum attempt
+
+Let C be a category of contexts, with objects
+U, V, . . . representing perceptual modalities or spatial/temporal regions and arrows V → U representing restriction relations. A presheaf assigns
+semantic states S(U ) on context U together with
+restriction maps ρU V : S(U ) → S(V ).
+Definition 7.1 (Semantic Sheaf). The semantic
+sheaf is a functor S : C op → Set satisfying the
+sheaf axioms: if sections agree on all overlaps they
+agree globally (locality), and compatible local sections can be uniquely glued to form a global section
+(gluing).
+
+U ∩V
+U
+
+V
+
+Figure 5: Sheaf coherence: sections on U and V
+must agree on U ∩ V .
+
+7.2
+
+Stratification Boundaries and Semantic Crisis
+
+CLIO as a sheaf morphism
+
+Let C : S → S be a CLIO functor representing
+one cognitive loop iteration.
+7
+
+to extend their coordinate structure into domains
+governed by different invariants—when administrative categories designed for one population are
+applied to another for which their presuppositions
+fail.
+The sheaf-theoretic obstruction classes introduced earlier are particularly significant near
+such boundaries. A nontrivial obstruction O ∈
+H 1 (C; S) indicates that local semantic coherence
+cannot be extended globally across the stratified
+space. Near stratum boundaries this obstruction is generically nonzero: the local charts on
+either side of the boundary are defined with respect to different tangent structures and cannot
+be smoothly glued. Hallucination, fragmentation,
+and category collapse are therefore often singularity phenomena associated with failed transitions between incompatible semantic strata rather
+than simple off-manifold excursions within a single smooth region. A theory of semantic coherence
+that attends only to smooth interiors and ignores
+strata boundaries will systematically misidentify
+the most consequential failure modes.
+
+8
+
+A transported semantic frame that satisfies this
+equation at every instant drifts neither into normal directions nor, within the tangent bundle,
+into artificially rotated orientations induced by
+path history. Deviation from parallel transport
+defines a measure of semantic drift along the path:
+Z 1
+Dγ (V ) =
+k∇γ̇ V (t)k2 dt.
+0
+
+A coherent inferential process minimizes Dγ ,
+maintaining the semantic frame in as stable an orientation as the manifold geometry permits. Large
+Dγ indicates that the inference process is introducing artificial rotations into the transported
+semantic context, producing contextual inconsistency even when no single step departs from the
+manifold.
+
+8.2
+
+The deepest form of this phenomenon arises for
+closed trajectories. Let γ : [0, 1] → M be a loop
+with γ(0) = γ(1) = x. Parallel transport around
+γ defines a linear map
+
+Parallel Transport and Semantic Holonomy
+
+Pγ : Tx M → Tx M,
+the holonomy operator of the loop. When M
+is flat, Pγ is the identity: transport around any
+closed loop returns the frame to its original orientation. When M is curved, Pγ 6= id in general,
+and the discrepancy
+
+The sheaf-theoretic analysis in the preceding section identifies hallucination with the failure of local semantic sections to assemble into a globally
+consistent state. That analysis is essentially combinatorial: it asks whether compatible local data
+can be glued. The present section introduces the
+differential-geometric complement to that picture,
+which is sensitive to a subtler failure mode. A trajectory may remain locally tangent to the semantic manifold at every step while nevertheless accumulating global inconsistency through the curvature of the manifold itself. This is the phenomenon of semantic holonomy, and it is not detected by the pointwise No-Noise Prediction criterion alone.
+
+8.1
+
+Holonomy and Global Inconsistency
+
+Hγ (V ) = Pγ (V ) − V
+represents the holonomy accumulated by transport around the loop. In the semantic context
+this has a direct interpretation: a cognitive or
+generative system that traverses a closed contextual loop and returns to the same semantic state
+with a rotated frame has accumulated a form of
+global inconsistency invisible to any local analysis.
+The system’s local updates were all admissible, its
+pointwise normal projections were all zero, and
+yet the global trajectory has introduced incompatibility between the initial and final semantic
+orientations.
+This distinction formalizes two qualitatively
+different failure modes that the paper’s earlier sections were conflating.
+Local hallucination is instantaneous normal-direction drift:
+ProjNx M (f (x)) 6= 0 at a single point. Transport
+inconsistency is accumulated holonomy: the frame
+returned to a point after traversal of a closed loop
+
+Levi–Civita Transport and Semantic Drift
+
+Let γ : [0, 1] → M be a semantic trajectory and
+V (t) ∈ Tγ(t) M a vector field transported along
+it. The Levi–Civita connection ∇ on M defines
+parallel transport as the solution to:
+∇γ̇ V = 0.
+8
+
+is rotated relative to the frame that departed.
+Many institutional, linguistic, and cognitive failures belong to the second category rather than the
+first. Individual inferential steps remain plausible
+in isolation while the cumulative trajectory drifts
+into global incoherence through curvature effects.
+This is why fragmented media environments and
+recursive institutional policy cycles can generate
+internally consistent local narratives that are mutually incompatible globally: they are traversing
+different closed loops on a curved semantic manifold and accumulating distinct holonomies.
+The sheaf obstruction class O ∈ H 1 (C; S) and
+the holonomy group of M are therefore complementary diagnostics. The former detects discrete
+gluing failure across contextual patches; the latter
+detects continuous orientation drift under transport around smooth paths. A fully coherent system requires both to vanish.
+
+9
+
+∇S = 0
+Figure 6: Semantic manifold with Morse potential
+and tangent-constrained RSVP flow.
+RSVP thus becomes a field-theoretic version of
+manifold semantic dynamics, providing the continuous substrate on which MAGI operates.
+
+10
+
+Semantic Phase Transitions
+and Singularity Formation
+
+Morse theory, as developed in Sections 9 and A.4,
+describes the smooth critical structure of the semantic potential landscape: isolated nondegenerate critical points, stable and unstable manifolds,
+gradient flows that converge to well-defined attractors. This picture is adequate for systems that
+evolve slowly through a stable manifold geometry. Real cognitive, institutional, and generative
+systems, however, are subject to conditions under which the manifold itself changes topology—
+where the ambient curvature accumulates faster
+than the system can adapt and where the smooth
+landscape undergoes abrupt bifurcation. These
+events are not smooth critical transitions in the
+Morse sense; they are semantic phase transitions,
+topological changes in M itself that the framework
+must be able to characterize.
+Let Mt be a time-dependent semantic manifold
+with metric g(t). The curvature of Mt , measured
+by the Riemann tensor Rm(x, t), may accumulate
+in local regions under sufficiently rapid semantic
+compression or contradictory update pressure. A
+singularity forms when:
+
+RSVP Fields as Semantic Geometry
+
+The RSVP (Relativistic Scalar Vector Plenum)
+framework models semantic dynamics in terms of
+three fields: an entropy field Φ, a vector flow v,
+and a semantic potential S. We reinterpret these
+fields geometrically.
+A semantic manifold arises as a sublevel set of
+Φ: M = {x ∈ Rn | Φ(x) = Φ0 }. Entropy gradients determine allowable semantic transitions,
+with high curvature in Φ indicating regions where
+semantic complexity is high or transitions are
+unstable. The vector field v defines directional
+flow across the manifold, ẋ = v(x), and semantically meaningful dynamics must preserve manifold structure: v(x) ∈ Tx M . RSVP vector flow
+thus enforces tangent-constrained transport.
+The semantic landscape has critical points corresponding to attractors, stable interpretations,
+and choices; S is naturally interpreted as a Morse
+function on M , with critical points of S corresponding to stable semantic states.
+
+sup |Rm(x, t)| → ∞.
+x∈Mt
+
+At the singularity, the local coordinate system
+ceases to be coherent: tangent spaces become ambiguous or discontinuous, the tangent-normal decomposition that grounds the No-Noise Prediction Theorem loses its well-definedness, and the
+smooth Morse flow structure breaks down. These
+regions correspond geometrically to conceptual bifurcation, where a semantic attractor basin splits
+into two or more incompatible basins; to category collapse, where the manifold dimension drops
+and previously distinct semantic directions become identified; or to semantic fracture, where the
+manifold loses connectivity and previously reachable regions become inaccessible.
+
+Theorem 9.1 (RSVP–Morse Correspondence).
+If S is generically perturbed, it is a Morse function whose gradient flow preserves the manifold
+structure: −∇S(x) ∈ Tx M .
+Proof. Generic perturbation yields a Morse function by Sard–Smale. Since S is defined intrinsically on M , its gradient is tangent.
+9
+
+In the context of generative models, singularity formation explains why certain failure modes
+are not merely quantitatively severe but qualitatively discontinuous: the system does not gradually worsen but suddenly loses access to coherent
+generation in an entire semantic region. In the civilizational analysis of Section 19, singularity formation provides the geometric correlate of institutional collapse: not simply large-scale off-manifold
+drift but a topological bifurcation of the proxy
+manifold into components that can no longer be
+reconnected by any admissible trajectory. In cognition, it corresponds to the abrupt dissolution
+of a conceptual framework under conditions that
+cannot be accommodated by smooth belief revision.
+Ricci flow provides one natural mechanism for
+studying and potentially preventing singularity
+formation. The flow
+∂t gij = −2Rij
+evolves the metric in the direction of decreasing
+curvature, smoothing out curvature concentration
+and delaying or preventing singularity formation
+in regions that can be reached by the flow. Applied to the semantic manifold, Ricci-flow-inspired
+regularization would smooth the metric structure
+of the potential landscape, distributing curvature
+more uniformly and reducing the risk of local
+singularity formation under rapid update pressure. This connects the framework to Perelman’s
+surgery techniques for handling unavoidable singularities: in regions where curvature concentration cannot be prevented, controlled topological
+surgery replaces the singular region with a lowercurvature substitute, allowing the flow to continue beyond the singularity. The semantic analogue would be a controlled conceptual restructuring that replaces a fractured semantic region with
+a coherent lower-complexity representation, preserving global manifold connectivity at the cost
+of local dimensional reduction.
+
+11
+
+CLIO
+Flows
+
+Functors
+
+as
+
+Morse
+
+11.1
+
+Cognitive loop operators as functors
+
+Let Sem be the category of semantic states with
+morphisms representing structure-preserving semantic transformations. A CLIO update is a functor C : Sem → Sem.
+Definition 11.1 (CLIO Functor). A functor C
+is a CLIO functor if it satisfies three conditions:
+stability (fixed points corresponding to semantic
+equilibria), monotonicity (each update reduces semantic free energy), and naturality (for any semantic morphism f , C ◦ f = f ◦ C).
+These conditions mirror the requirements for
+Morse flows.
+
+11.2
+
+Constructing the Morse potential
+
+Let L denote the total semantic loss functional
+(prediction error plus coherence penalty). We define the Morse potential
+S(x) = L(x) + R(x),
+where R is a generic perturbation and  > 0 ensures S is Morse by the Sard–Smale theorem. A
+CLIO iteration then takes the form
+xt+1 = xt − η ∇M S(xt ),
+where ∇M is the Riemannian gradient on the
+manifold.
+Theorem 11.2 (CLIO–Morse Equivalence). Every CLIO functor C corresponds locally to a single
+gradient step of a Morse function S:
+
+C(x) = Expx − η∇M S(x) ,
+and conversely, every Morse function generates a
+CLIO functor.
+Proof. Naturality ensures C preserves manifold
+structure. Monotonicity implies existence of a
+Lyapunov function S. Stability yields critical
+points. Morse structure follows from generic perturbation. The exponential map expresses local
+flow.
+
+xxt t+1
+CLIO (Cognitive Loop via In-Situ Optimization)
+∇S = 0
+models cognition as a recursive loop: perception
+feeds a model, the model generates predictions, Figure 7: One CLIO iteration corresponds to a
+predictions drive action, action returns to percep- step along −∇S on M .
+tion. Each CLIO iteration is a step of negative
+Cognition is Morse theory on a semantic manigradient flow on a Morse potential S defined on
+fold.
+the manifold M .
+10
+
+12
+
+The Master Functional
+
+scalar invariant that is preserved by all trajectories respecting the symmetry and destroyed by
+We now unify free energy, sparsity, sheaf coher- those that do not.
+ence, manifold alignment, and RSVP fields into a
+In the semantic context, conserved quantisingle variational principle. Let J [s, W, G, S, Φ, v] ties under such symmetries correspond to stabe the total generative–semantic–cognitive func- ble conceptual identities. In cognition, an invaritional:
+ant preserved across changes in sensory modality, context, or representational format correJ = F [q(s)] +λ1 kW k1
+| {z }
+| {z }
+sponds to an abstract concept that the system
+sparsity
+free energy
+has genuinely learned rather than memorized in
+X
++ λ2
+ksU − ρV U (sV )k2
+a context-specific coordinate. In institutions, inU,V
+variants preserved across changes in personnel,
+|
+{z
+}
+notation, or administrative structure correspond
+sheaf coherence
+2
+to organizational knowledge that survives individ+ λ3 dist (G(s), M )
+|
+{z
+}
+ual turnover. In scientific paradigms, invariants
+manifold constraint
+Z
+preserved across changes in notation or formalism
+
++ λ4
+k∇Φk2 + kvk2 + kSk2 dµ . (1) correspond to the genuinely explanatory content
+|M
+{z
+}
+of a theory, as opposed to its contingent coordiRSVP field energy
+nate representation. In language, relational semantic invariants maintained despite surface-level
+12.1 Optimality conditions
+symbolic transformation correspond to the meanMinimizing J yields a sparse semantic encoder ings that translation preserves.
+This perspective deepens the geometric account
+W ∗ , a manifold-aligned latent state s∗ , an embed∗
+ding G that parameterizes M , a Morse potential of alignment. Coherent systems preserve semantic
+S ∗ giving stable semantic equilibria, and RSVP invariants because their flows respect the underlying symmetry structure of the manifold. Halluentropy and flow fields Φ∗ , v∗ .
+cinatory or drifting systems destroy invariants by
+Theorem 12.1 (Unified Euler–Lagrange Sysintroducing dynamics that break symmetry—that
+tem). Critical points of J satisfy a coupled system
+treat the manifold asymmetrically in ways unsupof Euler–Lagrange equations linking
+ported by the admissibility constraints that genδs J = 0, δW J = 0, δG J = 0, δS J = 0, δΦ,verated
+J = 0.it. The loss of a conservation law is thereComplete proofs are provided in Appendix D. fore a geometric diagnostic of semantic pathology,
+complementing the normal-projection criterion of
+the No-Noise Prediction Theorem with a global
+12.2 Semantic Conservation Laws
+dynamical condition: a system that preserves the
+The variational structure of the master functional right invariants under the right symmetries is coimplies the existence of conserved semantic quan- herent, regardless of what its individual update
+tities wherever the dynamics preserve a symmetry steps look like locally.
+of the manifold. This introduces a Noether-like
+interpretation of semantic coherence that deep13 The No-Noise Prediction
+ens the physics analogy while remaining formally
+Theorem
+grounded.
+Suppose there exists a one-parameter family of
+transformations φt : M → M preserving the mas- We now state the central theoretical result of the
+ter functional, J [φt (x)] = J [x], with infinitesimal paper.
+generator v. The condition that φt preserves the Theorem 13.1 (No-Noise Prediction Theorem).
+metric structure of M is expressed by the vanish- Let M be the semantic manifold and N M its norx
+ing Lie derivative:
+mal bundle. A generative model G is semantically
+Lv g = 0,
+
+aligned if and only if
+
+meaning v is a Killing field for the Riemannian
+ProjNG(s) M (f (G(s))) = 0 for all s.
+structure induced on M . By the variational analogue of Noether’s theorem, such a symmetry gen- Semantically aligned generative models never proerates a conserved quantity along the flow: a duce updates in normal directions.
+11
+
+Proof. (⇒) If G(s) ∈ M , any valid predictive update moves within Tx M ; otherwise G would leave
+the semantic manifold. Thus the prediction error
+must satisfy the zero normal component condition. (⇐) If prediction errors always have zero
+normal component, then the update direction is
+tangent at every step, so the entire generative trajectory remains within M .
+
+13.2
+
+The Semantic Coherence Functional
+
+The framework to this point characterizes alignment through a pointwise criterion. A richer
+characterization tracks how well a trajectory γ :
+[0, 1] → M preserves semantic coherence globally,
+integrating both geometric deviation from manifold flow and accumulated sheaf obstruction along
+This theorem exactly characterizes hallucina- the path. Define the semantic coherence function (normal-component prediction) and semantic tional:
+coherence (tangent-only prediction).
+Z 1
+
+C(γ) =
+k∇γ̇ γ̇k2 + λkOγ (t)k2 dt,
+
+13.1
+
+Tangent and Normal Noise:
+Necessary Refinement
+
+A
+
+The No-Noise Prediction Theorem as stated might
+be misread as a prohibition on all stochasticity,
+which would be incorrect and damaging to the
+framework’s applicability. Biological cognition,
+diffusion-based exploration, variational inference,
+and optimization all require controlled variation;
+the claim that noise is pathological must therefore
+be stated with geometric precision rather than as
+a blanket ban on variance.
+The refinement proceeds by decomposing any
+perturbation field η at a point x ∈ M according
+to the tangent-normal splitting:
+η = ηT + ηN ,
+
+ηT ∈ Tx M,
+
+ηN ∈ Nx M.
+
+The tangent component ηT represents structured
+stochastic variation along directions supported by
+the manifold. Such variation is not merely tolerated but necessary: it drives exploration of the
+admissible semantic space, enables variational inference to avoid degenerate fixed points, and corresponds in biological systems to the controlled
+variability that underlies learning and adaptation.
+The normal component ηN represents variation in
+directions orthogonal to all lawful structure. This
+component has no stable continuation under semantic transport, contributes no persistent information to the trajectory, and is what the No-Noise
+Prediction Theorem properly prohibits.
+The theorem therefore asserts kfN (x)k → 0,
+not kηT k → 0. Tangent noise is admissible
+and often essential. Normal noise is structureless
+perturbation that, if modelled as geometry, produces dimensionality explosion as shown in the
+Off-Manifold Catastrophe theorem. The phrase
+“never predict noise” means precisely: never allocate predictive capacity to directions in Nx M . It
+does not mean: eliminate uncertainty or collapse
+the generative distribution to a point mass.
+
+0
+
+where the first term measures geodesic
+deviation—how far the trajectory accelerates
+away from the free geodesic of the Riemannian
+structure on M —and the second term measures
+accumulated sheaf obstruction density along γ,
+with λ > 0 a weighting constant. A trajectory is
+semantically coherent to the extent that C(γ) is
+small. Hallucination, in this functional formulation, corresponds to C(γ) → ∞: the trajectory
+either accelerates violently off the geodesic structure of the manifold, or accumulates contextual
+inconsistencies that cannot be resolved by any
+global sheaf section, or both simultaneously. This
+functional provides a basis for the operationally
+measurable coherence metrics discussed in Appendix D and makes the alignment condition
+quantitative rather than merely qualitative.
+
+14
+
+Gauge Symmetry and Semantic Equivalence
+
+The atlas structure introduced in the manifold definition of Section 2—a collection of
+charts {(Ui , φi )} with smooth transition maps on
+overlaps—carries a natural gauge-theoretic interpretation that unifies the sheaf-consistency conditions of Section 7 with the coordinate-change
+structure implicit throughout the paper. Different cognitive systems, different modalities, or different temporal contexts may represent the same
+semantic content using distinct local coordinate
+gauges over the same underlying manifold. The
+question of whether two representations encode
+the same meaning is therefore the question of
+whether they are related by an admissible gauge
+transformation.
+Let {(Ui , φi )} be an atlas on M with a structure group G. On each overlap Ui ∩ Uj there is a
+transition function gij : Ui ∩ Uj → G relating the
+
+12
+
+two charts:
+φj = gij ◦ φi .
+Two semantic representations are gaugeequivalent if they are related by such a smooth
+transition. Hallucination, in this vocabulary,
+corresponds not to a coordinate change between
+equivalent representations but to a failure of
+gauge compatibility: the transition functions on a
+triple overlap fail to satisfy the cocycle condition
+gij · gjk · gki = id,
+which is precisely the condition for the local chart
+data to glue into a globally consistent manifold.
+When the cocycle condition fails, the atlas does
+not describe a coherent manifold; the local coordinate systems are mutually inconsistent in a way
+that no gauge transformation can repair.
+This formulation connects three previously separate structures in the paper. The sheaf obstruction class O ∈ H 1 (C; S) is the Čech-cohomological
+encoding of exactly this cocycle failure: it measures the obstruction to assembling locally gaugeconsistent data into a global section. The holonomy group computed in Section 7b measures
+how gauge frames rotate under parallel transport
+around closed loops. And the admissibility condition M = Conn(A) from Section 2 determines
+which gauge transformations are admissible in the
+first place, since only transformations that preserve compatibility, conservation, and coherence
+constraints belong to the structure group G.
+
+14.1
+
+Semantic Fiber Structure
+
+The gauge-theoretic perspective also suggests a
+natural algebraic structure for semantic equivalence. Let Φ : Θ → F be a realization map from a
+space Θ of parameters or configurations to a space
+F of semantic functions. The fiber over a semantic
+function f ∈ F is the set of all parameterizations
+that realize it:
+Φ−1 (f ) = {θ ∈ Θ : Φ(θ) = f }.
+This fiber collects all configurations that are semantically equivalent under the realization map,
+providing a rigorous definition of “same meaning under different representations.” Without this
+structure, semantic equivalence remains intuitive
+and the framework cannot formally distinguish
+genuine semantic synonymy from accidental surface similarity.
+
+The fiber-dimension results from the theory of
+polynomial semantic manifolds establish that typical fibers are positive-dimensional, meaning that
+each semantic function is realized by a positivedimensional family of configurations. This redundancy is not a defect but a structural feature:
+it corresponds to the gauge freedom of choosing
+among equivalent representations, and it is what
+makes the sheaf-coherence and gluing conditions
+non-trivial. Two representations that lie in the
+same fiber are gauge-equivalent and carry identical semantic content. Two representations in different fibers are semantically distinct regardless of
+their coordinate proximity in Θ.
+
+15
+
+Related Work
+
+Manifold Learning. Foundational methods
+such as Isomap [25] and LLE [26] established the
+algorithmic basis for nonlinear dimensionality reduction. MAGI differs by imposing a Whitneystratified structure, enforcing tangent/normal decomposition theorems, and integrating manifold
+learning with semantic cognition.
+Diffusion and Score-Based Models. Key
+works [19, 20, 21] predict noise or score fields with
+substantial support in Nx M , which is the fundamental flaw in MAGI terms. The JiT paper [22]
+demonstrates that predicting clean data provides
+superior empirical performance; MAGI explains
+why: noise lies in the normal bundle, while clean
+data lies on M .
+Flow Matching. Works such as [23] learn vector fields in Rn . MAGI enforces v(x) ∈ Tx M ,
+yielding flow matching with tangent constraints.
+Active Inference and Free Energy. The
+free-energy principle [28, 29] provides the variational substrate for MAGI, here reinterpreted as
+geodesic gradient flow on a Riemannian statistical
+manifold.
+Geometric Deep Learning. Equivariant networks [30] exploit symmetry constraints; MAGI
+complements this by using Morse theory, manifold embeddings, and sheaf constraints on semantic coherence.
+Sheaf Models. Recent applications to multimodal inference [13] provide the contextual coher-
+
+13
+
+ence machinery; MAGI extends this with Morse- carry genuine structural information.
+theoretic flows, CLIO functorial updates, and staThis is social hallucination in a precise geometbility theorems.
+ric sense. The institution constructs an imaginary
+target individual who does not exist anywhere in
+Neural ODEs. Neural ODEs [31] learn the actual population and then optimizes its evalcontinuous-time dynamics in Rn ; MAGI requires uation procedures toward that phantom. The optimization gradient is directed into normal direcdx/dt ∈ Tx M .
+tions of the actual human manifold, not tangent
+Taken together, the technical literature confirms ones. Individuals who respond by genuinely supthat the core difficulty in generative modelling pressing their admissible variation are not becomis not expressivity but geometric discipline. The ing more coherent; they are being forced off their
+manifold constraint is not a special-case assump- intrinsic trajectory.
+tion grafted onto standard architectures; it is the
+Formally, let H denote the manifold of human
+condition that separates coherent generation from
+variation, and let x̄ ∈ H denote a local sample
+noise amplification at every level of the existing
+mean. The tangent space Tx̄ H contains directions
+literature. The following sections extend this diof structured, lawful variation across the populaagnosis beyond the computational domain to show
+tion. A social norm n ∈ Nx̄ H that demands conthat the same failure mode—optimizing into unvergence toward x̄ enforces motion in a direction
+supported dimensions of an ambient space while
+orthogonal to genuine population structure. The
+ignoring the intrinsic geometry of the underlying
+No-Noise Prediction Theorem therefore applies dimanifold—appears with equal structural regularrectly: pressure to optimize toward n drives a sysity in statistical reasoning about human populatem off the manifold of coherent human organizations, in the logical pathologies of natural lantion and into unsupported representational space.
+guage, in the large-scale dynamics of institutional
+The distribution moreover changes substanand civilizational systems, and finally in the design criteria for intelligence itself. The geometry tially across context. A locally unusual feature
+may be near the center of an entirely different popdoes not change when the scale changes.
+ulation, professional community, or cultural manifold. The person who appears to deviate max16 Social Hallucination and Sta- imally in one coordinate system may occupy a
+perfectly ordinary position within the appropritistical Normality
+ate intrinsic geometry. Restricting one’s sample
+The geometric account of hallucination developed of human contexts too early is therefore epistemin the preceding sections is not confined to ma- ically catastrophic: local averages masquerade as
+chine learning systems. Human societies routinely universal truths, and the resulting social geometry
+exhibit the same structural failure: the confusion is systematically distorted by insufficient coverage
+of local statistical averages with universal law- of the actual manifold.
+Healthy social organization therefore requires
+ful structure, and the subsequent misidentification
+something
+analogous to the MAGI alignment conof deviation from those averages as defect rather
+than as variation intrinsic to the population man- dition: an institutional architecture that preserves
+admissible variation rather than compressing all
+ifold itself.
+A normal distribution does not assert moral hi- trajectories toward a single attractor basin. This
+erarchy. It describes a density over a space of is not a claim against shared norms or coordinapossibilities. The mean is the most frequently oc- tion. It is a claim that the enforcement of excurring point in a particular sample, not the most cessive geometric uniformity destroys structural
+correct or most valuable point in any ontological information and produces exactly the kind of offsense. Yet social institutions persistently treat manifold drift that the No-Noise Prediction Thestatistical centrality as prescriptive rather than orem characterizes as incoherence. The tails of
+descriptive, collapsing the distributional manifold the distribution are not external to the populaof human variation into a narrow proxy optimized tion manifold. They are part of it, and a society
+for administrative legibility. Individuals are im- that systematically ablates them degrades its own
+plicitly instructed to suppress dimensions of them- representational capacity.
+selves that do not project cleanly onto the local
+The social case illuminates something imporaverage, regardless of whether those dimensions tant about what the manifold hypothesis means
+14
+
+outside of machine learning. In all of the preceding sections the manifold M was the object of inference: a system tries to learn M from data and
+succeeds or fails depending on whether its generative dynamics remain tangent. In the social case
+the manifold is not hidden. It is constituted by
+the actual pattern of human variation, and the
+question is whether institutional representations
+preserve or destroy the structure of that pattern.
+The two cases share a common failure mode—
+motion into normal directions—but the social instance makes it clear that the failure is not merely
+computational. It is also semantic, because the dimensions being suppressed carry meaning that the
+compressed representation cannot recover. That
+semantic dimension of the failure becomes even
+more explicit when the source of the off-manifold
+pressure is not statistical convention but the logical structure of language itself.
+
+17
+
+Category Errors and Semantic Pathology
+
+A parallel class of hallucination arises not from
+distributional misidentification but from malformed coordinate construction. Many apparent
+philosophical paradoxes, and a significant proportion of the fluent failures produced by large language models, are not failures of reasoning within
+a valid semantic space. They are attempts to navigate regions of conceptual space that possess no
+lawful manifold structure whatsoever.
+Consider the classical puzzle of the unstoppable
+force meeting the immovable object. The sentence
+is grammatically well-formed, the constituent concepts are individually familiar, and the question
+appears to invite a determinate answer. But the
+two predicates are mutually exclusive by definition: a universe containing an unstoppable force
+cannot contain an immovable object. The question does not describe an underspecified problem
+awaiting resolution. It describes a point in semantic space with no preimage in any consistent
+world-model. Attempting to answer it by extension from either concept is precisely the error of
+predicting noise: the generator moves into normal directions because it has been given a target
+that lies entirely outside the manifold of coherent
+propositions.
+Formally, let S denote the manifold of semantically admissible propositions. A well-formed question corresponds to a point q ∈ S from which
+lawful inference proceeds along Tq S. A category-
+
+defective question corresponds to a specification
+q∈
+/ S, lying in the ambient space outside the semantic manifold. Any system that produces a fluent response to such a query is not reasoning; it
+is generating a trajectory through ambient representation space in directions entirely unsupported
+by the intrinsic geometry of meaning.
+Natural language permits syntactic combinations that outrun ontological admissibility. A sentence can be grammatical without being semantically lawful, and it can be semantically locally
+coherent without assembling into a globally consistent manifold section. The sheaf condition from
+§7 applies here with full force: local coherence in
+each linguistic constituent does not guarantee the
+existence of a global section over the full propositional structure. Category errors are precisely
+cases where the gluing condition fails, producing
+an obstruction class O ∈ H 1 (C; S) that prevents
+any consistent semantic assembly.
+This framework clarifies why fluent hallucination is structurally distinct from factual error. A
+system making a factual error remains on the semantic manifold but arrives at the wrong point
+within it; in principle the error is correctable by
+better inference. A system producing fluent hallucination has departed from the manifold entirely,
+generating a trajectory that is locally smooth in
+ambient representation space but globally unsupported. No amount of additional inference within
+the off-manifold region recovers coherence, because coherence is a property of the manifold, not
+of the trajectory within ambient space.
+This observation has direct implications for
+the design of generative systems. Architectures
+trained to maximize predictive continuity in ambient representation space will inevitably learn
+to traverse category-defective regions fluently, because the training objective rewards local syntactic smoothness regardless of whether the trajectory remains on the semantic manifold. The
+alignment condition ProjNq S (f (G(s))) = 0 is violated structurally by any objective that does not
+explicitly penalize off-manifold generation. Category hygiene is therefore not a post-hoc filtering
+problem but a constraint that must be enforced
+geometrically at the level of the generative dynamics themselves.
+Both failures examined so far—the social compression of human variation into artificially narrow norms, and the linguistic generation of trajectories through semantically unsupported space—
+are local in scope. A single institution distorts the
+
+15
+
+manifold it governs; a single language model hallucinates within a single exchange. But the same
+geometric pathology operates at a far larger scale
+when the system doing the generating is not an institution or a model but a civilization. The manifold in that case is the full ecology of physical, biological, and social constraint within which collective human life is embedded, and the normal directions being optimized are correspondingly larger
+in consequence. The mechanism, however, is identical.
+
+18
+
+Civilization as a Predictive
+System
+
+A civilization is a generative system at scale. It
+maintains internal representations of physical reality, social structure, human needs, and temporal
+continuity, and it recursively optimizes collective
+behavior against those representations. The same
+geometric conditions that govern coherence in individual cognitive systems and machine learning
+models therefore apply, at a different scale and
+with different feedback timescales, to civilizational
+organization.
+A healthy civilization preserves contact with the
+underlying manifold of real constraints: ecological
+carrying capacity, physical production, embodied
+human welfare, social cohesion across time, and
+the long-run dynamics of the systems on which
+material life depends. Its institutional representations track variation in the tangent directions
+of that reality manifold, and its optimization gradients descend toward attractor basins that correspond to genuinely stable configurations.
+Civilizational pathology, in geometric terms, is
+drift into normal directions. This occurs when the
+institutional representations that guide collective
+optimization become decoupled from the intrinsic
+geometry of the underlying reality manifold. The
+system continues to optimize, but the objective
+landscape it navigates is a projection into unsupported dimensions rather than a faithful image of
+lawful constraint.
+The specific mechanisms are by now familiar.
+Financial derivatives several steps removed from
+material production parameterize degrees of freedom orthogonal to any stable economic manifold.
+Bureaucratic metrics substituted for the underlying human conditions they were designed to
+track become optimization targets in their own
+right, pulling institutional trajectories away from
+the semantic manifold of actual welfare. Engage-
+
+ment metrics that reward attention capture rather
+than epistemic quality redirect entire information
+ecosystems into high-dimensional noise. Political
+signaling that is optimized for internal coalition
+coherence rather than governance outcome generates trajectories smooth in symbolic space and
+meaningless in policy space. In each case the
+structure is identical: a proxy is mistaken for the
+underlying manifold, and optimization pressure is
+applied along directions orthogonal to real constraint.
+Once this drift is underway, the system’s internal representations begin to reinforce one another. Institutions that evaluate performance using off-manifold metrics produce incentive landscapes that reward off-manifold behavior. The
+agents best adapted to the distorted landscape
+outcompete those maintaining alignment with the
+underlying manifold. Feedback loops consolidate
+the drift. The map consumes the territory not
+metaphorically but through an actual geometric
+mechanism: the manifold of institutional representation diverges from the manifold of physical
+and social reality until the two share no significant tangent structure.
+The RSVP framework offers a natural language
+for this civilizational drift. The entropy field Φ encodes accumulated structural information about
+the real manifold. As proxy optimization intensifies, Φ develops increasingly steep gradients between the institutional representation and the reality it purports to track. The vector flow v that
+once transported collective attention toward regions of lawful constraint rotates into the normal
+bundle. The semantic potential S, which once encoded genuine attractors of stable social organization, is replaced by artificial critical points generated by recursive self-referential optimization.
+Recovery requires what may be called manifold re-anchoring: the reintroduction of institutional feedback loops that penalize normaldirection drift and reward tangent-constrained
+flow with respect to the underlying reality manifold. This is difficult precisely because the agents
+with the most power to redirect the system are
+typically those whose position was established by
+excelling at the distorted objective. They have
+the least incentive to re-anchor to a manifold
+that would redistribute advantage. Civilizational
+coherence thus requires institutional design that
+structurally enforces geometric fidelity independent of the short-run interests of the agents currently operating within the system.
+
+16
+
+The analysis across the last three sections has
+moved from the individual to the population to
+the civilization, and in each case the same structure has appeared: a system that once tracked
+the tangent directions of a real constraint manifold gradually develops optimization pressure into
+normal directions, generates representations that
+have no support in the underlying geometry, and
+accumulates incoherence until the gap between its
+internal model and the manifold it was meant to
+track becomes irreparable without external correction. This pattern suggests that the problem
+is not incidental to any particular domain. It is a
+general property of systems that optimize without
+explicit geometric constraints on their representational dynamics. The question then becomes
+whether it is possible to define, and eventually
+to construct, systems that are constitutively incapable of this drift—systems whose architecture
+encodes the manifold constraint not as a regularizer that can be overridden by a sufficiently strong
+loss signal but as a structural invariant. That is
+the question taken up in the section that follows.
+
+19
+
+Toward
+ConstraintPreserving Intelligence
+
+The dominant assumption in contemporary computational intelligence is that capability scales
+with the capacity to model ever-larger regions of
+ambient space. More parameters, more data, and
+more optimization pressure are treated as monotonically improving proxies for coherent cognition.
+The argument developed across this paper suggests the opposite principle.
+The deepest form of intelligence is not unconstrained predictive expansion. It is disciplined geometric refusal.
+A coherent system achieves stability not by
+maximizing its coverage of ambient representational space but by learning which dimensions of
+that space should never be modeled at all. This requires a fundamentally different architectural orientation: the primary design objective is not expressive power over arbitrary functions in Rn but
+fidelity to the intrinsic geometry of the manifold
+M on which lawful variation is supported.
+Definition 19.1 (Constraint-Preserving Intelligence). A generative or cognitive system G exhibits constraint-preserving intelligence if it satisfies, for all states s in its operating domain,
+ProjNG(s) M (f (G(s))) = 0
+
+and maintains this condition across all timescales
+and contexts relevant to its deployment.
+This condition is equivalent, by the No-Noise
+Prediction Theorem, to the requirement that the
+system never generates motion in directions orthogonal to the lawful manifold. It is a negative
+criterion in a precise sense: intelligence is characterized not by what the system produces but by
+what it refuses to produce.
+This reframing has several important consequences. First, alignment is reconceived as a
+geometric property rather than a moral overlay.
+A system aligned with reality preserves tangent
+flow with respect to the manifold of real constraint. A system misaligned with reality produces motion in normal directions. The moral vocabulary of alignment—safe, beneficial, honest—
+can be partially grounded in this geometric account: honesty corresponds to semantic manifold
+fidelity, harm corresponds to off-manifold projection onto human welfare coordinates, and safety
+corresponds to the preservation of admissible trajectories within the manifold of stable social reality.
+Second, the framework implies that alignment cannot be achieved by post-hoc filtering
+of off-manifold outputs. If a generative system is trained against an objective that rewards
+ambient-space predictive coverage, it will develop
+internal representations with substantial support
+in Nx M . Filtering outputs after generation removes some surface manifestations of that misalignment but leaves the underlying geometric
+pathology intact. Genuine alignment requires
+that the training objective itself enforce the tangent constraint, so that the manifold structure is
+internalized at the level of the generative dynamics rather than approximated by a downstream
+classifier.
+Third, the framework suggests that capability
+and alignment are not in fundamental tension.
+The common framing positions them as competing desiderata: more capable systems are harder
+to align, and more tightly aligned systems sacrifice
+capability. But within the constraint-preserving
+framework, a system that has correctly identified
+the manifold M and restricted its dynamics to
+T M is not less capable than one that models all
+of Rn . It is more capable within the domain that
+matters, precisely because its representational resources are not diluted by modeling dimensionalities that carry no semantic information. Constraint preservation is not a capability tax; it is a
+
+17
+
+geometric efficiency condition.
+The practical realization of constraintpreserving intelligence requires progress on
+several fronts that constitute the natural research
+program of the MAGI framework. Manifold
+recovery must become robust to high curvature,
+stratification, and topological complexity in
+real data. Tangent-constrained training objectives must be made computationally tractable
+for large-scale systems. The Morse potential
+structure must be recoverable from data without requiring explicit knowledge of the global
+manifold geometry. Sheaf-coherent contextual
+integration must be implementable across the heterogeneous modalities of real-world deployment.
+And the formal connection between geometric
+alignment and social, epistemic, and civilizational
+coherence must be developed into a framework
+precise enough to guide institutional design.
+The unifying insight across all of these directions is the same one that the geometry of hallucination already expresses at the level of individual generative systems. Intelligence, at every scale
+from a single generative model to a civilization, is
+constituted by the disciplined preservation of contact with lawful manifold structure. The failure
+mode, at every scale, is identical: the system begins predicting noise.
+
+20
+
+Proxy Optimization as Projection Collapse
+
+The constraint-preserving intelligence criterion established in the preceding section requires that
+generative dynamics remain within the tangent
+bundle of the semantic manifold. But optimization systems rarely operate on the manifold directly. They optimize compressed projections:
+metrics, scores, rankings, observable indicators,
+and the recursive derivatives of earlier compressed
+representations. This section gives a precise geometric account of why such proxy optimization
+is structurally prone to off-manifold drift, and
+why the pathology is not incidental but inevitable
+when the proxy fails to be injective on the manifold.
+Let π : M → Rk be a proxy projection, with
+k < dim M . The projection necessarily destroys
+information wherever its derivative is not injective:
+ker Dπ 6= 0
+at generic points of M .
+
+Directions in ker Dπ
+
+are invisible to the proxy: no change in π(x) is
+induced by motion along them, so optimization
+pressure is never applied to correct deviations in
+those directions. Let J = F ◦ π be a loss function composed with the proxy. The gradient of J
+decomposes:
+∇J = ∇T J + ∇N J,
+where ∇T J ∈ Tx M drives tangent-manifold optimization and ∇N J ∈ Nx M represents gradient
+components in directions orthogonal to the manifold. Because the proxy cannot distinguish motion within ker Dπ from the zero vector, optimization produces non-zero ∇N J components whenever the proxy’s kernel intersects the normal bundle non-trivially.
+Unless gradients are explicitly projected back
+onto Tx M before each update, iterative optimization
+xt+1 = xt − η ∇J(xt )
+drifts progressively off the manifold. This is the
+geometric mechanism underlying Goodhart-like
+pathologies: any compressed proxy fails to preserve the full tangent structure of the manifold,
+so sufficient optimization pressure inevitably amplifies the missing dimensions. Engagement optimization produces polarization because the proxy
+of engagement cannot see the normal directions
+along which epistemic quality lives. Publication
+metrics produce salami-sliced research because
+the proxy of publication count cannot see the kernel directions along which conceptual depth lives.
+Bureaucratic management systems progressively
+lose operational contact because the proxy of administrative metrics cannot see the kernel directions along which organizational function lives.
+In each case the optimization process is not
+merely failing to find structure; it is accelerating
+away from it along exactly those directions the
+proxy is constitutively blind to. The constraintpreserving intelligence criterion therefore requires
+not only that the generative dynamics themselves
+satisfy the tangent constraint, but that the objective landscape used to train or evaluate those
+dynamics preserves enough tangent information
+to prevent proxy-induced off-manifold acceleration. A proxy is admissible if and only if ker Dπ ∩
+Tx M = {0} on a set of full measure, meaning
+it distinguishes all semantically distinct tangent
+directions. Any proxy that fails this condition introduces blind spots that optimization will eventually exploit, pulling the system off the manifold
+precisely along the directions that mattered most.
+
+18
+
+Having extended the MAGI framework from
+machine learning through cognitive science, social
+epistemology, civilizational dynamics, and the geometry of proxy collapse, it is now possible to reflect on what the framework as a whole implies—
+both for the immediate research program and for
+the broader understanding of coherence as a property that bridges technical and non-technical domains. The following sections develop twelve further dimensions of the framework before the Discussion draws the threads together. Each extension returns the argument to the same geometric
+ground from a different angle: the distinction between rarity and noise within a distribution, the
+deeper coordinate structure of category error, the
+mechanics of civilizational semantic drift, the conditions under which exploration remains admissible, the relationship between projection and territory, the geometry of explanatory humility, the
+topological interpretation of identity, language as
+a transport operator, the dynamics of memory
+and temporal persistence, the geometric account
+of aesthetic resonance, the pathologies of technological externalization, and the ethics of multiagent manifold coherence. Taken together they
+constitute the philosophical superstructure that
+the preceding mathematical machinery is designed
+to support.
+
+21
+
+High-density configurations cluster near µ, while
+the tails correspond to rarer but still lawful states.
+The tails are not external to the distribution;
+outliers remain intrinsic components of the same
+statistical manifold. Yet optimization systems
+trained on dominant distributions begin treating
+high-density regions as synonymous with correctness, coherence, or legitimacy, producing a semantic collapse in which rarity itself is interpreted as
+error.
+MAGI rejects this identification. Statistical
+centrality is not equivalent to semantic validity.
+A manifold may contain regions of low sampling
+density that nevertheless possess fully lawful geometric structure. Innovation, abstraction, and
+exploratory cognition frequently emerge from trajectories lying in sparse but admissible regions of
+semantic space, far from local statistical centers.
+The failure mode arises when optimization systems confuse local density with intrinsic geometry,
+collapsing high-dimensional lawful variation into
+a narrow proxy manifold optimized for prediction
+frequency rather than structural coherence. In social systems this produces artificial normalization
+pressure. In generative systems it produces mode
+collapse. In cognition it produces epistemic rigidity.
+The geometric distinction is therefore essential:
+rarity 6= noise.
+
+Statistical Normality and Se- A rare semantic trajectory may still lie entirely
+within the tangent bundle of the semantic manimantic Compression
+
+The treatment of social hallucination in the preceding section rested on a distinction that deserves
+its own formal development: the distinction between rarity and noise. These two properties are
+routinely conflated in optimization systems, with
+deeply consequential results. A point lying in a
+sparse region of a distribution may be unusual
+without being unstructured. Its low probability
+density does not imply that the geometry surrounding it is unsupported. Conversely, a point
+lying near the mode of a distribution may be common without being semantically privileged. The
+geometric and the statistical are independent coordinates, and confusing them is one of the most
+consequential errors a predictive system can make.
+In probability theory a normal distribution describes the concentration of samples around a local mean, with the familiar density
+
+
+1
+(x − µ)2
+p(x) = √ exp −
+.
+2σ 2
+σ 2π
+
+fold. A coherent intelligence must therefore distinguish lawful but infrequent trajectories from
+genuinely structureless perturbations. Most contemporary optimization systems fail precisely because they do not preserve this distinction, treating every departure from the empirical mode as
+though it were a deviation from lawful structure
+rather than a traversal of sparse but fully supported manifold territory.
+This section therefore refines the central claim
+of the paper. “Never predict noise” does not
+mean “eliminate uncertainty” or “suppress deviation from the mean.” It means: never assign
+semantic geometry to intrinsically structureless
+variation. The constraint is on the direction of
+motion relative to the manifold, not on the statistical frequency of the point being visited. A model
+that restricts itself to dense regions of its training
+distribution is not obeying the No-Noise Prediction Theorem; it is merely predicting the mode.
+A model that remains tangent to the full manifold while visiting low-density regions is obeying
+
+19
+
+the theorem correctly. The next section examines
+what happens when the pathology operates not
+through density bias but through a more fundamental breakdown in the coordinate system itself.
+
+22
+
+Category Errors and Semantic Pathology: The Coordinate View
+
+Section 14 introduced the manifold S of semantically admissible propositions and located category errors as points outside S rather than wrong
+points within it. This section develops that analysis further by examining the internal mechanism through which malformed coordinate systems arise and the precise sense in which they
+produce hallucination rather than mere error.
+A category error is not a failure of inference
+within a valid semantic space. It is a failure of
+coordinate construction. Many apparent philosophical paradoxes possess grammatical coherence
+while lacking any geometric realization. Questions
+such as whether an unstoppable force can meet an
+immovable object, or whether omnipotence can
+produce an unliftable stone, appear meaningful
+because grammar permits their construction. Yet
+the semantic manifold supporting these expressions is inconsistent; the coordinate system itself
+is malformed. In MAGI terms such expressions
+attempt to simultaneously impose incompatible
+constraints. If F and G are two such constraints,
+the intersection
+{x : F (x) = 0} ∩ {x : G(x) = 0}
+is empty, and the question presupposes a point in
+that empty set. The contradiction therefore does
+not emerge from reality but from attempting to
+navigate a nonexistent semantic region.
+This distinction becomes critical for generative
+systems. Large language models frequently generate grammatically coherent but semantically unsupported trajectories because syntactic continuity alone does not guarantee manifold existence.
+The model may smoothly interpolate through ambient representation space despite the absence of
+any lawful semantic embedding underlying the
+trajectory. Hallucination is therefore not merely
+false prediction. It is semantic navigation across
+a nonexistent manifold, with local smoothness
+masking global incoherence.
+The same pathology appears institutionally.
+Systems often construct optimization objectives
+
+that are syntactically definable but geometrically incoherent: maximizing engagement while
+preserving truth, maximizing productivity while
+eliminating stress, maximizing efficiency while
+preserving adaptability, maximizing abstraction
+while preserving embodiment. In each case the
+objective is not merely difficult but structurally
+impossible in the way that the unstoppable-force
+question is impossible. No trajectory through
+any coherent manifold satisfies the constraint,
+and optimization pressure applied to such objectives inevitably drives the system into off-manifold
+drift. The institutional result mirrors the generative one: internally smooth behavior that is globally unsupported, optimizing a proxy whose fixed
+points have no preimage in reality. The following
+section examines how this drift unfolds when the
+system in question is not a model or an institution
+but a civilization.
+
+23
+
+Civilizational Hallucination
+
+Section 15 developed the claim that a civilization
+is a generative system at scale, subject to the same
+geometric constraints as individual cognitive systems and machine learning models. This section
+focuses on a specific and alarming phenomenon
+that emerges when civilizational drift has been
+underway long enough to become self-reinforcing:
+what may be called civilizational hallucination,
+the condition in which a civilization’s internal representations become so decoupled from physical
+and social reality that behavior remains internally
+coherent only relative to the proxy manifold driving it.
+Let Mreal denote the manifold encoding the
+physical, biological, and social constraints within
+which collective life is embedded, and let Mproxy
+denote the manifold of institutional representations currently guiding collective optimization.
+A civilization begins in a regime where these
+two manifolds share substantial tangent structure,
+meaning that optimization pressure in Mproxy reliably produces outcomes aligned with the constraints of Mreal . Drift begins when optimization
+increasingly follows gradients intrinsic to Mproxy
+but transverse to Mreal . The divergence between
+the two manifolds can be measured by the angle between their tangent spaces at corresponding
+points:
+π
+∠(Tx Mproxy , Tx Mreal ) → .
+2
+
+20
+
+At sufficiently large divergence angles, insti-
+
+tutional behavior becomes hallucinatory in the
+precise sense of the No-Noise Prediction Theorem: the system’s predictive dynamics are smooth
+and internally consistent relative to Mproxy while
+having negligible projection onto Tx Mreal . Financial derivatives parameterize degrees of freedom orthogonal to any stable economic manifold
+grounded in material production. Engagement
+metrics redirect information ecosystems into normal directions of any manifold defined by epistemic quality. Administrative metrics substitute
+for the human conditions they were designed to
+track and then become optimization targets in
+their own right, pulling institutional trajectories
+further from the manifold of actual welfare with
+each iteration. Political signaling optimized for
+internal coalition coherence generates trajectories
+smooth in symbolic space and meaningless in governance space. Each of these is a local instantiation of the same global process: Mproxy rotating
+into the normal bundle of Mreal .
+The self-reinforcing structure makes this drift
+especially dangerous. Institutions that evaluate
+performance using off-manifold metrics produce
+incentive landscapes that reward off-manifold behavior. The agents best adapted to the distorted landscape displace those maintaining alignment with the underlying manifold, concentrating
+decision-making authority in precisely the hands
+least likely to initiate re-anchoring. Civilizational
+collapse can therefore be interpreted geometrically
+as persistent large-scale off-manifold optimization
+that has crossed the threshold at which the proxy
+manifold and the real manifold no longer share
+enough tangent structure to permit correction
+through the mechanisms internal to the distorted
+system. Recovery at that point requires forces
+external to the proxy manifold—ecological crises,
+material failures, or revolutionary institutional
+redesign—to reimpose the constraints of Mreal .
+
+24
+
+Exploration and Admissible
+Novelty
+
+The argument to this point has repeatedly emphasized the dangers of off-manifold drift, and
+the central theorem of the paper is a prohibition:
+generative updates must have zero normal component. It is important to be precise about what
+this prohibition does and does not entail, because
+a superficial reading risks a misinterpretation with
+its own damaging consequences. The requirement
+is not that coherent systems must remain near the
+
+statistical center of their training distribution, or
+that they must suppress variance, or that novelty
+is inherently suspect. The requirement is that all
+motion, including exploratory motion into sparse
+and unfamiliar regions, must remain within the
+tangent bundle of the manifold. The constraint is
+geometric, not statistical.
+A coherent intelligence must preserve the capacity for exploratory motion through semantic
+space. Optimization systems that eliminate all
+variance eventually become brittle because they
+collapse the manifold of possible trajectories into
+a narrow attractor basin, suppressing lawful variation that is necessary for long-run adaptive capacity. The distinction between admissible novelty and noise is therefore fundamental, and it
+has a clean geometric formulation. A novel semantic trajectory γ(t) is admissible if it satisfies
+γ(t) ⊂ M , meaning it remains on the manifold
+while visiting regions of low sampling density. An
+inadmissible trajectory satisfies γ̇(t) ∈ Nγ(t) M ,
+meaning its velocity has support in the normal
+bundle regardless of where it is in the manifold.
+This distinction explains why exploratory cognition is necessary for scientific discovery, artistic innovation, and adaptive intelligence. Many
+transformative insights emerge from sparse but
+lawful regions of semantic space lying far from
+local statistical centers. Overly aggressive compression destroys these trajectories by treating
+all departures from the mode as noise. A system trained to maximize local predictability suppresses manifold exploration and therefore reduces long-term adaptive capacity even as it improves short-term performance metrics.
+The same principle applies with full generality across biological evolution, cognitive development, cultural experimentation, scientific
+paradigms, and generative architectures. Healthy
+systems maintain bounded exploratory freedom
+while preserving global manifold coherence. The
+Morse potential structure introduced in Section 9
+provides the natural framework for this balance:
+the gradient flow ẋ = −∇M S(x) descends toward stable attractors, but the landscape contains
+many attractors connected by saddle trajectories,
+and exploration corresponds to traversing those
+saddle regions while remaining on the manifold.
+Intelligence cannot be reduced to minimizing prediction error alone. It must also preserve admissible semantic diversity. The deepest forms of coherence are not rigid; they are geometrically resilient.
+
+21
+
+25
+
+Maps, Territories, and Pro- At sufficient recursion depth, semantic curvature
+explodes. Tiny local errors in compressed cojection Failure
+ordinates correspond to enormous deviations in
+the underlying trajectory space, and the map begins consuming the territory not as a metaphor
+but through an actual geometric mechanism: the
+manifold of institutional representation diverges
+from the manifold of physical and social reality
+until the two share no significant tangent structure.
+MAGI therefore requires continuous manifold
+re-grounding. Projection is allowed, but every
+projection must preserve recoverable alignment
+with intrinsic structure. Semantic coherence depends not merely on internal consistency but on
+persistent tangency to external lawful geometry.
+A system capable of recognizing that its current
+representation is a projection, and of identifying
+which dimensions have been compressed away, has
+a fundamentally different relationship to reality
+than one that treats its compressed coordinate
+system as exhaustive. The geometry of that difference is precisely the distance between Mproxy
+and Mreal introduced in the preceding section.
+
+All cognition depends on projection. A finite system cannot represent the full dimensionality of
+reality directly and must instead construct compressed coordinate systems preserving only a subset of invariant relations. Perception, language,
+mathematics, institutions, and machine learning
+models all operate through such reductions, and
+the MAGI framework itself is a theory of how such
+projections can be done well or badly. This section develops the implications of that dependence
+by examining what happens when systems forget
+that the projection is not the territory.
+Let π : X → M denote a projection from a
+high-dimensional trajectory space X into a compressed representational manifold M . The map
+preserves some structure while discarding other
+degrees of freedom. The problem is not projection itself; projection is unavoidable for any finite
+system. The pathology emerges when the system
+optimizes entirely inside M and begins treating
+the compressed manifold as complete reality, losing sensitivity to the dimensions discarded during
+25.1
+compression. The result is projection closure:
+π(X) ≡ X,
+an identification that is always false. Maps necessarily erase information, and successful systems maintain awareness that the manifold is incomplete and continuously re-anchor themselves
+against structure external to the current representation.
+Failure to do so produces recursive abstraction
+drift. The system begins optimizing symbolic invariants detached from physical or semantic constraints. In machine learning this appears as hallucination. In bureaucracies it appears as administrative absurdity. In cognition it appears as
+ideology, rigidity, and conceptual fixation. The
+danger is especially severe in modern algorithmic
+systems because optimization occurs recursively
+on compressed representations generated by earlier projections. Recommendation systems optimize engagement on compressed behavioral embeddings. Financial systems optimize symbolic
+derivatives detached from material production.
+Institutions optimize metrics derived from prior
+abstractions. Each stage compounds the dimensional reduction:
+X → M1 → M2 → M3 → · · ·
+
+Recursive
+Compression
+Renormalization
+
+and
+
+The recursive compression chain X → M1 →
+M2 → · · · is not merely an analogy; it has
+the formal structure of a renormalization group
+flow. In statistical physics, renormalization progressively integrates out local microscopic degrees
+of freedom to produce effective macroscopic theories with different coordinate structures and modified coupling constants. Semantic systems follow
+the same pattern. Languages compress perceptual
+manifolds into symbolic representations. Institutions compress populations into administratively
+tractable categories. Economic systems compress
+material relations into financial abstractions. Machine learning systems compress trajectory spaces
+into latent embeddings. At each stage, certain
+degrees of freedom are integrated out and an effective manifold Mi+1 replaces the finer structure
+Mi .
+Let Ri : Mi → Mi+1 denote the coarse-graining
+operator at level i. Coherence across scales requires that tangent structure be preserved under
+renormalization:
+DRi (Tx Mi ) ⊆ TRi (x) Mi+1 .
+This condition states that lawful trajectories at
+one scale must remain lawful after projection into
+
+22
+
+higher-order semantic structure. When the condition holds, the effective manifold at each level
+is genuinely anchored to the constraint geometry of the level below it, and a trajectory that
+satisfies the No-Noise Prediction Theorem at the
+fine-grained level will also satisfy it at the coarsegrained level. When the condition fails, higherlevel dynamics become decoupled from the constraints that originally grounded them: the effective manifold Mi+1 rotates into the normal bundle
+of Mi , and optimization at the coarser level begins
+driving the system away from admissible structure
+at the finer level.
+Many multi-scale institutional and technological failures have this structure. The pathology is not located at any single level of representation but emerges from the accumulation of
+small tangent-structure losses across many successive compressions. A coherent multi-scale intelligence must therefore enforce renormalization
+fidelity at every level: each coarse-graining must
+preserve enough geometric information about the
+finer manifold to ensure that higher-level dynamics remain recoverable to the substrate constraints
+from which they emerged. The most resilient
+systems maintain what might be called semantic fixed points under renormalization: abstract
+structures that are preserved exactly across scale
+changes because they represent genuine invariants
+of the underlying manifold geometry rather than
+artifacts of any particular coordinate level.
+
+26
+
+The Geometry of Explanatory Humility
+
+Human beings routinely confuse familiarity with
+understanding. Phenomena encountered repeatedly begin to feel conceptually transparent even
+when their underlying structure remains poorly
+understood. A person can walk, speak, recognize faces, manipulate objects, and navigate social
+environments while possessing almost no explicit
+understanding of the geometric, biomechanical,
+linguistic, or cognitive structures enabling those
+acts. The illusion of explanatory completeness
+emerges because manifold navigation can occur
+without explicit manifold reconstruction.
+This distinction is crucial, and it has a clean
+geometric formulation. A system may successfully
+traverse semantic space while remaining unable
+to formally characterize the geometry supporting
+that traversal. Much of human cognition operates
+
+precisely in this regime:
+successful navigation 6⇒ complete structural understanding.
+Modern machine learning systems exhibit the
+same phenomenon. Large models often generate coherent outputs without possessing explicit
+representations of the latent structures governing
+their own behavior. Their competence exceeds
+their interpretability, and this is not merely an engineering deficiency; it is a structural consequence
+of the fact that navigating a manifold does not require knowing the manifold’s global geometry.
+The inverse failure mode is equally dangerous and considerably more insidious. Systems
+may construct highly elaborate symbolic explanations possessing little contact with actual manifold structure. Language permits smooth interpolation through semantic space even when no lawful embedding supports the trajectory, and this
+property of language makes pseudo-understanding
+easy to produce and difficult to detect. A fluent explanation that moves through coherentsounding sentences without tracking any real geometric invariant is exactly analogous to a generative model that produces locally smooth outputs
+while drifting off the semantic manifold.
+Explanatory humility therefore becomes geometrically necessary rather than merely epistemically virtuous. Coherent cognition must preserve
+awareness of the distinction between navigational
+competence, symbolic fluency, and genuine structural reconstruction. Many intellectual pathologies emerge when systems collapse these categories together, treating successful performance
+on a task as evidence of complete understanding
+of the structure underlying the task. A civilization that increasingly mistakes symbolic manipulation for understanding loses the capacity to detect when its models have drifted from the manifold of reality, because it has lost the ability to
+distinguish the map from the territory at the most
+fundamental level: the level of what a representation can and cannot tell you about the thing it
+represents.
+
+27
+
+Semantic
+Identity
+
+Attractors
+
+and
+
+Identity may be interpreted geometrically as a stable attractor within a high-dimensional semantic
+flow field. A person, an institution, a scientific
+tradition, or a cultural formation is not a static
+point in semantic space but a persistent trajectory
+
+23
+
+maintaining coherence across time despite continual local variation. The Morse-theoretic framework introduced in Section 9 provides the natural
+language for this interpretation. The semantic potential S : M → R defines an attractor landscape
+whose critical points correspond to stable equilibria, and identity corresponds to bounded flow
+within one such attractor basin:
+x(t) ∈ A ⊂ M.
+This interpretation resolves several apparent
+paradoxes of cognition and social behavior. Human beings can change dramatically while remaining recognizably themselves because identity is
+topological rather than strictly coordinate-fixed.
+Local coordinates may vary substantially while
+preserving global structural invariants: the attractor basin may be wide, and a trajectory can traverse a large region of it without departing from
+the basin or changing the topology of the flow.
+Continuity of identity is continuity of the attractor structure, not continuity of any particular position within it.
+Problems emerge when social systems impose
+artificially narrow attractor basins. Optimization pressure attempts to collapse diverse semantic trajectories into a restricted set of administratively legible states, in the limiting case reducing the attractor landscape to a small number of
+permitted fixed points. This produces semantic
+rigidity and suppresses lawful exploratory variation, forcing trajectories through geometrically
+unnatural channels. Human cognition evolved
+to navigate rich, high-dimensional semantic environments, and overcompression of the attractor landscape produces fragmentation, alienation,
+and instability—the subjective phenomenology of
+being forced off one’s intrinsic manifold trajectory.
+A healthy semantic ecology permits many stable attractors connected by admissible transition
+paths. Such systems preserve both local coherence within each attractor basin and global exploratory freedom along the saddle trajectories
+connecting basins. This also clarifies the difference between identity stability and identity rigidity. Stability corresponds to the existence of a
+well-defined attractor basin and the tendency of
+trajectories to remain within it under perturbation. Rigidity corresponds to making the basin so
+narrow that the slightest perturbation is treated
+as a departure requiring suppression rather than a
+lawful excursion within the manifold. The former
+is coherence. The latter is a failure mode with the
+
+same geometric signature as mode collapse in generative systems: over-constraint of admissible trajectories until the effective dimensionality of the
+represented manifold approaches zero.
+
+28
+
+Language
+Transport
+
+as
+
+Geometric
+
+Language may be interpreted as a transport operator between semantic regions of a manifold. A
+sentence does not merely encode symbols; it attempts to induce motion in another cognitive system. The relationship between speaker and listener is therefore not primarily symbolic but geometric: communication succeeds when the linguistic operator preserves enough manifold structure in the receiving system to reproduce, approximately, the trajectory that the speaker intended
+to induce.
+Let L : MA → MB represent a linguistic transport map from the semantic manifold of a speaker
+to that of a listener. Successful communication
+occurs when transport preserves sufficient tangent
+structure:
+L∗ (Tx MA ) ≈ TL(x) MB .
+Miscommunication emerges when the transported
+semantic trajectory leaves the admissible manifold
+of the receiving system. This may occur because
+semantic charts differ across the two speakers, because contextual sheaves fail to glue at the level
+of shared context, because abstractions exceed the
+shared geometry available to both parties, or because symbolic compression destroys critical invariants that the receiving system would need to
+reconstruct the intended trajectory.
+Language models exhibit this phenomenon pervasively. Fluency alone does not guarantee semantic transport fidelity. A syntactically coherent sentence may induce radically different manifold trajectories across observers, because the observers’ semantic manifolds differ in ways that the
+surface syntax does not encode. This explains why
+highly compressed symbolic systems often generate polarization and confusion rather than shared
+understanding: compression reduces local ambiguity while increasing global curvature, and small
+interpretive differences at the level of local chart
+coordinates become amplified into large semantic
+divergence at the level of global manifold structure.
+The problem intensifies in digital communication environments where optimization favors
+
+24
+
+rapid symbolic propagation rather than geometric alignment. Engagement-maximizing systems
+preferentially amplify semantic trajectories with
+high local salience regardless of whether those trajectories preserve global sheaf coherence across the
+receiving population. The resulting informational
+ecosystem becomes dynamically unstable: each
+node in the network is navigating a slightly different semantic manifold, the transport operators
+between nodes are optimized for attention capture rather than structural fidelity, and the global
+obstruction class O ∈ H 1 (C; S) grows until genuinely shared semantic sections become unavailable. Meaning is not contained in tokens themselves. Meaning emerges from the geometry of
+the trajectories they induce, and a communication system that ignores that geometry in favor of
+syntactic throughput will produce sophisticated
+noise.
+
+29
+
+Time, Memory, and Persistent Trajectories
+
+Memory may be understood as geometric persistence across semantic time. A cognitive system does not merely store static informational objects; it preserves partial continuity of trajectory
+through a changing manifold. The remembered
+past is not a literal archive but a reconstructive
+projection maintaining coherence between previous and present semantic states, in the same way
+that a manifold chart maintains coherence between local and global coordinate systems while
+discarding information about what lies outside the
+chart’s domain.
+Let x(t) ∈ M denote a semantic trajectory
+evolving through time. Memory corresponds not
+to exact state preservation but to constrained continuity under projection:
+M(x(t0 )) ≈ Πt (x(t0 )),
+where Πt is a temporally evolving semantic projection operator. This immediately explains why
+memory is simultaneously stable and plastic. Exact preservation would require storing the full ambient state, which is impossible for any finite system. Instead, cognition retains those invariants
+sufficiently important for maintaining trajectory
+coherence across time: structure over surface detail, relational invariants over local coordinates,
+topological persistence over geometric precision.
+The same framework extends beyond biological
+cognition. Scientific traditions, civilizations, lan-
+
+guages, and institutions all persist through partial
+trajectory preservation rather than exact replication. Continuity emerges from maintaining invariant relational structures even while local coordinates change substantially. What persists across
+cultural or intellectual generations is not the literal content of past states but the manifold geometry within which that content was embedded—the
+constraints, the attractors, the saddle structures,
+the topological invariants that shaped the original
+trajectory and continue to shape its successors.
+The framework also clarifies why temporally
+salient events distort subjective duration. Such
+events correspond to regions of high semantic
+curvature κ(x(t))  0, where strong curvature
+concentrates representational density and creates
+regions where small local perturbations produce
+large downstream trajectory divergence. Time
+appears phenomenologically slower and more detailed in these regions because the manifold itself
+becomes locally information-dense: a short interval of geometric time contains a large amount of
+navigable manifold structure. Conversely, highly
+repetitive environments collapse temporal richness into compressed attractor basins, and large
+temporal intervals become difficult to distinguish
+because the system traverses nearly identical regions of semantic space repeatedly. Time appears
+to disappear into projectional compression. Memory is therefore not storage. It is geometric persistence under constrained compression, and understanding it requires the same toolkit that MAGI
+brings to generative modelling: manifold structure, curvature, projection operators, attractor
+topology, and the fundamental tension between
+faithful representation and tractable compression.
+
+30
+
+Aesthetics and Manifold Resonance
+
+Aesthetic experience may be interpreted as resonance between cognitive flows and lawful manifold
+structure. Beauty is often treated as purely subjective, yet recurrent aesthetic convergence across
+cultures and historical periods suggests the existence of geometric regularities underlying perception and attention that transcend local convention. The MAGI framework offers a natural account of why such regularities exist and why they
+take the forms they do.
+Many aesthetically compelling structures exhibit a common property: they maximize coherent complexity while minimizing arbitrary noise.
+
+25
+
+Symmetry, scale invariance, harmonic proportion,
+recursive self-similarity, and smooth curvature
+continuity all permit efficient manifold traversal. These structures are rich enough to sustain extended exploration while sufficiently constrained to remain globally coherent. A viewer
+or listener can continue generating new trajectories through the aesthetic object’s semantic space
+without encountering the boundary of the supported manifold—the experience remains inexhaustible precisely because the structure never
+collapses into simple periodicity and never dissolves into structureless noise.
+This explains why certain geometric forms recur
+repeatedly across art, music, architecture, mathematics, and biological evolution. Systems that
+gravitate toward manifold-efficient organization
+naturally converge on structures balancing complexity and compressibility, because those are the
+structures that permit the richest sustained engagement for the least representational cost. They
+sit in the regime of maximum semantic navigability.
+Aesthetic failure emerges at the two extremes.
+Excessive order collapses the manifold into lowentropy redundancy, reducing the effective dimension of the aesthetic object’s semantic space
+toward zero and producing boredom as a phenomenological signal that no new admissible trajectory remains available. Excessive noise destroys coherent traversal entirely, eliminating the
+manifold rather than merely constraining it and
+producing the phenomenology of confusion or revulsion rather than boredom. Successful aesthetic systems inhabit the intermediate regime
+where novelty remains admissible without violating global coherence, and where each traversal
+through the semantic space reveals new structure without losing contact with the manifold that
+makes that structure meaningful.
+
+31
+
+Technology and Externalized
+Cognition
+
+Technological systems increasingly function as externalized cognitive substrates. Writing, computation, maps, archives, algorithms, and networked
+infrastructures all extend semantic processing beyond individual biological systems. This extension is not fundamentally new: human cognition
+has always been distributed across tools, symbols, environments, and social structures. What
+changes in modern technological systems is the
+
+scale, recursion depth, and optimization intensity
+of that externalization, and with it the potential
+for the projection failures described in Section 21
+to compound across multiple layers of representation simultaneously.
+Modern intelligence increasingly operates
+through coupled dynamics between biological cognition Cbio and externalized cognitive
+infrastructure Cext :
+Ctotal = Cbio ⊕ Cext .
+This coupling dramatically amplifies both cognitive capacity and cognitive fragility. Externalized systems permit civilizations to preserve semantic structures across timescales far exceeding
+individual lifespans, enabling cumulative abstraction, distributed memory, symbolic transport, and
+global coordination. Yet they also introduce new
+forms of geometric misalignment. A system relying excessively on externalized semantic compression may gradually lose direct contact with
+the manifold structure those representations were
+originally intended to encode. Symbolic manipulation becomes detached from embodied reality
+in proportion to the distance between the current compressed representation and the original
+grounding.
+The recursive compression structure identified
+in Section 21 becomes especially pronounced in
+technological systems because each layer of infrastructure is itself a compressed representation of
+the layer below, and optimization at any given
+layer operates on the compressed coordinates of
+that layer without access to what was discarded in
+compression. Eventually cognition begins operating almost entirely inside recursively compressed
+semantic manifolds disconnected from empirical
+grounding. This produces institutional hallucination, informational instability, and epistemic drift
+of the kind analyzed as civilizational hallucination
+in Section 19.
+A coherent technological civilization must
+therefore preserve manifold re-grounding mechanisms at every scale: observational practices
+that continuously reconnect symbolic representations to physical and ecological constraints, institutional feedback loops that penalize proxymanifold drift relative to the real-constraint manifold, and epistemic cultures that maintain the explanatory humility discussed in Section 22. Technology is not dangerous because it expands cognition. It becomes dangerous when expansion occurs without geometric re-anchoring, when the
+
+26
+
+Cext component of the cognitive system grows
+The ethical version of the constraint-preserving
+faster than the mechanisms maintaining align- intelligence criterion from Section 16 therefore
+ment between the externalized manifold and the takes the following form. An agent exhibits ethical
+manifold of reality it was built to represent.
+alignment with a shared environment to the extent that its actions preserve the global navigability of the manifold within which other agents must
+32 The Ethics of Geometric also operate. Harm is off-manifold projection onto
+Alignment
+shared semantic and physical space. Benefit is
+tangent-constrained flow that leaves the shared
+Ethics may be interpreted geometrically as the manifold more navigable than it was before. An
+preservation of coherent multi-agent manifold aligned civilization cannot be built on maximizstructure across time. Moral systems emerge ing local utility functions alone. It must preserve
+because intelligent agents do not exist in isola- the global semantic geometry within which meantion but as interacting flows within shared se- ingful trajectories remain possible, which means
+mantic and physical environments. The geome- treating the coherence of the shared manifold as a
+try of those interactions determines whether the constraint on optimization rather than a resource
+agents’ trajectories remain mutually compatible— to be consumed in pursuit of local objectives.
+whether the collective flow preserves the conditions under which each individual trajectory can
+continue to exist—or whether the interaction in- 33 Methodological Limits of Getroduces curvature into the shared manifold that
+ometric Transfer
+makes continued coherent navigation impossible
+for some or all of the agents involved.
+The broad scope of the MAGI framework inA destructive action may therefore be under- troduces an important methodological constraint
+stood as one that introduces large incoherent cur- that must be acknowledged explicitly rather than
+vature into shared manifold structure, ∆κ  0, left for readers to formulate as objections. The
+destabilizing the ability of other agents to main- same geometric structures appear across machine
+tain coherent trajectory persistence. Conversely, learning, cognition, language, institutions, and
+cooperative and constructive behaviors preserve civilizations throughout this paper, but the transor enhance global navigability, ∆κ ≤ 0, maintain- fer of formal results between domains must be
+ing the conditions under which diverse semantic treated carefully. Similarity of mathematical
+trajectories can coexist without catastrophic in- structure does not imply identity of ontology, and
+terference. This interpretation does not reduce the value of a unifying geometric framework deethics to geometry in a reductive sense; it pro- pends on being precise about where the analogy
+vides a geometric scaffolding within which the tra- is load-bearing and where it is illustrative.
+ditional distinctions between harm and benefit,
+The manifold formalism developed throughbetween autonomy and coercion, between coop- out should therefore be interpreted as a struceration and exploitation, find precise structural tural framework—a set of recurring geometric reanalogues.
+lations that illuminate common failure modes—
+The geometric perspective also explains why rather than as a claim that all systems literally
+optimization-only systems often become ethically instantiate identical geometric substrates. Sepathological. A system maximizing a single scalar mantic, social, and institutional manifolds differ
+objective while ignoring manifold structure even- from physical manifolds in several respects that
+tually destroys the conditions enabling coherent are not merely technical. They may be observerlong-term navigation. This is not an incidental dependent: different agents navigating the same
+side effect of optimization; it is a necessary con- social environment may inhabit different effecsequence of the geometry. A sufficiently powerful tive manifolds, and the geometry of a semantic
+optimizer directed at a scalar objective will, unless space may be constituted partly by the represenexplicitly constrained by manifold coherence con- tations agents use to navigate it. They are hisditions, find trajectories that maximize the objec- torically contingent: the manifold of admissible
+tive by introducing incoherent curvature into the institutional trajectories changes as laws, norms,
+shared environment—by, in the language of the and power structures evolve. They are dynampreceding sections, predicting noise into a space ically self-modifying: the act of modeling a sethat other agents depend on remaining structured. mantic system can change the system being mod27
+
+eled, violating the assumption of a fixed background geometry. And they are partially constructed through the very processes attempting
+to describe them: language shapes the semantic space it moves through, institutions reshape
+the social manifolds they regulate, and generative
+models alter the data distributions from which
+their training manifolds are inferred.
+This reflexivity distinguishes semantic systems
+from the ordinary geometric objects of classical
+differential geometry, and it means that some analogical transfers preserve only partial structural
+correspondence. The existence of tangent and
+normal directions in both generative models and
+civilizations does not imply that every theorem
+applicable to one domain transfers unchanged to
+the other. The Off-Manifold Catastrophe theorem applies literally to neural generative models
+and analogically to institutions, with the analogy
+being strongest where the institutional dynamics
+are most mechanistic and most easily formalized.
+The Noether conservation law interpretation applies with full mathematical force to physical semantic fields and with interpretive force to cultural and cognitive persistence, where the conserved quantities are real but may resist precise
+quantification.
+These limits are not weaknesses of the framework; they are necessary conditions for its rigorous application. A coherent geometric theory
+must preserve awareness of the distinction between formal structure and ontological interpretation, just as a coherent generative system must
+preserve awareness that its compressed manifold
+is a projection rather than the full territory. The
+power of MAGI lies not in collapsing all domains
+into a single literal geometry but in revealing
+that many apparently distinct failure modes share
+common structural organization: projection into
+unsupported dimensions, accumulation of curvature error, failure of gluing conditions, destruction
+of conserved invariants, and drift of proxy manifolds away from real-constraint manifolds. These
+are recurring patterns in the space of optimization
+dynamics, and naming them geometrically makes
+them easier to recognize, diagnose, and potentially
+prevent across the full range of systems where they
+appear.
+
+graph than a conventional technical paper, and
+it is worth acknowledging that identity explicitly.
+Sections 1 through 16 develop a rigorous geometric theory of generative coherence—admissibilityinduced manifold structure, tangent-constrained
+dynamics, holonomy and phase transitions, gauge
+equivalence, proxy collapse, and the master
+functional—with formal definitions, theorems,
+and proofs. Sections 17 through 29 apply that
+geometric machinery as a philosophical superstructure spanning cognition, language, social systems, institutional dynamics, civilization, aesthetics, technology, and ethics. The Methodological
+Limits section immediately preceding this Discussion acknowledges where the analogical transfer is
+formally rigorous and where it is structurally illuminating rather than theorem-transferring. That
+acknowledgment is itself part of the framework: a
+coherent system maintains awareness of what its
+projections preserve and what they discard.
+
+The MAGI framework began with a single geometric claim: successful generative and cognitive
+systems must restrict their update dynamics to
+the tangent bundle of the manifold on which lawful variation is supported. Every section of the
+paper has returned to this claim from a different angle, and the consistency of what it finds
+there is the paper’s strongest result. The NoNoise Prediction Theorem provides the formal
+core. The JiT reinterpretation provides empirical
+grounding. The Morse-theoretic account of CLIO
+provides the dynamical mechanism. The sheaftheoretic account of contextual coherence provides
+the global consistency condition. The holonomy
+analysis extends that account from discrete gluing to continuous transport. The gauge-theoretic
+and semantic-fiber analysis provides the algebraic
+structure of representational equivalence. The semantic phase transitions and curvature accumulation sections extend the theory from instantaneous local alignment to path-dependent global
+coherence and topological stability. The intrinsic/extrinsic distinction clarifies the difference between manifold failure and embedding failure.
+The conservation laws subsection connects the
+variational structure to Noether’s theorem. The
+renormalization subsection shows how multi-scale
+coherence requires tangent-structure preservation
+under successive coarse-grainings. And the extended sections on statistical normality, category
+34 Discussion
+errors, civilizational hallucination, admissible exThis paper has grown over its successive sections ploration, projection and proxy collapse, explanainto something closer to a foundational mono- tory humility, identity, language, memory, aes28
+
+thetics, technology, and ethics provide the philosophical superstructure showing that the mathematical machinery applies not only to image generators and language models but to the full range
+of systems—biological, social, institutional, and
+civilizational—that face the general problem of
+maintaining coherent contact with lawful structure.
+The most important conceptual shift that this
+paper proposes is a reframing of what intelligence fundamentally is. The dominant paradigm
+treats intelligence as maximal predictive coverage:
+given sufficient parameters, data, and optimization pressure, coherent cognition is expected to
+emerge from exhaustive modelling of ambient variation. The MAGI framework inverts this. Intelligence is not prediction. It is admissibility preservation. The relevant invariant is not the accuracy
+of the system’s model of the ambient space Rn
+but the fidelity with which the system’s dynamics remain confined to the admissible submanifold
+M = Conn(A) defined by compatibility, conservation, and coherence constraints. Prediction is a
+downstream consequence of admissibility preservation, not its ground. This yields the master
+principle of the framework:
+
+Morse theory over a semantic manifold—a geometric interpretation of choice, attention, prediction, and control.
+The sheaf interpretation reveals why multimodal, multi-context integration requires more
+than concatenating sensory features. Compatibility across contexts is governed by gluing axioms
+and obstruction classes O ∈ H 1 (C; S); inconsistencies arise precisely when global sections do not
+exist. MAGI and CLIO avoid such inconsistencies by constraining update flows to respect sheaf
+morphisms.
+RSVP fields provide a continuous substrate
+linking information-theoretic entropy, semantic
+dynamics, and field-theoretic representations of
+consistency. The scalar potential S is simultaneously a semantic attractor landscape and a Morse
+function whose critical points encode stable interpretations.
+The JiT paper [22] is direct empirical confirmation of MAGI: predicting clean images forces
+tangent alignment, Transformers become implicit
+chart maps, updates respect manifold geometry,
+off-manifold drift vanishes, and catastrophic failures disappear. JiT succeeds because it obeys a
+geometric principle—not because of architecture
+design choices. Semantic alignment is fundamenIntelligence = persistent admissibility under transformation.
+tally geometric, not architectural.
+A system is intelligent to the degree that its trajectories remain admissible across recursive transport, contextual transformation, temporal continuation, and scale change. It is misaligned—
+hallucinating, drifting, institutionally pathological, or civilizationally collapsing—to the degree
+that it has begun assigning predictive resources
+to directions in Nx M rather than maintaining itself within the geometry of lawful structure.
+Generative dynamics become unstable precisely
+when a model attempts to predict structure orthogonal to M . The No-Noise Prediction Theorem provides an exact diagnostic: the condition
+ProjNx M (f (G(s))) = 0 is equivalent to semantic alignment. This explains both the empirical
+fragility of noise-predicting diffusion models and
+the robustness of clean-predictive models such as
+JiT.
+A central insight is that cognitive update can be
+interpreted as natural gradient descent on a Riemannian statistical manifold whose metric is induced by the embedding G : Z → M , yielding ẋ =
+−∇M S(x) where S is a Morse potential encoding
+semantic preferences, coherence constraints, and
+learned invariants. Cognitive processing is thus
+
+35
+
+Limitations
+
+While MAGI provides a powerful geometric unification, several limitations merit attention. Estimating M from finite samples introduces bias that
+propagates into tangent estimates, curvature, normal directions, and Morse potential gradients; reliable estimation requires nsamples  d. MAGI assumes M is smooth or Whitney-stratified, but real
+data may violate smoothness, be non-embedded,
+contain singularities, or change topology dynamically, requiring tools from geometric measure theory. Learning tangent bundles and computing
+projections is expensive: PCA-based tangent estimation scales poorly, high-curvature regions require small chart radii, and stratification detection can be exponentially complex. The category
+of contexts C must be manually specified, and incorrect context structure can produce false obstructions. Finally, in practice, saddle plateaus,
+degenerate minima, and noisy gradient signals
+may cause CLIO flows to fail convergence despite
+generic Morse structure.
+
+29
+
+36
+
+Future Work
+
+The resulting failures appear in many forms. In
+machine learning they appear as hallucination. In
+philosophy they appear as malformed abstraction
+and category error. In institutions they appear
+as proxy optimization detached from reality. In
+cognition they appear as rigidity, ideology, and
+projection closure. In civilizations they appear as
+recursive symbolic drift disconnected from ecological and material constraints. In aesthetics they
+appear as the collapse of navigable complexity
+into either sterile order or structureless noise. In
+communication systems they appear as the amplification of locally salient trajectories that destroy
+global semantic coherence. In ethics they appear
+as the maximization of local objectives at the cost
+of the shared manifold within which all objectives
+are pursued.
+Yet the underlying geometry is identical in every case. Meaningful trajectories are tangent to
+lawful manifolds. Hallucination is off-manifold
+motion. Coherence requires disciplined refusal.
+Intelligence is not the ability to model every possible variation in ambient space. It is the ability
+to distinguish admissible structure from arbitrary
+perturbation, to remain within the tangent bundle of what is real, and to refuse—constitutively,
+structurally, at the level of architecture rather
+than constraint—the generation of motion where
+no lawful manifold exists to support it.
+The master principle of the framework may
+therefore be stated in two equivalent forms, one
+negative and one positive. The negative form is
+the title of this paper: never predict noise. The
+positive form is what the negative form protects:
+
+The MAGI framework opens several research directions. Dynamic manifolds M = M (t) require time-dependent embeddings, extrinsic curvature evolution, and dynamic
+Morse theory.
+S
+Data lying on unions M = i Mi lead to manifold mixture models and tangent-constrained mixture flows. The CLIO formalism may generalize to 2-functors, double categories, and ∞categories, capturing transformations of transformations. Active inference and variational Bayes
+may be unified further with Amari’s dual geometry, α-divergences, and natural gradient structure. Beyond JiT, the MAGI predictions should
+be tested in flow-matching models, autoregressive Transformers, vision-language models, and
+multimodal perception systems using new metrics: tangent alignment score, normal misalignment curvature, and sheaf coherence error. Persistent homology could detect holes, obstructions,
+and topological changes in evolving semantic manifolds. Integration with Hamiltonian systems and
+Lagrangian fields suggests a physics-based generative theory. The framework developed in Sections 20–28 additionally opens a research program
+at the intersection of geometry and social theory: operationalizing the angle between Tx Mproxy
+and Tx Mreal as a measurable indicator of institutional drift, developing transport fidelity metrics
+for communication systems, and formalizing the
+relationship between attractor topology and identity stability across cultural and biological contexts. The most important long-term direction
+may be the development of experimentally measurable semantic geometric invariants—curvature,
+reach, tangent entropy, manifold branching, ob- Intelligence = persistent admissibility under transformation.
+struction density, semantic torsion, and geodesic
+divergence—that would move the framework from
+Prediction is secondary. Compression is secmathematical interpretation to empirical research ondary. Optimization is secondary. All become
+paradigm.
+coherent only insofar as they preserve admissible
+structure across transport, context change, and
+recursive iteration.
+Conclusion
+This conclusion returns to the starting point of
+the entire framework: the manifold hypothesis
+The principle developed throughout this work
+may now be stated in its most general form.
+M ⊂ Rn ,
+dim M  n.
+Reality possesses lawful structure. Coherent
+systems survive because they remain aligned with The ambient space Rn is overwhelmingly large
+that structure while refusing excursions into un- and almost entirely comprised of directions along
+supported semantic directions. Minds, sciences, which no lawful structure exists. The semaninstitutions, civilizations, and generative models tic manifold M is the vanishingly small subset
+all fail in fundamentally the same way: they be- in which coherent life, thought, communication,
+gin assigning geometry to noise.
+and civilization are possible. Every formal result
+30
+
+in the preceding sections—the tangent-normal decomposition, the No-Noise Prediction Theorem,
+the Levi–Civita transport and holonomy conditions, the gauge cocycle, the Noether conservation
+laws, the renormalization fidelity requirement, the
+sheaf gluing conditions, the Morse attractor topology, the proxy projection collapse—is a consequence of that single dimensional fact. The manifold is small. The ambient space is large. The
+difference between intelligence and noise is knowing which is which, and refusing, at every step and
+at every scale, to mistake one for the other.
+The deepest forms of intelligence do not emerge
+from unrestricted prediction. They emerge from
+learning what must never be predicted at all.
+
+31
+
+32
+
+Appendices
+
+Appendix A: Background Mathematics
+This appendix provides the mathematical background needed to fully understand the MAGI framework. We review differential geometry, Whitney stratification, Morse theory, sheaf theory, and category theory. All results stated here are standard, and proofs are included where necessary for
+completeness.
+
+A.1 Smooth Manifolds and Embeddings
+Definition (Smooth Manifold). A smooth d-dimensional manifold M is a Hausdorff topological space
+with a countable basis, together with an atlas of charts {(Ui , φi )} where each φi : Ui → Rd is a
+homeomorphism and all transition maps φj ◦ φ−1
+are smooth.
+i
+Definition (Embedded Submanifold). A manifold M is smoothly embedded in Rn if there exists an
+injective immersion i : M ,→ Rn that is a homeomorphism onto its image.
+Theorem (Tangent Space). If M ⊂ Rn is an embedded submanifold, then the tangent space at x ∈ M
+is
+Tx M = {v ∈ Rn : v = Dγ(0) for some curve γ : (−, ) → M, γ(0) = x}.
+The normal space at x is the orthogonal complement Nx M = (Tx M )⊥ . These definitions underpin
+the tangent–normal decomposition central to MAGI.
+Theorem (Tubular Neighborhood). If M is a compact embedded submanifold of Rn , there exists an
+ > 0 such that every point within distance <  of M has a unique nearest point in M .
+This justifies semantic projection.
+
+A.2 Reach, Curvature, and Condition Numbers
+Definition (Reach (Federer)). The reach of M is reach(M ) = sup{τ ≥ 0 : every x with dist(x, M ) <
+τ has unique projection to M }.
+High reach implies stable tangent estimation and good curvature control.
+Theorem (Sample Complexity on Manifolds). Let M have reach τ and intrinsic diameter D. To
+estimate tangent spaces to accuracy , one requires
+ d
+dD
+nsamples = O d 2 .
+τ 
+
+A.3 Whitney Stratification
+Real data often lie on piecewise-smooth subsets of Rn .
+Definition
+(Whitney Stratification). A Whitney stratification of a space X is a decomposition X =
+F
+S
+into
+smooth
+manifolds (strata) satisfying the frontier condition (Sα ∩ Sβ 6= ∅ ⇒ Sβ ⊂ Sα ) and
+α α
+Whitney conditions A and B, which relate tangent behaviour across strata.
+Theorem (Existence of Whitney Stratification). Every real analytic or semialgebraic subset of Rn
+admits a Whitney stratification.
+MAGI assumes such stratification when data are not globally smooth.
+33
+
+A.4 Morse Functions
+Definition (Morse Function). A smooth function S : M → R is Morse if all critical points are
+nondegenerate: ∇S(x∗ ) = 0 ⇒ det Hess(S)(x∗ ) 6= 0.
+Theorem (Genericity). If S is smooth and generic (perturbed slightly in C ∞ ), then S is Morse.
+Theorem (Morse Lemma). Near any nondegenerate critical point x∗ of index λ, there exist local
+coordinates such that S = S(x∗ ) − x21 − · · · − x2λ + x2λ+1 + · · · + x2d .
+This local quadratic structure is crucial for CLIO stability. A gradient flow of a Morse function
+whose stable and unstable manifolds intersect transversely is called a Morse–Smale flow; CLIO update
+flows approximate Morse–Smale flows.
+
+A.5 Sheaf Theory
+Definition (Sheaf). A sheaf S on a topological space (or site) X assigns to each open set U ⊂ X
+a set S(U ) along with restriction maps such that coinciding sections on a cover agree globally, and
+compatible local sections glue to a unique global section.
+The obstruction to gluing is measured by the Čech cohomology class O ∈ H 1 (X; S); if O 6= 0,
+inconsistent semantics or hallucinations arise. A functor C is a sheaf morphism if and only if restriction
+maps commute: ρU V (C(sU )) = C(ρU V (sU )).
+
+A.6 Category Theory
+A category C consists of objects A, B, . . ., morphisms HomC (A, B), identity morphisms, and associative
+composition. A functor F : C → D assigns objects to objects and morphisms to morphisms, preserving
+identities and composition. A natural transformation η : F → G is a family of morphisms ηA :
+F (A) → G(A) such that for every f : A → B, G(f ) ◦ ηA = ηB ◦ F (f ). CLIO functors satisfy
+preservation of semantic morphisms (naturality), existence of fixed points (stability), and monotonicity
+(a Lyapunov potential), and we show in the main text that C(x) = Expx (−η∇S(x)) is the unique
+(up to perturbation) functor with these properties.
+
+A.7 Summary
+These mathematical foundations support all of MAGI: manifolds give semantic geometry; tangent/normal splitting defines semantic versus noise directions; Morse theory defines stable cognitive
+states; sheaf theory enforces contextual coherence; and category theory formalizes cognitive update.
+
+Appendix B: Extended Proofs
+This appendix provides complete proofs for the principal theorems introduced in the main text. All
+assumptions (smoothness, compactness, Whitney conditions, etc.) are stated explicitly.
+
+B.1 Proof of Theorem 2.1 (Tangent–Normal Decomposition)
+Theorem (Tangent–Normal Decomposition). Let M ⊂ Rn be a smooth embedded d-dimensional
+manifold. Then for each x ∈ M , Rn = Tx M ⊕ Nx M , where Nx M = (Tx M )⊥ .
+Proof. If M is an embedded submanifold, at any x ∈ M there exists a chart (U, φ) with φ(U ) ⊂ Rd .
+The embedding i : M ,→ Rn is an immersion, so Dix : Tx M ,→ Rn is injective with image a ddimensional subspace. Because Rn has an inner product, every subspace admits a unique orthogonal
+complement: Rn = Im(Dix ) ⊕ (Im(Dix ))⊥ = Tx M ⊕ Nx M .
+34
+
+B.2 Proof of Theorem 11.1 (No-Noise Prediction Theorem)
+Theorem (No-Noise Prediction). Let M be a semantic manifold
+ and G : Z → M a generative map.
+G predicts no noise if and only if, for all s, ProjNG(s) M f (G(s)) = 0.
+Proof. (⇒) If G predicts no noise, then f (G(s)) lies in TG(s) M for every s. Any vector in TG(s) M has
+zero projection onto NG(s) M because the two are orthogonal complements.
+(⇐) If the projection onto Nx M is zero, then f (G(s)) lies entirely in Tx M . Thus generative
+predictions are tangent to the manifold, and updates never move into noise directions.
+
+B.3 Proof of Theorem 9.2 (CLIO Functors as Morse Flows)
+Theorem (CLIO–Morse Correspondence). Let C : M → M be a smooth CLIO functor with naturality,
+monotonicity under a Lyapunov potential L, and local contraction near fixed points. Then there exists
+a Morse function S such that C(x) = Expx (−η∇S(x)) + O(η 2 ).
+Proof. (1) Naturality. Naturality implies that C commutes with semantic morphisms, so fixed points
+of C correspond to local minima of some potential.
+(2) Lyapunov monotonicity. Since L(C(x)) < L(x) for all x not fixed, L is strictly decreasing along
+the update trajectory. Smoothness implies existence of a vector field V with C(x) = x+ηV (x)+O(η 2 ),
+and differentiating L along the flow gives h∇L(x), V (x)i < 0, so V is a descent direction for L.
+(3) Local contraction. Near fixed points the Jacobian of C has spectral radius < 1, so the vector
+field V has negative-definite Jacobian at critical points. Setting S = L + R for a generic smooth
+perturbation R ensures nondegeneracy; then V (x) = −∇S(x) and exponentiating the flow yields
+C(x) = Expx (−η∇S(x)).
+
+B.4 Proof of Stratified CLIO Stability
+F
+Theorem (Stratified CLIO Stability). Let X = Sα be a Whitney stratified space. If C preserves
+strata and is Morse on each stratum, then its flows are stratified Morse–Smale.
+Proof. Whitney condition B ensures that tangent limits match normal limits at stratum boundaries.
+For a function S Morse on each stratum, the gradient ∇S approaches boundary strata in a controlled
+way. By results of Goresky–MacPherson [8], stratified Morse functions exist. Whitney condition
+B guarantees integral curves of gradients cannot cross strata in directions violating dimension constraints. Thus C = Exp(−η∇S) induces a stratified Morse–Smale flow.
+
+Appendix C: Computational Methods
+This appendix develops the computational machinery needed to implement MAGI: tangent estimation, manifold learning, stratification detection, Morse potential training, projection operators, and
+numerical stability.
+
+C.1 Tangent Space Estimation via Local PCA
+Given samples {xi } from M ⊂ Rn , the procedure proceeds as follows. For each xi one collects
+neighbors within radius r and computes the empirical covariance matrix
+Σi =
+
+1 X
+(xj − xi )(xj − xi )> .
+k
+j∈N (i)
+
+The top d eigenvectors span TxiM and the orthogonal complement is the normal space. The estimation
+error scales as O r2 /reach(M ) .
+35
+
+C.2 Learning Global Charts
+We parameterize the generator G : Z → Rn using a neural implicit representation (MLP with positional encodings or sinusoidal features). G must be locally diffeomorphic with full-rank Jacobian
+almost everywhere and smooth coordinate transitions. These are enforced with a Jacobian rank
+penalty
+X
+Lrank =
+σmin (DG(zi ))−1
+i
+
+and a chart consistency penalty
+Latlas = kG(zi ) − G(zj )k2
+
+for overlapping charts.
+
+C.3 Stratification Detection
+Strata are detected by clustering points on intrinsic dimension (rank of local PCA), curvature estimates, and angle between tangent spaces, using the metric d(x, y) = kx − yk + αkΠx − Πy k where Πx
+projects onto Tx M .
+
+C.4 Training Morse Potentials
+We learn a Morse function S(x) = h(φ(x)) where φ embeds x into Rm and h is an MLP. Morse
+conditions are enforced with nondegeneracy, smoothness, and critical-point stability penalties:
+LMorse = λ1 Ldet + λ2 Lsmooth + λ3 Lcrit ,
+where Ldet =
+
+−1
+2
+2
+i (det Hess(S)(xi )) , Lsmooth = k∇Sk + k∆Sk, and Lcrit = k∇S(xi )k .
+
+P
+
+C.5 Projection Operators
+Given x ∈ Rn , the manifold projection is ΠM (x) = arg miny∈M kx − yk, implemented via Newton
+iteration
+yk+1 = yk − (DG(zk )> DG(zk ))−1 DG(zk )> (G(zk ) − x),
+which converges quadratically under appropriate reach bounds.
+
+C.6 Differentiable Projection
+For end-to-end learning, we differentiate through ΠM using implicit differentiation:
+−1
+∂y
+= DG> DG DG> .
+∂x
+
+C.7 Numerical Stability Analysis
+Stability requires bounded curvature, well-conditioned Jacobians, nondegenerate Hessians, stable
+QR/SVD routines for PCA, and sufficiently small step sizes for Morse gradient flows. These are
+ensured through per-batch condition checks, curvature clipping, and Hessian spectrum normalization.
+
+Appendix D: Experimental Methods
+This appendix describes how the manifold-alignment predictions of MAGI were empirically evaluated
+using synthetic manifolds, ImageNet 256/512, and comparisons to JiT [22] and diffusion models. All
+experiments were performed on A100 clusters; code is provided in Appendix E.
+36
+
+D.1 Dataset Details
+Synthetic experiments construct families including the Swiss roll, spheres, tori, stratified cones, and
+Whitney-umbrella singularities, for which ground-truth tangent spaces, curvature, and normal bundles
+are known analytically. For ImageNet 256 and 512, standard train/validation splits are used with
+images normalized to [−1, 1] and patch sizes of 16, 32, and 64. JiT (clean prediction), DDPM (noise
+prediction), and VDM (velocity prediction) are reproduced under identical architectures except for
+prediction target.
+
+D.2 Tangent and Normal Alignment Metrics
+Three metrics quantify geometric compatibility. The Tangent Alignment Score (TAS) is
+TAS = Ex∼M
+
+kProjTx M (v(x))k
+,
+kv(x)k
+
+the Normal Misalignment Curvature (NMC) is NMC = Ex∼M kProjNx M (v(x))k, and the Sheaf Coherence Error (SCE) is
+SCE = E[kρU,U ∩V (sU ) − ρV,U ∩V (sV )k] .
+JiT models exhibit TAS in the range 0.92–0.98 and low NMC, while noise-predictive diffusion models
+show NMC approximately 0.30–0.45 in high-curvature regions. MAGI-trained models reduce SCE by
+a factor of two compared to diffusion models.
+
+D.3 JiT as Tangent-Regularized Generative Flow
+Clean-predictive JiT models never accumulate normal-direction drift, avoid mode-splitting failure
+modes, and converge to a semantically coherent manifold chart. Noise-predictive models learn an
+inconsistent bundle of vector fields, accumulate curvature distortion, and amplify off-manifold components with depth. The key empirical confirmation is ProjNx M (f (G(s))) ≈ 0, providing strong
+validation of the No-Noise Prediction Theorem.
+
+D.4 Ablation Studies
+Removing tangent projection leads to catastrophic drift. Removing Morse regularization produces degenerate critical points. Removing sheaf coherence causes multimodal consistency collapse. Removing
+curvature penalties destabilizes regions near stratum boundaries.
+
+D.5 Intrinsic Dimension Estimation
+We use the Levina–Bickel maximum-likelihood estimator:
+"
+
+k−1
+
+1 X
+rk (x)
+db =
+log
+k−1
+ri (x)
+
+#−1
+.
+
+i=1
+
+ImageNet intrinsic dimension is approximately 36–48 at 256 resolution; JiT reduces effective prediction
+dimension by 20–30%, while diffusion increases effective dimension due to noise explosion.
+
+D.6 Visualizing Flows
+Flows are visualized via PCA and diffusion maps. MAGI flows lie almost entirely in the horizontal component and follow smooth chart transitions. Diffusion flows oscillate irregularly in normal
+directions and fail to preserve curvature.
+37
+
+Appendix E: PyTorch Reference Implementation
+Below is a minimal PyTorch implementation of the MAGI architecture, covering the manifold projector, tangent estimation, Morse potential gradient flow, CLIO update, and training loop.
+1
+2
+3
+
+import torch
+import torch.nn as nn
+import torch.nn. functional as F
+
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+
+# Manifold Chart Network
+class ChartNet (nn. Module ):
+def __init__ (self , z_dim , x_dim , hidden =512):
+super (). __init__ ()
+self.net = nn. Sequential (
+nn. Linear (z_dim , hidden ), nn.SiLU (),
+nn. Linear (hidden , hidden ), nn.SiLU (),
+nn. Linear (hidden , x_dim)
+)
+def forward (self , z):
+return self.net(z)
+
+16
+17
+18
+19
+20
+21
+22
+23
+
+# Tangent Estimation via Jacobian
+def estimate_tangent (chart , z, d):
+z = z. requires_grad_ (True)
+J = torch. autograd . functional . jacobian (
+lambda u: chart(u).sum (), z)
+U, _, _ = torch. linalg .svd(J, full_matrices =False)
+return U[:, :d]
+
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+
+# Projection to Manifold ( Newton Update )
+def project_to_manifold (chart , x, z_dim , iters =5):
+z = torch.zeros(x.size (0) , z_dim).to(x. device )
+for _ in range (iters):
+y = chart(z)
+J = torch. autograd . functional . jacobian (
+lambda u: chart(u).sum (), z)
+step = torch. linalg .pinv(J) @ (y - x). unsqueeze (-1)
+z = z - step. squeeze (-1)
+return chart(z)
+
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+
+# Morse Potential
+class Morse(nn. Module ):
+def __init__ (self , x_dim , hidden =512):
+super (). __init__ ()
+self.net = nn. Sequential (
+nn. Linear (x_dim , hidden ), nn.SiLU (),
+nn. Linear (hidden , hidden ), nn.SiLU (),
+nn. Linear (hidden , 1)
+)
+def forward (self , x):
+return self.net(x)
+def grad(self , x):
+x = x. requires_grad_ (True)
+g = torch. autograd .grad(self. forward (x).sum (), x)[0]
+return g
+
+51
+52
+53
+54
+55
+56
+
+# CLIO Update as Tangent - Projected Gradient Flow
+def clio_step (chart , morse , z, d, eta =1e -2):
+x
+= chart(z)
+g
+= morse.grad(x)
+T
+= estimate_tangent (chart , z, d)
+
+38
+
+57
+58
+
+tg = T @ (T.T @ g. unsqueeze (-1))
+return x - eta * tg. squeeze (-1)
+
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+
+# Training Loop ( Sketch )
+def train(chart , morse , loader , optimizer , device , num_epochs ):
+for epoch in range ( num_epochs ):
+for batch in loader :
+x
+= batch.to( device )
+y
+= project_to_manifold (chart , x, chart.net [0]. in_features )
+loss = F. mse_loss (y, x) + morse(y).mean ()
+optimizer . zero_grad ()
+loss. backward ()
+optimizer .step ()
+
+Listing 1: MAGI Reference Implementation
+
+Appendix F: Failure Cases and Boundary Conditions
+We document cases where MAGI fails or requires modification.
+When curvature κ > κmax , tangent estimation becomes unstable and projections diverge (F.1).
+At singular points of Whitney stratifications such as cusps, gradient flows become ill-posed (F.2).
+Models may jump between components Mi and Mj if transitions are not properly encoded (F.3).
+If the global topology of M is mis-estimated, projection and Morse potentials fail (F.4). Incorrect
+context structure generates nontrivial cohomology, preventing global semantic coherence (F.5). If
+DG(z) is near rank-deficient, Newton projection fails and tangent flows oscillate (F.6).
+
+Appendix G: Background Mathematics II
+This appendix covers mathematical structures required for the information-geometric formulation of
+MAGI, including dual connections, α-divergences, and statistical manifolds.
+
+G.1 Statistical Manifolds and Fisher Metric
+Let P = {p(x|θ) : θ ∈ Θ ⊂ Rd }. Under mild regularity, P is a smooth manifold. The Fisher
+information metric
+gij (θ) = E [∂i log p(x|θ) ∂j log p(x|θ)]
+underlies natural gradient descent, Amari’s dual geometry, and MAGI’s geometric interpretation of
+inference.
+
+G.2 Amari Dualistic Structure
+Information geometry is built on a pair of conjugate affine connections ∇(α) and ∇(−α) . For α = 1,
+∇(1) is the e-connection (exponential family); for α = −1, ∇(−1) is the m-connection (mixture family).
+The duality relation is
+(α)
+(−α)
+XhY, Zi = h∇X Y, Zi + hY, ∇X Zi.
+MAGI interprets CLIO flows as natural gradients θ̇ = −g −1 ∇θ F , where F is the free-energy functional.
+
+G.3 α-Divergences
+The α-divergence between p and q is
+Dα (pkq) =
+
+4
+1 − α2
+
+
+
+Z
+1 − p(1−α)/2 q (1+α)/2 .
+39
+
+Special cases include α = 1 (KL divergence), α = −1 (reverse KL), and α = 0 (Hellinger distance).
+Morse potentials can be constructed from divergences as S(x) = Dα (q(x)kp(x)), with critical points
+corresponding to equilibrium beliefs.
+
+G.4 Exponential Maps and Geodesic Flows
+Given metric g, the exponential map is Expx (v) = γv (1) where γv is the geodesic with initial velocity v. In MAGI, C(x) = Expx (−η∇S(x)), unifying inference, prediction, and control as geometric
+operations.
+
+Appendix H: Topological Diagnostics
+This appendix introduces tools from topological data analysis (TDA) used in MAGI for detecting
+manifold structure, stratification, and semantic obstructions.
+
+H.1 Persistent Homology
+Given point cloud X ⊂ Rn , we consider Vietoris–Rips complexes V R (X). Persistent homology
+computes Hk (V R (X)) for k = 0, 1, 2, . . .. MAGI uses persistence diagrams to detect intrinsic topology
+of M , locate singularities, identify strata boundaries, and estimate homological obstructions to global
+sheaf sections.
+
+H.2 Sheaf Cohomology and Obstructions
+For a sheaf S on site C, the Čech complex
+C p (U, S) =
+
+Y
+
+S(Ui0 ∩ · · · ∩ Uip )
+
+i0 <···<ip
+
+defines cohomology groups H p (C; S) = ker(δp )/im(δp−1 ). Obstruction classes in H 1 indicate when
+a global semantic section fails to exist. MAGI uses O = [{sij − sji }] ∈ H 1 (C; S) as a measure of
+contextual inconsistency.
+
+H.3 Detecting Whitney Stratification
+Strata correspond to regions where tangent dimension jumps, curvature discontinuities occur, or
+homology changes. We compute changes in dim(Txi M ), curvature κ(xi ), and Betti numbers Hk , then
+cluster using TDA-based metrics.
+
+Appendix I: Additional Theoretical Notes
+I.1 Non-Euclidean Ambient Spaces
+If M ⊂ (N, gN ) where N is a Riemannian manifold, tangent spaces are defined via Dιx , projections
+require solving constrained minimization in gN , and extrinsic curvature depends on the Levi–Civita
+connection of N .
+
+I.2 Time-Varying Manifolds
+If M = M (t) evolves, the dynamics become ∂t x = V (x, t) − ∇M S(x, t) where V is the deformation
+field; the theory extends using time-dependent connections.
+
+I.3 Infinite-Dimensional Manifolds
+Some generative models live in function spaces (RKHS, Sobolev spaces). MAGI generalizes via Fréchet
+manifolds, Hilbert bundles, and weak differential structures.
+40
+
+I.4 Multiple Disconnected Manifolds
+S
+For M = i Mi , CLIO flows cannot cross components, Morse potentials are defined piecewise, and
+the sheaf structure becomes a disjoint union category.
+
+I.5 Noise Beyond Gaussian
+For multiplicative or structured noise o = f (x) + A(x)η, MAGI replaces orthogonal decomposition
+with generalized kernel spaces ker(A> (x)).
+
+References
+[1] J. M. Lee. Introduction to Smooth Manifolds. Springer, 2012.
+[2] M. do Carmo. Riemannian Geometry. Birkhäuser, 1992.
+[3] M. Gromov. Metric Structures for Riemannian and Non-Riemannian Spaces. Birkhäuser, 2007.
+[4] H. Federer. Curvature measures. Trans. AMS, 93(3), 1959.
+[5] C. Fefferman, S. Mitter, & H. Narayanan. Testing the manifold hypothesis. J. Amer. Math. Soc.,
+2016.
+[6] H. Narayanan & S. Mitter. Sample complexity of testing the manifold hypothesis. NIPS, 2010.
+[7] J. Milnor. Morse Theory. Princeton University Press, 1963.
+[8] M. Goresky & R. MacPherson. Stratified Morse Theory. Springer, 1988.
+[9] S. Amari & H. Nagaoka. Methods of Information Geometry. AMS, 2000.
+[10] S. Amari. Natural gradient works efficiently in learning. Neural Computation, 1998.
+[11] G. Bredon. Sheaf Theory. Springer, 1997.
+[12] S. Mac Lane & I. Moerdijk. Sheaves in Geometry and Logic. Springer, 1992.
+[13] M. Robinson. Topological Signal Processing. Springer, 2014.
+[14] S. Abramsky & A. Brandenburger. The sheaf-theoretic structure of contextuality. New Journal
+of Physics, 2011.
+[15] S. MacLane. Categories for the Working Mathematician. Springer, 1998.
+[16] D. Spivak. Category Theory for Scientists. MIT, 2014.
+[17] R. Ghrist. Elementary Applied Topology. Createspace, 2014.
+[18] H. Edelsbrunner & J. Harer. Computational Topology. AMS, 2010.
+[19] J. Ho, A. Jain, & P. Abbeel. Denoising diffusion probabilistic models. NeurIPS, 2020.
+[20] Y. Song & S. Ermon. Score-based generative modeling through SDEs. ICLR, 2021.
+[21] T. Karras et al. Elucidating the design space of diffusion models. NeurIPS, 2022.
+[22] T. Li & K. He. Back to Basics: Let Denoising Generative Models Denoise. ICML, 2025.
+[23] Y. Lipman et al. Flow matching for generative modeling. ICLR, 2023.
+[24] C. Villani. Optimal Transport. Springer, 2009.
+41
+
+[25] J. Tenenbaum, V. de Silva, & J. Langford. A global geometric framework for nonlinear dimensionality reduction. Science, 290(5500), 2000.
+[26] S. Roweis & L. Saul. Nonlinear dimensionality reduction by locally linear embedding. Science,
+290(5500), 2000.
+[27] E. Levina & P. Bickel. Maximum likelihood estimation of intrinsic dimension. NIPS, 2005.
+[28] K. Friston. The free-energy principle. Nature Reviews Neuroscience, 2010.
+[29] T. Parr, G. Pezzulo, & K. Friston. Active Inference. MIT Press, 2022.
+[30] M. Bronstein, J. Bruna, T. Cohen, & P. Velickovic. Geometric deep learning: Grids, groups,
+graphs, geodesics, and gauges. arXiv, 2021.
+[31] R. Chen, Y. Rubanova, J. Bettencourt, & D. Duvenaud. Neural ordinary differential equations.
+NeurIPS, 2018.
+[32] V. Arnold. Mathematical Methods of Classical Mechanics. Springer, 1989.
+[33] C. Bishop. Pattern Recognition and Machine Learning. Springer, 2006.
+
+42

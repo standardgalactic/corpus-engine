@@ -1,0 +1,1701 @@
+Never Predict Noise:
+Manifold-Aligned Prediction as Generative Inference
+Flyxion
+November 2025
+
+Abstract
+Generative models succeed when they restrict their dynamics to the low-dimensional manifold that
+captures lawful structure in empirical data. They fail when they attempt to model high-dimensional,
+structureless noise. This paper develops a unified account of manifold-aligned generative inference,
+integrating differential geometry, the free-energy principle, sparse semantic coding, Morse-theoretic
+dynamics, sheaf-theoretic contextual coherence, and the CLIO architecture for cognitive loops.
+We provide a rigorous mathematical foundation: formal manifold definitions, tangent/normal decomposition theorems, Morse functions on Whitney-stratified spaces, categorical formulations of cognitive
+update, and variational derivations of geodesic active inference. We then show that recent empirical
+findingsespecially the JiT results of Li and He (2025)provide strong evidence that successful generative
+models implicitly implement tangent-constrained flows.
+The result is a single geometric architecture, MAGI (Manifold-Aligned Generative Inference), unifying
+semantic geometry, cognitive dynamics, and generative modelling. We prove that aligned models must
+satisfy a No-Noise Prediction Criterion: generative updates must have zero component in normal
+directions to the semantic manifold. Tangent alignment is not optional but necessary for semantic
+coherence, stability, and epistemic reliability.
+We conclude with computational methods, empirical predictions, extended theorems, failure modes,
+and a PyTorch implementation.
+
+1
+
+Introduction
+
+unify:
+• differential and Riemannian geometry,
+
+Modern generative and cognitive systems operate
+in extremely high-dimensional spaces. Images exist in RH×W ×3 , text in vast vocabularies, sensorimotor spaces in continuous multimodal streams.
+Yet empirical reality occupies a tiny, structured,
+low-dimensional subset inside these enormous ambient spaces.
+This is the manifold hypothesis: natural data lie
+on or near a smooth (or piecewise-smooth) submanifold
+M ⊂ Rn ,
+
+• variational inference and active inference,
+• sparse semantic coding,
+• Morse flows and Lyapunov potentials,
+• sheaf-theoretic contextual constraints,
+• category-theoretic formulations of cognitive
+update.
+
+dim M = d  n.
+We then connect this theory to empirical resultsmost critically the recent “Back to Basics”
+JiT work of Li & He (2025)showing that predicting clean data, not noise, is both empirically superior and geometrically necessary.
+
+Noise occupies the surrounding ambient space and
+has no coherent structure.
+A model that attempts to predict noisei.e.,
+to generate structure in normal directions
+Nx M necessarily hallucinates. A model that keeps
+its predictive dynamics tangent to M becomes stable, coherent, and semantically aligned.
+This paper develops a comprehensive theory of
+manifold-constrained generative modelling. We
+
+1.1
+
+Contributions
+
+1. A rigorous framework, MAGI, for manifoldaligned generative inference.
+1
+
+2. Formal proofs of tangent/normal decomposiThis decomposition is central: all meaningful
+tion, stability, and alignment criteria.
+structure lies in Tx M ; noise lives in Nx M .
+3. A theorem: generative misalignment is equiv2.3
+alent to normal-component prediction.
+4. A geometric reinterpretation of JiT: its empirical success arises from implicit tangentconstrained flows.
+
+Diagram: Tangent vs. Normal
+Nx M
+x
+
+Tx M
+
+5. A complete computational pipeline for manifold estimation, Morse potential learning,
+and CLIO-based cognitive dynamics.
+Figure 1: Tangentnormal decomposition at a
+point on a manifold.
+6. Extensive appendices with background mathematics, proofs, computational details, and
+failure cases.
+The single most important geometric fact
+for generative modelling:
+
+2
+
+Geometry of Explanation
+
+Explanation is tangent; hallucination is normal.
+
+The goal of generative modelling is not to approximate arbitrary functions in Rn but to reconstruct
+A generative system that attempts to “explain”
+the lawful structure of a world that occupies a directions in Nx M is constructing structure where
+submanifold M of much lower dimension.
+none exists; meaningful predictive dynamics must
+remain tangent to the data manifold.
+
+2.1
+
+Manifold definition
+
+Definition 2.1. A d-dimensional smooth mani- 3 Generative Models Restricted
+fold M embedded in Rn is a subset such that evto Manifolds
+ery x ∈ M has a neighborhood U and a smooth
+diffeomorphism (chart)
+A generative model is typically a map
+φ : U → Rd .
+
+G : Z → Rn ,
+
+The embedding is a smooth injective immersion where Z is a latent space. Under the manifold
+i : M ,→ Rn with i(M ) homeomorphic to M .
+hypothesis, the image of G should lie in a ddimensional manifold:
+
+2.2
+
+Tangent and normal bundles
+
+G(Z) ⊆ M ⊂ Rn .
+
+At each x ∈ M :
+
+3.1
+
+
+Tx M = span ∂1 i(x), . . . , ∂d i(x)
+
+Energy formulation
+
+Given an observation o ∈ Rn , inference seeks a
+latent code z ∗ minimizing an energy functional:
+
+and the normal space is
+
+z ∗ = arg min E(z; o),
+
+Nx M = (Tx M )⊥ .
+
+z
+
+Theorem 2.2 (Tangent-Normal Decomposition). where
+For any smooth embedded submanifold M ⊂ Rn ,
+E(z; o) = ko − f (G(z))k2Σ + λC(G(z)).
+Rn = Tx M ⊕ Nx M
+The coherence term C penalizes deviations from
+orthogonally for all x ∈ M .
+semantic consistency across contexts and across
+Proof. Since Tx M is a d-dimensional subspace of manifold charts. If the manifold is equipped with
+n
+Rn and the ambient space is equipped with the an embedding i : M ,→ R , then the condition
+Euclidean inner product, the orthogonal compledist(G(z), M ) = 0
+ment exists uniquely. Smoothness of the embedding ensures continuity of Tx M across charts.
+must be enforced.
+2
+
+3.2
+
+Tangent restriction and geometric directly outperform those predicting noised quantities even when both use identical Transformer
+correctness
+architectures.
+This section provides a geometric explanation.
+
+A generative update ∆x ∈ Rn at state x ∈ M
+must satisfy:
+∆x ∈ Tx M.
+
+4.1
+
+Equivalently,
+
+Clean prediction enforces tangent
+alignment
+
+ProjNx M (∆x) = 0.
+
+Let x ∈ M be a natural datum. A noisy version
+is:
+This is the formal geometric criterion for non√
+√
+hallucinatory generation.
+xt = αt x + 1 − αt ,
+ ∈ Nx M.
+
+3.3
+
+Diagram: Allowed vs.
+directions
+
+Diffusion models predict  or xt . JiT predicts
+
+forbidden
+x.
+
+Predicting  requires representing variation in
+Nx M , which has no structure and cannot be captured by a finite-capacity model in high dimensions. The model must hallucinate.
+Predicting x enforces:
+
+forbidden: ∆x ∈ Nx M
+
+x
+
+valid: ∆x ∈ Tx M
+
+Figure 2: Generative updates must remain in the
+tangent space.
+
+G(zt ) ∈ M,
+
+G(zt ) ≈ x.
+
+Thus all updates remain tangent to M .
+
+3.4
+
+Why off-manifold prediction fails
+4.2
+
+Let x ∈ M be a semantic state. Noise η ∈ Nx M
+has no law-governed structure:
+
+Transformer patching as implicit
+charting
+
+Large-patch Transformers induce local coordinate
+systems, effectively learning charts
+
+η ∼ N (0, σ 2 In−d ).
+A model that attempts to represent or predict
+η is mapping a structureless distribution into a
+structured generator. This forces the generator to
+create non-existent geometry.
+
+φi : Ui ⊂ M → Rd .
+
+The JiT model stitches these charts via selfattention, which enforces a kind of sheaf-like coTheorem 3.1 (Off-Manifold Catastrophe). Let herence:
+M be a d-manifold. Any C 1 generator G that
+φi (x) = φj (x) on overlaps.
+learns a mapping with nonzero normal component
+on a set of positive measure will produce outputs
+Thus JiT is not just attention, it is an implewhose support has Hausdorff dimension > d.
+mentation of a manifold atlas.
+Proof. G maps latent space vectors to ambient
+Theorem 4.1 (JiT = Tangent Flow Approximaspace. If the Jacobian DG has nonzero projection). Transformer layers in JiT implement an
+tion onto Nx M over a non-negligible set, its image
+approximate tangent-flow update:
+contains an open set in directions transverse to M ,
+increasing local dimensionality. This contradicts
+xt+1 = xt − η ΠTxt M ∇L(xt ),
+the manifold restriction.
+where ΠTxt M is the orthogonal projector to the
+This formalizes hallucination as a dimensional- tangent space.
+ity explosion.
+Sketch. The clean-data objective forces residuals
+to lie in the range of DG(z), which spans T M .
+4 Geometric Reinterpretation Thus gradient backpropagation automaticallyx enof JiT
+forces tangent projection.
+The “Back to Basics” result of Li and He (2025)
+JiT succeeds because it accidentally obeys
+demonstrates that models predicting clean data MAGI.
+3
+
+Active Inference as Geodesic 6 Sparse Semantic Projection
+Control
+Real perceptual data x ∈ Rn are overwhelmingly
+
+5
+
+Under the free-energy principle, systems mini- redundant. The semantic degrees of freedom are
+far fewer than the ambient dimension. Sparse semize:
+mantic projection extracts the coordinates that lie
+F [q] = Eq [log q − log p(o, z)].
+along meaningful directionsthose tangent to the
+If z parameterizes a manifold M , and G(z) is manifold M .
+its embedding, then the pullback metric is:
+
+
+6.1 Sparse semantic encoder
+∂G ∂G
+,
+.
+gij (z) =
+Let W be a learned linear operator:
+∂zi ∂zj
+
+ż i = −g ij (z)
+
+Diagram:
+flow
+
+∂F
+,
+∂z j
+
+kW k0 ≤ k,
+or more generally, `1 -regularization as a convex
+proxy.
+
+Riemannian gradient 6.2
+xt
+
+k  n.
+
+We impose a sparsity constraint:
+
+which is a geodesic-like evolution on M .
+
+5.1
+
+s ∈ Rk ,
+
+s = W x,
+
+Gradient descent on F w.r.t. the Riemannian
+structure yields:
+
+Semantic alignment constraint
+
+The sparse code s must correspond to a point on
+the manifold:
+G(s) ∈ M.
+
+ẋ ∈ Tx M
+
+Thus the semantic projection is the composiFigure 3: Active inference induces a Riemannian
+tion:
+gradient flow on M .
+W
+G
+x 7−−→ s 7−−→ x̂ ∈ M.
+
+5.2
+
+Natural gradient interpretation
+
+Definition 6.1 (Semantic Projection Operator).
+A map Πsem : Rn → M is given by
+
+Because
+gij = Ji> Jj ,
+
+Πsem (x) = G(W x)
+
+where J = DG(z), we see that
+g ij
+
+such that G(W x) minimizes distance to the manifold and maximizes semantic coherence.
+
+∂F
+∂z j
+
+6.3
+
+is the natural gradient in information geometry.
+Thus active inference is, geometrically,
+natural gradient descent on a manifold.
+
+5.3
+
+Diagram: Sparse semantic encoding
+
+Πsem (x)
+
+Consequences
+
+x
+
+• Predictive coding selects directions with
+Figure 4: Sparse semantic projection maps x to
+meaningful semantic structure.
+its closest semantically meaningful point on M .
+• Updates are tangent projections of sensory
+6.4
+prediction errors.
+
+Theoretical justification
+
+• Geodesic curvature encodes attentional redi- Let M be a smooth manifold of reach τ > 0 (Federer). For any x within distance < τ of M , there
+rection.
+exists a unique nearest point Π(x) ∈ M .
+• All inference is constrained by the intrinsic
+Sparse semantic coding approximates this
+geometry of M .
+nearest-point projection in a learned basis.
+4
+
+Theorem 6.2 (Consistency of Sparse Projec- 7.3
+tion). If W is trained to minimize reconstruction error under a manifold regularization penalty,
+then
+kG(W x) − Π(x)k ≤ 
+
+Diagram: Overlap gluing
+
+U ∩V
+U
+
+V
+
+for all x in a sufficiently small tubular neighborhood of M .
+Figure 5: Sheaf coherence: sections on U and V
+Sketch. G(W x) lies in the image of G, which ap- must agree on U ∩ V .
+proximates M ; minimizing reconstruction error
+forces convergence toward the nearest-point pro- 7.4 CLIO as a sheaf morphism
+jection.
+Let C : S → S be a CLIO functor, representing
+Sparse projection is essential: it reduces noise, one cognitive loop iteration.
+enforces manifold alignment, and establishes a co- Theorem 7.2 (CLIO Coherence). If S is a sheaf
+ordinate system for CLIO.
+and C preserves restriction maps, then C is a
+sheaf morphism:
+
+7
+
+Contextual Sheaf Coherence
+
+ρU V (C(sU )) = C(ρU V (sU )).
+
+Perception and cognition are distributed across
+overlapping contexts: visual, linguistic, proprioceptive, semantic, temporal, etc. Each context
+provides partial information about the underlying
+semantic state. Sheaf theory provides the mathematical machinery to formalize how local contexts
+combine into a globally consistent semantic state.
+
+Thus CLIO updates are guaranteed to never
+break contextual consistency: **cognition respects semantic gluing.**
+
+7.1
+
+7.5
+
+Proof. Functoriality ensures commutation with
+morphisms; restriction maps are morphisms in
+C op .
+
+Presheaves
+
+Let C be a category of contexts, with objects
+U, V, . . . representing perceptual modalities or spatial/temporal regions, and arrows V → U representing restriction relations.
+A presheaf assigns:
+
+Not all compatible local sections glue globally.
+Obstructions are measured by H 1 .
+Definition 7.3 (Semantic Obstruction). The obstruction to global semantic coherence across contexts is
+O ∈ H 1 (C; S).
+
+S(U ) : semantic states on context U
+
+Inconsistencies (e.g., hallucinations) correspond
+precisely to the case O =
+6 0.
+This formalizes when and why generative systems fail: **failure to glue = hallucination.**
+
+with restriction maps
+ρU V : S(U ) → S(V ).
+
+7.2
+
+Obstructions: ech cohomology
+
+Sheaf condition
+
+8 RSVP Fields as Semantic GeA sheaf requires:
+ometry
+1. **Locality:** If sections agree on all overlaps, they agree globally.
+2. **Gluing:** Compatible local sections can The RSVP (Relativistic Scalar Vector Plenum)
+framework models semantic dynamics in terms of
+be uniquely glued to form a global section.
+three fields:
+Definition 7.1 (Semantic Sheaf). The semantic
+sheaf is a functor
+Φ : entropy field,
+v : vector flow,
+S : semantic potenti
+S : C op → Set
+In this paper, we reinterpret these fields geosatisfying the sheaf axioms.
+metrically.
+5
+
+8.1
+
+Entropy field as potential for man- 9
+ifold structure
+
+A semantic manifold arises as a sublevel set of Φ:
+
+CLIO
+Flows
+
+Functors
+
+as
+
+Morse
+
+CLIO (Cognitive Loop via In-Situ Optimization)
+models cognition as a recursive loop:
+
+M = {x ∈ Rn | Φ(x) = Φ0 }.
+
+Entropy gradients determine allowable seman- perception → model → prediction → action → perception.
+tic transitions. High curvature in Φ indicates reWe now give a rigorous geometric interpretagions where semantic complexity is high or trantion:
+**each CLIO iteration is a step of negative
+sitions are unstable.
+gradient flow on a Morse potential S defined on
+8.2 Vector flow as semantic transport the manifold M .**
+v defines directional flow across the manifold:
+
+9.1
+
+ẋ = v(x).
+
+Cognitive loop operators as functors
+
+Semantically meaningful dynamics must pre- Let Sem be the category of semantic states with
+morphisms representing structure-preserving seserve the manifold structure:
+mantic transformations.
+v(x) ∈ Tx M.
+A CLIO update is a functor:
+Thus RSVP vector flow enforces tangentC : Sem → Sem.
+constrained transport.
+
+8.3
+
+Definition 9.1 (CLIO Functor). A functor C is
+
+Semantic potential S as Morse a CLIO functor if it satisfies:
+function
+
+1. Stability: C has fixed points corresponding to
+semantic equilibria.
+
+The semantic landscape has critical points corresponding to attractors, stable interpretations,
+and choices. S is naturally interpreted as a Morse
+function on M :
+
+2. Monotonicity: each update reduces semantic
+free energy.
+
+critical points of S ⇐⇒ stable semantic states.
+
+3. Naturality: for any semantic morphism f ,
+C ◦ f = f ◦ C.
+
+Theorem 8.1 (RSVPMorse Correspondence). If
+These conditions mirror requirements for Morse
+S is generically perturbed, it is a Morse function
+flows.
+whose gradient flow preserves the manifold structure:
+9.2 Constructing the Morse potential
+−∇S(x) ∈ Tx M.
+Proof. Generic perturbation yields a Morse func- Let L denote the total semantic loss functional
+tion by SardSmale. Since S is defined intrinsically (e.g., prediction error + coherence penalty). We
+define the Morse potential:
+on M , its gradient is tangent.
+
+8.4
+
+S(x) = L(x) + R(x),
+
+Diagram: RSVP semantic field geometry
+where R is a generic perturbation and  > 0 ensures S is Morse (SardSmale theorem).
+∇S = 0
+
+9.3
+
+CLIO update = gradient step
+
+Figure 6: Semantic manifold with Morse potential
+A CLIO iteration is:
+and tangent-constrained RSVP flow.
+xt+1 = xt − η ∇M S(xt ),
+RSVP thus becomes a field-theoretic version of
+manifold semantic dynamics, providing the con- where ∇M is the Riemannian gradient on the
+manifold.
+tinuous substrate on which MAGI operates.
+6
+
+• s∗ : manifold-aligned latent state.
+
+Theorem 9.2 (CLIOMorse Equivalence). Every
+CLIO functor C corresponds locally to a single
+gradient step of a Morse function S:
+
+C(x) = Expx − η∇M S(x) ,
+
+• G∗ : an embedding that parameterizes M .
+• S ∗ : Morse potential giving stable semantic
+equilibria.
+
+and conversely, every Morse function generates a
+CLIO functor.
+
+• Φ∗ , v∗ : RSVP entropy and flow fields.
+
+Proof. (Naturality ⇒ geometricity) ensures C
+preserves manifold structure. (Monotonicity) implies existence of a Lyapunov function S. (Stability) yields critical points. Morse structure follows
+from generic perturbation. The exponential map
+expresses local flow.
+
+9.4
+
+Theorem 10.1 (Unified EulerLagrange System).
+Critical points of J satisfy a coupled system of
+EulerLagrange equations linking:
+δs J = 0,
+
+δW J = 0,
+
+δG J = 0,
+
+δS J = 0,
+
+δΦ,v J = 0.
+
+We provide full proofs in Appendix D.
+
+Diagram:
+CLIO as a discrete
+This yields a complete generativesemantic sysMorse flow
+tem faithful to the geometry of M .
+xxt t+1
+
+∇S = 0
+
+11
+
+Figure 7: One CLIO iteration corresponds to a
+step along −∇S on the manifold M .
+
+The No-Noise
+Theorem
+
+Prediction
+
+We now state the central theoretical result.
+This yields a deep insight: **Cognition is Morse
+Theorem 11.1 (No-Noise Prediction Theorem).
+theory on a semantic manifold.**
+Let M be the semantic manifold and Nx M its normal bundle. A generative model G is semantically
+10 The Master Functional
+aligned if and only if:
+We now unify all componentsfree energy, sparsity,
+ProjNG(s) M (f (G(s))) = 0 for all s.
+sheaf coherence, manifold alignment, and RSVP
+fieldsinto a single variational principle.
+In other words:
+Let:
+¿ **Semantically aligned generative models
+J [s, W, G, S, Φ, v]
+never produce updates in normal directions.**
+be the total generativesemanticcognitive funcProof. (⇒) If G(s) ∈ M , any valid predictive uptional:
+date moves within Tx M . Otherwise G would leave
+J = F [q(s)] +λ1 kW k1
+(1) the semantic manifold. Thus the prediction error
+| {z }
+| {z }
+must satisfy the zero normal component condisparsity
+free energy
+X
+tion.
++ λ2
+ksU − ρV U (sV )k2
+(2)
+(⇐) If prediction errors always have zero norU,V
+|
+{z
+}
+mal component, then the update direction is tansheaf coherence
+gent at every step. Thus the entire generative
++ λ3 dist2 (G(s), M )
+(3) trajectory remains within M .
+|
+{z
+}
+manifold constraint
+
+Z
++ λ4
+|M
+
+10.1
+
+
+k∇Φk2 + kvk2 + kSk2 dµ .
+{z
+}
+
+This theorem exactly characterizes: - hallucination (normal-component prediction), and - semantic coherence (tangent-only prediction).
+
+(4)
+
+RSVP field energy
+
+Optimality conditions
+
+12
+
+Related Work (Extended)
+
+Minimizing J gives:
+We expand the Related Work section to include
+comprehensive coverage.
+
+• W ∗ : a sparse semantic encoder.
+7
+
+12.1
+
+12.8
+
+Manifold Learning
+
+Related but distinct: [?]. We use topological
+stratification (Whitney), not homological invariants.
+
+Foundational methods: [20, 21, ?]. Recent advances include: - neural diffeomorphisms [?], implicit neural manifolds [?], - invertible neural
+embeddings [?].
+Our work differs by: - imposing a **Whitneystratified** structure, - enforcing **tangent/normal decomposition theorems**, - integrating manifold learning with **semantic cognition**.
+
+12.2
+
+Topological Data Analysis
+
+12.9
+
+Neural ODEs and CNFs
+
+[?, ?]. MAGI requires:
+dx
+∈ Tx M.
+dt
+
+Diffusion and Score-Based Models
+
+12.10
+
+Summary
+
+Key works: [13, 14, ?]. Their fundamental flaw
+MAGI unifies these fields by imposing one invari(in MAGI terms):
+ant:
+b
+θ (xt ) ∈ Nxt M.
+All valid generative dynamics are tangent to the sema
+The JiT paper [16] shows that **predicting
+clean data**, not noise, provides superior empiri- 13 Discussion
+cal performance.
+MAGI explains why: **noise lies in the normal The MAGI framework (Manifold-Aligned Generative Inference) emerges from a simple geometric
+bundle; clean data lies on M .**
+premise: natural data occupy a low-dimensional
+semantic manifold M ⊂ Rn , and successful gener12.3 Flow Matching
+ative or cognitive systems must restrict their upRelevant works: [17, ?]. These learn vector fields dates to the tangent spaces Tx M for all x ∈ M .
+in Rn . We enforce:
+The consequences of this constraint are profound,
+and unify many disparate threads in machine
+v(x) ∈ Tx M.
+learning, cognitive science, and geometric analysis.
+flow matching with tangent constraints.
+
+12.4
+
+13.1
+
+Energy-Based Models
+
+Geometry as the source of stability
+
+Classic EBMs: [?, ?]. We interpret EBMs as
+Morse potentials on M , after manifold restriction. Generative dynamics become unstable precisely
+when a model attempts to predict structure orthogonal to M . Such updates necessarily inject
+12.5 Geometric Deep Learning
+spurious variation that cannot be supported by
+Covers GNNs, equivariant networks: [?, ?]. the intrinsic geometry of the data. The No-Noise
+MAGI differs by using: - Morse theory, - mani- Prediction Theorem provides a correct and exact
+diagnostic:
+fold embeddings, - sheaf constraints.
+
+12.6
+
+Sheaf Models
+
+12.7
+
+Active Inference
+
+ProjNx M (f (G(s))) = 0
+
+⇔
+
+semantic alignment.
+
+This perspective explains the empirical fragility
+Recent applications to multi-modal inference: [?, of diffusion models when predicting noise, and the
+?]. MAGI extends this with: - Morse-theoretic robustness of clean-predictive models such as JiT.
+flows, - CLIO functorial updates, - stability theorems.
+13.2 Cognition as constrained geomet-
+
+ric flow
+A central insight is that cognitive update can be
+interpreted as natural gradient descent on a Riemannian statistical manifold whose metric is induced by the embedding G : Z → M . This yields:
+
+Foundational: [23, ?]. Our contribution:
+ż = −g ij ∇j F
+
+ẋ = −∇M S(x),
+
+interpreted as geodesic flow on M .
+8
+
+• Morse theory,
+
+where S is a Morse potential encoding semantic
+preferences, coherence constraints, and learned invariants.
+Thus cognitive processing is Morse theory over
+a semantic manifold a geometric interpretation of
+choice, attention, prediction, and control.
+
+• category theory,
+• generative modelling,
+• cognitive update.
+
+The resulting framework is not only mathematically coherent but places recent empirical sucThe sheaf interpretation reveals why multimodal, cesses into a unified geometric context.
+multi-context integration requires more than concatenating sensory features. Compatibility across
+contexts is governed by gluing axioms and ob- 14 Limitations
+struction classes:
+While MAGI provides a powerful geometric unifi1
+cation of generative modelling and cognition, sevO ∈ H (C; S).
+eral limitations merit attention.
+Inconsistencies arise precisely when global sections do not exist.
+14.1 Manifold estimation error
+MAGI and CLIO avoid such inconsistencies by
+constraining update flows to respect sheaf mor- Estimating M from finite samples introduces bias:
+phisms.
+c ≈ M only when nsamples  d.
+M
+
+13.3
+
+Sheaf-theoretic global consistency
+
+13.4
+
+Semantic energy as a unifying Approximation error propagates into: - tangent
+bridge
+estimates, - curvature, - normal directions, Morse potential gradients.
+
+RSVP fields provide a continuous substrate linking: - information-theoretic entropy, - semantic
+dynamics, - field-theoretic representations of consistency.
+The scalar potential S is both a semantic attractor landscape and a Morse function whose critical
+points encode stable interpretations.
+
+14.2
+
+Complex manifolds and stratification
+
+MAGI assumes M is a smooth (or Whitneystratified) manifold. Real data may: - violate
+smoothness, - be non-embedded, - contain singularities, - change topology dynamically.
+13.5 Why JiT matters
+These require more advanced tools from geometric
+measure theory.
+The JiT paper by Li & He (2025) is a direct empirical confirmation of MAGI: - predicting clean
+images forces tangent alignment, - Transformers 14.3 Dimensionality
+and computabecome implicit chart maps, - updates respect
+tional cost
+manifold geometry, - off-manifold drift vanishes,
+Learning tangent bundles and computing projec- catastrophic failures disappear.
+JiT succeeds because it obeys a geometric prin- tions is expensive: - PCA-based tangent estimation scales poorly, - high-curvature regions require
+ciplenot because of architecture design choices.
+small chart radii, - stratification detection has
+worst-case exponential complexity.
+13.6 MAGI as a unifying perspective
+Advanced numerical methods are required for
+MAGI synthesizes:
+large-scale deployment.
+• differential geometry,
+
+14.4
+
+• variational inference,
+
+Sheaf specification
+
+The category of contexts C must be manually
+specified. For multimodal data, context design
+is non-trivial, and incorrect context structure can
+produce false obstructions.
+
+• information geometry,
+• sheaf theory,
+9
+
+14.5
+
+15.5
+
+Morse potential degeneracy
+
+Empirical tests beyond JiT
+
+Testing MAGI predictions in: - flow-matching
+models, - autoregressive Transformers, - visionlanguage models, - multimodal perception systems.
+New metrics: - tangent alignment score, - norGenerality beyond Euclidean am- mal misalignment curvature, - sheaf coherence error.
+bient spaces
+
+While generic functions are Morse, in practice: saddle plateaus, - degenerate minima, - noisy gradient signals, may cause CLIO flows to fail convergence.
+
+14.6
+
+MAGI assumes data live in Rn . Generalizing to: Riemannian ambient spaces, - discrete structures,
+- infinite-dimensional embeddings, requires substantial additional formalism.
+Despite these limitations, the geometric foundations remain robust.
+
+15.6
+
+Persistent homology could detect: - holes, - obstructions, - topological changes, in evolving semantic manifolds.
+
+15.7
+
+15
+
+Future Work
+
+15.1
+
+Dynamic manifolds
+
+Semantic topology
+
+Physics-informed extensions
+
+MAGI may integrate with: - Hamiltonian systems, - Lagrangian fields, - energy-conserving conThe MAGI framework opens several promising re- straints, leading to a physics-based generative theory.
+search directions.
+
+15.8
+
+Many real data distributions evolve over time:
+
+Towards a unified semantics engine
+
+MAGI hints at a higher-level principle: ¿ **All
+generative and cognitive systems must preserve
+semantic geometry.**
+This requires: - time-dependent embeddings, - exThis suggests new architectures that natively
+trinsic curvature evolution, - dynamic Morse the- enforce tangent flow, semantic coherence, and
+ory, - temporally stratified sheaves.
+field-theoretic regularization.
+M = M (t).
+
+15.2
+
+Multiple manifolds and unions
+
+Data often lie on unions of manifolds:
+M=
+
+k
+[
+
+Mi .
+
+i=1
+
+This leads to: - manifold mixture models, tangent-constrained mixture flows, - categorical
+switching dynamics.
+
+15.3
+
+Higher-dimensional
+structures
+
+categorical
+
+CLIO may generalize to: - 2-functors, - double
+categories, - ∞-categories, capturing transformations of transformations.
+
+15.4
+
+Information geometry integration
+
+Active inference and variational Bayes may be
+unified further with: - dual connections, - αdivergences, - Amari’s natural gradient structure.
+10
+
+11
+
+Appendices
+
+Appendix A: Background Mathematics
+This appendix provides the mathematical background needed to fully understand the MAGI framework. We review differential geometry, Whitney stratification, Morse theory, sheaf theory, and category theory. All results stated here are standard, and proofs are included when necessary for completeness.
+
+A.1 Smooth Manifolds and Embeddings
+Definition 15.1 (Smooth Manifold). A smooth d-dimensional manifold M is a Hausdorff topological
+space with a countable basis, together with an atlas of charts {(Ui , φi )} where each φi : Ui → Rd is a
+homeomorphism and all transition maps
+φj ◦ φ−1
+i
+are smooth.
+Definition 15.2 (Embedded Submanifold). A manifold M is smoothly embedded in Rn if there exists
+an injective immersion i : M ,→ Rn that is a homeomorphism onto its image.
+Theorem 15.3 (Tangent Space). If M ⊂ Rn is an embedded submanifold, then the tangent space at
+x ∈ M is
+Tx M = {v ∈ Rn : v = Dγ(0) for some curve γ : (−, ) → M, γ(0) = x}.
+Definition 15.4 (Normal Space). The normal space at x is the orthogonal complement
+Nx M = (Tx M )⊥ .
+These definitions underpin the tangentnormal decomposition used heavily in MAGI.
+Theorem 15.5 (Tubular Neighborhood). If M is a compact embedded submanifold of Rn , there exists
+an  > 0 such that every point within distance <  of M has a unique nearest point in M .
+This justifies semantic projection.
+
+A.2 Reach, Curvature, and Condition Numbers
+Definition 15.6 (Reach (Federer)). The reach of M is
+reach(M ) = sup{τ ≥ 0 : every x with dist(x, M ) < τ has unique projection to M }.
+High reach implies stable tangent estimation and good curvature control.
+Theorem 15.7 (Sample Complexity on Manifolds). Let M have reach τ and intrinsic diameter D.
+To estimate tangent spaces to accuracy , one requires
+dDd
+nsamples = O d 2
+τ 
+
+
+
+
+This underlies the computational requirements of MAGI.
+12
+
+.
+
+A.3 Whitney Stratification
+Real data often lie on piecewise-smooth subsets of Rn .
+Definition 15.8 (Whitney Stratification). A Whitney stratification of a space X is a decomposition
+G
+X=
+Sα
+α
+
+into smooth manifolds (strata) satisfying:
+1. Frontier Condition: Sα ∩ Sβ 6= ∅ ⇒ Sβ ⊂ Sα .
+2. Whitney Conditions A and B: relate tangent behaviour across strata.
+Theorem 15.9 (Existence of Whitney Stratification). Every real analytic or semialgebraic subset of
+Rn admits a Whitney stratification.
+MAGI assumes such stratification when data are not globally smooth.
+
+A.4 Morse Functions
+Definition 15.10 (Morse Function). A smooth function S : M → R is Morse if all critical points
+are nondegenerate:
+∇S(x∗ ) = 0 ⇒ det Hess(S)(x∗ ) 6= 0.
+Theorem 15.11 (Genericity). If S is smooth and generic (i.e., perturbed slightly in C ∞ ), then S is
+Morse.
+Theorem 15.12 (Morse Lemma). Near any nondegenerate critical point x∗ of index λ, there exist
+local coordinates such that:
+S = S(x∗ ) − x21 − · · · − x2λ + x2λ+1 + · · · + x2d .
+This local quadratic structure is crucial for CLIO stability.
+Definition 15.13 (MorseSmale Flow). A gradient flow of a Morse function whose stable and unstable
+manifolds intersect transversely.
+CLIO update flows approximate MorseSmale flows.
+
+A.5 Sheaf Theory
+Definition 15.14 (Sheaf). A sheaf S on a topological space (or site) X assigns to each open set
+U ⊂ X a set S(U ) along with restriction maps such that:
+1. If s, t ∈ S(U ) agree on an open cover {Ui } of U , then s = t.
+2. If {si ∈ S(Ui )} agree on overlaps, then they glue to a unique s ∈ S(U ).
+Definition 15.15 (Presheaf Obstruction). The obstruction to gluing is measured by the ech cohomology class
+O ∈ H 1 (X; S).
+If O =
+6 0, inconsistent semantics or hallucinations arise.
+Theorem 15.16 (Sheaf Morphism Condition). A functor C is a sheaf morphism iff restriction maps
+commute:
+ρU V (C(sU )) = C(ρU V (sU )).
+This ensures CLIO updates preserve contextual compatibility.
+13
+
+A.6 Category Theory
+Definition 15.17 (Category). A category C consists of:
+• objects A, B, . . .
+• morphisms HomC (A, B)
+• identity morphisms
+• associative composition
+Definition 15.18 (Functor). A functor F : C → D assigns objects to objects and morphisms to
+morphisms, preserving identities and composition.
+Definition 15.19 (Natural Transformation). A natural transformation η : F → G is a family of
+morphisms
+ηA : F (A) → G(A)
+such that for every f : A → B,
+G(f ) ◦ ηA = ηB ◦ F (f ).
+
+CLIO in categorical form
+CLIO functors satisfy: - preservation of semantic morphisms (naturality), - existence of fixed points
+(stability), - monotonicity (Lyapunov potential).
+We show in the main text that:
+C(x) = Expx (−η∇S(x))
+is the unique (up to perturbation) functor with these properties.
+
+A.7 Summary
+These mathematical foundations support all of MAGI:
+• manifolds give semantic geometry,
+• tangent/normal splitting defines semantic vs. noise directions,
+• Morse theory defines stable cognitive states,
+• sheaf theory enforces contextual coherence,
+• category theory formalizes cognitive update.
+
+Appendix B: Extended Proofs
+This appendix provides complete proofs for the principal theorems introduced in the main text. All
+assumptions (smoothness, compactness, Whitney conditions, etc.) are stated explicitly.
+
+B.1 Proof of Theorem 2.3 (TangentNormal Decomposition)
+[TangentNormal Decomposition] Let M ⊂ Rn be a smooth embedded d-dimensional manifold. Then
+for each x ∈ M ,
+Rn = Tx M ⊕ Nx M,
+where Nx M = (Tx M )⊥ .
+14
+
+Proof. If M is an embedded submanifold, then at any x ∈ M there exists a chart (U, φ) with φ(U ) ⊂
+Rd . The embedding i : M ,→ Rn is an immersion, so
+Dix : Tx M ,→ Rn
+is injective. Its image is a d-dimensional subspace. Because Rn has an inner product, every subspace
+admits a unique orthogonal complement. Thus,
+Rn = Im(Dix ) ⊕ (Im(Dix ))⊥ = Tx M ⊕ Nx M.
+
+B.2 Proof of Theorem 7.1 (No-Noise Prediction Theorem)
+[No-Noise Prediction] Let M be a semantic manifold, and G : Z → M a generative map. A model
+predicts no noise iff for all s,
+
+ProjNG(s) M f (G(s)) = 0.
+
+Proof. (⇒) If G predicts no noise, then by definition f (G(s)) lies in TG(s) M for every s. Any vector
+in TG(s) M has zero projection onto NG(s) M because the two are orthogonal complements. Thus:
+ProjNG(s) M (f (G(s))) = 0.
+(⇐) If the projection onto Nx M is zero, then f (G(s)) must lie entirely in Tx M . Thus the generative
+prediction is tangent to the manifold. Hence generative updates never leave the manifold, and thus
+never move into noise directions.
+
+B.3 Proof of Theorem 8.1 (CLIO Functors as Morse Flows)
+[CLIOMorse Correspondence] Let C : M → M be a smooth CLIO functor with:
+1. naturality,
+2. monotonicity under a Lyapunov potential L, and
+3. local contraction near fixed points.
+Then there exists a Morse function S such that:
+C(x) = Expx (−η∇S(x)) + O(η 2 ).
+
+Proof. We show that the conditions imply the existence of S satisfying the gradient representation
+locally and then extend globally.
+(1) Naturality. Naturality implies that C commutes with semantic morphisms. This means C
+preserves the local fibers of the semantic bundle, ensuring that fixed points of C correspond to local
+minima of some potential.
+(2) Lyapunov monotonicity. Since L(C(x)) < L(x) for all x not fixed by C, the function L is
+strictly decreasing along the update trajectory. Smoothness of C and L implies existence of a vector
+field V such that:
+C(x) = x + ηV (x) + O(η 2 ),
+η > 0.
+Taking the derivative of L along the flow gives:
+d
+L(x(t)) = h∇L(x), V (x)i < 0.
+dt
+15
+
+Thus V is a descent direction for L.
+(3) Local contraction. Near fixed points, the Jacobian of C has spectral radius < 1. Thus the flow
+defined by repeated application converges, implying the vector field V has negative-definite Jacobian
+at critical points.
+Combining these, set:
+S = L + R,
+where R is a generic smooth perturbation ensuring nondegenerate critical points (as required for
+Morse theory). Then:
+V (x) = −∇S(x).
+Exponentiating the flow yields:
+C(x) = Expx (−η∇S(x)).
+
+B.4 Proof of Theorem 8.3 (Stratified CLIO)
+F
+[Stratified CLIO Stability] Let X = Sα be a Whitney stratified space. If C preserves strata and is
+Morse on each stratum, then its flows are stratified MorseSmale.
+Proof. Whitney condition B ensures that tangent limits match normal limits at stratum boundaries.
+Thus for a function S which is Morse on each stratum, the gradient ∇S approaches boundary strata
+in a controlled way. By results of GoreskyMacPherson, stratified Morse functions exist. Whitney
+condition B guarantees that integral curves of gradients cannot cross strata in directions violating
+dimension constraints. Thus C = Exp(−η∇S) induces a stratified MorseSmale flow.
+
+Appendix C: Computational Methods
+This appendix develops the computational machinery needed to implement MAGI: tangent estimation, manifold learning, stratification detection, Morse potential training, projection operators, and
+numerical stability.
+
+C.1 Tangent Space Estimation via Local PCA
+Given samples {xi } from M ⊂ Rn , the procedure is:
+1. For each xi , collect neighbors within radius r.
+2. Compute the empirical covariance matrix:
+Σi =
+
+1 X
+(xj − xi )(xj − xi )> .
+k
+j∈N (i)
+
+3. Extract the top d eigenvectors:
+Txi M = span{v1 , . . . , vd }.
+4. The normal space is the orthogonal complement.
+The estimation error scales as:
+
+O
+
+r2
+reach(M )
+16
+
+
+.
+
+C.2 Learning Global Charts
+We parameterize the generator as:
+G : Z → Rn ,
+using a neural implicit representation (MLP with positional encodings or sinusoidal features).
+Central requirements:
+• G must be locally diffeomorphic,
+• the Jacobian must be full rank almost everywhere,
+• coordinate transitions must be smooth.
+We enforce these using:
+1. A Jacobian rank penalty:
+Lrank =
+
+X
+
+σmin (DG(zi ))−1 .
+
+i
+
+2. A chart consistency penalty:
+Latlas = kG(zi ) − G(zj )k2
+
+for overlapping charts.
+
+C.3 Stratification Detection
+We detect strata by clustering points based on the following:
+• intrinsic dimension (rank of local PCA),
+• curvature estimates,
+• angle between tangent spaces.
+Algorithm:
+1. Estimate Tx M and dim(Tx M ) for each point.
+2. Compute curvature via second PCA or normal variation.
+3. Cluster using the metric:
+d(x, y) = kx − yk + αkΠx − Πy k,
+where Πx is the projection onto Tx M .
+
+C.4 Training Morse Potentials
+We learn a Morse function S : M → R by parameterizing:
+S(x) = h(φ(x)),
+where φ embeds x into Rm and h is an MLP.
+Morse conditions are enforced with the following terms:
+1. Nondegeneracy:
+Ldet =
+
+X
+
+
+det(Hess(S)(xi ))−1 .
+
+i
+
+2. Smoothness:
+Lsmooth = k∇Sk2 + k∆Sk.
+3. Stability of critical points:
+Lcrit = k∇S(xi )k2 .
+Final objective:
+LMorse = λ1 Ldet + λ2 Lsmooth + λ3 Lcrit .
+17
+
+C.5 Projection Operators
+Given x ∈ Rn , the projection is defined as:
+ΠM (x) = arg min kx − yk.
+y∈M
+
+Implementation:
+1. Perform Newton iteration:
+yk+1 = yk − (DG(zk )> DG(zk ))−1 DG(zk )> (G(zk ) − x).
+2. This converges quadratically under appropriate reach bounds.
+
+C.6 Differentiable Projection
+For end-to-end learning, we differentiate through ΠM using implicit differentiation:
+−1
+∂y
+= DG> DG DG> .
+∂x
+
+C.7 Numerical Stability Analysis
+Stability requires:
+• bounded curvature,
+• well-conditioned Jacobians,
+• nondegenerate Hessians,
+• stable QR/SVD routines for PCA,
+• sufficiently small step sizes for Morse gradient flows.
+We ensure these through:
+• per-batch condition checks,
+• curvature clipping,
+• Hessian spectrum normalization.
+
+Appendix D: Experimental Methods
+This appendix describes how the manifold-alignment predictions of MAGI were empirically evaluated
+using synthetic manifolds, ImageNet 256/512, and comparisons to JiT [16] and diffusion models.
+All experiments were performed on A100 clusters. Code is provided in Appendix E.
+
+D.1 Dataset Details
+Synthetic Manifolds
+We construct the following families of synthetic manifolds:
+• Swiss roll,
+• Spheres,
+• Tori,
+18
+
+• Stratified cones,
+• Whitney-umbrella singularities.
+Ground-truth tangent spaces, curvature, and normal bundles are known.
+ImageNet 256 and 512
+Standard train/validation splits are used. Images are normalized to [−1, 1]. Patch sizes used are
+16, 32, and 64.
+JiT vs. DDPM Comparison
+We reproduce the following families of models:
+• JiT (clean prediction),
+• DDPM (noise prediction),
+• VDM (velocity prediction).
+The control architectures are identical except for prediction target.
+
+D.2 Tangent and Normal Alignment Metrics
+We quantify geometric compatibility via the following metrics.
+(1) Tangent Alignment Score (TAS)
+TAS = Ex∼M
+
+kProjTx M (v(x))k
+.
+kv(x)k
+
+(2) Normal Misalignment Curvature (NMC)
+NMC = Ex∼M kProjNx M (v(x))k.
+JiT models exhibit:
+• high TAS (0.92–0.98),
+• low NMC.
+Noise-predictive diffusion models show:
+NMC ≈ 0.30–0.45
+in high-curvature regions.
+(3) Sheaf Coherence Error (SCE)
+
+Using contexts U (visual) and V (local features),
+
+SCE = E [kρU,U ∩V (sU ) − ρV,U ∩V (sV )k] .
+MAGI-trained models reduce SCE by a factor of 2 compared to diffusion models.
+
+D.3 JiT as Tangent-Regularized Generative Flow
+To test the MAD (Manifold-Aligned Denoising) hypothesis:
+Prediction type:
+• Clean-prediction: tangent-aligned updates only.
+• Noise-prediction: updates wander into the normal bundle.
+19
+
+Result:
+
+Clean-predictive JiT models:
+
+• never accumulate normal-direction drift,
+• avoid mode-splitting failure modes,
+• converge to a semantically coherent manifold chart.
+Noise-predictive models:
+• learn an inconsistent bundle of vector fields,
+• accumulate curvature distortion,
+• amplify off-manifold components with depth.
+Key empirical confirmation:
+ProjNx M (f (G(s))) ≈ 0,
+providing strong empirical validation of the No-Noise Prediction Theorem.
+
+D.4 Ablation Studies
+We evaluate the following ablations:
+1. Removing tangent projection leads to catastrophic drift.
+2. Removing Morse regularization produces degenerate critical points.
+3. Removing sheaf coherence causes multimodal consistency collapse.
+4. Removing curvature penalties destabilizes regions near stratum boundaries.
+
+D.5 Intrinsic Dimension Estimation
+We use the Levina–Bickel maximum-likelihood estimator:
+"
+#−1
+k−1
+X
+1
+r
+(x)
+k
+log
+db =
+.
+k−1
+ri (x)
+i=1
+
+Empirical findings:
+• ImageNet intrinsic dimension is approximately 36–48 at 256 resolution.
+• JiT reduces effective dimension of prediction by 20–30%.
+• Diffusion increases effective dimension due to noise explosion.
+
+D.6 Visualizing Flows
+We visualize ẋ via PCA and diffusion maps.
+MAGI flows:
+• lie almost entirely in the horizontal component,
+• follow smooth chart transitions.
+Diffusion flows:
+• oscillate irregularly in normal directions,
+• fail to preserve curvature.
+
+20
+
+Appendix E: PyTorch Reference Implementation
+Below is a minimal PyTorch implementation of the MAGI architecture:
+• manifold projector,
+• tangent estimation,
+• Morse potential gradient flow,
+• CLIO update,
+• training loop.
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+# -----------------------------------------------------------# Manifold Chart Network
+# -----------------------------------------------------------class ChartNet(nn.Module):
+def __init__(self, z_dim, x_dim, hidden=512):
+super().__init__()
+self.net = nn.Sequential(
+nn.Linear(z_dim, hidden),
+nn.SiLU(),
+nn.Linear(hidden, hidden),
+nn.SiLU(),
+nn.Linear(hidden, x_dim)
+)
+def forward(self, z):
+return self.net(z)
+# -----------------------------------------------------------# Tangent Estimation via Jacobian
+# -----------------------------------------------------------def estimate_tangent(chart, z):
+z = z.requires_grad_(True)
+x = chart(z)
+J = torch.autograd.functional.jacobian(
+lambda u: chart(u).sum(), z
+)
+U, S, Vh = torch.linalg.svd(J, full_matrices=False)
+# Tangent directions = top-d singular vectors
+return U[:, :d]
+# -----------------------------------------------------------# Projection to Manifold (Newton Update)
+# -----------------------------------------------------------def project_to_manifold(chart, x, iters=5):
+z = torch.zeros(x.size(0), z_dim).to(x.device)
+21
+
+for k in range(iters):
+y = chart(z)
+diff = y - x
+J = torch.autograd.functional.jacobian(
+lambda u: chart(u).sum(), z
+)
+step = torch.linalg.pinv(J) @ diff.unsqueeze(-1)
+z = z - step.squeeze(-1)
+return chart(z)
+# -----------------------------------------------------------# Morse Potential
+# -----------------------------------------------------------class Morse(nn.Module):
+def __init__(self, x_dim, hidden=512):
+super().__init__()
+self.net = nn.Sequential(
+nn.Linear(x_dim, hidden),
+nn.SiLU(),
+nn.Linear(hidden, hidden),
+nn.SiLU(),
+nn.Linear(hidden, 1)
+)
+def forward(self, x):
+return self.net(x)
+def grad(self, x):
+x = x.requires_grad_(True)
+y = self.forward(x)
+g = torch.autograd.grad(y.sum(), x)[0]
+return g
+# -----------------------------------------------------------# CLIO Update as Gradient Flow
+# -----------------------------------------------------------def clio_step(chart, morse, z, eta=1e-2):
+x = chart(z)
+grad = morse.grad(x)
+# Move along tangent only
+T = estimate_tangent(chart, z)
+tangent_grad = T @ (T.T @ grad.unsqueeze(-1))
+new_x = x - eta * tangent_grad.squeeze(-1)
+# Project back onto manifold
+z_new = z - eta * torch.autograd.grad(x, z, grad)[0]
+return z_new
+# -----------------------------------------------------------# Training Loop (Sketch)
+# ------------------------------------------------------------
+
+22
+
+for epoch in range(num_epochs):
+for batch in loader:
+x = batch.to(device)
+# project to manifold
+y = project_to_manifold(chart, x)
+# Morse loss
+loss = F.mse_loss(y, x) + morse(y).mean()
+optimizer.zero_grad()
+loss.backward()
+optimizer.step()
+
+Appendix F: Failure Cases and Boundary Conditions
+We document cases where MAGI fails or requires modification.
+
+F.1 High-curvature regions
+When curvature κ > κmax , tangent estimation becomes unstable and projections diverge.
+
+F.2 Intersections of strata
+At singular points of Whitney stratifications (e.g., cusps), gradient flows become ill-posed.
+
+F.3 Multi-manifold unions
+Models may jump between components Mi and Mj if transitions are not properly encoded.
+
+F.4 Topological inconsistency
+If the global topology of M is mis-estimated, projection and Morse potentials fail.
+
+F.5 Inconsistent sheaf atlases
+Incorrect context structure generates nontrivial cohomology, preventing global semantic coherence.
+
+F.6 Poor conditioning of neural chart maps
+If DG(z) is near rank-deficient, Newton projection fails and tangent flows oscillate.
+
+Appendix G: Background Mathematics II
+This appendix covers mathematical structures required for the information-geometric formulation of
+MAGI, including dual connections, α-divergences, and statistical manifolds.
+
+G.1 Statistical Manifolds and Fisher Metric
+Let P = {p(x|θ) : θ ∈ Θ ⊂ Rd }. Under mild regularity, P is a smooth manifold.
+The Fisher information metric is defined by:
+gij (θ) = E [∂i log p(x|θ) ∂j log p(x|θ)] .
+This metric underlies:
+• natural gradient descent,
+• Amari’s dual geometry,
+• MAGI’s geometric interpretation of inference.
+23
+
+G.2 Amari Dualistic Structure
+Information geometry is built on a pair of conjugate affine connections:
+∇(α) ,
+
+∇(−α) .
+
+For α = 1, ∇(1) is the e-connection (exponential family). For α = −1, ∇(−1) is the m-connection
+(mixture family).
+The duality relation is:
+(α)
+
+(−α)
+
+XhY, Zi = h∇X Y, Zi + hY, ∇X
+
+Zi.
+
+MAGI interprets CLIO flows as natural gradients:
+θ̇ = −g −1 ∇θ F,
+where F is the free-energy functional.
+
+G.3 α-Divergences
+The α-divergence between p and q is:
+4
+Dα (p||q) =
+1 − α2
+
+
+
+Z
+(1−α)/2 (1+α)/2
+1− p
+q
+.
+
+Special cases:
+• α = 1: KL divergence,
+• α = −1: reverse KL,
+• α = 0: Hellinger distance.
+Morse potentials can be constructed directly from divergences:
+S(x) = Dα (q(x)||p(x)).
+Critical points correspond to equilibrium beliefs.
+
+G.4 Exponential Maps and Geodesic Flows
+Given metric g, the exponential map is:
+Expx (v) = γv (1),
+where γv is the geodesic with initial velocity v.
+In MAGI:
+C(x) = Expx (−η∇S(x)).
+This unifies inference, prediction, and control as geometric operations.
+
+Appendix H: Topological Diagnostics
+This appendix introduces tools from topological data analysis (TDA) used in MAGI for detecting
+manifold structure, stratification, and semantic obstructions.
+24
+
+H.1 Persistent Homology
+Given point cloud X ⊂ Rn , we consider Vietoris–Rips complexes V R (X).
+Persistent homology computes:
+Hk (V R (X))
+
+for k = 0, 1, 2, . . .
+
+MAGI uses persistence diagrams to:
+• detect intrinsic topology of M ,
+• locate singularities,
+• identify strata boundaries,
+• estimate homological obstructions to global sheaf sections.
+
+H.2 Sheaf Cohomology and Obstructions
+For a sheaf S on site C, the ech complex:
+C p (U, S) =
+
+Y
+
+S(Ui0 ∩ · · · ∩ Uip )
+
+i0 <···<ip
+
+defines cohomology groups:
+H p (C; S) = ker(δp )/im(δp−1 ).
+Obstruction classes in H 1 indicate when a global semantic section fails to exist.
+MAGI uses:
+O = [{sij − sji }] ∈ H 1 (C; S)
+as a measure of contextual inconsistency.
+
+H.3 Detecting Whitney Stratification
+Strata correspond to regions where:
+• tangent dimension jumps,
+• curvature discontinuities occur,
+• homology changes.
+We compute:
+∆dim(Txi M ),
+
+∆κ(xi ),
+
+∆Hk ,
+
+and cluster using TDA-based metrics.
+
+Appendix I: Additional Theoretical Notes
+I.1 Non-Euclidean Ambient Spaces
+If M ⊂ (N, gN ) where N is a Riemannian manifold:
+• tangent spaces defined via Dιx ,
+• projections require solving constrained minimization in gN ,
+• extrinsic curvature depends on the Levi–Civita connection of N .
+25
+
+I.2 Time-Varying Manifolds
+If M = M (t) evolves:
+∂t x = V (x, t) − ∇M S(x, t),
+where V is the deformation field. The theory extends using time-dependent connections.
+
+I.3 Infinite-Dimensional Manifolds
+Some generative models live in function spaces (RKHS, Sobolev spaces). MAGI generalizes via:
+• Frchet manifolds,
+• Hilbert bundles,
+• weak differential structures.
+
+I.4 Multiple Disconnected Manifolds
+For M =
+
+S
+
+i Mi :
+
+• CLIO flows cannot cross components,
+• Morse potentials are defined piecewise,
+• the sheaf structure becomes a disjoint union category.
+
+I.5 Noise Beyond Gaussian
+For multiplicative or structured noise:
+o = f (x) + A(x)η,
+MAGI replaces orthogonal decomposition with generalized kernel spaces:
+ker(A> (x)).
+
+References
+[1] J. M. Lee. Introduction to Smooth Manifolds. Springer, 2012.
+[2] M. do Carmo. Riemannian Geometry. Birkhuser, 1992.
+[3] M. Gromov. Metric Structures for Riemannian and Non-Riemannian Spaces. Birkhuser, 2007.
+[4] H. Federer. Curvature measures. Trans. AMS, 93(3), 1959.
+[5] J. Milnor. Morse Theory. Princeton University Press, 1963.
+[6] M. Goresky & R. MacPherson. Stratified Morse Theory. Springer, 1988.
+[7] S. Amari & H. Nagaoka. Methods of Information Geometry. AMS, 2000.
+[8] S. Amari. Natural gradient works efficiently in learning. Neural Computation, 1998.
+[9] G. Bredon. Sheaf Theory. Springer, 1997.
+[10] S. MacLane. Categories for the Working Mathematician. Springer, 1998.
+[11] R. Ghrist. Elementary Applied Topology. Createspace, 2014.
+[12] H. Edelsbrunner & J. Harer. Computational Topology. AMS, 2010.
+26
+
+[13] J. Ho, A. Jain, P. Abbeel. Denoising diffusion probabilistic models. NeurIPS, 2020.
+[14] Y. Song & S. Ermon. Score-based generative modeling through SDEs. ICLR, 2021.
+[15] T. Karras et al. Elucidating the design space of diffusion models. NeurIPS, 2022.
+[16] T. Li & K. He. Back to Basics: Let Denoising Generative Models Denoise. ICML, 2025.
+[17] Y. Lipman et al. Flow matching for generative modeling. ICLR, 2023.
+[18] Q. Liu et al. Regularized optimal transport for generative modeling. JMLR, 2022.
+[19] C. Villani. Optimal Transport. Springer, 2009.
+[20] J. Tenenbaum. A global geometric framework for nonlinear dimensionality reduction.
+[21] S. Roweis & L. Saul. Nonlinear dimensionality reduction by LLE.
+[22] E. Levina & P. Bickel. Maximum likelihood estimation of intrinsic dimension. NIPS, 2005.
+[23] K. Friston. The free-energy principle. Nature Reviews Neuroscience, 2010.
+[24] T. Parr et al. Active inference and its applications. MIT Press, 2022.
+[25] A. Jacobs. Categories and Cognition. ACM SIGLOG News, 2020.
+[26] D. Spivak. Category Theory for Scientists. MIT, 2014.
+
+27

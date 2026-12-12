@@ -1,0 +1,871 @@
+Return Paths and Residual Deposits
+in Distributed Exploration
+Flyxion
+Independent Researcher
+October 2026
+Abstract
+Exploration and deposition are usually analysed apart. This essay treats them as coupled. An explorer moving through a directed graph of accounts and artifacts retains a
+return structure, a vine, that lowers the expected cost of committing to a move, and the
+same explorer leaves residue, a berm, that alters what later explorers can do. Two kinds of
+residue are distinguished, executable and declarative, together with an independent dimension of epistemic status attached to individual components. A formal model separates
+the explorer’s private navigational state from the public environment and establishes two
+results: an exact characterization of when a single deposit alters a later explorer’s feasible actions, and conditions under which repeated deposition accumulates or saturates. A
+counterexample shows that the conditions that yield cumulative infrastructure also yield
+the cumulative spread of unsound components when provisional deposits are unmarked.
+A section on pedagogical residue places the argument within the longer history of inherited teaching materials, and the model’s limits are stated explicitly.
+
+1
+
+Introduction
+
+Two processes recur in the activity of anyone who works in a shared and persistent medium.
+In the first, an agent moves through an existing structure without losing its point of departure,
+so that the movement can be undone, repeated, or reinterpreted. In the second, the agent
+modifies the structure so that subsequent movement becomes possible, easier, or more likely
+for others who may never meet the agent. The first concerns navigation and attachment,
+and the second concerns inscription and environmental inheritance. The images used here
+for them are the vine, a continuing attachment to the place one has left, and the berm, an
+accumulation that changes the conditions of later movement without having been designed
+as a road or a wall.
+Stigmergy, in the sense introduced by Grassé (1959) and reviewed by Theraulaz and
+Bonabeau (1999), supplies the vocabulary for the second process: coordination through
+persistent modification of a shared environment in place of direct communication among all
+participants. The companion essay, The Stigmergic Berm (Flyxion, 2026a), develops the deposit
+side in detail, including a definition of a berm, a cost criterion for its effect on successors, and
+a taxonomy of how repeated local deposits become boundaries and inherited organization.
+What that account leaves open is the explorer side and the coupling between the two: how
+1
+
+an agent moves through a deposited environment, what it retains while doing so, and how
+its own movement produces new deposits that become the next agent’s terrain.
+The central claim of the present essay is that a loosely organized population can acquire infrastructure without a central architect through the coupling of three things. Retained navigational history lowers the cost of exploratory commitment. Inherited design decisions, carried
+by deposits, constitute what is transmitted. Environmentally mediated continuation is the
+channel by which one explorer’s deposits become another’s terrain. The claim is deliberately
+limited. The formal section establishes a mechanism, namely that a persistent, discoverable,
+and interpretable deposit alters a later explorer’s feasible actions whenever it enables or forecloses something the rest of the environment does not already (Proposition 7.7), and a conditional result giving sufficient conditions, under linear bounds on deposit yield, for saturation
+and for self-reinforcement (Proposition 7.11). It does not establish that accumulation occurs
+in any particular practice, that it is monotone, or that it is beneficial. Section 7.6 shows that the
+mechanism is silent on soundness and therefore predicts harmful accumulation under stated
+conditions.
+The remainder of the essay proceeds as follows. Section 2 describes recursive exploration
+of a directed graph through an anonymized case. Section 3 treats return structures and the
+cost of commitment, with an explicitly limited use of the secure-base analogy. Section 4 distinguishes deposit from effective stigmergy. Section 5 develops the distinction between executable and declarative residue, the role of epistemic status, and the two margins on which
+residue acts. Section 6 examines the ambivalence of inheritance and places it in the history
+of pedagogical residue. Section 7 gives the formal model, which fixes what the other sections
+may claim. Section 8 treats failure conditions, and Section 9 concludes. Appendix A states
+which claims the formal results license.
+
+2
+
+Recursive Exploration of a Directed Graph
+
+Consider a directed social graph G = (V , E ) in which an edge (u, v) records that u follows v.
+For a vertex v the in-neighborhood N − (v) is the set of followers and the out-neighborhood
+N + (v) is the set of accounts followed, and the two establish different kinds of adjacency: the
+first lists those who have selected v, and the second lists those v has selected. An explorer who
+has found an interesting account v inspects whichever of the two neighborhoods is smaller,
+selects a promising member u according to a semantic criterion, moves to u, and repeats,
+perhaps descending several levels while retaining a route back to v. The procedure resembles
+depth-first search with a return stack, except that the order of expansion is determined by a
+judgment of interest and not by an enumeration order, and no attempt is made to exhaust the
+graph. The explorer is looking for interesting accounts, not enumerating vertices.
+Two features of this procedure must be separated, because one is a graph-theoretic fact
+and the other is a behavioral hypothesis. The first is that inspecting the smaller neighborhood
+bounds the effort required to exhaust the candidates at v by min(| N − (v)|, | N + (v)|). The second would be that the rule improves the rate at which interesting accounts are found, and
+that does not follow. Let q− and q+ denote the fractions of relevant vertices in N − (v) and
+N + (v). When candidates are inspected in an order that is uninformative about relevance, the
+expected yield per inspection is q− or q+ respectively, independent of the size of the neighborhood, so the smaller-neighborhood rule improves discovery per unit effort only when
+
+2
+
+the smaller neighborhood has the higher fraction, and an explorer who does not exhaust the
+neighborhood may forfeit a larger one with a better yield. Informed selection raises the yield
+in both neighborhoods without by itself favoring the smaller one. What the rule reliably does
+is reduce the branching factor and hence the cost of a complete inspection. Whether that matters depends on the distribution of relevant vertices across the two neighborhoods, and the
+model of Section 7 makes no claim about it.
+The semantic criterion can be given content by a corpus-relative account of selection.
+Anderson (2022) defines understanding as corpus congruence and describes a receiver that
+judges whether an input is congruent with the model acquired from its corpus, asks whether
+an input that is not congruent is nonetheless close enough to be worth extending the model,
+and treats well-known inputs as safe to ignore. Read together, these two questions describe
+a selection region. Candidates highly congruent with the explorer’s accumulated experience
+add little, and candidates distant from it are unreadable for that corpus, so interesting candidates lie between the two. The criterion is indexed to the explorer’s corpus Γ. Low congruence
+with Γ is not nonsense in general and shows only that a candidate is unrewarding for this explorer, a limit that matters for the argument below because deposits are valuable precisely to
+explorers whose corpora differ from the depositor’s.
+Following is not only traversal. Each follow writes an edge into the explorer’s own set
+of relations, so that exploration produces a residue before any code or documentation is contributed, and the explorer’s network becomes a partial record of where it has been and what
+it judged worth retaining. On a platform where follows are publicly visible, the same edge is
+also a deposit of minimal content, which is why Section 7 treats the visibility of such edges as
+a parameter of the model and not as a fact about exploration.
+
+3
+
+Return Structures and the Cost of Commitment
+
+The return stack in the procedure above is a particular case of a more general object. A stack,
+a browser history, a filesystem path, a nested shell, a permission hierarchy, and a social tie
+all support continuity across transitions, and they do so by different mechanisms. The claim
+made here is functional and not an assertion that their underlying mathematics or psychology
+is identical. Each retains some means of recovering a prior position after a move, and the
+formal model of Section 7 calls that retained object the return structure St within the explorer’s
+private state.
+The image of the vine is borrowed in part from the work of Harlow (1958), whose experiments separated contact comfort from feeding and showed that a cloth surrogate could
+function as a secure base from which infant monkeys explored, a concept developed in the attachment literature by Bowlby (1988). The analogy is intelligible but must be stated with care.
+The secure-base concept concerns the relation between reliable attachment and exploratory
+behavior in a developing organism, and a return stack or browser history serves an analogous
+navigational function without sharing any psychological mechanism of attachment. The defensible claim is structural and modest: where moves are reversible and losing one’s place is
+costly, a retained means of return can reduce the expected cost of exploratory commitment.
+Remark 3.1 (A stylized cost comparison). Let c0 (m) be the direct cost of a move m, let ` be
+the cost to the explorer of losing its place, and let θS ∈ [0, 1] be the probability that the return
+structure S restores the prior position. The expected cost of commitment is C (m) = c0 (m) +
+3
+
+(1 − θS ) `, which is nonincreasing in θS and whose sensitivity to θS is proportional to `. Three
+limits follow. When ` is small the return structure is nearly irrelevant to the cost. When a
+move is irreversible, θS is effectively zero and the return structure contributes nothing. And
+availability of a return structure does not by itself change behavior: a policy that exploits it
+changes behavior, so that the claim about exploration concerns the combination of structure
+and policy, and a return path is neither necessary for exploration nor guaranteed to encourage
+it.
+The return structure is also not a fixed resource consulted during navigation. It is constructed, revised, and lost as the explorer moves, which is why the formal model gives it an
+update rule of its own (equation (2)) and distinguishes it from the public environment.
+
+4
+
+Deposit and Effective Stigmergy
+
+The companion essay defines a berm, in outline, as a persistent modification of a shared
+environment whose resulting morphology biases successor action, in a way that reduces the
+cost or raises the probability of subsequent deposits, without requiring any individual agent
+to represent the structure as a whole. Two consequences of that definition carry over. A berm
+need not have been designed as the structure it becomes, since repeated small deposits can
+produce a durable structure that nobody planned. And a berm is not intrinsically useful: the
+definition allows misleading and harmful berms, because usefulness is not built into it.
+What the present essay adds is an explicit distinction between inscription and effective
+stigmergy. A residue is a trace when it merely persists. An abandoned file that nobody can
+find or interpret is a trace, and it coordinates nothing. For stigmergy to occur the residue
+must enter a feedback relationship with later activity: someone must encounter it, interpret it
+sufficiently to act, and potentially modify the environment again. Each of these is a separate
+event that can fail independently, and Section 7 defines them precisely (Definition 7.3 and
+Lemma 7.4). The feedback loop is closed when uptake leads to a further public deposit, and
+the accumulation result of Section 7 depends on how often it closes relative to the rate at
+which effective deposits decay.
+There is an asymmetry between the two processes that the formal model preserves. In
+exploration the existing environment supplies paths and the explorer’s attachment to earlier positions preserves its own continuity. In deposition the explorer supplies paths, and
+those who follow them have no attachment to the depositor and may never learn who laid
+them. The stigmergic assumption of Section 7 (Assumption 7.1) makes the asymmetry formal, because explorers influence one another only through the public environment and never
+through one another’s private return structures.
+
+5
+
+Executable and Declarative Residue
+
+5.1
+
+Two kinds
+
+An executable residue contains an operational component. It may be incomplete, defective,
+or poorly documented, but it performs some identifiable function: a visualizer that renders
+synchronized captions without yet offering controls, a parser that handles one subtitle format correctly, a compilation workaround, a reusable shell command. A declarative residue
+4
+
+contains a specification, an interface contract, a constraint, or a sufficiently determinate description of a possible construction. Its contribution is not execution but the reduction of
+subsequent design uncertainty. The category includes the written specification for a project
+that was never begun, which is residue in the full sense even though nothing runs.
+The two kinds are not exclusive classes. A single repository can contain functioning code,
+a specification, and provisional claims at once, so the formal model assigns kinds to components and lets them overlap (Definition 7.2). The distinction explains what can be inherited.
+An executable residue passes on a function that a builder can run, repair, or extend. A declarative residue passes on a set of decisions that a builder need not make again.
+
+5.2
+
+Bearing weight
+
+The operational criterion is that an artifact bears weight when it performs an identifiable operation or constrains a subsequent operation in a way that can be demonstrated. A working
+parser satisfies the first condition and a file-format specification can satisfy the second. A
+vague proposal that something ought to exist satisfies neither, unless it has additional coordinating effects. In the formal model the criterion has two margins. On the extensive margin
+a deposit bears weight for an explorer when it persists, is discoverable, is interpretable, and
+enables or forecloses an action not already enabled or foreclosed by the rest of the environment (Proposition 7.7). On the intensive margin it bears weight when it changes the cost of an
+action that remains feasible, as a script does when it shortens an operation that was already
+possible (Definition 7.8 and Proposition 7.9).
+Three refinements follow. First, bearing weight need not mean being followed. A specification may be rejected, partially adopted, contradicted, or used as a negative example, and
+its effect on subsequent decisions can still be demonstrable, because it provides a sufficiently
+definite object of disagreement. In the model such effects appear as actions defined relative to
+the deposit, such as replacing or contradicting it. Second, incompleteness is compatible with
+bearing weight and is sometimes an advantage. A working but unfinished artifact exposes
+its seams, so that a later builder inherits a function that already does something together with
+visible places where it stops, whereas a polished release tends to hide its structure behind
+completeness. A practice of publishing only what works in some way is effectively a threshold for when a trace becomes a berm, since it requires that the artifact bear some weight.
+Third, the claim that a specification removes the costliest step, deciding what to build,
+cannot be sustained in general. Implementation is sometimes substantially more expensive
+than specification, and an apparently complete specification can conceal unresolved design
+decisions. The defensible claim is that a sufficiently determinate specification transfers some
+design decisions from a future builder’s problem into the builder’s inherited conditions. That
+transfer is a statement about the enabled and foreclosed sets of the model, and it is compatible
+with large remaining costs of implementation.
+
+5.3
+
+Epistemic status
+
+Executable and declarative residue differ in what they do. They also carry an epistemic status,
+and that status can be marked or left unmarked. Anderson’s account supplies a receiver-side
+policy: accept an input close enough to extend the model, and flag it as fresh and untested
+knowledge that may prove irrelevant, false, counterproductive, or noise. The depositor-side
+
+5
+
+counterpart, marking provisionality at the time of deposit, is an addition made here. A visualizer that states which of its controls have been tested, or a specification that separates decided
+points from open ones, lowers the interpretation cost for a later explorer and indicates how
+much weight to place on each component. Epistemic status is distinct from correctness, since
+a component can be well evidenced and defective or untested and correct.
+Status attaches to components and not to whole artifacts, because a single repository can
+contain well-tested code beside a speculative claim. It is also independent of kind, since
+executable, declarative, and claim-bearing components can each be provisional or established.
+The corpus-relativity of interpretation makes explicit marking more important and not less.
+The depositor cannot know the corpus of a future explorer, so an annotation that depends
+on shared background will fail for those who lack it, whereas an explicit annotation on the
+component travels with the deposit. Whether annotations are accurate, and whether later
+explorers respect them, are separate questions that the model keeps apart.
+
+5.4
+
+Extensive and intensive effects
+
+The two margins distinguished in Section 7, change in which actions are feasible and change
+in the cost of actions that remain feasible, are not associated equally with the two kinds of
+residue, and the association clarifies what each kind contributes. Executable residue most
+often acts on the intensive margin. A script that performs in seconds an operation that was
+already possible by hand, a parser that handles a format an explorer could have handled with
+effort, and a workaround that removes a recurring compilation failure all change what an
+action costs without changing whether it can be taken. Their value lies in the displacement of
+effort, and it accrues to every later explorer who performs the operation, which is why such
+residue can bear weight even when nothing it does is new. Extensive effects of executable
+residue are comparatively less frequent and arise when a working component brings within
+reach an action that no individual explorer could have afforded to build, so that an operation
+moves from infeasible to feasible.
+Declarative residue acts on both margins, and in a characteristic way. A determinate specification enlarges the feasible set when it makes identifiable an action that explorers could not
+previously identify, such as implementing an interface whose existence was not otherwise
+apparent, and it contracts the set, through the foreclosed set of the model, when it fixes conventions that make alternatives prohibitively costly. It also acts on the intensive margin by
+reducing design uncertainty: decisions already made no longer have to be made, and the cost
+of the remaining actions falls accordingly. This is the sense in which a specification transfers
+design decisions into the builder’s inherited conditions, and the transfer need not be accompanied by any change in what is feasible. The cost reduction can also coexist with a foreclosure, since the same convention that cheapens work within it raises the cost of departing from
+it.
+Three consequences follow for the argument. First, the accumulation analysis of Section 7
+counts a deposit as effective when it bears weight on either margin, so the distinction does not
+alter the stock dynamics, but it does alter what accumulates and what is lost when a deposit
+decays. Second, a feasibility-based account alone would miss much of the practical importance of residue, because many valuable deposits leave the feasible set unchanged. Third,
+the margins fail in different ways. Extensive effects depend on the explorer’s interpretation
+of what a deposit enables or forecloses, and a misleading affordance is typically an enabled
+6
+
+action that appears available but performs poorly. Intensive effects can degrade silently, as
+when a cost reduction erodes through format obsolescence or dependency drift while the operation remains feasible, and the accumulation of technical debt can be understood as a rise
+in the cost of existing actions that no change in feasibility records.
+
+6
+
+Inherited Decisions
+
+6.1
+
+The ambivalence of inheritance
+
+A builder who starts from an incomplete model does not start from nothing, and the difference is one of kind as well as of cost. The builder inherits the earlier builder’s decisions
+together with the code or specification: the interface, the file format, the control scheme, and
+the conventions of naming and structure. Those decisions become the default terrain. An
+existing interface reduces some future decisions while making alternatives more expensive,
+which the model records through the foreclosed set. A file format can enable interoperability and at the same moment entrench an unfortunate assumption. A working prototype can
+make further development easier while making fundamental redesign less likely.
+The berm is therefore not intrinsically beneficial. It can create path dependence in the
+sense studied by David (1985) and Arthur (1989), in which early and partly arbitrary choices
+become locked in because later actors find it cheaper to conform than to depart. It can accumulate technical debt, and it can offer misleading affordances, in which an artifact appears to
+support an action that it does not support reliably. These are consequences of the same mechanism that produces beneficial inheritance and not exceptions to it, and Section 7.6 gives a
+formal example.
+
+6.2
+
+Pedagogical residue
+
+The mechanism is older than any repository. A teacher prepares an explanation, exercise, diagram, or textbook for a particular group of students, and some of that material survives its
+original setting, is copied or revised, and is inherited by later teachers. A curriculum fixes a sequence of encounters with knowledge, and where it supplies prerequisites, cross-references,
+and paths of revisitation it also functions as a shared return structure, a prescribed sequence
+alone being a weaker instance. The teaching materials are the deposits that make those encounters possible. A later teacher inherits both the content and some of the decisions about
+how to traverse it. Scientific instruments, mathematical notation, laboratory procedures, reference tables, and experimental protocols behave likewise, since each preserves decisions
+about how knowledge is organized, taught, tested, and extended as well as the information
+itself.
+The qualification of the preceding subsection applies with full force. Educational materials preserve obsolete conventions, misleading simplifications, institutional prejudice, and unnecessary complexity, frequently unmarked. In the vocabulary of Section 7 these are unsound
+components. They may carry high evidential support and a confident annotation, since material can be confidently taught, institutionally established, and incorrect, so that calibration
+of annotation alone does not protect against them. Their reproduction by successive teachers
+is an instance of the self-propagation described in Example 7.12, whose mechanism requires
+
+7
+
+only the stated growth condition. A cultural berm can support later inquiry and constrain it
+at once, and accumulation is not the same as continuous improvement.
+Cumulative culture also precedes formal education, in oral tradition, apprenticeship, imitation, and shared practice. Writing, schools, libraries, universities, printing, and software
+repositories successively changed the conditions under which it operates, namely the persistence, reproducibility, accessibility, and recomposability of deposits. In the model of Section 7
+these changes enter as parameters. Persistence appears in the decay rate ρ, accessibility and
+interpretability appear in the encounter and interpretation factors of the marginal yield γ, and
+recomposability appears in the number of public deposits generated per act of uptake. The
+thesis that software repositories belong to this lineage is therefore a claim about parameter
+values and not about the existence of accumulation. It is compatible with the treatment of
+GitHub as persistent, recomposable infrastructure for collective cognition in Flyxion (2026b).
+That essay contrasts the preservation of finished outputs with the preservation of development process and does not treat teaching materials or curricula, which is the extension made
+here. The point added is that the novelty lies in the speed and granularity with which inherited work can be recovered, modified, tested, and redistributed, not in the fact that one
+generation builds on another.
+A decomposition question follows. An apparent gain in collective capability can come
+from an increase in the capacity of individual explorers, which enters the model through
+the policies π j and α j , or from an increase in the amount of completed work that explorers
+can access and recombine, which enters through the environment G. Distinguishing the two
+contributions is an empirical task, and the contribution of the model is to state the question
+in a form that keeps them apart. A further axis cuts across the decomposition. Access to
+completed work frequently lowers the cost of actions that were already feasible in principle,
+since a determined individual could in principle have reconstructed an explanation from first
+principles, so the access contribution may act mainly on the intensive margin of Section 5.4,
+and an apparent gain in capability may then reflect cheapening of what could already be done
+and not enlargement of what can be done at all.
+
+7
+
+The Coupled Model
+
+7.1
+
+State, actions, and the stigmergic channel
+
+Stigmergy, in the sense introduced by Grassé (1959) and reviewed by Theraulaz and Bonabeau
+(1999), is coordination mediated by the products of earlier work in a shared medium. The
+model below preserves that structure through an explicit assumption: explorers influence
+one another only through a public environment.
+Let D be a universe of artifacts (repositories, files, specifications, accounts, notes) and A
+a universe of actions. The public environment at time t is Gt = (Vt , Λt ), where Vt ⊆ D
+is a finite set of persistent artifacts and Λt ⊆ Vt × Vt is the publicly visible access relation
+j
+(links, references, listings, search adjacency). Each of m explorers has a position xt ∈ Vt and
+j
+j
+j
+j
+a private navigational state Ht = (St , Nt ), where St is a return structure (a stack, a history,
+j
+a path) and Nt is a set of private edges and records (bookmarks, local copies, notes, and,
+where a platform keeps them private, follows). The separation matters because following an
+account, bookmarking a repository, and publishing a reusable artifact are different kinds of
+
+8
+
+act. The first two alter H. Only the third alters G. Where a platform makes follows publicly
+visible, the corresponding edges belong in Λt and the follow is modelled as a public action
+with negligible content. Which edges lie in Λ is therefore a parameter of the model and not a
+general fact about exploration.
+j,priv j,pub
+j
+j
+j
+At each step explorer j selects a move and an action at = ( at
+, at
+) = α j ( Gt , xt , Ht ),
+either component of which may be null (∅). The action is performed at that step, and the
+model has no separate stage at which an action is merely selected. The state evolves by
+j
+
+j
+
+j
+
+xt+1 = π j ( Gt , xt , Ht ),
+
+(1)
+
+j,priv 
+j
+j
+j
+Ht , xt , xt+1 , at
+,
+1,pub
+m,pub 
+Gt+1 = U Gt , at
+, . . . , at
+,
+
+(2)
+
+j
+Ht+1 = R
+
+(3)
+
+with U ( G, ∅, . . . , ∅) = G. The history update receives the private component of the action,
+and the environment update receives only the public components. Equation (1) is the navigation policy, (2) is the construction, revision, and loss of the return path, and (3) is the deposit
+process.
+Assumption 7.1 (Stigmergic channel). For i 6= j, the private state Hti is not an argument of π j
+or α j . Explorers affect one another only through Gt .
+
+7.2
+
+What is deposited, what is claimed, what is done
+
+Definition 7.2 (Deposit, component, annotation). A deposit is a triple d = (Cd , κd , σd ). Cd is a
+finite set of components. κd assigns each component a nonempty subset of {exec, decl, claim},
+so that kinds may overlap: a single repository can contain functioning code, a specification,
+and provisional claims at once. Let (W, ≤) be a finite totally ordered set of status levels (for
+example untested < tested < established), and let σd : Cd → W ∪ {⊥} be the annotation, with
+⊥ meaning unmarked. Annotation attaches to components, never to the artifact as a whole.
+Let ω (c) ∈ W denote the evidential support that component c actually has, the level
+against which a status claim about c is assessed, which in general is accessible to neither
+depositor nor explorer at the time of deposit. Warrant is distinct from correctness. Let τ (c) ∈
+{sound, unsound} record whether c is correct relative to a specified requirement (the code
+works, the specification is consistent, the claim is true). An untested but correct component
+has low ω and τ = sound, and a thoroughly tested but defective one may have high ω and
+τ = unsound. The annotation σd reports an epistemic status and need not track either. A
+marked annotation is overclaiming if σd (c) > ω (c) and non-overclaiming if σd (c) ≤ ω (c). An
+unmarked component makes no claim and is therefore a separate case from both.
+S
+A relation B ⊆ A × d Cd records dependence: a B c means that action a depends on
+component c. Three objects are thereby kept apart: what is deposited (Cd and κd ), what is
+claimed about its status (σd ), and what later explorers actually do with it (B over the actions
+taken). An accurate and an inaccurate annotation attach to the same deposited object, and an
+explorer who builds on the component has done a third thing that is determined by neither.
+Anderson (2022) defines understanding as corpus congruence: a receiver holds a corpus,
+judges whether an input is congruent with the model acquired from it, absorbs inputs close
+enough to be worth absorbing, and, because the receiver alone cannot distinguish a new fact
+9
+
+from an error, accepts such input with a note that it is fresh and untested. That is a receiverside policy, and it is used here in that role. The interpretation maps introduced below are
+indexed to an explorer’s corpus Γ j , so that whether an artifact is interpretable, and whether
+it is taken up, is relative to Γ j . The depositor-side counterpart, marking provisionality at
+the time of deposit through σd , is an addition made here and does not belong to Anderson’s
+account. It gains importance under corpus relativity. The depositor cannot know Γ j for a
+future explorer j, so an annotation whose force depends on shared background will fail for
+explorers who lack that background, whereas an explicit annotation on the component itself
+travels with the deposit.
+
+7.3
+
+Six separate events
+
+Let Acc( G, x, H ) ⊆ V be the set of artifacts that an explorer at position x with private state H
+can reach and open within its access budget. For each explorer j let Φ j , Ψ j , Θ j : D → 2A be
+interpretation maps, determined by Γ j , with Φ j (d) ∩ Ψ j (d) = ∅. The set Φ j (d) contains the
+actions that j can take because of d, including actions defined relative to d such as extending,
+contradicting, or replacing it. The set Ψ j (d) contains the actions that d makes unavailable or
+prohibitively costly for j, as an inherited interface convention does for alternative conventions. The set Θ j (d) contains the actions whose cost d changes for j without changing their
+feasibility, as a script does for an operation that was already possible. The corpus Γ j is held
+fixed in the model. In practice exploration extends it, so that interpretability would itself be
+time-indexed and exploration would affect which deposits can be understood. This further
+coupling lies outside the formal results.
+Definition 7.3 (Events). For explorer j, deposit d, and time t:
+• Dept (d): d ∈ Vt (the deposit persists).
+j
+
+j
+
+j
+
+• Enct (d): d ∈ Acc( Gt , xt , Ht ) (the deposit is encountered).
+• Int j (d): Φ j (d) ∪ Ψ j (d) ∪ Θ j (d) 6= ∅ (the deposit is interpretable by j).
+j
+
+j
+
+j
+
+• Uptt (d): Enct (d) and Int j (d) hold, and for some component a of at and some c ∈ Cd we
+have a B c and a ∈ Φ j (d) ∪ Θ j (d) (the deposit is taken up through an action that j’s
+interpretation of d makes available or cheaper).
+• Annt (d, c, s): the annotation σd (c) is set to s. This occurs at deposit, or later when the
+annotation is revised in place, which is a public action.
+• Cort (d0 , d): a deposit d0 ∈ Vt has a component that supersedes or qualifies a component
+of d.
+j
+
+j
+
+j
+
+Lemma 7.4 (Separation). Enct (d) ⇒ Dept (d) and Uptt (d) ⇒ Enct (d) ∧ Int j (d). No further
+implication among Dep, Enc, Int, and Upt holds in general.
+Proof. The two implications hold because Acc ⊆ V and by the definition of Upt. For separation, exhibit instances. A deposit with no inbound path in Λt and not returned by search
+j
+from xt satisfies Dep ∧ ¬Enc. A deposit in a notation outside Γ j satisfies Enc ∧ ¬Int because
+Φ j = Ψ j = Θ j = ∅. A deposit in j’s notation but beyond j’s access budget satisfies Int ∧ ¬Enc.
+10
+
+A deposit that is encountered and interpreted but on which no chosen action depends satisfies
+Enc ∧ Int ∧ ¬Upt.
+Remark 7.5 (Reachability of corrections). Corrections reference what they correct, so Λ typically contains an edge from d0 to d and not the reverse. An explorer who encounters d is then
+not thereby exposed to d0 . For a correction to alter what later explorers do, d0 must itself pass
+through Enc, Int, and Upt for those explorers, and the existence of Cort (d0 , d) does not by itself
+guarantee this. Whether the reverse edge exists, or whether the annotation of d is revised
+in place, is a property of the platform and is a decisive parameter for the failure analysis in
+Section 8.
+
+7.4
+
+Alteration of feasible actions and costs
+
+Let A0 ( x, H ) ⊆ A be the baseline actions available independently of any deposit.
+Definition 7.6 (Feasible actions).
+
+Fj ( G, x, H ) = A0 ( x, H ) ∪
+
+
+Φ j (d) \
+
+[
+d∈Acc( G,x,H )
+
+[
+
+Ψ j ( d ).
+
+d∈Acc( G,x,H )
+
+For a deposit d ∈ V write G −d for G with d and its incident links removed, and assume
+Acc( G −d , x, H ) = Acc( G, x, H ) \ {d}, so that d is not a bridge on which access to other artifacts
+depends, and assume that the explorer is not positioned at d itself. Put
+B = A0 ∪
+
+[
+
+Φ j ( d 0 ),
+
+[
+
+P=
+
+d0 ∈Acc\{d}
+
+Ψ j ( d 0 ),
+
+F −d = B \ P,
+
+d0 ∈Acc\{d}
+
+and, if d ∈ Acc( G, x, H ), define the newly enabled and newly foreclosed sets
+E j ( d ) = Φ j ( d ) \ ( B ∪ P ),
+
+X j ( d ) = Ψ j ( d ) ∩ F −d .
+
+If d ∈
+/ Acc( G, x, H ) set Ej (d) = X j (d) = ∅.
+Proposition 7.7 (Alteration). Under the assumption above, Fj ( G, x, H ) = ( F −d \ X j (d)) ∪ Ej (d),
+with Ej (d) ∩ F −d = ∅ and X j (d) ⊆ F −d . Consequently
+Fj ( G, x, H ) 6= Fj ( G −d , x, H ) ⇐⇒ d ∈ Acc( G, x, H ) and Ej (d) ∪ X j (d) 6= ∅.
+In particular, a deposit alters the feasible action set of explorer j only if it persists, is discoverable by
+j, and is interpretable by j, and then only if it enables or forecloses something not already enabled or
+foreclosed by the rest of the environment.
+Proof. If d ∈
+/ Acc then Fj ( G, x, H ) = F −d and E = X = ∅, so the claim holds. If d ∈ Acc then
+Fj ( G, x, H ) = ( B ∪ Φ j (d)) \ ( P ∪ Ψ j (d)). Let a belong to this set. If a ∈ B then a ∈
+/ P ∪ Ψ j (d), so
+−
+d
+a ∈ F and a ∈
+/ X j (d). If a ∈
+/ B then a ∈ Φ j (d) and a ∈
+/ P ∪ Ψ j (d), so a ∈ Ej (d). Conversely, if
+a ∈ F −d \ X j (d) then a ∈ B, a ∈
+/ P, and a ∈
+/ Ψ j (d), hence a ∈ Fj ( G, x, H ); and if a ∈ Ej (d) then
+a ∈ Φ j ( d ), a ∈
+/ B ∪ P, and a ∈
+/ Ψ j (d) because Φ j (d) ∩ Ψ j (d) = ∅, hence a ∈ Fj ( G, x, H ). The
+−
+d
+set Ej (d) is disjoint from F ⊆ B by construction and X j (d) ⊆ F −d by definition. Therefore
+( F −d \ X ) ∪ E = F −d if and only if X = ∅ and E = ∅. If Int j (d) fails then Φ j (d) = Ψ j (d) = ∅
+and both sets are empty.
+11
+
+Definition 7.8 (Cost and weight). Let c j ( a | G, x, H ) ∈ [0, ∞] be the cost to explorer j of action
+a, with the convention that c j ( a | G, x, H ) = ∞ if and only if a ∈
+/ Fj ( G, x, H ). For a deposit d
+define the intensive set
+
+Ij (d) = a ∈ Fj ( G, x, H ) ∩ Fj ( G −d , x, H ) : c j ( a | G, x, H ) 6= c j ( a | G −d , x, H ) ,
+and assume that costs change only through interpretation, so that Ij (d) ⊆ Θ j (d). The deposit
+d bears weight for j at ( G, x, H ) if Ej (d) ∪ X j (d) ∪ Ij (d) 6= ∅.
+Proposition 7.9 (Weight). Under the assumptions of Proposition 7.7, c j (· | G, x, H ) 6= c j (· |
+G −d , x, H ) if and only if d bears weight for j at ( G, x, H ).
+Proof. If a ∈ Ej (d) then a ∈ Fj ( G, x, H ) \ Fj ( G −d , x, H ), so the cost is finite with d and infinite without it. If a ∈ X j (d) the roles are reversed. If a ∈ Ij (d) the costs differ by definition.
+Conversely, suppose the costs differ at some a. If a is feasible in exactly one of the two environments then a ∈ Ej (d) ∪ X j (d) by Proposition 7.7. If a is feasible in both then a ∈ Ij (d). If a
+is feasible in neither then both costs are infinite and do not differ.
+Proposition 7.7 therefore characterizes the extensive margin of weight, change in which
+actions are feasible, and Ij (d) is the intensive margin, change in the cost of actions that remain
+feasible. Executable residue frequently acts on the intensive margin, as when a script reduces
+a long manual operation to a short one without making any new operation possible.
+Remark 7.10. The proposition says that a deposit alters the feasible set, and it says nothing
+about whether the alteration is beneficial. It contains no reference to ω or to σd . When
+X j (d) = ∅ the deposit weakly expands the feasible set, strictly when Ej (d) 6= ∅. When
+Ej (d) = ∅ it weakly contracts it. The companion essay’s operational criterion is a directional
+cost inequality, E[C ( afuture ) | Bt ] < E[C ( afuture ) | W0 ]. Proposition 7.7 is a non-directional
+analogue that detects change on the extensive margin only. It does not detect change in the
+cost of actions that remain feasible, which Definition 7.8 adds. Under the convention that
+infeasible actions have infinite cost, a change in membership entails a change in cost but not
+conversely, and neither margin says whether a change lowers expected cost. The membership
+form is used here because it isolates the three hypotheses (persistence, discoverability, interpretability) that Section 8 treats as separate points of failure. Nor does an enlarged feasible
+set entail an increase in the value of the available actions. Let v j : A → R be any valuation
+of actions for explorer j. An enabled action may have low or negative value because it is
+misleading, inherits an error, or is costly to interpret, and a foreclosed action may have high
+value. Any monotonicity claim that links alteration to benefit is therefore conditional on v j
+and is not asserted here.
+
+7.5
+
+Accumulation under stated conditions
+
+Proposition 7.7 concerns a single deposit and a single explorer. Cumulative infrastructure
+requires a population-level account, and the account below is a mean-field idealization that
+makes its assumptions explicit.
+Call a deposit d effective at t if d ∈ Vt and d bears weight (Definition 7.8) for at least one
+explorer j at the explorer’s state. Let nt ≥ 0 be the expected number of effective deposits.
+Let ρ ∈ (0, 1] be the decay rate, the fraction of effective deposits per step that cease to be
+effective through loss of access, link failure, format obsolescence, or loss of interpretability.
+12
+
+Let δ : R≥0 → R≥0 give the expected number of new effective deposits per step as a function
+of the current stock. Then
+n t +1 = ( 1 − ρ ) n t + δ ( n t ).
+(4)
+Proposition 7.11 (Conditional accumulation). Let (nt ) satisfy (4).
+(a) If δ ≤ δ̄ < ∞, then nt ≤ max(n0 , δ̄/ρ) for all t.
+(b) If δ(n) ≥ δ0 + γn with δ0 ≥ 0 and γ > ρ, and n0 > 0 or δ0 > 0, then (nt ) is nondecreasing
+and, with g = γ − ρ, nt ≥ n0 (1 + g)t + δ0 (1 + g)t − 1 /g.
+(b0 ) If δ(n) ≥ δ0 + ρn with δ0 > 0, then nt ≥ n0 + t δ0 .
+
+(c) If δ(n) ≤ δ0 + γn with 0 ≤ γ < ρ, then nt ≤ (1 − h)t n0 + δ0 1 − (1 − h)t /h with
+h = ρ − γ, and lim sup nt ≤ δ0 /h.
+Proof. (a) Let M = max(n0 , δ̄/ρ). If nt ≤ M then nt+1 ≤ (1 − ρ) M + δ̄ ≤ (1 − ρ) M + ρM = M.
+(b) Under the hypothesis, nt+1 − nt ≥ δ0 + (γ − ρ)nt ≥ 0, and nt+1 ≥ (1 + g)nt + δ0 . Since
+n 7→ (1 + g)n + δ0 is increasing, induction on t gives the stated lower bound, which is positive
+and grows geometrically when n0 > 0 or δ0 > 0. (b0 ) Here nt+1 ≥ nt + δ0 . (c) Here h ∈ (0, 1]
+because 0 ≤ γ < ρ ≤ 1, so nt+1 ≤ (1 − h)nt + δ0 with 1 − h ≥ 0, and induction gives the
+bound.
+The constant γ is the marginal yield: the expected number of new effective deposits induced per existing effective deposit per step. Under a simplifying independence assumption
+it factors as a product of an encounter rate, an interpretation rate, an uptake rate, and a number of public deposits per act of uptake, corresponding to Enc, Int, Upt, and U in Section 7.3
+and equation (3). Annotation enters through the interpretation and uptake factors. Proposition 7.11 then locates, under the linear bounds assumed, the boundary between saturation
+and self-reinforcement at a single comparison, γ against ρ, with growth that is guaranteed to
+be geometric above the boundary and at least linear at it when δ0 > 0. What it establishes is
+a mechanism: if the marginal yield exceeds decay, the stock grows geometrically. The linear
+lower bound on δ is assumed for all stock sizes, whereas in practice finite attention bounds
+the yield, and the regimes can combine: δ may satisfy the lower bound for small n and be
+bounded for large n, in which case growth is transient and the stock approaches saturation.
+The recurrence also describes an expected stock under a mean-field closure, so it says nothing
+about individual realizations or fluctuations, and γ > ρ is a sufficient condition for geometric growth under the stated lower bound and not a necessary and sufficient threshold for
+arbitrary nonlinear deposition processes. Whether any real practice satisfies γ > ρ is an empirical question that the formalism does not settle. Accumulation is also not asserted to be
+monotone in general, since only case (b) gives monotonicity. Finally, the counted quantity is
+effectiveness, and neither ω nor σd appears in the hypotheses.
+
+7.6
+
+A counterexample: the unmarked provisional specification
+
+The last observation is not a technicality. It means the same conditions that yield cumulative
+infrastructure also yield the cumulative spread of an unsound component, as the following
+example shows.
+
+13
+
+Example 7.12 (A self-propagating unmarked specification). Let d∗ be a specification with a
+component c∗ such that τ (c∗ ) = unsound and σd∗ (c∗ ) = ⊥. Partition the effective deposits
+into a family F of deposits that depend on c∗ , with stock f t , and the remainder S, with stock
+st , so that nt = f t + st . Assume that every dependent of c∗ inherits its defect, and define
+the defect-free share rt = st /(st + f t ), the fraction of effective deposits that do not depend on
+c∗ . Let λ ∈ [0, 1 − ρ] be the rate at which dependents of c∗ are corrected or retired once the
+unsoundness is detected. Then
+f t +1 = (1 − ρ − λ ) f t + δ f ( f t ),
+
+st+1 = (1 − ρ)st + δs (st ).
+
+Assume that uptake depends on apparent warrant and that unmarked components are taken
+up at a higher rate than accurately marked provisional ones. The opposite relation, in which
+unmarked components are treated with suspicion, is also possible, and the example does not
+apply to it. Suppose, as a hypothesis motivated by this difference and not derived from it, that
+δ f ( f ) ≥ δ f 0 + γ f f with γ f > ρ + λ, while the more cautiously annotated remainder satisfies
+δs ≤ δ̄s < ∞. Take f 0 > 0.
+By Proposition 7.11(b), applied with decay rate ρ + λ and g f = γ f − ρ − λ > 0, we have
+f t ≥ f 0 (1 + g f )t . By Proposition 7.11(a), st ≤ s̄ := max(s0 , δ̄s /ρ). Since rt is increasing in st
+and decreasing in f t ,
+s̄
+rt ≤
+−→ 0.
+s̄ + f 0 (1 + g f )t
+Adoption of the specification grows without bound while the defect-free share of effective
+deposits tends to zero.
+The example establishes possibility and not prevalence, because the parameter regime is a
+hypothesis. What it shows is that the harmful berm is predicted by the mechanism and is not
+an incidental exception to it: the hypotheses of Proposition 7.11(b) contain no condition on
+soundness. It also identifies the lever. The hypothesis γ f > ρ + λ is sufficient for geometric
+growth, so a correction rate λ < γ f − ρ cannot arrest it under the stated lower bound. Control
+is a separate claim that requires an upper bound on yield: if δ f ( f ) ≤ δ f 0 + γ0f f with 0 ≤
+γ0f < ρ + λ, then Proposition 7.11(c), applied with decay rate ρ + λ, bounds the family by
+δ f 0 /(ρ + λ − γ0f ) in the limit. Calibrated annotation acts on these inequalities indirectly, by
+lowering the uptake of a defective component, while correction acts on them directly through
+λ, subject to the reachability condition in the remark of Section 7.3.
+
+8
+
+Failure Conditions
+
+The model of Section 7 separates deposit, encounter, interpretation, uptake, annotation, and
+correction, and it therefore locates each way a deposit can fail to contribute to a feedback loop
+at a specific predicate or parameter. This permits a diagnosis that does not depend on the
+vague notion that a residue was “not useful.” The correspondence is summarized below, and
+the paragraphs that follow discuss the cases that interact.
+
+14
+
+Failure
+Persists but is not found
+Found but not understood
+Understood but not used
+Ceases to be effective over time
+Provisional status unmarked or
+overstated
+Correction exists but is unreachable
+Correction too slow to bound
+the spread
+
+Predicate or parameter
+Dep ∧ ¬Enc
+Enc ∧ ¬Int
+Enc ∧ Int ∧ ¬Upt
+large ρ
+σd against ω
+
+Reference
+Lemma 7.4
+Lemma 7.4
+Lemma 7.4
+Proposition 7.11
+Example 7.12
+
+no edge from d to d0
+
+Remark in Section 7
+
+λ < γ f − ρ under a lower
+yield bound
+
+Example 7.12
+
+Discoverability and interpretation. A deposit can persist without being found, can be
+found without being understood, and can be understood without being used, and no one of
+these implies the next. The practical consequence is that the preservation of a deposit is the
+weakest of the conditions for its effectiveness. A repository that remains publicly available
+but is reachable by no path from where explorers actually travel is a trace. The interpretation
+condition is relative to the explorer’s corpus, which is why the same artifact can be a usable
+starting point for one explorer and unreadable for another. This relativity cannot be removed
+by the depositor, but explicit annotation and explicit statement of decided and open points
+reduce its force.
+Decay. The decay rate ρ collects several distinct processes: loss of access, link failure, obsolescence of formats and dependencies, and loss of the context needed for interpretation. They
+differ in remedy, since loss of access is repaired by mirroring, obsolescence by migration, and
+loss of context by documentation, but the accumulation result treats them together because
+only their combined effect on the stock matters. Media differ markedly in their decay rates,
+which is the sense in which successive technologies of inscription change the conditions of
+accumulation without changing its logic (Section 6).
+Unmarked provisional deposits and unreachable corrections. These two failures interact,
+and their interaction is the content of Example 7.12. Where uptake responds to apparent warrant, an unmarked provisional component can spread faster than an accurately marked one,
+although the opposite is possible where unmarked components are treated with suspicion.
+Correction is the process that would arrest the spread, but corrections reference what they
+correct and typically not the reverse, so an explorer who encounters the original deposit is
+not thereby exposed to its correction. Under a lower bound on yield, geometric spread follows whenever the correction rate λ is below γ f − ρ, and bounding the family requires in
+addition an upper bound on yield below ρ + λ. The correction rate depends on whether corrections are reachable from the deposits they concern. Platforms that revise status in place,
+or that expose backlinks, raise λ for a given level of corrective effort, and platforms that do
+not leave the burden on explorers who have no reason to look. Loss of attribution, treated
+separately in the companion essay, is orthogonal to the three explorer-side predicates, since
+a deposit can be encountered, interpreted, and used without its source being known. It can
+nonetheless lower λ where correction depends on contacting the depositor, and that effect is
+conditional on the platform and not guaranteed by the model.
+15
+
+9
+
+Conclusion
+
+The vine preserves a route through the world, and the berm preserves a modification of the
+world. One supports the continuity of the explorer, and the other supports the possible continuity of the work beyond the explorer. The argument of the essay is that the two are most
+informative taken together. The distinction between executable and declarative residue, with
+epistemic status as an independent dimension, explains what can be inherited. Retained navigational history, formalized as a private return structure, explains how an explorer maintains
+continuity while encountering it and why exploratory commitment can be affordable. The
+coupled model explains how exploration produces new inheritable conditions, and it does so
+without assuming that an environment is a fixed resource that explorers merely consume.
+The results are limited in ways that are part of their value. A persistent, discoverable,
+and interpretable deposit alters a later explorer’s feasible actions, and that alteration may
+expand them, contract them, or both. Under the linear bounds assumed, repeated deposition grows geometrically when the marginal yield of existing effective deposits exceeds their
+decay, which is a sufficient condition, and remains bounded when yield is bounded or falls
+below decay, and neither condition refers to the soundness of what accumulates. The counterexample shows that the same conditions can produce growing adoption and a vanishing
+share of deposits free of the defect, so that the harmful berm is a prediction of the theory and
+not an incidental exception. Whether any particular practice, platform, or institution satisfies
+the hypotheses is an empirical question. The same holds for the long history of pedagogical residue, in which the model’s contribution is to express changes in media as changes in
+parameters and to state the question of capability versus access in a form that keeps the two
+apart.
+What follows for practice is correspondingly modest. Deposits that run in some way,
+expose their seams, state which of their components are decided and which are open, and
+remain reachable from the corrections that concern them are more likely to close the feedback
+loop and less likely to spread unsound components. A loosely organized collection of individual activities can acquire something resembling infrastructure without a central architect
+or a common plan, and the mechanism by which it does so is neither exclusively individual
+nor collaborative in the conventional sense. It consists of explorers who leave a route back for
+themselves and, without intending to, leave a route forward for others.
+
+A
+
+Scope of the Formal Results
+
+This appendix states, for the sections that rely on the model of Section 7, which claims the
+formal results license and which they do not.
+Section 2 (graph exploration). A follow that a platform keeps private is an action that updates H and not G, and a publicly visible follow is a public action with negligible content.
+Selection by semantic criterion may be defined as a congruence judgment indexed to the explorer’s corpus Γ j , with the attribution to Anderson (2022) and the limit that low congruence
+with one corpus says nothing about value to another. Inspecting the smaller of two neighborhoods reduces the number of immediate candidates, which is a graph-theoretic fact. Any
+claim that it improves the chance of finding relevant vertices is a behavioral hypothesis that
+
+16
+
+depends on how relevant vertices are distributed across the two neighborhoods, and it is not
+licensed by the model.
+Section 5 (executable and declarative residue). Kinds overlap, and annotation attaches to
+components. An artifact bears weight at ( j, t) exactly when Ej (d) ∪ X j (d) ∪ Ij (d) 6= ∅ (Definition 7.8), so that a working script that lowers the cost of an already feasible operation bears
+weight on the intensive margin even though Proposition 7.7 does not register it. A specification that is rejected, partially adopted, or contradicted can satisfy this through actions defined relative to it, which is the formal content of providing a definite object of disagreement.
+A vague proposal that something ought to exist has Φ j = Ψ j = Θ j = ∅ for every explorer
+and bears no weight. The claim that a determinate specification transfers some design decisions from the future builder’s problem to the builder’s inherited conditions is expressed by
+X j (d) 6= ∅ together with the corresponding enabled actions, and the model does not support
+the stronger claim that it removes the costliest step.
+Section 8 (failure conditions). Each failure corresponds to a failed predicate or parameter:
+a deposit that persists but is undiscovered (¬Enc), discovered but uninterpreted (¬Int), interpreted but unused (¬Upt), lost to decay (large ρ), unmarked or overclaiming (σd against
+ω), corrected but unreachable from what it corrects (absent reverse edge), or insufficiently
+corrected (λ small relative to γ f − ρ).
+Not licensed. The model does not establish that deposits are beneficial, that membership in
+the feasible set captures all of their effects, that accumulation is monotone or self-reinforcing
+outside the regime γ > ρ, that any particular platform or practice satisfies the hypotheses,
+that annotations are accurate, respected, or track correctness, or that return structures bear
+any psychological relation to attachment. The last point governs the use of the secure-base
+j
+analogy in Section 3, where the claim remains structural: a retained return structure St can
+lower the expected cost of exploratory commitment when moves are reversible.
+
+References
+[1] Anderson, M. (2022). Corpus Congruence in NLU (Organic Learning, section B4).
+Experimental Epistemology, 6 July 2022. https://experimental-epistemology.ai/
+corpus-congruence/
+[2] Arthur, W. B. (1989). Competing technologies, increasing returns, and lock-in by historical events. The Economic Journal, 99(394), 116–131.
+[3] Bowlby, J. (1988). A Secure Base: Parent-Child Attachment and Healthy Human Development.
+Basic Books.
+[4] David, P. A. (1985). Clio and the economics of QWERTY. The American Economic Review,
+75(2), 332–337.
+[5] Flyxion (2026a). The Stigmergic Berm: Residual Deposition, Boundary Formation, and
+the Inheritance of Collective Work.
+17
+
+[6] Flyxion (2026b). Globally Persistent Recomposable Thought: GitHub, the Intelligence Explosion, and the Admissibility Geometry of Collective Cognition. Essay
+dated 14 May 2026. https://standardgalactic.github.io/spherepop/processing/
+intelligence-explosion.pdf
+[7] Grassé, P.-P. (1959). La reconstruction du nid et les coordinations interindividuelles
+chez Bellicositermes natalensis et Cubitermes sp. La théorie de la stigmergie: essai d’interprétation du comportement des termites constructeurs. Insectes Sociaux, 6(1), 41–80.
+doi:10.1007/BF02223791
+[8] Harlow, H. F. (1958). The nature of love. American Psychologist, 13, 673–685.
+[9] Theraulaz, G., and Bonabeau, E. (1999). A brief history of stigmergy. Artificial Life, 5(2),
+97–116.
+
+18

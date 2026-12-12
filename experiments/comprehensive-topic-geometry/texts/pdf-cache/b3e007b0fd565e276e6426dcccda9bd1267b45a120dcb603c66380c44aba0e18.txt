@@ -1,0 +1,580 @@
+Lossless Projection
+Factorization, Fibers, and Recoverability
+Flyxion
+Independent Researcher
+
+November 2026
+
+Abstract
+A projection from a set of states to a set of descriptions may identify many states and still
+preserve everything needed to answer a given question. This paper makes that observation
+exact. For maps p : X → Y and q : X → Z, the projection p is called lossless relative to
+q when q factors through p. The paper proves that this holds precisely when the kernel
+of p refines the kernel of q, equivalently when every fiber of p lies inside a single fiber of
+q, and that the coarsest description sufficient for q is the quotient of X by the kernel of q.
+The lattice of partitions of X organizes the consequences. The descriptions sufficient for a
+question form a principal ideal, a family of questions is answered jointly exactly when the
+kernel of the description refines the meet of their kernels, and the content determined by
+every member of a family is governed by the join.
+Further results treat composition of projections, where loss is shown to be irreversible and its
+first stage is located exactly; impossibility for deterministic and randomized postprocessing;
+universal losslessness, which is shown to coincide with injectivity already when only twovalued questions are considered; an exact formula for the optimal worst-case recovery error
+in terms of Chebyshev radii of fiber images; measure-theoretic and entropic formulations;
+and a stability theorem that determines exactly which refinements of a question a given
+description can still answer.
+
+Keywords: projection, factorization, quotient, partition lattice, recoverability, sufficiency
+
+1
+
+1
+
+Introduction
+
+A description of a system is useful because it discards detail, and it is dangerous for the same
+reason. Whether the discarded detail matters depends on what is later asked of the description.
+The sum of the coordinates of a point in the plane determines whether the point lies on any
+given line x1 + x2 = c and determines nothing about the distance of the point from the origin.
+The sorted version of a list determines its sum, its median, and its length, and it does not
+determine which element came first. In each case the projection identifies many states and so
+cannot be inverted, yet it may be entirely adequate for a particular purpose. The aim of this
+paper is to state, in the simplest setting in which the matter makes sense, exactly when this
+happens.
+Several established notions approach the matter from other directions. Injectivity, the
+requirement that a description lose nothing at all, is the strongest condition and is rarely
+needed. Sufficient statistics in the sense of Fisher [4] and of Halmos and Savage [6] preserve
+what a sample carries about the parameter of a family of distributions, which presupposes a
+probabilistic model, and the minimal sufficient statistics of Lehmann and Scheffé [9], treated at
+textbook length by Lehmann and Casella [8], are quotients of the sample space of the same
+general kind as the ones studied here. The information bottleneck of Tishby, Pereira, and
+Bialek [13] treats the tradeoff between compression of a description and its relevance to a
+target variable quantitatively, and Blackwell’s comparison of experiments [2] ranks descriptions
+by the decisions they can support. Nerode’s theorem [11] identifies the states of a minimal
+automaton with the classes of words that admit the same continuations, which is an instance of
+the construction below. What these have in common is a target, a retained description, and a
+recovery step. What the present paper isolates is the deterministic and set-theoretic core that
+remains when no probability measure, loss function, or computational model is assumed.
+The core is a factorization theorem. Given a description p and a question q, both defined
+on the same set of states, the answer can be computed from the description alone exactly when
+q = r ◦ p for some function r, and this holds exactly when p never identifies two states that
+q distinguishes (Theorem 2.2). The condition is stated entirely in terms of the equivalence
+relations the two maps induce. This makes the lattice of partitions of the state set the natural
+home of the subject, and Section 3 develops the consequences in that setting: the coarsest
+sufficient description of a question, the treatment of families of questions through meets and
+joins, and a lower bound on the size of any sufficient description. Section 4 studies composition
+of projections and shows that loss along a pipeline of descriptions is irreversible and can be
+located at a definite stage. Section 5 establishes impossibility for any postprocessing and
+characterizes the descriptions that are lossless for every question. Section 6 separates recovery
+of an answer from reconstruction of a state. Section 7 treats approximate recovery in a metric
+answer space and gives an exact expression for the optimal worst-case error. Section 8 gives the
+measure-theoretic and entropic versions. Section 9 proves the stability theorem, which describes
+exactly which refinements of a question a description remains adequate for. Section 10 records
+what the theory does not claim and some computability remarks. Each individual result is
+an elementary consequence of quotient constructions, lattice theory, or standard probability
+and computability, and none is offered as a new theorem in isolation. The contribution is a
+single formal language in which these results, and in particular the interval characterization of
+Section 9, can be stated and used together.
+
+2
+
+2
+
+Descriptions, Questions, and the Factorization Theorem
+
+Throughout, X is a nonempty set of states. A description is a function p : X → Y and a question
+is a function q : X → Z, where Y is a set of descriptions and Z is a set of possible answers. The
+words projection and description are used interchangeably for an arbitrary function from states
+to descriptions; neither implies idempotence, a linear structure, or a coordinate projection.
+Recovery maps are defined on the image p(X) unless stated otherwise, as in Section 8, where
+measurability calls for maps defined on all of Y and values off the image are immaterial. For a
+function f with domain X write
+ker f = {(x, x0 ) ∈ X × X : f (x) = f (x0 )}
+for the equivalence relation it induces, and write f −1 (y) for the fiber over y. The set f (X) is
+the image of f .
+Definition 2.1. The description p is lossless relative to the question q if there exists a function
+r : p(X) → Z such that
+q = r ◦ p.
+Such an r is called a recovery map.
+The definition makes losslessness a property of a pair. Nothing is asserted about whether p
+preserves the state, only about whether it preserves the answer to q. The following theorem
+characterizes the property in four equivalent ways.
+Theorem 2.2 (Factorization). For functions p : X → Y and q : X → Z the following conditions
+are equivalent.
+(i) There exists r : p(X) → Z with q = r ◦ p.
+(ii) For all x, x0 ∈ X, p(x) = p(x0 ) =⇒ q(x) = q(x0 ).
+(iii) Every fiber of p is contained in a single fiber of q.
+(iv) ker p ⊆ ker q.
+When these hold, the recovery map r is unique.
+Proof. (i)⇒(ii). If p(x) = p(x0 ) then q(x) = r(p(x)) = r(p(x0 )) = q(x0 ).
+(ii)⇒(iii). Let y ∈ p(X) and fix x0 ∈ p−1 (y). By (ii) every x ∈ p−1 (y) satisfies q(x) = q(x0 ),
+so p−1 (y) ⊆ q −1 (q(x0 )).
+(iii)⇒(iv). If (x, x0 ) ∈ ker p then x and x0 lie in the same fiber of p, hence in the same fiber
+of q, so (x, x0 ) ∈ ker q.
+(iv)⇒(i). For y ∈ p(X) define r(y) = q(x) for any x ∈ p−1 (y). By (iv) the value does not
+depend on the choice of x, so r is a well-defined function, and r(p(x)) = q(x) for every x by
+construction.
+For uniqueness, if r1 and r2 both satisfy (i), then for any y ∈ p(X) choose x with p(x) = y
+and observe r1 (y) = q(x) = r2 (y).
+
+3
+
+Remark 2.3. The construction of r in the last step selects no representative of any fiber,
+because every representative gives the same value. The recovery map is therefore the graph
+{(y, z) : ∃x, p(x) = y, q(x) = z}, which is a function exactly when condition (iv) holds, and no
+appeal to the axiom of choice is involved. In categorical language the theorem is the universal
+property of the quotient map X → X/ ker p in the category of sets: a map out of X factors
+through the quotient exactly when it is constant on the classes [10].
+Example 2.4. Let X = R2 and p(x1 , x2 ) = x1 + x2 . The question q(x) = 1[x1 + x2 = 1] is
+answered by p with r(t) = 1[t = 1]. The question q(x) = x21 + x22 is not, because (2, 0) and (1, 1)
+have the same sum and different squared norms.
+Let X = Rn and let p send a tuple to its sorted rearrangement. Then p is lossless relative
+to the sum, the maximum, and the median of the entries, and it is not lossless relative to the
+first entry, since (1, 2) and (2, 1) have the same image.
+
+3
+
+The Lattice of Partitions
+
+Condition (iv) of Theorem 2.2 compares two equivalence relations by inclusion, which suggests
+organizing the subject by the order structure of the set of all equivalence relations on X. Write
+Part(X) for this set, with its elements identified with partitions of X, and order it by inclusion
+of relations. Write π v σ when π ⊆ σ, which holds exactly when every block of π lies inside a
+block of σ. In this order finer partitions are smaller.
+Proposition 3.1 (Ore [12]; see also Birkhoff [1]). (Part(X), v) is a complete lattice. The meet
+of a family is the intersection of the relations, that is, the common refinement. The join of a
+family is the equivalence relation generated by their union, that is, the transitive closure of the
+union. The least element is the equality relation and the greatest element is X × X.
+Every function f determines the partition ker f , and every partition π arises as the kernel
+of the quotient map X → X/π. Moreover f induces a bijection from X/ ker f onto f (X). A
+question considered up to renaming of its answers is therefore the same thing as a partition of
+X, and Theorem 2.2 can be restated as follows.
+Proposition 3.2 (Sufficiency is the refinement order). The description p is lossless relative to
+q if and only if ker p v ker q. Consequently:
+(a) The descriptions lossless relative to q are exactly those whose kernels lie in the principal
+ideal {π : π v ker q}, which has greatest element ker q.
+(b) The questions answered by p are exactly those whose kernels lie in the principal filter
+{κ : ker p v κ}.
+(c) The quotient map X → X/ ker q, which is the question q itself up to renaming of answers,
+is the coarsest description lossless relative to q, and q is a function of every description
+lossless relative to q, that is, q factors through it.
+(d) If p is lossless relative to q then |p(X)| ≥ |q(X)|, and equality is attained by q.
+Proof. The first statement is condition (iv) of Theorem 2.2. Parts (a) and (b) are restatements
+of it. For (c), if p is lossless relative to q then q = r ◦ p, so q is obtained from p by postprocessing.
+For (d), q(X) = r(p(X)), so |q(X)| ≤ |p(X)|.
+4
+
+Parts (a) and (b) are the two sections of the single relation v: (a) varies the description at
+a fixed question and (b) varies the question at a fixed description, so the two are dual. The
+refinements of q that p can still answer form the set {κ : ker p v κ} ∩ {κ : κ v ker q}, the
+intersection of a principal filter and a principal ideal, and Section 9 studies exactly this set.
+Part (d) gives a floor on description length: a description lossless relative to a question
+with N distinct possible answers needs at least N distinct values, hence at least dlog2 N e bits
+under a fixed-length binary encoding, and the floor is reached by the question itself. Minimality
+here is minimality in the refinement order. It says nothing about computational cost, storage
+complexity, or expected code length. The lattice structure handles several questions at once.
+Proposition 3.3 (Joint questions and common content). Let (qi )i∈I be a family of questions
+on X with κi = ker qi , and let Q = (qi )i∈I be the joint question with values in the product of
+the answer sets.
+V
+
+(a) ker Q = i κi . Hence p is lossless relative to Q if and only if it is lossless relative to every
+V
+qi , if and only if ker p v i κi .
+(b) A question f on X can be answered from each qi separately if and only if
+W
+The finest such question has kernel i κi .
+
+W
+
+i κi v ker f .
+
+Proof. (a) Two states have equal joint answers exactly when they have equal answers to each qi ,
+T
+so ker Q = i ker qi , which is the meet by Proposition 3.1. The rest follows from Proposition 3.2.
+(b) By Proposition 3.2, f is answered from qi exactly when κi v ker f . This holds for every i
+W
+exactly when the least upper bound i κi refines ker f .
+Part (b) is the deterministic counterpart of the common part of two random variables in
+the sense of Gács and Körner [5]: what two questions determine in common is governed by
+the connected components of the relation generated by their identifications, and no more can
+be extracted from both. The comparison is an analogy only, since the construction of Gács
+and Körner is probabilistic and concerns a quantitative entropy, whereas the statement here is
+purely set-theoretic.
+Example 3.4 (Divisibility). Let X = Z and let pk (n) = n mod k. Then ker pk v ker pm exactly
+when m divides k. A description of n modulo 12 is lossless relative to n mod 4 and to n mod 3,
+hence to the joint question, which is n mod 12 by the Chinese remainder theorem, and is not
+lossless relative to n mod 5. The divisibility order embeds in Part(Z) through this construction.
+Example 3.5 (Continuations of a language). Let Σ∗ be the set of finite words over a finite
+alphabet and let L ⊆ Σ∗ be a language. For each word z define the question qz (w) = 1[wz ∈ L].
+V
+The meet z ker qz is the relation that identifies w and w0 exactly when wz ∈ L ⇐⇒ w0 z ∈ L
+for every z, which is the Nerode equivalence [11]. By Proposition 3.3, a description of words is
+lossless relative to every future continuation question exactly when its kernel refines the Nerode
+equivalence, and the coarsest such description is Σ∗ / ∼L . Its cardinality, when finite, is the
+number of states of the minimal deterministic automaton for L.
+
+4
+
+Composition: Loss Along a Pipeline
+
+Descriptions are frequently processed further, and a later stage can destroy an answer that an
+earlier stage preserved. The precise statement involves the question induced on the image of
+the first stage. The second-stage map is written s, to distinguish it from the recovery map r.
+5
+
+Proposition 4.1 (Composition). Let p : X → Y be lossless relative to q with recovery map
+r : p(X) → Z, and let s : Y → W . Then s ◦ p is lossless relative to q if and only if the restriction
+s|p(X) is lossless relative to r, regarded as a question on the set p(X). Equivalently,
+s(y) = s(y 0 ) =⇒ r(y) = r(y 0 )
+
+for all y, y 0 ∈ p(X).
+
+Proof. By Theorem 2.2, s ◦ p is lossless relative to q if and only if s(p(x)) = s(p(x0 )) implies
+q(x) = q(x0 ) for all x, x0 ∈ X. Since q = r ◦ p and p maps X onto p(X), this is the stated
+condition on y = p(x) and y 0 = p(x0 ).
+Corollary 4.2 (Loss is irreversible). Let p0 = p and pk = sk ◦ pk−1 for k = 1, . . . , n. Then
+ker p0 v ker p1 v · · · v ker pn . Consequently, if pk is not lossless relative to q then no pm with
+m ≥ k is lossless relative to q, and the first stage at which losslessness fails is the first k for
+which ker pk 6v ker q.
+Proof. Each pk is a function of pk−1 , so pk−1 (x) = pk−1 (x0 ) implies pk (x) = pk (x0 ), which gives
+the chain of kernels. If ker pk 6v ker q then ker pm 6v ker q for m ≥ k, because ker pk v ker pm .
+Example 4.3. Let X = R2 , let p(x) = x1 + x2 , and let s = b·c. The description p is lossless
+relative to both q1 (x) = 1[x1 + x2 ≥ 0] and q2 (x) = 1[x1 + x2 ≥ 12 ]. The composite s ◦ p remains
+lossless relative to q1 , since btc ≥ 0 if and only if t ≥ 0, and it is not lossless relative to q2 , since
+sums 0.25 and 0.75 have the same floor and different answers.
+Remark 4.4. The corollary concerns pipelines in which each stage receives only the output of its
+predecessor. A later stage supplied with an independent observation a(x) of the original state
+may well recover q(x), but that is a different description, namely x 7→ (p(x), a(x)), to which the
+theory applies afresh. It is outside the hypothesis of the corollary and not a counterexample to
+it.
+
+5
+
+Impossibility and Universal Losslessness
+
+When the condition of Theorem 2.2 fails, the failure cannot be repaired by further computation
+on the description. Corollary 4.2 already shows this along a chain of stages; the next result
+makes the point for a single postprocessing step, deterministic or randomized.
+Proposition 5.1 (Impossibility). Suppose p(x) = p(x0 ) and q(x) 6= q(x0 ). Then for every
+function t : Y → Z, the value t(p(x)) differs from at least one of q(x) and q(x0 ). Moreover, if
+Z has measurable singletons and y 7→ νy is any randomized recovery assigning a probability
+measure νy on Z to each description, then
+min{νp(x) ({q(x)}), νp(x) ({q(x0 )})} ≤ 12 .
+Proof. For the first claim, t(p(x)) = t(p(x0 )) is a single point of Z, and it cannot equal both
+q(x) and q(x0 ). For the second claim, set y = p(x) = p(x0 ). The singletons {q(x)} and {q(x0 )}
+are disjoint, so νy ({q(x)}) + νy ({q(x0 )}) ≤ 1, and the smaller of the two terms is at most 12 .
+Thus no postprocessing of the description, however elaborate, deterministic or randomized,
+and however much computation it uses, can resolve an ambiguity that the projection itself
+introduced. Thus, on such a pair of states, no randomized recovery succeeds with probability
+above one half at both states simultaneously, and the worse of the two success probabilities is
+at most one half. The bound sharpens as the ambiguity grows.
+6
+
+Corollary 5.2. Let Z have measurable singletons, and suppose some fiber of p is mapped
+by q onto a set containing m distinct answers z1 , . . . , zm , and let y 7→ νy be a randomized
+recovery. Then minj νy ({zj }) ≤ 1/m. If the set contains infinitely many distinct answers, then
+the infimum over the states in that fiber of the success probability of the recovery is zero.
+Proof. The singletons {zj } are pairwise disjoint, so m
+j=1 νy ({zj }) ≤ 1 and the smallest term is
+at most 1/m. For an infinite set apply this with every finite m.
+P
+
+At the other extreme are descriptions that lose nothing for any question whatever.
+Theorem 5.3 (Universal losslessness). For a description p : X → Y the following are equivalent.
+(i) p is injective.
+(ii) p is lossless relative to every question on X, with arbitrary answer set.
+(iii) p is lossless relative to every two-valued question on X.
+(iv) p is lossless relative to the identity question idX .
+Proof. (i)⇒(ii). If p is injective then ker p is the equality relation, the least element of Part(X),
+so ker p v ker q for every q. (ii)⇒(iii) is immediate. (iii)⇒(i). Suppose p(x) = p(x0 ) with x 6= x0 .
+The question q = 1[ · = x ] takes the value 1 at x and 0 at x0 , so ker p 6v ker q, contradicting
+(iii). Finally (i)⇔(iv) because ker idX is the equality relation, so ker p ⊆ ker idX holds exactly
+when p is injective.
+The implication (iii)⇒(i) shows that the boundary between purpose-relative preservation
+and unrestricted preservation is sharp: a description that fails to be injective fails already on
+some yes-or-no question. A finite count shows how much a non-injective description can still
+answer.
+Proposition 5.4 (Counting answerable questions). Let X be finite with |X| = n and let p
+have k = |p(X)| values. The number of questions on X answered by p, counted up to renaming
+of answers, is the Bell number Bk , whereas the number of all questions on X counted the same
+way is Bn .
+Proof. By Proposition 3.2(b), the answered questions correspond to partitions coarser than
+ker p. Such a partition is determined by a partition of the set of k blocks of ker p, and these are
+counted by Bk .
+For n = 10 and k = 5 the count is B5 = 52 against B10 = 115975. A description with
+five values on ten states still answers a small but nonzero fraction of all questions, counted as
+partitions. The ratio is a combinatorial fraction under uniform counting of partitions, and it
+should not be read as the proportion of practically relevant questions that remain answerable,
+since no distribution over questions has been supplied.
+
+7
+
+6
+
+Recoverability Versus Reconstruction
+
+Two claims are easily conflated. State reconstruction asks for a map d with d ◦ p = idX . Answer
+recovery asks for a map r with r ◦ p = q. The first holds if and only if p is injective; the second
+holds if and only if the fibers of p respect the distinctions made by q. State reconstruction is
+the special case of answer recovery in which the question is the identity (Theorem 5.3(iv)).
+The relation between the two can be described without choosing the question. Factor
+p through its quotient as p = ι ◦ πp , where πp : X → X/ ker p is the quotient map and
+ι : X/ ker p → Y is injective. Answer recovery for q is exactly the statement that q descends to
+a function q̄ : X/ ker p → Z, and it makes no demand that the points of X/ ker p be resolved
+into states. If s : p(X) → X is any section of p, which exists by choice, then q = (q ◦ s) ◦ p
+whenever p is lossless relative to q, so a description answers q exactly when reconstructing an
+arbitrary compatible state and asking q of it gives a result that does not depend on which
+compatible state was chosen.
+This distinction prevents a common equivocation between recovering the original object
+and recovering everything relevant to a specified purpose. It also explains why compression
+that destroys reconstruction is not thereby shown to destroy any particular answer.
+
+7
+
+Approximate Recovery
+
+Let (Z, d) be a metric space. For a description p and question q define the optimal worst-case
+recovery error
+
+E(p, q) =
+inf
+sup d q(x), r(p(x)) .
+r: p(X)→Z x∈X
+
+Exact losslessness gives E(p, q) = 0, with the infimum attained by the recovery map of
+Theorem 2.2. The error can be computed from the geometry of the fibers. For y ∈ p(X) let
+Ay = q(p−1 (y)) ⊆ Z be the set of answers compatible with the description y, and write
+diam A = sup d(a, b),
+
+radZ A = inf sup d(a, c)
+c∈Z a∈A
+
+a,b∈A
+
+for the diameter of a set and its Chebyshev radius relative to Z.
+The proof below selects, for every fiber simultaneously, an approximately optimal center,
+and for an arbitrary family of fibers this uses the axiom of choice, in contrast with Theorem 2.2,
+whose proof requires none. The theorem is therefore stated in ordinary set theory with choice.
+Moreover E(p, q) is an infimum and need not be attained by any recovery map: if Z = R \ { 12 }
+and some fiber image is {0, 1}, its radius is 12 and no center in Z attains it, because centers
+approaching 12 make the maximum distance approach 12 while the excluded midpoint is the only
+center in R that achieves it. No compactness or completeness of Z is needed for the formula.
+Theorem 7.1 (Exact error formula). For every description p and question q,
+E(p, q) = sup radZ Ay ,
+y∈p(X)
+
+1
+2
+
+sup diam Ay ≤ E(p, q) ≤
+y∈p(X)
+
+sup diam Ay .
+y∈p(X)
+
+In particular E(p, q) = 0 if and only if p is lossless relative to q.
+Proof. Write f (y, c) = supa∈Ay d(a, c), so that E(p, q) = inf r supy f (y, r(y)). The inequality
+inf r supy f (y, r(y)) ≥ supy inf c f (y, c) holds because f (y, r(y)) ≥ inf c f (y, c) for every r and
+8
+
+every y. The reverse inequality is the substantive one: given ε > 0 choose for each y a point cy
+with f (y, cy ) ≤ inf c f (y, c) + ε and set r(y) = cy ; then supy f (y, r(y)) ≤ supy radZ Ay + ε. This
+proves E(p, q) = supy radZ Ay .
+For the bounds on the radius, fix y ∈ p(X). The fiber p−1 (y) is nonempty, so Ay is nonempty.
+For any c ∈ Z and a, b ∈ Ay the triangle inequality gives d(a, b) ≤ d(a, c) + d(c, b) ≤ 2f (y, c),
+so diam Ay ≤ 2 radZ Ay . Taking c ∈ Ay gives f (y, c) ≤ diam Ay , so radZ Ay ≤ diam Ay .
+If E(p, q) = 0 then every Ay has diameter zero, so q is constant on each fiber of p and
+Theorem 2.2 applies. The converse was noted above.
+The theorem removes any need for additional hypotheses to conclude exactness from zero
+error: because d is a metric, and in particular d(a, b) = 0 implies a = b, vanishing of the
+optimal error forces every fiber image to be a single point. It also makes the lower bound of
+Proposition 5.1 quantitative, since the error is at least half the largest spread of answers hidden
+inside a single fiber.
+Example 7.2. Let X = Z = R with the usual metric, let p(x) = bxc, and let q = id. The
+fibers are the intervals [n, n + 1), whose Chebyshev radius in R is 12 , so E(p, q) = 12 , with the
+supremum over each fiber approached but not attained. Rounding to the nearest integer would
+change the fibers to [n − 12 , n + 12 ), but their lengths, and hence their Chebyshev radii, would
+not change, so the error would remain 12 .
+
+8
+
+Probabilistic and Entropic Versions
+
+Let (X, X , µ) be a probability space, let (Y, Y) and (Z, Z) be measurable spaces, and let
+p : X → Y and q : X → Z be measurable. Say that p is almost surely lossless relative to q
+if there is a measurable r : Y → Z with q = r ◦ p µ-almost surely. Unlike Definition 2.1, the
+recovery map is here defined on all of Y so that it can be measurable; its values off p(X) are
+immaterial. Write σ(p) = p−1 (Y) for the σ-algebra generated by p. It plays the role in the
+measurable setting that ker p plays in the deterministic one: it is the information p retains.
+Theorem 8.1 (Measurability criterion). Suppose (Z, Z) is a standard Borel space. Then p is
+almost surely lossless relative to q if and only if there is a σ(p)-measurable q 0 : X → Z with
+q = q 0 µ-almost surely.
+Proof. If q = r ◦ p almost surely, then q 0 = r ◦ p is σ(p)-measurable and agrees with q almost
+surely. Conversely, suppose q 0 is σ(p)-measurable; it takes values in Z, which is standard Borel
+by hypothesis. By the Doob–Dynkin lemma [7, Lemma 1.13] there is a measurable r : Y → Z
+with q 0 = r ◦ p, and then q = r ◦ p almost surely.
+Thus almost sure recovery of the answer from the description is the statement that the
+answer is measurable with respect to the information the description retains, up to null sets.
+When X, Y , and Z are countable and every point has positive mass, the condition reduces to
+the exact condition of Theorem 2.2, and in general the identity q = r ◦ p is required to hold
+only outside a single measurable null set. That exceptional set may contain many states and
+many conflicting fibers, uncountably many in general, and nothing is asserted about its size or
+structure beyond its measure. The entropic form is as follows.
+
+9
+
+Proposition 8.2 (Entropy criterion). Let Y and Z be countable and let H(q | p) denote the
+conditional Shannon entropy of q(X) given p(X) under µ. Then p is almost surely lossless
+relative to q if and only if H(q | p) = 0, where H(q | p) ∈ [0, ∞].
+Proof. Write H(q | p) = y µ(p = y) H(q | p = y) with the sum over values of positive mass.
+This vanishes exactly when each conditional distribution of q given p = y has zero entropy,
+which for a discrete distribution means that it is a point mass at some r(y). Since Y and Z are
+countable no measurability issue arises, and setting r(y) to any fixed element of Z on values
+of null mass gives q = r ◦ p almost surely. The converse is immediate because a deterministic
+function of the conditioning variable has zero conditional entropy.
+P
+
+Remark 8.3. Under the countability hypotheses of Proposition 8.2, the condition H(q | p) = 0
+is equivalent to the existence of a σ(p)-measurable version of q, which is the criterion of
+Theorem 8.1. The entropic form is the quantitative face of the same condition.
+Remark 8.4. Let Pe∗ = inf r Pr[r(p(X)) 6= q(X)] be the optimal error probability, a distributiondependent criterion distinct from the worst-case error E(p, q) of Section 7. When Z is finite,
+Fano’s inequality [3] gives H(q | p) ≤ h(Pe∗ ) + Pe∗ log(|Z| − 1), with logarithms to a common
+base and h the binary entropy. Positive conditional entropy therefore forces a positive lower
+bound on the error probability of every recovery, which is the probabilistic counterpart of
+Proposition 5.1.
+Remark 8.5. The relation to statistical sufficiency should be stated carefully. A statistic
+is sufficient in the sense of Fisher [4] and of Halmos and Savage [6] when the conditional
+distribution of the data given the statistic does not depend on the parameter of a family of
+distributions, and Blackwell [2] compares experiments by the decisions they support. Those
+notions concern the preservation of the probabilistic structure of a family. The condition studied
+here concerns recovery of one deterministic answer. The two answer different questions, and
+the quotient constructions of Section 3 are analogous to minimal sufficient statistics [9] without
+being identical to them.
+
+9
+
+Stability Under Refinement of the Question
+
+A description adequate for the question originally asked may be inadequate for a later and
+more discriminating one. The factorization theorem allows this to be stated without treating
+the original description as mistaken. Say that a question q 0 refines a question q if ker q 0 v ker q,
+that is, if q 0 distinguishes at least as many states as q and q can be computed from q 0 .
+Theorem 9.1 (Stability under refinement). Let p be lossless relative to q and let q 0 refine q.
+(a) p is lossless relative to q 0 if and only if q 0 separates no pair of states identified by p, that
+is, ker p v ker q 0 .
+(b) The refinements of q that p can still answer are exactly those q 0 with ker p v ker q 0 v ker q,
+the order interval [ker p, ker q] = {κ : ker p v κ v ker q} of Part(X). The interval contains
+both endpoints, and it is the single point {ker q} if and only if ker p = ker q.
+(c) If q1 , q2 , . . . is a sequence of refinements of q with ker qn+1 v ker qn , then p is lossless
+relative to every qn if and only if it is lossless relative to the joint question (qn )n≥1 , that
+V
+is, if and only if ker p v n ker qn .
+10
+
+Proof. (a) is Theorem 2.2 applied to q 0 . (b) The conditions ker p v ker q 0 and ker q 0 v ker q
+together describe the stated interval; the first is (a) and the second is the hypothesis that q 0
+refines q. Both endpoints belong to the interval, so it is a single point exactly when its two
+endpoints coincide, that is, when ker p = ker q. (c) is Proposition 3.3(a).
+The theorem identifies the obstruction to adequacy for future questions with a specific
+object: a pair of states that the description identifies and that some later question separates.
+A description for which ker p = ker q is minimal in the sense of Proposition 3.2(c) and has no
+room to grow, since every strict refinement of q separates a pair that p identifies. A description
+with a larger gap between ker p and ker q is adequate not only for q but for every question
+whose kernel falls in the interval, and that interval measures the headroom for future inquiry.
+The interval describes the admissible refinements under unrestricted deterministic recovery; it
+does not say which future questions are likely, computationally tractable, or scientifically useful.
+Injective descriptions have the full interval [∆X , ker q], which contains every refinement of q.
+Part (c) shows that adequacy for a research program, in the sense of an unbounded sequence
+of increasingly discriminating questions, is a single condition on the meet of their kernels.
+Example 3.5 is the special case in which the questions qz range over all continuations and the
+relevant meet is the Nerode equivalence.
+Example 9.2. Let X = Rn with n ≥ 2, let p be the sorted rearrangement, and let q be the
+sum. The refinement of q that returns the sum together with the maximum lies in [ker p, ker q]
+and is answered by p. The refinement that returns the sum together with the first entry does
+not lie in the interval, because (1, 2) and (2, 1) have the same sorted rearrangement. Since
+ker p 6= ker q, the interval has more than one point.
+Corollary 9.3 (Capacity of two descriptions). Let p1 and p2 both be lossless relative to q. The
+questions answerable from each of p1 and p2 separately are exactly those whose kernels lie above
+ker p1 ∨ ker p2 . The questions answerable from the joint description (p1 , p2 ) are exactly those
+whose kernels lie above ker p1 ∧ ker p2 . Both families contain q, and the second contains the
+first. (A question lies above a partition when its kernel is coarser, so the family above the meet
+is the larger one.)
+Proof. A question f is answerable from pi exactly when ker pi v ker f , and from both exactly
+when ker p1 ∨ ker p2 v ker f . By Proposition 3.3(a) the kernel of the joint description is
+ker p1 ∧ ker p2 , so f is answerable from it exactly when ker p1 ∧ ker p2 v ker f . Both ker pi lie
+below ker q, so their join does too, and so does their meet. Finally ker p1 ∧ker p2 v ker p1 ∨ker p2
+gives the inclusion of the families.
+
+10
+
+Scope and Computability
+
+The theory above is deliberately minimal. It treats single-valued questions, so a question
+with several acceptable answers, or an answer relation instead of an answer function, would
+require replacing equivalence relations with covers or with relations and is not covered by the
+factorization theorem. It does not say how a description should be chosen, only how adequacy is
+decided once the description and question are given. And it does not concern the computational
+difficulty of recovery, to which the following remarks apply.
+For finite X given explicitly, losslessness is decided in time linear in |X| by tabulating q
+on each fiber of p, in a model where evaluating p and q, testing equality, and looking up table
+11
+
+entries cost constant time; for other representations the cost depends on how p, q, and their
+values are encoded. For X = N and computable p and q, the situation splits. The recovery map
+is the restriction to p(N) of a partial computable function: on input y one searches n = 0, 1, 2, . . .
+for the first n with p(n) = y and outputs q(n). This halts exactly when y ∈ p(N) and is correct
+whenever p is lossless relative to q, but it need not halt outside the image, so it is not in general
+a total computable function. The property itself is undecidable.
+Proposition 10.1 (Undecidability for programs). There is no algorithm that, given indices of
+total computable functions p, q : N → N, decides whether p is lossless relative to q.
+Proof. Let p be the constant function 0. By Theorem 2.2, p is lossless relative to q exactly
+when q is constant. For a Turing machine e let qe (0) = 0 and, for n ≥ 1, let qe (n) = 1 if e halts
+within n steps on the empty input and qe (n) = 0 otherwise. Each qe is total and computable,
+with an index computable from e by the s-m-n theorem, and qe is constant if and only if e
+never halts. A decision procedure for losslessness, applied to the constant function 0 and qe ,
+would therefore decide the complement of the halting problem. The reduction is explicit and
+self-contained.
+The proposition concerns the extensional condition on all of X. It does not obstruct the
+use of the theorem in settings where the state space is finite, where the fibers are known by
+construction, or where a proof of the factorization is supplied together with the description.
+Two extensions appear natural and are left aside. The first replaces the deterministic
+question by a family of conditional distributions and quantifies loss by a divergence, which
+leads toward the treatments of Blackwell [2] and of Tishby, Pereira, and Bialek [13]. The second
+asks which descriptions are lossless relative to a given question while also satisfying structural
+constraints, such as being computed by a bounded circuit or by a local update rule, in which
+case the lattice picture persists but the available kernels form a proper subset of Part(X).
+One limitation deserves emphasis. The formalism takes the question q as already specified.
+It can decide whether a description is sufficient for that question and which refinements of
+it remain answerable, but it cannot say which questions ought to be asked, which future
+distinctions will matter, or which losses are acceptable for a given purpose. Those problems
+require additional structure, and the theory makes no claim about them.
+
+References
+[1] G. Birkhoff, Lattice Theory, 3rd ed., American Mathematical Society Colloquium Publications, vol. 25, American Mathematical Society, Providence, 1967.
+[2] D. Blackwell, Equivalent Comparisons of Experiments, Annals of Mathematical Statistics
+24(2) (1953), 265–272.
+[3] T. M. Cover and J. A. Thomas, Elements of Information Theory, 2nd ed., Wiley, Hoboken,
+2006.
+[4] R. A. Fisher, On the Mathematical Foundations of Theoretical Statistics, Philosophical
+Transactions of the Royal Society of London, Series A 222 (1922), 309–368.
+[5] P. Gács and J. Körner, Common Information Is Far Less Than Mutual Information,
+Problems of Control and Information Theory 2(2) (1973), 149–162.
+12
+
+[6] P. R. Halmos and L. J. Savage, Application of the Radon-Nikodym Theorem to the Theory
+of Sufficient Statistics, Annals of Mathematical Statistics 20(2) (1949), 225–241.
+[7] O. Kallenberg, Foundations of Modern Probability, 2nd ed., Springer, New York, 2002.
+[8] E. L. Lehmann and G. Casella, Theory of Point Estimation, 2nd ed., Springer, New York,
+1998.
+[9] E. L. Lehmann and H. Scheffé, Completeness, Similar Regions, and Unbiased Estimation:
+Part I, Sankhyā 10 (1950), 305–340.
+[10] S. Mac Lane, Categories for the Working Mathematician, 2nd ed., Springer, New York,
+1998.
+[11] A. Nerode, Linear Automaton Transformations, Proceedings of the American Mathematical
+Society 9(4) (1958), 541–544.
+[12] O. Ore, Theory of Equivalence Relations, Duke Mathematical Journal 9(3) (1942), 573–627.
+[13] N. Tishby, F. C. Pereira, and W. Bialek, The Information Bottleneck Method, in Proceedings
+of the 37th Annual Allerton Conference on Communication, Control, and Computing (1999),
+368–377.
+
+13

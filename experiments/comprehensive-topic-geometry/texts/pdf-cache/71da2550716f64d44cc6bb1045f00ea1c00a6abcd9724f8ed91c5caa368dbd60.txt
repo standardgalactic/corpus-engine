@@ -1,0 +1,1621 @@
+Distinction Holonomy:
+A Gauge Theory of Persistence, Repair, and
+Continuation
+with a Worked Multiscale Instantiation in Spherepop and TARTAN
+Flyxion
+Independent Researcher
+
+August 2026
+Abstract
+A persistent object is usually treated as something that remains identical while time passes.
+This paper proposes the opposite starting point: persistence is not the preservation of an
+object but the preservation of a family of admissible distinctions under transformation.
+An entity persists when successive states remain mutually continuable, even when their
+material realization, internal configuration, or descriptive representation changes. From
+this perspective, memory is not a storage mechanism, repair is not merely restoration, and
+identity is not primitive. All three are manifestations of a single mathematical structure:
+the transport of distinctions through a changing state space.
+Part I formulates this structure as a gauge theory over a bundle of admissible continuations, developed with attention to where the gauge-theoretic language is rigorously earned
+and where it is only a schematic borrowing to be discharged later. A base manifold represents physical or computational histories, while each fiber contains the distinctions that
+remain available at that point in history. Continuation is represented by a connection, failure of perfect continuation by curvature, and repair by an optimization over admissible
+lifts through the distorted bundle. Persistent identity becomes a class of transport representations rather than an invariant label. Technical appendices supply a categorical formulation, a stochastic formulation, a gauge-invariant variational theory of repair, an explicit
+toy model of holonomy, the coupling to RSVP field dynamics, an account of type theory as
+an internal language for distinction-preserving computation, and a stack-theoretic treatment of global coherence.
+Part II is a worked instantiation, optional on a first reading, in which the abstract apparatus is specialized to two existing formal systems: Spherepop, an event-sourced calculus of four primitive operations (Pop, Refuse, Bind, Collapse), and TARTAN, a recursive
+multiscale tiling of a continuous field substrate. Spherepop is shown to be a conservative, history-enriched extension of the typed lambda calculus, and separately to generate
+a categorical, generally noninvertible, connection whose curvature is literal operator noncommutativity. TARTAN supplies the missing multiscale geometry between Spherepop’s
+discrete events and Part I’s continuous transport, yielding a notion of persistence as a compatible family across scales. A reader interested only in the core theory can stop at the end
+of Part I; a reader who wants to see the apparatus applied to a concrete computational
+system should continue into Part II.
+
+1
+
+Contents
+
+I
+
+A Gauge Theory of Persistence, Repair, and Continuation
+
+2
+
+1
+
+The Reversal of the Ontological Question
+
+2
+
+2
+
+The Distinction Bundle
+
+2
+
+3
+
+Continuation as a Connection
+
+3
+
+4
+
+Curvature versus Holonomy
+
+4
+
+5
+
+Memory as Path-Dependent Transport
+
+4
+
+6
+
+Holonomy and Identity
+
+5
+
+7
+
+Repair as Gauge-Invariant Curvature Compensation
+
+5
+
+8
+
+The Minimal Repair Principle
+
+6
+
+9
+
+Admissibility as a Field
+
+7
+
+10 Distinction Entropy and Normalized Persistence
+
+7
+
+11 Relation to RSVP
+
+8
+
+12 Continuation Capacity and Repair Flux
+
+8
+
+13 Continuation Operators over Discourse
+
+9
+
+14 Semantic Curvature
+
+9
+
+15 Identity as a Restricted Transport Representation
+
+9
+
+16 Ontological Phase Transitions
+
+10
+
+17 A General Persistence Functional
+
+10
+
+18 The Deep Unification
+
+11
+
+19 The Ontological Consequence
+
+11
+
+20 Ontological Death, Relativized
+
+11
+
+21 A Non-Identifiability Theorem
+
+12
+
+22 Toward a General Theory of Persistence
+
+12
+
+23 Conclusion to Part I: The Object Is the Future It Still Permits
+
+13
+
+2
+
+II
+
+A Worked Multiscale Instantiation: Spherepop and TARTAN
+
+13
+
+24 Spherepop as a Conservative Extension of Typed Lambda Calculus
+24.1 Configurations and Primitives . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+24.2 Binding as Historical Substitution . . . . . . . . . . . . . . . . . . . . . . . . . . .
+24.3 Embedding, Simulation, and Erasure . . . . . . . . . . . . . . . . . . . . . . . . .
+
+13
+14
+14
+14
+
+25 Spherepop as a Categorical Connection
+25.1 The Continuation Fiber . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+25.2 The Four Generators . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+25.3 The Categorical Connection and Its Reversible Sector . . . . . . . . . . . . . . .
+25.4 Curvature as Operational Noncommutativity . . . . . . . . . . . . . . . . . . . .
+25.5 Holonomy as Residual Historical Action . . . . . . . . . . . . . . . . . . . . . . .
+25.6 Two Pathologies of Bind: The Double Bind and Schismogenesis . . . . . . . . .
+
+15
+16
+16
+16
+17
+17
+18
+
+26 TARTAN: Recursive Multiscale Tiling
+26.1 Tiles and Coherence . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+26.2 The Four Primitives as Tiling Operations . . . . . . . . . . . . . . . . . . . . . . .
+26.3 Annotated Noise and Induced Curvature . . . . . . . . . . . . . . . . . . . . . .
+26.4 Three Scales of Curvature . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+26.5 Recursive Holonomy and Multiscale Persistence . . . . . . . . . . . . . . . . . .
+26.6 TARTAN Repair . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+19
+19
+20
+20
+21
+21
+22
+
+27 The Combined Architecture
+
+22
+
+A Categorical Formulation of Continuation
+A.1 History Category and Continuation Functor . . . . . . . . . . . . . . . . . . . . .
+A.2 Identity as Restricted Yoneda Equivalence . . . . . . . . . . . . . . . . . . . . . .
+A.3 Histories as Objects, and Repair as Natural Transformation . . . . . . . . . . . .
+
+23
+23
+23
+24
+
+B Stochastic Continuation Geometry
+
+24
+
+C Variational Repair and Optimal Control
+
+25
+
+D An Explicit Toy Model of Holonomy
+
+25
+
+E Continuation and RSVP Field Dynamics
+
+26
+
+F Type Theory as an Internal Language for Distinction-Preserving Computation
+F.1 Types as Objects, Contracts as Subobjects . . . . . . . . . . . . . . . . . . . . . .
+F.2 Refinement Types and Distinction Contracts . . . . . . . . . . . . . . . . . . . . .
+F.3 Type Theory as Internal Language, Not Subset . . . . . . . . . . . . . . . . . . .
+
+26
+26
+27
+27
+
+G A Stack-Theoretic Treatment of Global Coherence
+G.1 Presheaves, Sheaves, and Their Limits . . . . . . . . . . . . . . . . . . . . . . . .
+G.2 Local Systems versus Connections . . . . . . . . . . . . . . . . . . . . . . . . . .
+G.3 Obstruction and Extendability . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+28
+28
+28
+29
+
+3
+
+G.4 The Combined Object . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+Part I.
+
+29
+
+A Gauge Theory of Persistence, Repair,
+and Continuation
+
+1. The Reversal of the Ontological Question
+The conventional ontological question is: what is the thing that persists? This question presupposes that persistence is a secondary property of an already-defined object. One first identifies
+an entity x, then asks whether x(t) remains the same entity at later times.
+The present framework reverses the order and asks instead what makes a distinction continuable, then reconstructs an entity from the answer. Let X denote a state space. A state
+x ∈ X is not yet an entity in the ontologically interesting sense; it is merely a configuration.
+What matters is the set of transformations under which some distinction encoded by x remains
+admissible. Let C(x) denote the set of admissible continuations of x. We regard x
+y as a continuation relation if y ∈ C(x). The primitive object is therefore not x but the pair (x, C(x)), and
+a persistent structure is one for which the continuation relation remains sufficiently nonempty
+under transformation.
+This changes the meaning of destruction. A structure is not destroyed merely because xt 6=
+xt+∆t . Destruction occurs when C(xt+∆t ) ceases to overlap adequately with the continuation
+structure inherited from xt . Identity is therefore not state equality:
+Identity 6= state equality,
+
+Identity ∼ continuation compatibility.
+
+2. The Distinction Bundle
+Let M be a manifold of histories. A point p ∈ M represents a local historical context: a physical
+time, computational stage, biological condition, conversational state, or organizational configuration. Above each p, define a fiber Ep containing the distinctions available at that historical
+location, giving a fiber bundle
+π : E → M.
+To keep the later gauge-theoretic claims rigorous rather than schematic, we fix a minimal
+model and treat every subsequent generalization as an explicit extension of it, not a silent
+redefinition. In the minimal model, Ep is a finite-dimensional vector space of distinction observables, G ⊆ GL(Ep ) is a structure group acting on the fibers, and
+∇ : Γ(E) → Ω1 (M, E)
+is a connection compatible with G. Everything said in this Part about connections, curvature,
+and holonomy is rigorous relative to this model. Later generalizations — replacing the vector
+space fiber with a lattice, a Boolean or effect algebra, a category, or a measurable space —
+are extensions in the technical sense developed in Appendix A, and the reader should treat
+expressions borrowed from that broader setting as provisional until they are re-derived there.
+4
+
+A distinction in the minimal model is a linear observable d ∈ Ep∗ , or more generally an
+element of Ep itself under a fixed pairing; two states x, y are equivalent relative to a family
+{di } ⊂ Ep∗ when di (x) = di (y) for every i in the family, even though x 6= y as points of the
+underlying state space. This gives an explicit version of a familiar but usually informal phenomenon: a system can change continuously while remaining recognizably the same, because
+the relevant distinctions are held fixed while irrelevant coordinates move.
+A remark on the origin of the concept is in order before the formal development proceeds.
+The idea that not every detectable variation is constitutive – that what matters is a difference
+capable of altering what happens next – has a direct precursor in Gregory Bateson’s definition
+of information as a difference which makes a difference. Bateson’s point was that a physical
+variation only becomes informative relative to a receiving system for which it changes some
+subsequent state or action; an undetected or inconsequential variation carries no information
+for that system, however large it may be in absolute terms. The distinction fiber Ep is the same
+idea made compositional and quantitative: Ep does not contain every measurable difference
+at p, only those capable of changing which continuations remain admissible.
+This can be made fully operational rather than left as a motivating slogan. Let d : X → Vd
+be a candidate distinction and let Cd (x) denote the continuations available when d is retained.
+Say d is consequential at x when there exist x1 , x2 with
+d(x1 ) 6= d(x2 )
+
+and
+
+Cd (x1 ) 6≃ Cd (x2 ).
+
+A detectable difference that has no effect on any relevant continuation need not belong to the
+constitutive distinction fiber; conversely, a difference may be physically small yet constitutive
+if it changes which transformations remain possible. On this reading, d belongs in Ep exactly
+when it is consequential at some x realizing p, exactly as an undetected or inconsequential difference carries no Batesonian information. This interpretation treats “difference” as a relation
+among an observation, a set of permitted operations, and a specified future horizon, not as a
+mystical or universal substance, and motivates treating Ep as a distinction space rather than a
+raw state space from the outset.
+
+3. Continuation as a Connection
+Suppose a history is parameterized by γ : [0, 1] → M . At each point γ(t) we have a distinction
+fiber Eγ(t) . To transport a distinction along the history we require a map
+Pγ,t0 →t1 : Eγ(t0 ) → Eγ(t1 ) .
+These transport operators always satisfy Pt→t = I and
+Pt1 →t2 Pt0 →t1 = Pt0 →t2 .
+This composition law is the ordinary functoriality of parallel transport along a single, concatenated path; it holds for curved connections exactly as it does for flat ones, and should not
+itself be read as a statement about “perfect continuation.” The property that does depend on
+curvature is a different one: whether two different paths sharing the same endpoints induce
+the same transport,
+Pγ1 = Pγ2
+for γ1 , γ2 : p → q.
+5
+
+This second property generally fails when curvature, or global topology, is nontrivial, and it
+is this failure – comparison across paths, not composition along one path – that the rest of this
+Part is built on.
+In differential form, transport is generated by a connection ∇ = d + A, where A is a connection one-form valued in the Lie algebra g of G. For a curve γ, parallel transport satisfies
+Ds
+ds
+=
++ Aµ (γ(t)) γ̇ µ (t) s = 0,
+dt
+dt
+
+so
+
+ds
+= −Aµ γ̇ µ s.
+dt
+
+The connection A answers: given what currently exists, what counts as the next admissible
+state? A conventional dynamical law evolves states. A continuation connection evolves admissibility.
+
+4. Curvature versus Holonomy
+The curvature of the connection is F = dA + A ∧ A. For two infinitesimal directions X, Y ,
+[∇X , ∇Y ] = F (X, Y ),
+so curvature measures the infinitesimal failure of continuation operators to commute along
+nearby paths. It is essential, however, not to conflate curvature with the broader notion of
+path-dependent memory. If F = 0 everywhere, parallel transport is locally path-independent
+– but only locally, on a simply connected neighborhood. A flat connection on a base space that
+is not simply connected can still have nontrivial holonomy around a noncontractible loop:
+Holγ 6= I.
+
+F = 0,
+
+This is not a corner case; it is the source of a second, purely topological, kind of memory. The
+theory therefore contains two distinct mechanisms for historical dependence: local, infinitesimal curvature, and global, topological holonomy on an otherwise flat connection. Conflating
+them would understate the theory’s own resources.
+
+5. Memory as Path-Dependent Transport
+This gives a precise definition of memory that does not require a storage device, and that is correctly calibrated against the curvature/holonomy distinction just drawn. Let γ1 , γ2 : [0, 1] → M
+share endpoints γ1 (0) = γ2 (0) = p and γ1 (1) = γ2 (1) = q. If Pγ1 6= Pγ2 , the system’s present
+distinction structure depends on its historical path. Memory is characterized by
+γ1 ∼ γ2
+
+⇐⇒
+
+Pγ1 = Pγ2 .
+
+Nonzero curvature is sufficient to produce infinitesimal path dependence, but it is not necessary for holonomic memory, by the flat-but-multiply-connected case above. The correct general statement is therefore:
+Memory is operationally detectable path-dependent transport.
+
+6
+
+Curvature measures its local infinitesimal component; holonomy measures the finite, and potentially purely topological, result. A further qualification: a system whose present state differs after different histories does contain a physical record of those histories in its present configuration, even though no separate symbolic storage variable was introduced. Holonomy
+gives memory without a designated memory register, not memory without any present encoding at all.
+
+6. Holonomy and Identity
+Consider a closed loop γ : S 1 → M based at p. Parallel transport around the loop produces
+an operator
+ I 
+Holγ = P exp −
+
+A
+
+∈ G.
+
+γ
+
+Under a gauge transformation A 7→ Ag , holonomy transforms by conjugation,
+Holγ (Ag ) = g(p) Holγ (A) g(p)−1 ,
+so the conjugacy class of Holγ is gauge-invariant, while Holγ itself, in a chosen trivialization,
+is not. This has a direct consequence for how identity can be defined. Belonging to a single
+fixed conjugacy class is gauge-invariant but generally too weak to determine identity: many
+inequivalent connections can share the holonomy of one particular loop, or even the same
+holonomy group, without being continuation-equivalent in any richer sense.
+A better identity invariant is the full transport functor restricted to a family of constitutive
+paths, rather than one loop or its conjugacy class. Let Πthin
+1 (M ) be the thin path groupoid of
+M – paths identified only under homotopies sweeping out no area, the natural domain for
+parallel transport. Define
+PA : Πthin
+1 (M ) −→ G-Tor,
+the transport functor sending each thin-homotopy class of path to the corresponding torsor
+map between fibers. Two connections are then identity-equivalent, relative to a family Γess
+of constitutive paths, when the restrictions of their transport functors to Γess are naturally
+isomorphic – not merely when one particular holonomy’s conjugacy class agrees.
+This also repairs a typing issue in the informal quotient Γp /≈ used loosely below and in
+the introduction: the equivalence Pγ1 ∼ Pγ2 is only well-typed when γ1 and γ2 share both
+endpoints, or when a specified identification of their endpoint fibers is supplied. With that
+qualification, the persistent object is a gauge-invariant feature of the restricted transport functor rather than a single conjugacy class:
+Object = orbit, under the transport functor restricted to Γess , of distinguishability under continuation.
+
+7. Repair as Gauge-Invariant Curvature Compensation
+Ordinary theories of repair begin with a target state x∗ and define repair as minimizing distance from it, x → x∗ . This is insufficient for systems whose identity depends on relational
+structure. Suppose the system suffers a deformation A → A + δA. The repair problem is
+not necessarily min |δA|. Instead we seek a correction R such that the resulting connection
+7
+
+A0 = A + δA + R restores some required transport structure – but the loss used to measure
+“restoration” must itself be gauge-invariant, or the theory will judge two physically identical
+connections as differently repaired merely because they are described in different trivializations.
+The naive loss |HolA0 (γ) − HolA (γ)|2 fails this test: a holonomy is a group element in a
+chosen trivialization, and its matrix difference changes under a gauge transformation even
+when nothing physical has changed. The corrected repair functional uses a class function of
+the holonomy instead – a Wilson loop observable
+
+Wρ (γ; A) = Tr ρ Holγ (A)
+for a representation ρ of G, which is invariant under conjugation and hence under gauge transformation. Let Γess denote a family of essential loops. The repair functional is
+Z
+Lrepair [R] =
+|Wρ (γ; A + δA + R) − Wρ (γ; A)|2 dµ(γ) + λ|R|2 ,
+Γess
+
+so that repair is R∗ = arg minR Lrepair [R]. An equivalent gauge-minimized formulation optimizes over the residual gauge freedom directly:
+2
+inf dG HolA+δA+R (γ), g HolA (γ) g −1 .
+
+g∈G
+
+This produces a radical reinterpretation: repair does not restore the past state, it restores the
+continuation equivalence class, measured by quantities that cannot be faked by a mere change
+of description. A repaired organism, repaired machine, reconstructed institution, or recovered semantic concept may contain entirely different local material while preserving the same
+global continuation geometry.
+This raises a distinction the earlier, unrefined version of this theory elided. A pure gauge
+transformation A 7→ Ag changes only the description of a connection, not the connection’s
+physical content; performing one is diagnostic gauge alignment, not repair. Genuine, physical
+repair changes the gauge-equivalence class of the damaged connection so that it approaches
+the original class – it is a compensatory intervention, not a redescription. The three should
+be kept terminologically separate: redescription (pure gauge change, no physical effect), diagnostic gauge alignment (using gauge freedom to reveal that no physical repair was in fact
+needed), and physical compensatory intervention (an actual change to A that alters gaugeinvariant quantities).
+
+8. The Minimal Repair Principle
+The functional above generalizes to a broader family of constitutive distinctions. Let D be a
+set of distinctions considered constitutive of identity, and let ∆D (A, A0 ) measure the distortion
+of distinction D under replacement of A by A0 , using a gauge-invariant comparison as in the
+previous section. Define the structural repair cost
+Z
+0
+C(A, A ) =
+w(D) ∆D (A, A0 ) dD.
+D
+
+8
+
+The preferred repair is A∗ = arg minA0 C(A, A0 ) subject to
+∃ R ∈ R such that HolAd +R (γ) ∈ Oγ ∀γ ∈ Γess ,
+where R is the admissible space of repair one-forms and Oγ is the target conjugacy class for
+loop γ; this replaces an earlier ill-typed intersection condition between a space of one-forms
+and a set of holonomies. The constraint is not equality with an original configuration but
+admissibility of the resulting holonomy class. This gives a mathematical basis for the intuition
+that successful repair often produces something different from the original that is nevertheless
+“the same thing”: sameness is measured by continuation, not composition.
+
+9. Admissibility as a Field
+The continuation connection can be embedded in a more general admissibility field. Let
+A(x, y) ∈ [0, 1] measure the degree to which y is an admissible continuation of x, or, more
+carefully, let A∆t (x, x + ẋ ∆t) denote the admissibility of an infinitesimal transition. An infinitesimal rate is recovered as
+1
+log A∆t (x, x + ẋ ∆t),
+∆t→0 ∆t
+
+A∆t (x, x + ẋ ∆t)  e−∆t L(x,ẋ) ,
+
+L(x, ẋ) = − lim
+
+which defines a genuine Lagrangian rather than treating V (x, y) = − log A(x, y) as directly a
+function of (x, ẋ). Continuation then becomes a least-action problem:
+Z T
+
+∗
+
+γ = arg min
+γ
+
+L(γ(t), γ̇(t)) dt.
+0
+
+The velocity Hessian of L,
+∂2L
+,
+∂ ẋi ∂ ẋj
+defines a genuine Riemannian metric only when it is symmetric, nondegenerate, and positive definite; without those assumptions it gives a Finsler-type, or pseudo-Finsler, structure.
+Subsequent statements about “the geometry of persistence” should be read with this qualification attached. Physical distance remains one special case of a much larger notion of distance
+between continuations, but the general case is Finslerian rather than Riemannian.
+gij (x, ẋ) =
+
+10. Distinction Entropy and Normalized Persistence
+Let a system possess
+a probability distribution over distinctions p(di ), with distinction enP
+tropy HD = − i p(di ) log p(di ), where the enumeration and weighting of {di } is itself an
+operational choice – sampled by an observer, activated by the system, or weighted by environmental relevance – that must be fixed before HD is meaningful. Two systems may share
+Shannon entropy while possessing radically different continuation structures. Define a conditional distinction entropy
+X
+HD (t + ∆t | t) = −
+p(d, d0 ) log p(d0 | d),
+d,d0
+
+9
+
+and the corresponding persistence information
+ID (t; t + ∆t) = HD (t + ∆t) − HD (t + ∆t | t).
+The bare condition ID (t; t + ∆t) > 0 is too weak to indicate persistence: almost any temporally correlated stochastic process satisfies it. A more useful normalized quantity, comparable
+across systems and scales, is
+PD (τ ) =
+
+I(Dt ; Dt+τ )
+,
+H(Dt )
+
+H(Dt ) > 0,
+
+optionally compared against a null model and required to exceed a scale-dependent threshold
+before being read as evidence of genuine persistence.
+
+11. Relation to RSVP
+The framework is particularly informative when coupled to the Relativistic Scalar–Vector Plenum
+(RSVP). Let the RSVP fields be Φ(x, t), v(x, t), S(x, t), with usual dynamics defining a physical field configuration XRSVP = (Φ, v, S). Distinction Holonomy Theory adds a second layer,
+a distinction functional D[Φ, v, S], and the connection becomes
+Aµ = Aµ [Φ, ∂Φ, v, ∂v, S, ∂S].
+The RSVP fields do not merely constitute a medium in which structures exist; they induce a
+geometry of admissible continuation. Schematically,
+A = αΦ dΦ + αv ιv dx + αS dS + Aint ,
+
+F = dA + A ∧ A.
+
+A persistent structure is then a region of RSVP configuration space for which the induced
+holonomy remains within a stable conjugacy class O = {ghg −1 | g ∈ G}: persistence requires
+approximately Holγ (A) ∈ O for a family of admissible loops γ, subject to the caveat of Section 6 that a fixed conjugacy class alone is a necessary, not sufficient, identity criterion. This
+gives a reading of thermodynamic persistence: a structure does not survive because its matter remains fixed, but because the field configuration continues to support the same family of
+distinguishable transformations.
+
+12. Continuation Capacity and Repair Flux
+An earlier formulation of continuation capacity as K(x) = µ(C(x)) is severely measure-dependent
+for continuous state spaces: the value can change under reparameterization or diverge, and it
+counts every admissible future equally regardless of probability. A corrected definition uses
+either a threshold on normalized probability mass,
+
+Kθ (x) = K x, {y : A(x, y) ≥ θ} ,
+or an effective support,
+
+Keff (x) = exp H Q(· | x) ,
+10
+
+where Q(· | x) is a normalized continuation distribution (Appendix B). Neither definition
+should be read as measuring successful persistence by itself: a randomizing failure mode can
+increase either quantity while destroying every constitutive distinction. Capacity must therefore always be indexed by an essential distinction family Dess before it is used as a diagnostic.
+With that qualification, a system undergoing destructive smoothing may exhibit dKθ /dt <
+0 restricted to Dess ; a self-organizing structure instead maintains dKθ /dt ≈ 0 despite substantial microscopic change; repair corresponds to positive continuation-capacity flux, dKθ /dt > 0.
+The distinction between entropy production and structural persistence can be written as Ṡ > 0
+while simultaneously K̇θ ≥ 0 on Dess . There is no contradiction: a system can increase ordinary thermodynamic entropy while preserving or increasing the number of constitutive distinctions it can continue to realize.
+
+13. Continuation Operators over Discourse
+The same geometry applies to computational and linguistic systems. Let S be a semantic state
+space. An instruction acts as an operator P : S → S, and a discourse is a composition Pn ◦
+Pn−1 ◦ · · · ◦ P1 . The relevant object is not the sequence of outputs but the shrinking family of
+admissible continuations A0 ⊇ A1 ⊇ · · · ⊇ An . Each instruction deforms the continuation
+connection: An+1 = An + δA(Pn ).
+Two instruction sequences can produce the same immediate output while producing different future continuation geometries: P2 P1 (s) = Q2 Q1 (s) does not imply P3 P2 P1 = Q3 Q2 Q1 .
+The systems can be observationally equivalent at one time while possessing different holonomies.
+Context, on this reading, is not merely information about the past; it is a deformation of the
+connection governing the future.
+
+14. Semantic Curvature
+Consider two semantic operators P, Q with commutator [P, Q] = P Q − QP . For a small rectangular loop generated by P and Q,
+eP eQ e−P e−Q = I + 2 [P, Q] + O(3 ),
+so the residual transformation after returning to the original semantic location is ∆loop =
+2 [P, Q] + O(3 ). This gives a precise criterion for historical dependence: if [P, Q] = 0, the order of contextual constraints is locally irrelevant; if [P, Q] 6= 0, the semantic system possesses
+path-dependent memory. The same equation describes a physical system, a neural process, a
+discourse, a state machine, or an institution. A fully worked instance of this commutator, with
+an explicit base manifold, bundle, and loop, is given in Appendix D.
+
+15. Identity as a Restricted Transport Representation
+Let Γp denote the set of histories beginning at p that share a common endpoint q within Γp ,
+and define γ1 ≈ γ2 when Pγ1 ∼ Pγ2 under gauge equivalence, restricted throughout to pairs
+of paths with compatible endpoints as required in Section 6. An entity is then represented not
+by one trajectory but by an equivalence class [γ] ∈ Γp /≈, restricted to the constitutive path
+11
+
+family Γess . The object is not the trajectory, nor even the terminal state; it is the equivalence
+class of histories that preserve the same continuation structure on Γess :
+Entity = history class modulo continuation equivalence on Γess .
+The traditional question, is this the same object, becomes [γ1 ] = [γ2 ]? The answer depends on
+the chosen distinction algebra, connection, and constitutive path family. Identity is therefore
+relative but not arbitrary: it is relative to a mathematically specified structure of admissible
+distinctions and tests.
+
+16. Ontological Phase Transitions
+Suppose a control parameter λ changes the connection, A = A(λ). There may exist a critical
+value λc at which the holonomy group changes discontinuously,
+Holp (Aλ<c ) 6≃ Holp (Aλ>c ).
+The system has then undergone an ontological phase transition, stronger than a phase transition in ordinary state variables: the space of possible continuations itself has changed. An
+entity can disappear without any single state variable becoming singular. Formally, if Eλ is the
+set of persistent equivalence classes in the sense of Section 15, an ontological transition occurs
+when a structural invariant of Eλ changes discontinuously.
+
+17. A General Persistence Functional
+A persistence functional should compare transport against a fixed reference rather than measuring a quantity that is constant for unitary holonomy by construction; Tr[Holγ (A) Holγ (A)† ]
+is exactly such a degenerate quantity, since it equals dim(ρ) for any unitary representation and
+therefore carries no information. The corrected functional compares against a fixed reference
+connection A0 via a fidelity,
+Z
+Z
+2
+P[A] =
+w(γ) Tr U0 (γ)† UA (γ) dµ(γ) − λ
+|F |2 dV,
+Γ
+
+M
+
+where U0 (γ) = Holγ (A0 ) and UA (γ) = Holγ (A). The first term now genuinely measures retained transport structure relative to the reference; the second penalizes uncontrolled curvature. Whether a persistent structure extremizes this functional, δP = 0 with δ 2 P < 0, should
+be treated as a proposed model of self-maintenance, not a derived consequence of the preceding geometry: open dissipative systems generally settle into attractors or nonequilibrium
+steady states rather than extrema of an ordinary action, and the passage from this functional
+to a local conservation law
+δPpersistence
+ν
+ν
+Dµ F µν = Jcont
+,
+Jcont
+=
+,
+δAν
+is schematic; a nonlocal integral over holonomies produces distributional loop currents in general, not automatically a smooth local current, and a careful variation would be needed to justify the local form. What appears phenomenologically as self-maintenance can be represented,
+as a modeling proposal, by the stabilization of a gauge field over distinction space relative to
+a reference.
+12
+
+18. The Deep Unification
+Several apparently unrelated phenomena become instances of the same mathematical object
+under this reading. A biological organism maintains a continuation bundle. A memory system maintains path-dependent transport. A repaired machine restores transport class. A discourse modifies the semantic connection. An institution persists when its admissible transformations remain coherent. A concept persists when its inferential continuation class survives reformulation. A physical dissipative structure persists when its dynamical environment
+maintains a stable transport structure. In every case the question is the same: which distinctions remain transportable through transformation, and relative to which family of constitutive
+tests?
+This yields a general hierarchy,
+distinction → admissibility → continuation → curvature → holonomy → persistence,
+with repair reversing the destructive direction, curvature → diagnosis → compensation → restored transport → renewed persistence, and memory occupying the intermediate position,
+path → noncommutativity or topological holonomy → historical dependence. The apparent
+plurality of phenomena is generated by one underlying mathematical architecture, made precise rather than merely evocative by the corrections of Sections 4 through 13.
+
+19. The Ontological Consequence
+The most consequential claim of the theory is that persistence precedes objecthood. If an object
+is defined independently of its possible transformations, persistence is an additional property.
+If instead an object is defined as a stable equivalence class under admissible transformations,
+persistence is constitutive:
+x ≡ [C(x)].
+The thing is the continuation structure; matter realizes it; information describes it; memory
+records its path dependence; repair restores its transport class; dynamics realizes its trajectory;
+identity identifies its restricted transport representation. This is a different ontology from either substance metaphysics, thing → change, or simple process metaphysics, process → thing.
+Distinction Holonomy Theory proposes that continuation structure gives rise to process and
+thing simultaneously: the object is a stabilized possibility of continuation.
+
+20. Ontological Death, Relativized
+Let Ct denote the continuation space of a structure at time t. An earlier overlap measure,
+µ(Ct ∩ Pt0 →t Ct0 )
+,
+µ(Ct0 )
+is not generally normalized to [0, 1] unless parallel transport preserves the measure, since the
+denominator need not bound the numerator when Pt0 →t Ct0 changes measure under transport.
+A symmetric, better-behaved alternative is the Jaccard overlap,
+
+µ Ct ∩ Pt0 →t Ct0
+ ∈ [0, 1].
+O(t, t0 ) =
+µ Ct ∪ Pt0 →t Ct0
+13
+
+A structure remains persistent when O(t, t0 ) > θ for a specified threshold, degrades when
+0 < O(t, t0 ) ≤ θ, and undergoes ontological death when O(t, t0 ) = 0. This criterion should
+be understood, throughout, as relative to a specified distinction family, measure, horizon, and
+threshold – ontological death relative to a stated continuation model, not an absolute condition. This definition deliberately permits complete material replacement: if xt 6= xt0 but
+O(t, t0 ) > 0, the entity can remain persistent, while xt ≈ xt0 does not guarantee persistence if
+the continuation structure has changed. The criterion separates phenomenological similarity
+from ontological continuity.
+
+21. A Non-Identifiability Theorem
+The claim that present-state equivalence does not imply identity equivalence becomes substantive, rather than nearly tautological, when stated as a non-identifiability result about estimation, not merely an observation about definitions.
+Theorem 21.1. Let O : X → Y be an observation map. Suppose there exist two latent continuation
+processes, with transport functors PA and PB over histories γA , γB sharing a common base point and
+inducing the same distribution on O(Xt ) at every t, but with
+HolγA 6= HolγB
+in the sense of distinct induced predictive distributions on future observations, or distinct restricted
+transport functors on Γess . Then no estimator that is a function of the instantaneous observation O(Xt )
+alone can consistently recover the continuation class of the underlying process.
+The proof is immediate from the hypothesis: any such estimator factors through O(Xt ), on
+which the two processes are indistinguishable by construction, so it must return the same value
+on both, contradicting the requirement to recover distinct classes. The content of the theorem
+lies entirely in exhibiting that such pairs (γA , γB ) exist whenever the continuation connection
+has nonzero curvature or nontrivial holonomy – which Appendix D does explicitly. Identity
+is therefore necessarily historical whenever the continuation connection possesses nonzero
+curvature or nontrivial holonomy: the state can be identical while the future remains different,
+and no amount of instantaneous observation closes that gap.
+
+22. Toward a General Theory of Persistence
+The theory’s most defensible core, stripped of the extensions treated as appendices, is:
+distinction bundle + connection + path-groupoid transport + gauge-invariant repair loss.
+It can be summarized by five equations: distinction, as a linear functional on the fiber, d ∈ Ep∗ ;
+admissibility, as an infinitesimal rate L(x, ẋ) derived from a transition kernel; continuation,
+∇ = d + A; curvature, F = dA + A ∧ A; and identity,
+I = Γess /≈P ,
+
+γ1 ≈P γ2 ⇐⇒ Pγ1 ∼ Pγ2 on shared endpoints.
+
+The theory replaces the primitive concept of persistent substance with a quotient space of
+continuation-compatible histories, restricted to a stated family of constitutive tests. The decisive quantity is not how much of the original state remains, but how much of the original
+14
+
+future remains possible – a distinction small in language and large in mathematics. The fundamental measure of persistence is therefore not |xt − x0 |/|x0 | but a quantity of the form
+
+
+k
+P(t) = Overlap Ct , C0 ,
+computed with the Jaccard normalization of Section 20, where C0 is the original continuation
+space transported into the present fiber. Persistence is a geometric relation between possibilities, made precise rather than merely asserted by the corrections collected in this Part.
+k
+
+23. Conclusion to Part I: The Object Is the Future It Still Permits
+The usual ontology of persistence asks why a thing remains itself despite change. Distinction
+Holonomy Theory asks a more primitive question: what changes are still possible without
+destroying the distinction by which the thing is constituted? A state is an instantaneous realization; a process is a trajectory; a memory is path-dependent transport; a repair is gaugeinvariant curvature compensation; an identity is a restricted transport representation; an object is a stable continuation equivalence class relative to a stated family of tests. These are not
+separate phenomena but different projections of the same structure.
+A persistent entity is not what remains unchanged; it is what remains continuable. To
+destroy an entity is not necessarily to alter its state beyond recognition – it is to eliminate the
+space of admissible futures through which its distinctions can continue to exist. This makes
+continuation more fundamental than identity, repair more fundamental than restoration, and
+distinction more fundamental than representation. The ontology of persistence is a geometry
+of possible futures: what we call a thing is the region of that geometry that refuses, for a time,
+to become impossible.
+Part II specializes this apparatus to two concrete formal systems. It is not required for
+the theory stated above, which stands on its own; it is offered as a demonstration that the
+apparatus can be operated on a real computational substrate rather than only on continuous,
+idealized fibers.
+
+Part II. A Worked Multiscale Instantiation:
+Spherepop and TARTAN
+This Part is optional. It specializes Part I to two existing formal systems – an event-sourced calculus
+and a recursive multiscale tiling – and can be skipped by a reader interested only in the abstract theory. Its purpose is to show that the transport/curvature/holonomy apparatus is operable on a concrete
+computational substrate, not merely evocative of one.
+
+24. Spherepop as a Conservative Extension of Typed Lambda Calculus
+Before Spherepop’s four primitives can be read as generators of a continuation connection,
+it is worth establishing precisely what kind of calculus they generate. The claim is not that
+15
+
+{Pop, Refuse, Bind, Collapse} alone reconstitute the ordinary lambda calculus; on their canonical semantics they form a state-transition algebra over an append-only history and an option
+space. The provable claim is narrower and stronger:
+Spherepop is a conservative, history-enriched extension of typed lambda calculus.
+Conservative means every ordinary lambda term is a Spherepop term, every ordinary betareduction can be performed inside Spherepop, and Spherepop assigns the same result to a
+pure lambda term apart from the additional history recording its evaluation.
+
+24.1 Configurations and Primitives
+A Spherepop configuration is C = (σ, h), where σ is the current live option space and h =
+(e1 , . . . , en ) is the ordered append-only history. The primitive operations act on configurations:
+Pop(ω) : (σ, h) → (σ \ {ω}, h · epop (ω)),
+
+Refuse(a) : (σ, h) → (σ, h · erefuse (a)),
+
+Bind(x, a) : (σ, h) → (σ[x 7→ a], h · ebind (x, a)),
+
+Collapsec : (σ, h) → (πc (σ), h · ecollapse (c)),
+
+where πc : X  Q is an admissible quotient certified by c. Evaluation in Spherepop therefore both produces a value and changes the live continuation space, recording how the result
+became admissible.
+
+24.2 Binding as Historical Substitution
+Ordinary application reduces by substitution, (λx:A. t) a −→β t[x := a], usually treated as a
+metalevel operation with no persistent object-level trace. Spherepop internalizes the substitution as a binding event, Bind(H, x, a) = H · ebind (x, a), extending the environment ρ0 = ρ[x 7→
+a]. Spherepop beta-reduction is
+(σ, H, ρ, (λx:A. t) a) −→βSP (σ 0 , H · ebind (x, a), ρ[x 7→ a], t),
+so Spherepop preserves the defining computational operation of lambda calculus – application
+of an abstraction is substitution of an argument – and adds only the requirement that the
+substitution become an irreversible historical event.
+
+24.3 Embedding, Simulation, and Erasure
+Define the embedding J−K : Λ → Spherepop recursively by JxK = x, Jλx:A. tK = λx:JAK. JtK,
+and Jt uK = JtK JuK.
+Proposition 24.1 (Substitution lemma). For all lambda terms t, u: Jt[x := u]K = JtK[x := JuK].
+The proof is by structural induction on t, with the abstraction case using alpha-renaming
+to avoid variable capture; each case reduces directly to the induction hypothesis applied inside
+the embedding.
+Theorem 24.1 (Simulation). If t −→β t0 in ordinary lambda calculus, then for every initial config0
+0
+0
+0
+0
+0
+uration (σ, H), (σ, H, JtK) −→+
+SP (σ , H , Jt K) for some σ , H with H  H a prefix.
+16
+
+It suffices to check the beta-redex case t = (λx:A. v) u, t0 = v[x := u]. Under the embedding,
+Spherepop performs the binding event eβ = ebind (x, JuK) and reduces to JvK[x := JuK], which
+by the substitution lemma equals Jv[x := u]K = Jt0 K. Reduction inside a larger term follows by
+closure under evaluation contexts.
+Theorem 24.2 (Typing preservation). If Γ `λ t : A, then H; JΓK `SP JtK : JAK . H 0 for some
+H 0  H.
+The variable and abstraction rules carry over directly; the application rule becomes
+H; Γ ` f : Πx:A. B
+H; Γ ` a : A
+,
+H; Γ ` f a : B[x := a] . H · ebind (x, a)
+the ordinary application rule augmented by monotone history production; no ordinary derivation is invalidated.
+Define the erasure map | − | : Spherepop → Λ on the pure fragment by |x| = x, |λx:A. t| =
+λx:|A|. |t|, |t u| = |t| |u|, discarding runtime histories: |(σ, H, t)| = |t|. Then |JtK| = t for every
+lambda term t, and any Spherepop step evaluating an embedded pure term either is administrative, with |u| = t unchanged, or corresponds to lambda reduction, t −→β |u|.
+Theorem 24.3 (Conservativity). For any closed pure lambda term t and normal form v: t −→∗β v
+if and only if (σ0 , , JtK) −→∗SP (σf , Hf , JvK) up to administrative history events, and erasing the
+Spherepop state recovers v.
+This follows by combining the embedding, simulation, typing preservation, and erasure
+results above. Spherepop therefore contains typed lambda calculus conservatively: its distinctive contribution is that substitution is no longer an invisible metalevel event. Selection
+becomes Pop; inadmissibility becomes Refuse; substitution becomes a recorded Bind; quotienting becomes Collapse. Schematically, ordinary beta-reduction becomes the richer transition
+propose → check → bind → commit or refuse → record.
+Spherepop’s computational type can be written schematically as JA → BKSP = A → State(Σ)(Writer(H)(B)),
+or, with refusal represented explicitly, Σ × H → (B + Refusal) × Σ × H: a standard lambdacalculus architecture enriched by state, writer, and exception-like effects. Spherepop’s originality is not abandoning lambda calculus but making historical commitment and continuationspace mutation constitutive of evaluation.
+
+25. Spherepop as a Categorical Connection
+Having fixed Spherepop’s relation to lambda calculus, we now read its four primitives as generators of continuation transport in the sense of Part I. The essential qualification is that Pop,
+Refuse, and Collapse are generally noninvertible, so the resulting theory is not an ordinary
+Lie-group gauge theory; it is a categorical, generally semigroup-valued, connection whose
+reversible sector reduces to the conventional case of Part I.
+
+17
+
+25.1 The Continuation Fiber
+Over each historical context p ∈ M , define a fiber Ep = (Ωp , Rp , Qp ), where Ωp is the live
+option space, Rp the current dependency structure, and Qp the current quotient structure. A
+Spherepop world is Wp = (Hp , Ep ) with append-only history Hp . Each primitive operation
+a
+produces a transport map Ta : Ep → Eq and appends the corresponding event: (Hp , Ep ) −
+→
+(Hp ·ea , Eq ). A history γ = (a1 , . . . , an ) induces the composite Tγ = Tan ◦· · ·◦Ta1 : Spherepop’s
+discrete connection.
+
+25.2 The Four Generators
+For ω ∈ Ω with committed set K, TPop(ω) (Ω, K, R, Q) = (Ω \ {ω}, K ∪ {ω}, R, Q): Pop moves ω
+from possible continuations into committed history, and is normally noninvertible, since the
+post-Pop state does not by itself contain every fact needed to reconstruct the pre-Pop option
+space:
+Pop = selection plus irreversible commitment.
+For a candidate a with admissibility AdmE (a) ∈ {0, 1}, TRefuse(a) (H, E) = (H ·eRefuse (a), E)
+in the canonical case where refusal does not consume Ω. The live option space is unchanged,
+but the historical fiber changes, and future admissibility may depend on the record: AdmH·eRefuse (a),E (b) 6=
+AdmH,E (b) in general. Refuse is the identity only after forgetting history:
+Refuse = exclusion recorded without option consumption.
+For a directed dependency relation R ⊆ X × X, TBind(a,b) (Ω, R, Q) = (Ω, R ∪ {(a, b)}, Q); if
+Bind realizes substitution, TBind(x,u) (ρ) = ρ[x 7→ u]. For an admissibility field, ABind(a,b) (x, y) =
+A(x, y) + Jab (x, y) for a coupling term Jab :
+Bind = deformation of independence into relational continuation,
+and is the most natural source of noncommutativity among the four, since introducing one
+dependency can change the meaning of a later selection, refusal, or collapse.
+For a certified equivalence ∼c on X with quotient Qc = X/∼c and projection πc : X  Qc ,
+TCollapsec = πc ; represented as an endomorphism on a common ambient space it is idempotent,
+2
+TCollapse
+= TCollapsec , hence a projection rather than generally a gauge transformation:
+c
+
+Collapse = certified loss of distinctions through quotienting,
+preserving identity when its kernel contains no constitutive distinction, and destroying it otherwise.
+
+25.3 The Categorical Connection and Its Reversible Sector
+Because Pop, Refuse, and Collapse are generally noninvertible, their transports belong to a category or monoid rather than a Lie group G. Let H be the category whose objects are Spherepop
+configurations and whose morphisms are finite sequences of primitive operations, and let D
+be a category of distinction structures. A continuation functor
+T : H −→ D,
+
+T(a) = Ta : Ep → Eq ,
+18
+
+T(γ2 ◦ γ1 ) = T(γ2 ) ◦ T(γ1 )
+
+is the categorical form of the connection. Restricting to the maximal reversible subcategory
+H× ⊆ H and to isomorphisms in D recovers a groupoid on which transport may be represented by the conventional group-valued connection of Part I. Outside H× , Spherepop requires genuinely noninvertible parallel transport, and the theory of Part I should be read as
+governing this reversible sector exactly.
+
+25.4 Curvature as Operational Noncommutativity
+For two primitive operations a, b, order matters when Tb Ta 6= Ta Tb . When the transports act
+linearly on a common space, define the discrete curvature defect F (a, b) = Tb Ta − Ta Tb ; in
+general, where subtraction is unavailable, curvature is represented by the pair (Tb ◦ Ta , Ta ◦ Tb )
+or a comparison morphism between them:
+
+Curvature asks: does changing the order of two admissible operations change the future distinction structure?
+Concretely, TPop(ω) TBind(a,ω) 6= TBind(a,ω) TPop(ω) when binding to ω is possible before ω is consumed but impossible afterward; TCollapsec TBind(a,b) 6= TBind(πc (a),πc (b)) TCollapsec when the collapse identifies distinctions needed to establish the binding; and TPop(ω) TRefuse(a) 6= TRefuse(a) TPop(ω)
+whenever the recorded refusal modifies the admissibility of ω. These are not analogies to
+curvature; they are explicit failures of transport squares to commute, formalized as the obstruction to a coherent identification Eba ∼
+= Eab between the two paths from E to a common
+prospective target.
+A primitive curvature table records which generator pairs commute: [Pop, Refuse] 6= 0
+in general, since exclusion can affect subsequent selection; [Pop, Bind] 6= 0, since a selected
+option may participate in a new dependency; [Pop, Collapse] 6= 0, when several selectable options collapse into one quotient class; [Refuse, Bind] 6= 0, when the refused relation is the one
+Bind would establish; [Refuse, Collapse] 6= 0, when Collapse erases the distinction identifying the refused candidate; and [Bind, Collapse] 6= 0, when projection identifies endpoints or
+removes a dependency distinction. The exact vanishing conditions are Spherepop’s local flatness laws: for instance [Bind(a, b), Collapsec ] = 0 exactly when the binding descends through
+the quotient, i.e. there exists a unique Bind on Qc with πc ◦ Bind = Bind ◦ πc – the standard
+categorical condition that Bind factor through Collapse.
+
+25.5 Holonomy as Residual Historical Action
+For a loop γ : p → p returning the observable base state to its starting point, Holγ = Tan ◦
+· · · ◦ Ta1 . Even when the base state returns to p, the distinction structure or history may have
+changed, Holγ (Ep ) 6= Ep ; in Spherepop this holonomy is, in general, a noninvertible endomorphism Holγ ∈ EndD (Ep ) rather than an automorphism, a generalized or monoid-valued
+holonomy. If the observable option space returns to its original cardinality after selection and
+replenishment, the final history still contains the committed Pop, so
+
+πobs Holγ (Ep ) = πobs (Ep ),
+while
+Holγ (Ep ) 6= Ep .
+The residual difference is Spherepop memory. The resulting correspondence with Part I is
+Pop ↔ selection and commitment,
+
+Refuse ↔ recorded exclusion,
+
+19
+
+Bind ↔ coupling,
+
+Collapse ↔ projectio
+
+with composites defining transport, noncommutativity defining curvature, and residual loop
+action defining holonomy:
+Spherepop is an event-generated categorical connection on a bundle of option spaces.
+
+25.6 Two Pathologies of Bind: The Double Bind and Schismogenesis
+The categorical connection just constructed gives a precise home for two patterns first identified, without this apparatus, in Gregory Bateson’s work on communication and relationship.
+These should be retained as interactional examples clarifying the formal machinery, not presented as an established general explanation of any clinical condition; the double bind’s original clinical association with schizophrenia in particular is far stronger a claim than the material
+here supports, and is not asserted.
+In the present formalism, a double bind is a configuration in which a participant is subject to incompatible constraints and is additionally prevented from challenging the level at
+which those constraints are imposed. Let a, b be candidate actions with admissibility predicates A1 (a), A2 (b). A simple contradiction is one in which no action satisfies both constraints,
+{x : A1 (x) = 1} ∩ {x : A2 (x) = 1} = ∅. A double bind adds a metaconstraint forbidding refusal or reformulation of the constraint system itself: if R denotes the operation of challenging
+the framing, then
+Ameta (R) = 0.
+The failure is therefore not merely that the object-level option space is empty; the system also
+excludes the operation that would revise that space. In Spherepop terms, incompatible Binds
+constrain every available Pop, while Refuse is unavailable at the level where it would be effective: if Bind(a, x) and Bind(b, x) jointly constrain x in a way no admissible Pop(ω) can satisfy, and no morphism of H available at the object level targets the binding itself, then the
+object-level history admits no repair within the existing control space – not, more strongly,
+”no admissible repair” as such, since a repair may become possible once that control space is
+expanded. This is the operative distinction from a plain curvature trap: the obstruction is not
+that two paths disagree, but that the binding structure generating the incompatibility is not
+itself an admissible target of Pop or Refuse at the level where the victim operates. Repair, correspondingly, requires a metalevel change unavailable within the trapped level: distinguishing
+previously conflated message levels (a new Pop that was not previously an option), refusing
+one of the bindings directly (Refuse applied to Bind(a, x) or Bind(b, x) themselves, not to x), or
+retiling the interaction, in the sense of Section 26.6 below, into contexts governed by different
+constraints.
+Schismogenesis – Bateson’s term for the progressive amplification of a pattern of interaction between two parties – is the corresponding pathology of iterated, rather than blocked,
+Bind. Let xn , yn describe two coupled participants, xn+1 = F (xn , yn ), yn+1 = G(yn , xn+1 ),
+with combined update T (xn , yn ) = (F (xn , yn ), G(yn , F (xn , yn ))). Divergence occurs when repeated application T n (x0 , y0 ) amplifies a relational difference: in a symmetrical process, similar responses mutually escalate; in a complementary process, unlike responses reinforce an
+asymmetric relation. This should be described as divergent holonomy only under the precise
+condition that an identifiable interactional cycle returns the system to the same coarse relational context while changing its finer continuation structure – holonomy is not a synonym
+for any feedback loop, and applies specifically when a closed or recurrent path has a residual
+20
+
+transport effect, T n returning the coarse-grained state while HolT n 6= I on the finer distinction structure. Neither party’s local state explains the divergence; it is generated entirely by
+repeated transport around the relational loop, exactly as Part I’s discourse-curvature apparatus (Section 14) would predict for a coupling that deforms its own connection at each iteration.
+It is worth being explicit about the scope of this comparison. Bateson supplies the phenomena and the essential intuition – that some communicative patterns admit no move within their
+own level, and that some relational dynamics diverge under their own iteration – well before
+any gauge-theoretic vocabulary existed to describe them. The formal apparatus above does
+not retroactively attribute the mathematics to Bateson, nor does it revive the stronger clinical
+claims associated with the double bind’s original context; it shows only that the phenomena
+he identified are recognizable, in retrospect, as a pathological Bind structure and a divergent
+holonomy, respectively, within a machinery built for other purposes and only later found to
+fit.
+
+26. TARTAN: Recursive Multiscale Tiling
+Neither Part I’s continuous fibers nor Spherepop’s discrete events, by themselves, supply the
+geometry connecting them: a principled account of which regions of a continuous field admit
+one coherent local continuation law, and how that account changes under refinement. TARTAN – Trajectory-Aware Recursive Tiling with Annotated Noise – provides this multiscale
+structure, recursively partitioning the history space into coherence tiles, each carrying a local field state, entropy, noise annotation, scale, and trajectory estimate. The methodological
+precedent is Turing’s, in two distinct respects: the theory of computation shows how complex behavior can be generated by composition of elementary operations, and the reaction–
+diffusion account of morphogenesis shows how local interactions can generate spatial pattern
+without a central pattern-maker; TARTAN combines these only at the level of formal organization – complex global structure analyzed through local rules, spatial coupling, and the repeated differentiation of initially less differentiated regions – and neither claims equivalence
+to reaction–diffusion dynamics nor that every tiled system reproduces biological morphogenesis. Spherepop then governs changes to the tiling:
+Pop ↔ selection and refinement,
+
+Refuse ↔ exclusion of an inadmissible adjacency,
+
+Bind ↔ coupling between tiles,
+
+Collapse ↔ projection or coarse-graining.
+
+Distinction holonomy measures what survives transport through the resulting recursively
+changing tile system.
+
+26.1 Tiles and Coherence
+(k)
+
+Let the RSVP field state be Ψ = (Φ, v, S) over a domain M . At scale k, a tiling Tk = {Ti }i∈Ik
+covers M , with each tile
+(k)
+(k)
+(k)
+(k) (k) (k)
+(k) 
+Ti = Ui , Ψi , Ai , ηi , τi , Hi ,
+recording support, local RSVP state, local continuation connection, annotated noise, predicted
+trajectory, and local append-only history. Recursive tiling allows a tile to be replaced by chilS (k+1)
+(k)
+(k+1)
+(k+1)
+(k)
+dren, Ti
+{Ti1
+, . . . , Tim } with Ui = a Uia , giving a refinement structure T0 
+T1  T2  · · · : not one base geometry, but a recursively changing family of bases.
+21
+
+A tile should be formed where field dynamics admit a sufficiently coherent local continuation model. With a coherence functional
+κ = αΦ k∇Φk2 + αv k∇vk2 + αS k∇Sk2 + αF kF k2 + αη Var(η),
+a tile is a connected region {x ∈ M : κ(x, t) ≤ εi }: an improvement over defining coherence
+from entropy gradient alone, since a region can have small |∇S| either because it is genuinely
+coherent or because it has been destructively homogenized, and the curvature and noise terms
+help distinguish these. A coherence tile is a region over which transport is approximated by
+one local connection ∇i = d + Ai with curvature Fi = dAi + Ai ∧ Ai ; low curvature means
+nearby alternative paths within the tile transport distinctions approximately equivalently, not
+that the tile is globally memoryless.
+
+26.2 The Four Primitives as Tiling Operations
+Pop becomes trajectory-aware refinement: if a tile T contains several distinguishable continuation regimes, Popω (T ) = (Tω , T¬ω ) with Tω = {x ∈ T : ω selected}, and the selection is
+committed to history. Pop therefore operates at two levels at once – choosing one continuation, and introducing a new tile boundary that is itself a realized distinction:
+Pop = commitment that becomes geometry.
+Trajectory awareness means refinement can depend on predicted divergence, d(τω (t+∆t), τ¬ω (t+
+∆t)) > δ, so states locally similar now may be separated because their admissible futures diverge.
+Refuse becomes prohibited gluing: for adjacent tiles Ti , Tj with a proposed gluing map
+gij : Ei |Ui ∩Uj → Ej |Ui ∩Uj , Refuse(gij ) removes gij from the admissible edges of the tileadjacency graph G while the refusal itself remains in history. Refuse denies a proposed overlap
+identification (in sheaf language), records that a proposed output fails an interface contract (in
+type-theoretic language, Appendix F), or removes a candidate transport from the admissible
+connection (in gauge language).
+Bind becomes intertile coupling, Bind(T
+by an operator Bij :
+R j ) : Ti → Tj , represented
+P i, T
+2
+Ei → Ej or a coupled-field action term i,j Ui ∩Uj ksj − Bij si k dV ; the local dynamics becomes ∂t Ψj = Fj [Ψj ] + λij Bij [Ψi , Ψj ]. Because binding changes both the tile graph and the
+local dynamics, it is again the natural source of curvature: Popi ◦ Bindij 6= Bindij ◦ Popi in
+general, since the two orders generate different descendant couplings.
+(k+1)
+(k+1)
+Collapse becomes recursive coarse-graining: given child tiles {Ti1
+, . . . , Tim }, a cer` (k+1)
+(k)
+tificate c defines πc : a Tia
+ Ti , admissible only when constitutive structure descends
+through the quotient – a coarse binding B with πc ◦ B = B ◦ πc , and an effective coarse connec(k)
+(k+1)
+(k+1)
+tion Ai = Rc (Ai1 , . . . , Aim ) for a renormalization operator Rc . Collapse is destructive
+exactly when πc (x) = πc (y) but Hol(x) 6∼ Hol(y) for distinct child histories:
+Collapse = coarse-graining certified by continuation equivalence.
+
+26.3 Annotated Noise and Induced Curvature
+Each tile carries a noise annotation ηi = (µi , Σi , `i , χi ) – local bias, covariance, correlation scale,
+provenance – rather than one undifferentiated random term. The local connection becomes
+22
+
+stochastic, Ai = Ai + Ξi with E[Ξi ] = µi , and the curvature is correspondingly random, with
+expectation
+E[Fi ] = dAi + Ai ∧ Ai + E[Ξi ∧ Ξi ] + cross terms.
+Consequently E[Ξi ] = 0 does not imply E[Fi ] = F (Ai ): zero-mean connection noise can generate nonzero effective curvature. Correlated noise need not merely obscure an underlying
+continuation geometry; it can create systematic holonomy.
+
+26.4 Three Scales of Curvature
+Curvature separates into three levels. Within a tile, differential curvature is Fi = dAi + Ai ∧ Ai
+as usual. Across a boundary, transition curvature measures incompatibility between local
+−1
+−1
+connections: compatible transport requires Aj = gij
+Ai gij + gij
+dgij , and the boundary defect
+
+−1
+−1
+Kij = Aj − gij
+Ai gij + gij
+dgij
+signals that the two tiles cannot be treated as local descriptions of one smoothly transported
+structure when Kij 6= 0. Across scales, recursive curvature measures the failure of refinement and transport to commute: for a coarse-graining map rk+1,k , scale compatibility requires
+(k+1)
+(k)
+rk+1,k ◦ Tγ
+= Tγ ◦ rk+1,k , and the defect
+Kγ(k+1,k) = rk+1,k ◦ T(k+1)
+− T(k)
+γ
+γ ◦ rk+1,k
+being nonzero means a history visible at the fine scale is misrepresented after coarse-graining:
+the system can appear flat macroscopically while retaining hidden microscopic holonomy.
+
+26.5 Recursive Holonomy and Multiscale Persistence
+(k )
+
+(k )
+
+(k )
+
+A trajectory through TARTAN moves among tiles and scales, γ : Ti0 0 → Ti1 1 → · · · → Tin n ,
+(k
+
+)
+
+(k )
+
+m−1
+each step an operator Um : Eim−1
+→ Eimm that may be a continuous transport, a Spherepop
+event, an intertile binding, a refinement, or a quotient projection. The TARTAN holonomy is
+the path-ordered composite HolTARTAN
+= Un ◦ · · · ◦ U1 , generally an endomorphism rather
+γ
+
+(k )
+
+(k )
+
+than a group element. Even for a loop returning to the same coarse tile, Tin n = Ti0 0 , one
+may have HolTARTAN
+6= I: the residual transformation records not only where the trajectory
+γ
+traveled but which distinctions were selected, excluded, coupled, or collapsed, and at which
+scales:
+TARTAN memory = holonomy through space, history, and scale.
+At each scale k, let Ik denote the continuation identity represented by Tk , with coarsegraining maps rk+1,k : Ik+1 → Ik . A scale-coherent persistent entity is a compatible family
+(I0 , I1 , . . .) with rk+1,k (Ik+1 ) = Ik , and the complete entity is the inverse limit
+I = lim Ik .
+←−
+k
+
+An object need not exist at one privileged resolution; it exists as compatibility among its representations across resolutions. A failure confined to one scale need not destroy the entity;
+ontological failure in the TARTAN sense occurs only when no compatible family remains,
+limk Ik = ∅ – stronger than disappearance from any single tiling.
+←−
+23
+
+26.6 TARTAN Repair
+Damage may occur within a tile, at a boundary, or between scales, so repair has three components, R = (Rlocal , Rglue , Rscale ), restoring intratile transport, gluing compatibility, and crossscale agreement respectively, with combined functional
+XZ
+X
+X
+R 2
+LTARTAN [R] =
+kFiR − Firef k2 dV + λb
+kKij
+k + λs
+kK (k+1,k),R k2 + λR kRk2 ,
+i
+
+Ui
+
+i,j
+
+k
+
+minimized subject to preserving the constitutive holonomy observables. The distinctive TARTAN possibility is retiling: if a damaged tile can no longer sustain one coherent continuation law, repair need not restore its original interior. Spherepop can Pop it into several tiles,
+Ti → {Ti1 , Ti2 }, Bind their viable dependencies, Refuse destructive crossings, and Collapse
+distinctions irrelevant at the repaired scale: repair as adaptive repartitioning of the future,
+and the operation the double-bind discussion of Section 25 invokes by name.
+
+27. The Combined Architecture
+The complete architecture reads
+RSVP → continuous field dynamics,
+
+TARTAN → trajectory-aware multiscale decomposition,
+
+Spherepop → event grammar transforming that decomposition,
+
+DHT (Part I) → transport, curvature, holo
+
+RSVP supplies the evolving substrate Ψ = (Φ, v, S); TARTAN identifies the regions and scales
+over which local continuation laws are coherent; Spherepop changes those regions through
+Selection, Exclusion, Coupling, and Projection; and Part I’s apparatus measures the historical
+effect of transporting constitutive distinctions through the resulting structure:
+Pop = trajectory-sensitive refinement,
+Bind = intertile coupling,
+
+Refuse = prohibited gluing,
+
+Collapse = continuation-preserving coarse-graining.
+
+Their noncommutativity generates curvature; their path-ordered composition generates holonomy; TARTAN makes both recursive and scale-dependent. The resulting picture departs from
+Part I’s single-tile idealization in one significant respect: an entity is not represented by one
+distinction fiber over one base manifold. It is represented by the compatibility of its local continuation structures across a recursively changing tiling:
+A persistent entity is a multiscale descent object whose constitutive holonomy survives admissible retiling.
+This is the sense in which Part II is an instantiation of Part I rather than a departure from it:
+every object introduced here – tile, gluing map, coarse-graining, retiling – is a concrete realization of a construct Part I already named abstractly (fiber, transition function, coarse-graining
+functor, admissible lift), specialized to a substrate, RSVP fields decomposed by TARTAN and
+transformed by Spherepop, on which the abstract claims can be checked rather than merely
+asserted.
+
+24
+
+A. Categorical Formulation of Continuation
+The bundle formulation of Part I generalizes by replacing the state-space picture with a category of admissible continuations, and this appendix supplies the extension referenced there.
+
+A.1 History Category and Continuation Functor
+Let H be a category of historical contexts: objects are contexts p, q, . . ., and a morphism γ :
+p → q is an admissible history from p to q, with composition given by temporal concatenation
+and 1p : p → p representing continuation without displacement. The simplest choice is a path
+category of a history space M ; if curvature is to remain detectable, ordinary homotopy is too
+coarse, and parallel transport should factor through the thin path groupoid Πthin
+1 (M ), as in
+Section 6.
+Let D be a category of distinction structures. A continuation theory is a functor T : H → D,
+with T(p) = Dp the distinction structure at p and T(γ) : Dp → Dq the transport along γ.
+Functoriality, T(1p ) = 1Dp and T(γ2 ◦ γ1 ) = T(γ2 ) ◦ T(γ1 ), is exactly the composition-alongone-path law of Section 3 and does not require flatness. Curvature appears when different
+histories with the same endpoints induce different morphisms, γ, γ 0 : p → q with T(γ) 6= T(γ 0 );
+holonomy is the restriction of T to loops, Holp : EndH (p) → AutD (Dp ). The categorical core
+is therefore:
+A continuation structure is a representation of a history category.
+The target category D fixes what a distinction means: Vect or Hilbert spaces for observablevalued distinctions, Boolean, Heyting, or effect algebras for propositional distinctions, partition lattices for partition-valued distinctions, or measurable spaces with Markov kernels for
+probabilistic distinctions. Part I’s minimal model (Section 2) fixes D = Vect; the theory should
+not define a distinction simultaneously as a function, a partition, and a fiber element, but rather
+fix D and treat the others as separate realizations. If continuation is represented by a state evolution fγ : Xp → Xq , an observable dq : Xq → V pulls back contravariantly, fγ∗ dq = dq ◦ fγ ,
+with fγ∗2 ◦γ1 = fγ∗1 ◦ fγ∗2 ; a manuscript in this framework must fix once and for all whether
+continuation transports states forward or distinctions backward.
+
+A.2 Identity as Restricted Yoneda Equivalence
+A naive continuation profile C(x) = {HomC (x, y)}y omits how postcomposition acts between
+these hom-sets; the natural invariant is the representable functor hx = HomC (x, −) : C → Set.
+By the Yoneda lemma, hx ∼
+= hy ⇐⇒ x ∼
+= y: the full continuation profile recovers categorical
+isomorphism exactly and produces no identity notion weaker than it. To obtain the relative
+identity Part I intends (Section 15), restrict to a subcategory of constitutive tests T ,→ C and
+define hTx = HomC (x, −)|T , with
+x ∼T y ⇐⇒ hTx ∼
+= hTy .
+This says x and y are identical relative to the futures and distinctions that matter, without
+being isomorphic under every possible test; the dependence of identity on a selected distinction algebra is captured by this restricted Yoneda construction, which is what Γess denotes
+throughout Part I.
+25
+
+A coarse-graining functor F : C → C 0 preserving x ≃T y ⇒ F (x) ≃ F (y) merely respects an existing equivalence; preserving the morphisms constitutive of persistence requires
+suitable faithfulness on the designated subcategory, or preservation and reflection of the chosen equivalence relation. Markov kernels are not literally probability-enriched hom-sets in the
+naive sense, since kernel composition involves integration; the correct setting is the Kleisli category of the Giry monad, a Markov category, or an enriched category over a monoidal category
+of kernels.
+
+A.3 Histories as Objects, and Repair as Natural Transformation
+There are two categorical ontologies available. In the first, states are objects and histories are
+morphisms, naturally producing holonomy from endomorphisms p → p. In the second, histories are objects and history comparisons are morphisms; a clean combination is the arrow
+category Arr(H), whose objects are histories γ : p → q and whose morphisms are commuting
+squares b ◦ γ = γ 0 ◦ a.
+Suppose undamaged and damaged systems are functors T0 , Td : H → D. A repair cannot
+generally be one map between states; it should transform one entire continuation representation into another. A candidate repair is a natural transformation R : Td ⇒ Tr into a repaired
+theory Tr , naturality requiring Tr (γ) ◦ Rp = Rq ◦ Td (γ) for every γ : p → q: repairing before transport and transporting before repair agree. Exact restoration requires a natural isomorphism Tr ∼
+= T0 ; the weaker and more usual DHT requirement, given a forgetful functor
+Q : D → Dess onto constitutive distinctions, is Q ◦ Tr ∼
+= Q ◦ T0 : the repaired system need not
+recover every microscopic distinction, only the transport of the constitutive ones – the categorical form of Section 8’s minimal repair principle.
+
+B. Stochastic Continuation Geometry
+Deterministic continuation is insufficient for physical, biological, and cognitive systems. Let
+the system evolve by dXt = b(Xt , t) dt+σ(Xt , t) dWt with transition kernel Kt (x, dy). Given an
+e t (x, dy) = At (x, y)Kt (x, dy),
+admissibility kernel At (x, y), define the weighted transition kernel K
+R
+e t (x, dy), and the normalized continuation distributotal continuation capacity Kt (x) = X K
+tion
+At (x, y) Kt (x, dy)
+Qt (dy | x) =
+.
+Kt (x)
+The persistence information between t and t + τ is
+Icont (t, τ ) = DKL Qt,t+τ
+
+
+Qnull
+t,t+τ ,
+
+using the standard relative-entropy notation, against an explicitly chosen reference process
+Qnull ; calling this quantity persistence information is defensible only once that null model is
+fixed, since otherwise it measures distinguishability from an unspecified reference, not persistence as such. A structure is persistent when Icont (t, τ ) remains bounded away from zero
+over the relevant scale, and, following Section 10, the normalized version Icont (t, τ )/H(Qt,t0 )
+is generally the more comparable diagnostic.
+
+26
+
+Given a damaged kernel Qdam , the optimal repair kernel, as an information projection onto
+the admissible family, is
+
+Q∗ = arg min DKL Q Qdam
+subject to
+Icont (Q) ≥ Icrit ,
+Q∈Qadmissible
+
+with Qadmissible and the relevant absolute-continuity assumptions specified per application.
+Repair is a constrained projection in probability space: the system need not return to its original distribution, only to a region of probability space in which the necessary distinctions remain continuable.
+
+C. Variational Repair and Optimal Control
+Let A0 be an undamaged connection, Ad = A0 + δA the damaged connection, R a repair field,
+and Ar = Ad + R the repaired connection. With action
+Z
+1
+
+S[Ar ] =
+4 Tr(Fr ∧ ?Fr ) + V (Ar ) ,
+M
+
+the repair problem is
+
+R∗ = arg min S[Ad + R] + λ|R|2
+R
+
+subject to
+
+HolAd +R (γ) ∈ Oγ ∀γ ∈ Γess ,
+
+using the corrected, well-typed admissibility condition of Section 8 rather than a set-intersection
+between one-forms and holonomies. The Euler–Lagrange equation takes the schematic form
+Dµ F µν + δV /δAν + 2λRν = Jγν , where Jγν is the constraint force associated with preserving
+holonomy, giving the general form: damage plus constraint yields an optimal compensatory
+field.
+If the admissible repair space is R ⊆ Γ(T ∗ M ⊗ g), repair exists only if there is some R ∈ R
+with HolAd +R (γ) ∈ Oγ for every constitutive loop, producing a sharp distinction between recoverable damage (such an R exists) and ontological damage (no admissible repair lies within
+the available control space):
+irreversibility = absence of an admissible continuation-preserving repair.
+
+D. An Explicit Toy Model of Holonomy
+Consider generators
+
+
+0 1
+X=
+,
+0 0
+
+
+
+0 0
+Y =
+,
+1 0
+
+
+[X, Y ] = XY − Y X =
+
+
+1 0
+6= 0.
+0 −1
+
+The group commutator γ = eX eY e−X e−Y satisfies, by Baker–Campbell–Hausdorff,
+γ = I + 2 [X, Y ] + O(3 ).
+This algebraic fact alone is not yet a holonomy model, since no base manifold, bundle, connection, or loop in the base has been specified. To make it one: take M = R2 , the trivial rank-two
+bundle, and the constant connection
+A = X dx + Y dy.
+27
+
+Then F = dA + A ∧ A = [X, Y ] dx ∧ dy 6= 0, and parallel transport around a small coordinate
+rectangle of side  reproduces γ above, up to a sign fixed by the transport convention and loop
+orientation. A system transported around this loop returns to its original base point (0, 0) but
+not to its original fiber state:
+∆γ = γ − I = 2 [X, Y ] + O(3 ) 6= 0.
+No storage variable and no explicit historical record has been introduced; the memory is encoded entirely in the failure of transport to be path-independent, and the pair of paths realizing
+γA 6= γB required by the non-identifiability theorem of Section 21 is exhibited explicitly by the
+two orderings eX eY versus eY eX around this loop.
+
+E. Continuation and RSVP Field Dynamics
+Let Ψ = (Φ, v, S) evolve by ∂t Ψ = F[Ψ], and let the continuation connection be a functional of
+the configuration, Aµ = Aµ [Ψ, ∂Ψ], with curvature Fµν = ∂µ Aν − ∂ν Aµ + [Aµ , Aν ]. A coupled
+action
+Z
+Z
+Stotal = SRSVP [Φ, v, S] + η
+Tr(F ∧ ?F ) + ζ
+Vcont (Ψ, A)
+M
+
+M
+
+couples the RSVP fields to a geometric persistence sector on variation with respect to Ψ. The
+local persistence density
+ρP (x) = Tr(Fµν F µν ) + α Kθ (x),
+using the corrected capacity of Section 12,Rgives a persistent dissipative structure as a dynamically maintained region Ω ⊂ M for which Ω ρP dV remains within a bounded attractor despite
+ongoing entropy production: a possible bridge between RSVP’s thermodynamic field picture
+and the continuation ontology of Part I.
+
+F. Type Theory as an Internal Language for Distinction-Preserving
+Computation
+Type theory is not literally a subset of category theory, but it can be interpreted categorically,
+and doing so makes precise a distinction implicit throughout this paper between an interface
+that merely composes and one that transports the distinctions its consumers require.
+
+F.1 Types as Objects, Contracts as Subobjects
+Interpret a type A as an object JAK ∈ Ob(C) and a typed function f : A → B as a morphism Jf K :
+JAK → JBK, with composite programs interpreted as composite morphisms. Type checking,
+cod(f ) = dom(g), is already a categorical continuation condition: the output of f must land
+in the interface expected by g.
+An ordinary type contract enforces only this outer shape. A function n : Image → Label
+that ignores its input and returns a random label has exactly the type of a competent classifier
+f : Image → Label; both are equally composable morphisms with the same domain and
+codomain. Hence
+type correctness 6⇒ behavioral correctness,
+28
+
+not because type theory has failed, but because the chosen type is too weak to express the
+relevant distinction. In a categorical interpretation, a predicate P on A is represented by a
+subobject P ,→ A; a function f : A → B satisfies a precondition/postcondition contract (P, Q)
+when it restricts to a morphism f¯ : P → Q making the evident square commute. A noise function can inhabit the coarse hom-set HomC (A, B) while failing to inhabit the contract-respecting
+subspace HomContract ((A, P ), (B, Q)): the category of bare functions is too permissive, and the
+relevant category has objects (A, P ) and morphisms required to satisfy P (x) ⇒ Q(f (x)), or,
+for a relational postcondition, P (x) ⇒ R(x, f (x)).
+
+F.2 Refinement Types and Distinction Contracts
+Dependent and refinement types make the required relation explicit rather than leaving it to
+an unenforced comment. Instead of f : A → B, require
+YX
+f:
+R(x, y),
+x:A y:B
+
+so that for every input the function must supply both an output and evidence that the constitutive relation R holds; a pure-noise function generally cannot inhabit this stronger type, since
+it cannot supply the witness. Equivalently, defining Bx = {y : B | R(x, y)}, the strengthened
+interface is f : (x : A) → Bx – for instance, replacing sort : List(A) → List(A) with
+sort : (xs : List(A)) → {ys : List(A) | Sorted(ys) ∧ Permutation(xs, ys)}.
+A function returning random permutations satisfies the weak interface but not the refined one,
+which records exactly the distinctions – multiplicity and order – that must survive. This is the
+difference between output compatibility and continuation compatibility in the vocabulary of
+the rest of this paper.
+
+F.3 Type Theory as Internal Language, Not Subset
+Category theory begins with objects and morphisms and asks how they compose; type theory
+supplies a formal language constructing only the morphisms admitted by its judgments, Γ ` t :
+A, meaning t is an admissible inhabitant of A in context Γ. A function judgment Γ ` f : A → B
+f
+
+says f can participate in the continuation A −
+→ B; dependent and refinement types let the
+interface constrain the relation between input and output, Γ, x:A ` f (x) : B(x). The precise
+relation is:
+Type theory is an internal language for suitable categories.
+Simply typed lambda calculus corresponds to cartesian closed categories; dependent type
+theory to locally cartesian closed categories, categories with families, or comprehension categories; homotopy type theory to higher groupoids and ∞-categorical structures. Two functions of the same type f, n : A → B are observationally equivalent relative to a testing language
+when T ◦ f = T ◦ n for every admissible test T : B → O; if some admissible T separates them,
+the interface has omitted a distinction relevant to some continuation – the restricted-Yoneda
+idea of Appendix A applied to software interfaces, where a specification selects a testing category T and two implementations are contract-equivalent when T ◦ f ∼ T ◦ g for every T ∈ T .
+
+29
+
+For stochastic programs represented as Markov kernels K : A
+B, the analogous strengthened type is
+o
+Yn
+K:
+µ ∈ P(B) µ({y : R(x, y)}) ≥ 1 − ε ,
+x:A
+
+which a pure-noise kernel with the right stochastic interface but the wrong distribution fails
+to inhabit. This clarifies the standing of type-shaped interfaces throughout: a raw function
+is weaker than a well-typed function, which is weaker than a contract-preserving function,
+which is weaker than a distinction-preserving continuation in the sense of Part I. The governing principle is:
+An interface is useful only to the extent that its type exposes the distinctions its consumers require.
+Types guarantee that an output can enter the next stage; contracts guarantee it enters with
+the relevant properties intact; category theory explains how these stages compose; Distinction
+Holonomy Theory adds that the identity of a computation lies in the continued transport of
+those properties, not in the mere passage of values through correctly shaped interfaces.
+
+G. A Stack-Theoretic Treatment of Global Coherence
+Category theory, in the appendices above, describes continuation along transformation. This
+appendix addresses a different question: whether locally available continuations assemble
+into a globally coherent structure.
+
+G.1 Presheaves, Sheaves, and Their Limits
+For a topological space, manifold, or other site M , let C (U ) be the set of continuation structures
+realizable on an open U ⊆ M , with restriction maps ρU V : C (U ) → C (V ) for V ⊆ U . A
+genuine sheaf satisfies local identity (agreement on a cover implies equality) and gluing (a
+compatible family on a cover has a unique amalgamation). It follows that a true sheaf cannot
+contain a compatible family that fails to glue; a claimed ”gluing obstruction” for a sheaf of
+sets is therefore either a failure of the compatibility condition itself, or a signal that the correct
+object is not a sheaf of sets but something with weaker equality.
+That weaker object is generally required here. Gauge fields are defined locally and related on overlaps by gauge transformations, not literal equality: for local connections Ai on Ui ,
+−1
+−1
+Aj = gij
+Ai gij + gij
+dgij on overlaps, with transition functions satisfying the cocycle condition
+gij gjk = gik on triple overlaps. The natural global object assigns a groupoid C (U ) to each U
+– objects are local continuation structures, morphisms are gauge equivalences – and descent
+asks whether local objects and their overlap isomorphisms assemble into a global object. This
+is a stack, not a sheaf of sets, and it is the appropriate object for a theory in which identity is
+already intended to be gauge-relative: equality of local sections is too strict, coherent equivalence is correct.
+
+G.2 Local Systems versus Connections
+An ordinary sheaf does not by itself produce curvature or holonomy. A local system – a locally
+constant sheaf – encodes flat transport and is equivalent, under mild conditions, to a representation ρ : π1 (M, p) → Aut(Dp ): this gives global holonomy with only flat local geometry,
+30
+
+exactly the topological memory of Section 4, with F = 0 but ρ([γ]) 6= I. To describe nonzero
+curvature requires a bundle or principal bundle with connection, or an appropriate sheaf or
+stack of connections, with parallel transport as a functor TA : Πthin
+1 (M ) → G-Tor. Local system
+corresponds to flat transport; bundle with connection corresponds to possibly curved transport; a continuation sheaf alone does not generate the full connection-curvature-holonomy
+sequence without this additional differential structure.
+
+G.3 Obstruction and Extendability
+If transition functions gij : Ui ∩ Uj → G satisfy gij gjk gki = 1 on triple overlaps, they define
+a principal G-bundle; if this fails, the defect cijk = gij gjk gki measures a gluing inconsistency,
+determining, in the abelian case, a genuine Čech cohomology class, and requiring nonabelian
+cohomology or stack-theoretic descent more generally. Persistence is then the existence of
+descent data whose obstruction class vanishes, [ωcont ] = 0; ontological fragmentation occurs
+when local continuation structures exist but no admissible choice of overlap maps yields coherent descent, and repair, correspondingly, modifies local sections or overlap maps so that
+R
+
+[ωdam ] −
+→ [ωrepaired ] = 0 – genuine obstruction cancellation, not merely making local sections
+resemble one another.
+A complementary, more local notion of damage asks, for V ⊆ U and a local section sV ∈
+C (V ), whether sV lies in the image of ρU V : C (U ) → C (V ) – whether sV extends through U .
+With U + (V ) the family of permitted future extensions, the extension profile
+
+Ext(sV ) = U ∈ U + (V ) ∃ sU ∈ C (U ), sU |V = sV
+gives a natural sheaf-theoretic realization of the paper’s central claim:
+What persists is the structured capacity for extension.
+Repair can be posed as a lifting problem: given q : E → B mapping fully realized continuation structures to their damaged or partial descriptions, and a damaged section b ∈ B(U ),
+repair asks whether a lift e ∈ E (U ) with q(e) = b exists satisfying the required continuation
+constraints. Recoverable damage means an admissible lift exists; irrecoverable damage means
+none does within the permitted repair class – the standard mathematical form of ”an admissible lift through a distorted bundle,” and the sheaf-theoretic counterpart of the TARTAN
+retiling repair of Section 26.6.
+
+G.4 The Combined Object
+The categorical and sheaf-theoretic accounts unify in a stack, or fibered category, over historical contexts, C → H, with fiber Cp the distinction structures at p, transport induced by histories
+γ : p → q, descent conditions determining whether transported structures assemble globally,
+and a connection supplying differential transport within this fibered structure. Within this formulation, distinction is an object in a fiber, continuation is transport along a history morphism,
+memory is path-dependence of transport, identity is equivalence of restricted transport representations, repair is a lift or natural transformation restoring descent, and ontological death
+is loss of admissible global extendability:
+
+A persistent entity is a coherently extendable transport structure, considered up to the equivalences preserved
+31
+
+References
+[1] V. I. Arnold, Mathematical Methods of Classical Mechanics, Springer, New York, 1989.
+[2] M. F. Atiyah, The Geometry and Physics of Knots, Cambridge University Press, Cambridge,
+1990.
+[3] J. C. Baez and J. Huerta, “An Invitation to Algebraic General Relativity,” General Relativity
+and Gravitation, 43, 2335–2392, 2011.
+[4] J. C. Baez and J. Dolan, “Higher-Dimensional Algebra and Topological Quantum Field
+Theory,” Journal of Mathematical Physics, 36, 6073–6105, 1995.
+[5] G. Bateson, Steps to an Ecology of Mind, Chandler Publishing, San Francisco, 1972.
+[6] G. Bateson, D. D. Jackson, J. Haley, and J. Weakland, “Toward a Theory of Schizophrenia,” Behavioral Science, 1(4), 251–264, 1956.
+[7] C. H. Bennett, “Logical Reversibility of Computation,” IBM Journal of Research and Development, 17, 525–532, 1973.
+[8] T. M. Cover and J. A. Thomas, Elements of Information Theory, 2nd ed., Wiley-Interscience,
+Hoboken, 2006.
+[9] B. A. Dubrovin, A. T. Fomenko, and S. P. Novikov, Modern Geometry—Methods and Applications, Springer, New York, 1992.
+[10] S. Eilenberg and N. Steenrod, Foundations of Algebraic Topology, Princeton University
+Press, Princeton, 1952.
+[11] M. Flato, A. Lichnerowicz, and D. Sternheimer, “Deformation Theory and Quantization,”
+Annals of Physics, 111, 67–151, 1978.
+[12] J. W. Gibbs, Elementary Principles in Statistical Mechanics, Charles Scribner’s Sons, New
+York, 1902.
+[13] M. Gromov, Metric Structures for Riemannian and Non-Riemannian Spaces, Birkhäuser,
+Basel, 1999.
+[14] A. Hatcher, Algebraic Topology, Cambridge University Press, Cambridge, 2002.
+[15] P. Holmes, J. L. Lumley, G. Berkooz, and C. W. Rowley, Turbulence, Coherent Structures,
+Dynamical Systems and Symmetry, Cambridge University Press, Cambridge, 2012.
+[16] K. Jacobs, Stochastic Processes for Physicists: Understanding Noisy Systems, Cambridge University Press, Cambridge, 2010.
+[17] A. N. Kolmogorov, “Three Approaches to the Quantitative Definition of Information,”
+Problems of Information Transmission, 1, 1–7, 1965.
+[18] R. Landauer, “Irreversibility and Heat Generation in the Computing Process,” IBM Journal of Research and Development, 5, 183–191, 1961.
+32
+
+[19] S. Mac Lane, Categories for the Working Mathematician, 2nd ed., Springer, New York, 1998.
+[20] B. B. Mandelbrot, The Fractal Geometry of Nature, W. H. Freeman, New York, 1982.
+[21] J. Nash, “Equilibrium Points in N-Person Games,” Proceedings of the National Academy of
+Sciences, 36, 48–49, 1950.
+[22] E. Noether, “Invariante Variationsprobleme,” Nachrichten von der Gesellschaft der Wissenschaften zu Göttingen, 235–257, 1918.
+[23] J. Pearl, Causality: Models, Reasoning, and Inference, 2nd ed., Cambridge University Press,
+Cambridge, 2009.
+[24] I. Prigogine and G. Nicolis, Self-Organization in Nonequilibrium Systems, Wiley, New York,
+1977.
+[25] I. Prigogine, From Being to Becoming: Time and Complexity in the Physical Sciences, W. H.
+Freeman, San Francisco, 1980.
+[26] M. R. Rasetti, Geometry of Nonlinear Differential Equations, Springer, Berlin, 1986.
+[27] G. Ricci and T. Levi-Civita, “Méthodes de calcul différentiel absolu et leurs applications,”
+Mathematische Annalen, 54, 125–201, 1900.
+[28] W. Rudin, Functional Analysis, 2nd ed., McGraw-Hill, New York, 1991.
+[29] D. A. Salamon, Spin Geometry and Seiberg–Witten Invariants, Springer, Berlin, 1999.
+[30] C. E. Shannon, “A Mathematical Theory of Communication,” Bell System Technical Journal,
+27, 379–423, 623–656, 1948.
+[31] S. Smale, “Differentiable Dynamical Systems,” Bulletin of the American Mathematical Society, 73, 747–817, 1967.
+[32] S. H. Strogatz, Nonlinear Dynamics and Chaos, 2nd ed., Westview Press, Boulder, 2015.
+[33] J. von Neumann, Mathematical Foundations of Quantum Mechanics, Princeton University
+Press, Princeton, 1955.
+[34] R. M. Wald, General Relativity, University of Chicago Press, Chicago, 1984.
+[35] E. Witten, “Topological Quantum Field Theory,” Communications in Mathematical Physics,
+117, 353–386, 1988.
+[36] N. M. J. Woodhouse, Geometric Quantization, 2nd ed., Oxford University Press, Oxford,
+1992.
+[37] N. Yoneda, “On the Homology Theory of Modules,” Journal of the Faculty of Science, University of Tokyo, 7, 193–227, 1954.
+
+33

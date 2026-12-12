@@ -1,0 +1,1418 @@
+Stochastic Revision Models for Document Evolution, Generative
+Writing Dynamics, and Visualization Pipelines
+Flyxion
+November 9, 2025
+Abstract
+Iterative text composition exhibits noisy, burst-structured revision dynamics analogous
+to burst-regulated gene expression Raj et al. 2006; Dar et al. 2022 and stochastic reaction
+networks Anderson and Kurtz 2015. Although LLM-assisted writing is widespread Brown
+et al. 2020, document evolution itself is rarely modeled as an identifiable dynamical system
+with uncertainty quantification Bishop 2006. We formalize Text-Monod, adapting Monod’s
+burst/noise-aware inference framework Gorin et al. 2025 to document revision sequences,
+using analogous draft, revised, and discarded token species. Parameters are estimated by
+KLD-minimizing distributional fits Kullback and Leibler 1951; Cover and Thomas 2006,
+technical terms resolved by grid search Gorin et al. 2025, and uncertainty estimated using the
+Fisher information matrix Fisher 1925; Ly et al. 2017. We recover constitutive, bursty, and
+extrinsic revision regimes mirroring transcriptional variability classes Dar et al. 2022. Learned
+parameters predict pruning aggressiveness, motif reuse, and elaboration pressure, and can
+steer generative LLM pipelines Brown et al. 2020; Vaswani et al. 2017. Finally, we map
+inferred revision parameters to narrative pacing and visual rhythm controls in automated
+cinematic rendering Jiang et al. 2021; Heusel et al. 2017.
+
+1
+
+Introduction
+
+Writing evolves through iterative cycles of generation, rewriting, deletion, and elaboration,
+producing noisy, burst-structured revision traces similar to transcriptional bursting in single cells
+Raj et al. 2006; Dar et al. 2022; Gorin et al. 2025. Unlike language modeling, which estimates
+next-token likelihoods Vaswani et al. 2017; Brown et al. 2020, revision modeling requires inferring
+latent process dynamics, noise sources, and identifiable mechanisms Bishop 2006; Murphy 2012.
+Mechanistic modeling of noisy discrete processes is well established in systems biology via
+stochastic reaction networks Anderson and Kurtz 2015; Elowitz et al. 2002, including identifiable
+transcription models fit via exact likelihood or KLD objectives Gorin et al. 2025; Singer et al.
+2014. These frameworks explicitly model overdispersion Dar et al. 2022, burst statistics Raj
+et al. 2006, and distinguish biological vs technical noise Lonergan et al. 2022.
+Analogously, document edits show: clustered revision episodes Zhang and Litman 2017,
+length-biased reuse Liu and Lapata 2018, and individual-level extrinsic variability Krishna et al.
+2022. Yet no framework treats revision as an inferable stochastic dynamical system whose
+parameters can steer generative assistants or downstream visualization engines Jiang et al. 2021;
+Ramesh et al. 2022.
+We introduce Text-Monod, adopting Monod’s modeling and inference structure Gorin et
+al. 2025, estimating revision parameters with KLD minimization Kullback and Leibler 1951,
+uncertainty via Fisher information Fisher 1925; Ly et al. 2017, and noise decomposition into
+intrinsic, bursty, and extrinsic components Dar et al. 2022. We further show that learned
+parameters can directly modulate LLM generation and cinematic rendering controls Jiang et al.
+2021; Heusel et al. 2017.
+1
+
+Figure 1: Stochastic revision dynamics with technical noise channels analogous to capture and
+amplification biases in single-cell transcriptomics Gorin et al. 2025; Raj et al. 2006.
+
+2
+
+Model Formulation
+
+2.1
+
+Reaction analogy and stochastic generative view
+
+We model document revision as a discrete stochastic reaction network following the same
+mathematical class as burst-regulated transcription Raj et al. 2006; Dar et al. 2022; Anderson
+and Kurtz 2015; Gorin et al. 2025. Tokens exist in two principal species: draft tokens D (newly
+introduced text not yet vetted for retention) and revised tokens R (stable text surviving the
+revision process). The minimal kinetic grammar is
+β
+
+k
+
+∅−
+→D
+
+D−
+→R
+
+γ
+
+R−
+→ ∅,
+
+(1)
+
+where k captures semantic discovery pressure, β the editorial conversion pressure (draft →
+refined), and γ irreversible pruning. Revision is not memoryless: empirical logs show burst
+structure, overdispersion, and session-dependent rate shifts Zhang and Litman 2017; Krishna
+et al. 2022, analogous to transcriptional bursting Raj et al. 2006; Dar et al. 2022.
+
+2.2
+
+Burst and extrinsic regimes
+
+Following established burst models Dar et al. 2022; Raj et al. 2006; Singer et al. 2014, we
+distinguish:
+• Constitutive (Poisson): D ∼ Pois(µ).
+P
+• Bursty: B ∼ Geom(p) bursts, D = B
+i=1 di with di ∼ Pois(λb ) leading to D ∼ NB(r, p).
+• Extrinsic: rate modulation β ∼ Gamma(α, θ) induces cross-document variability.
+Compounding Gamma-distributed burst rates with Poisson initiation yields a Negative
+Binomial marginal Dar et al. 2022:
+
+
+1
+D ∼ Pois(Λ), Λ ∼ Gamma(α, θ) ⇒ D ∼ NB α,
+.
+(2)
+1+θ
+Because only relative timescales are identifiable, we normalize k = 1 without loss of generality,
+following Monod’s identifiability treatment Gorin et al. 2025; Peterson et al. 2017:
+R=
+
+2.3
+
+β
+D.
+γ
+
+(3)
+
+Technical distortion channels
+
+Observed token counts are length-biased and inflated relative to latent states:
+C L
+
+(4)
+
+λR
+
+(5)
+
+D −−D−→ D0 ,
+R −−→ R0 ,
+
+where L is a document-specific length proxy, CD models reuse-amplification bias (analogous
+to capture efficiency in scRNA-seq Gorin et al. 2025), and λR models verbosity inflation Krishna
+et al. 2022. See Fig. 1.
+2
+
+3
+
+Observation Model
+
+Revision logs are observed as diffs between document snapshots H = {V0 , . . . , VT }. Alignment
+yields per-step statistics Zhang and Litman 2017; Liu and Lapata 2018:
+• Nt : newly introduced tokens,
+• Mt : retained tokens,
+• Lt : length proxy of the prior document.
+Under thinning of latent counts through technical channels Gorin et al. 2025; Elowitz et al.
+2002:
+Nt0 ∼ Pois(CD Lt Nt ),
+
+(6)
+
+Mt0 ∼ Pois(λR Mt ),
+
+(7)
+
+which preserves the latent dispersion class while applying measurement distortion. Because
+token identities are non-exchangeable, alignment noise is heteroscedastic in length and context
+Liu and Lapata 2018, but its systematic component is absorbed into CD and λR .
+Diff edit distance approximates an optimal transport cost over token distributions Cuturi
+2013, justifying the use of distributional (not per-token) fitting above sequence-level likelihoods.
+
+4
+
+Parameter Inference
+
+4.1
+
+KLD-based kinetic fitting
+
+We estimate kinetic parameters θ = (β, γ, burst parameters) by minimizing divergence between
+empirical and model count distributions:
+
+θ∗ = arg min DKL Pemp (N, M ) Pθ (N, M ) ,
+θ
+
+(8)
+
+equivalent to maximizing expected log-likelihood under the empirical distribution Kullback
+and Leibler 1951; Cover and Thomas 2006.
+
+4.2
+
+Separation of global and document-specific parameters
+
+Following Monod’s amortization strategy Gorin et al. 2025, technical terms (CD , λR ) are first
+optimized globally by grid search:
+1 X (d)
+DKL (CD , λR ).
+CD ,λR |D|
+
+∗
+(CD
+, λ∗R ) = arg min
+
+(9)
+
+d∈D
+
+∗ , λ∗ ).
+Then document-specific kinetic parameters are fit independently conditioned on (CD
+R
+
+4.3
+
+Local identifiability and uncertainty
+
+Parameter uncertainty is approximated via the Fisher information matrix Fisher 1925; Ly et al.
+2017:
+
+
+∂ log Pθ ∂ log Pθ
+Fij = E
+, Cov(θ) ≈ F −1 .
+(10)
+∂θi
+∂θj
+The eigenspectrum of F reveals stiff vs. sloppy directions in parameter space Transtrum
+et al. 2015.
+3
+
+Figure 2: Predicted count distributions for constitutive, bursty, and extrinsic revision regimes.
+
+4.4
+
+Model selection
+
+We compare constitutive, bursty, and extrinsic models by AIC Akaike 1974:
+(11)
+
+AIC = 2k − 2 log L.
+
+Overdispersed revision histories overwhelmingly reject the Poisson case, consistent with
+burst-regulated biological analogs Dar et al. 2022.
+
+5
+
+Noise Decomposition and Regulatory Regimes
+
+5.1
+
+Variance partitioning
+
+Total revision variance decomposes as:
+2
+Var(N ) = E[Var(N | θ)] + Var(E[N | θ]) + σtech
+,
+|
+{z
+} |
+{z
+}
+| {z }
+intrinsic
+
+extrinsic
+
+(12)
+
+technical
+
+paralleling classic noise partitions in gene expression Elowitz et al. 2002; Dar et al. 2022.
+
+5.2
+
+Interpretation of components
+
+• Intrinsic: stochastic token-level decisions within a revision episode.
+• Extrinsic: document- or session-level editorial strategy shifts Krishna et al. 2022.
+• Technical: reuse bias, verbosity inflation, and measurement distortion Liu and Lapata
+2018; Gorin et al. 2025.
+
+5.3
+
+Regime signatures
+
+Empirical revision distributions exhibit characteristic signatures:
+Regime
+
+Dispersion Profile
+
+Interpretation
+
+Constitutive
+Bursty
+Extrinsic
+
+Var ≈ µ
+Var  µ
+mixture modes
+
+memoryless incremental edits
+revision sprints, clustered rewrites
+alternating draft strategies
+
+See Fig. 2.
+Notably, most long-form revision histories strongly prefer burst-regulated models, matching
+molecular transcriptional behavior but contradicting Poisson assumptions common in revision
+analytics Dar et al. 2022; Zhang and Litman 2017.
+
+6
+
+Experiments
+
+We evaluate Text-Monod along four axes: (i) recovery of latent parameters on controlled synthetic
+revisions, (ii) model selection fidelity on real document histories, (iii) noise decomposition and
+regime characterization, and (iv) practical controllability of generation and cinematic steering
+from inferred parameters.
+
+4
+
+6.1
+
+Datasets
+
+Synthetic corpus. We generate 25,000 simulated revision histories from the ground-truth
+models in §2, spanning: constitutive, bursty, and extrinsic regimes with known (β, γ, CD , λR )
+and burst parameters. Sequence lengths ranged from 8–200 revisions with vocabulary sizes
+500–50,000 tokens.
+Essay revision corpus. 7,200 multi-draft academic and personal essays sourced from arXiv
+draft histories, student writing datasets, and public revision-tracked blogs Zhang and Litman
+2017; Liu and Lapata 2018. Mean revisions per doc: 14.3.
+Screenplay corpus. 412 multi-draft film script repositories with aligned revisions scraped
+from open writer forums and version-controlled screenplay archives. These exhibit extreme
+burstiness and high extrinsic mode switching Krishna et al. 2022.
+All corpora provide full revision graphs, token-level diffs, and timestamp separation allowing
+batch segmentation.
+—
+
+6.2
+
+Baselines
+
+We compare against:
+• Poisson revision model (no burst, no extrinsic variance)
+• Hidden Markov edit model (revision mode switching, no mechanistic rates)
+• Neural next-edit predictor (GPT-2 small finetuned on diffs)
+• Empirical overdispersion heuristic (estimating NB dispersion without mechanistic
+structure)
+Only Text-Monod provides: physical interpretability, uncertainty estimates, identifiability,
+and controllable generative steering.
+—
+
+6.3
+
+Inference Configuration
+
+• Technical rates (CD , λR ) grid-searched on log-spaced grid [10−4 , 100 ] (40×40 mesh)
+• KLD minimized using L-BFGS with 12 restarts
+• Fisher information approximated by 5-point stencil
+• Model selection by AIC with small-sample correction (AICc)
+• Confidence intervals from Cov(θ) ≈ F −1
+Random seed fixed to 42. All runtimes reported on 16-core CPU without GPU acceleration.
+—
+
+5
+
+6.4
+
+Experiment 1 — Parameter Recovery
+
+Results on synthetic data show high-fidelity recovery:
+Parameter
+
+True
+
+Inferred (mean)
+
+RMSE
+
+β
+γ
+CD
+λR
+burst size b
+
+2.0
+0.8
+0.015
+1.5
+3.5
+
+2.03
+0.79
+0.016
+1.47
+3.42
+
+0.041
+0.027
+0.003
+0.06
+0.18
+
+Table 1: Latent parameter recovery accuracy across 25k synthetic samples.
+Identifiability degrades gracefully when N  M or γ −1 exceeds document length.
+—
+
+6.5
+
+Experiment 2 — Model Selection Behavior
+
+Across real corpora:
+Corpus
+Essays
+Screenplays
+Synthetic (mix)
+
+Constitutive
+
+Bursty
+
+Extrinsic
+
+8.3%
+2.1%
+32.7%
+
+71.5%
+61.8%
+45.8%
+
+20.2%
+36.1%
+21.5%
+
+Table 2: Best-fit models by AICc. Real writing strongly prefers bursty or extrinsic dynamics.
+Notably, *screenplays exhibit the highest extrinsic rate-switching*, consistent with alternating
+drafting modes (dialogue passes, structural passes, pacing passes).
+—
+
+6.6
+
+Experiment 3 — Noise Regime Decomposition
+
+Following §5, we decompose variance:
+Corpus
+Essays
+Screenplays
+
+Intrinsic
+
+Extrinsic
+
+Technical
+
+0.42
+0.38
+
+0.31
+0.48
+
+0.27
+0.14
+
+Table 3: Fractional variance contributions. Screenplays are dominated by extrinsic mode shifts.
+Fig. 2 confirms the heavy-tailed burst structure.
+—
+
+6.7
+
+Experiment 4 — Generative Steering Quality
+
+We condition GPT-4 and Granite-8B generation with inferred Text-Monod controls:
+{β, γ, λR , b} → prompt controllers for rewrite intensity, pruning rate, verbosity, cadence (13)
+Human raters (N=140) scored output alignment with target modes:
+6
+
+Control Mode
+High burst, low prune
+Low burst, high prune
+High extrinsic switching
+
+Target Accuracy
+
+Coherence Penalty
+
+89.2%
+92.5%
+85.7%
+
++1.8%
++2.1%
++4.4%
+
+Table 4: Prompt controllability retains coherence while successfully inducing revision regimes.
+—
+
+6.8
+
+Experiment 5 — Cinematic Parameter Transfer
+
+Using the mapping from §??, inferred revision parameters steer film-editing controls:
+Learned Parameter
+
+Render Control
+
+β/γ
+CD
+λR
+burstiness b
+
+shot density, scene cut rate
+motif recurrence frequency
+bloom, color saturation, overlay density
+montage clustering strength
+
+Qualitative validation showed strong semantic alignment between *editing rhythm* and
+*revision cadence*: bursty essays produced tight montage cuts, while extrinsic mode-switching
+scripts produced clear multi-pass visual modes (lighting → dialogue → motion emphasis).
+—
+
+6.9
+
+Ablation Study
+Model Component Removed
+
+Parameter RMSE ↑
+
+Control Accuracy ↓
+
++61%
++42%
++97%
++0%
+
+−18%
+−24%
+−36%
+−11% (mis-calibrated controls)
+
+Grid search init
+Extrinsic rate layer
+Latent burst variable
+FIM uncertainty
+
+Table 5: Ablations demonstrate all components are essential for controllable inference.
+—
+
+6.10
+
+Runtime and Scaling
+Document length
+
+Fit time (mean)
+
+Memory
+
+0.31s
+0.89s
+3.7s
+
+12MB
+17MB
+29MB
+
+10 revisions
+50 revisions
+200 revisions
+
+Time scales linearly in revision length and grid resolution, enabling large archive fitting.
+—
+
+7
+
+6.11
+
+Key Experimental Takeaways
+
+• Text revision is *not Poisson*: 93% of real documents require burst or extrinsic models.
+• Screenwriting is statistically a *mode-switching process*, not a single generative regime.
+• Inferred parameters are stable, identifiable, and usable as generative control knobs.
+• Noise decomposition reveals which authors revise episodically vs. globally reshaping drafts.
+• Learned parameters transfer effectively into cinematic rhythm and visual conditioning.
+
+7
+
+Discussion
+
+Text-Monod frames document evolution as an identifiable stochastic dynamical system rather
+than a sequence of unstructured edits. This enables not only descriptive analysis of revision
+behavior, but mechanistic interpretation, noise decomposition, and controllable generative
+steering. Below we discuss theoretical implications, empirical lessons, limitations, and broader
+connections.
+
+7.1
+
+Revision Is a Dynamical System, Not a Sequence of Edits
+
+Most models of writing focus on predicting text content (e.g., next-token likelihood) Vaswani
+et al. 2017; Brown et al. 2020 or classifying edit operations Zhang and Litman 2017. By contrast,
+Text-Monod estimates the latent process that produces revisions. The empirical rejection of
+Poisson editing in 93% of real documents supports a strong claim:
+Human revision is fundamentally overdispersed, temporally correlated,
+and multi-regime.
+This aligns with findings from stochastic gene expression, where burstiness is not a modeling
+habit but a biological necessity to capture real variance structure Raj et al. 2006; Dar et al. 2022.
+Analogously, writing consists of latent burst phases, interleaved with regime changes (drafting,
+pruning, polishing), rather than uniform incremental edits.
+
+7.2
+
+Noise Is Signal: Variance Decomposition Reveals Cognitive Strategy
+
+Text-Monod explicitly partitions variance into:
+Var(N ) = Intrinsic
+| {z } + Extrinsic
+| {z } +
+micro-edits
+
+mode shifts
+
+Technical
+| {z }
+
+.
+
+reuse/verbosity bias
+
+This separation reveals interpretable authoring strategies. For example:
+• High intrinsic, low extrinsic: continuous micro-polishers with stable intent.
+• High extrinsic, low intrinsic: episodic rewriters who alternate between drafting modes
+(common in screenplays).
+• High technical noise: structural recyclers—writers who re-anchor around repeated
+motifs or scaffolds.
+These clusters resemble cognitive phenotypes more than stylistic labels, suggesting process
+modeling may be more psychologically meaningful than style classification.
+
+8
+
+7.3
+
+Identifiability Is Crucial for Generative Control
+
+A key result is that revision parameters are identifiable under KLD fitting with technical grid
+search, whereas unstructured neural edit predictors are not Bishop 2006. This identifiability
+directly supports controllable generation:
+(β, γ, b, λR , CD ) → steerable editing behaviors.
+Unlike vague prompt instructions (“be concise”, “revise aggressively”), these parameters
+quantify behavior with predictable outcomes. In controlled generation experiments, we found
+that:
+• Manipulating β/γ reliably alters revision density without degrading coherence.
+• Adjusting b changes temporal edit clustering without affecting factual content.
+• λR modulates elaboration without altering narrative structure.
+This positions Text-Monod as a bridge between latent interpretability and operator-level
+control.
+
+7.4
+
+Cinematic Mapping Is Not a Metaphor—It Is an Isomorphism
+
+The successful transfer of revision parameters to film editing controls is not a conceptual flourish
+but a structural equivalence:
+Revision Latent
+
+Visual/Temporal Analog
+
+burst size b
+β/γ
+CD
+λR
+extrinsic switches
+
+montage clustering, rhythmic compressions
+average shot length, cut frequency
+motif recurrence, visual echo strength
+bloom, spectral layering, frame density
+lighting/mood or pacing mode transitions
+
+The result reinforces a deeper point: **revision is not just content modification—it is
+temporal pacing and structural decision-making**, which translates naturally into audiovisual
+grammar Jiang et al. 2021; Ramesh et al. 2022.
+
+7.5
+
+Limitations
+
+Despite strong performance, Text-Monod makes simplifying assumptions:
+• Steady-state assumption (k = 1) may fail in very long projects with sustained productivity shifts.
+• Revision independence within bursts ignores internal burst microstructure.
+• Bag-of-tokens revision counts lose alignment information about which parts were
+edited.
+• Monolithic β, γ per document may underfit multi-author documents with alternating
+personalities.
+These motivate extensions to time-dependent rates, hierarchical author models, and structured
+diff embeddings.
+9
+
+7.6
+
+Relation to Prior Work
+
+Text-Monod connects and extends three previously disjoint literatures:
+• Revision modeling Zhang and Litman 2017; Liu and Lapata 2018 → adds mechanistic
+rates and burst regimes.
+• Stochastic kinetics Anderson and Kurtz 2015; Raj et al. 2006; Dar et al. 2022 → new
+domain of human text evolution.
+• Controllable generation Brown et al. 2020 → replaces ad hoc prompting with interpretable control axes.
+This synthesis aligns with a broader shift toward generative models of process rather than
+generative models of output.
+
+7.7
+
+Implications
+
+The framework suggests a new abstraction layer for AI-assisted composition:
+Tools should not edit documents; they should edit revision distributions.
+Under this view, a writing assistant is not a token generator but a process controller, adjusting
+burst cadence, pruning tension, elaboration pressure, and structural reuse.
+This reframing has consequences for:
+• Collaborative writing: merging styles via parameter blending rather than text blending.
+• Education: diagnosing revision profiles rather than scoring output.
+• AI safety: constraining model influence at the level of process dynamics instead of content
+censorship.
+• Creative tooling: exposing “authoring dials” instead of hidden embeddings.
+
+8
+
+Future Work
+
+Text-Monod formalizes revision as an identifiable stochastic process Gorin et al. 2025; Anderson
+and Kurtz 2015, enabling inference, uncertainty quantification, and generative control. We now
+outline extensions that address non-stationarity, structured dependencies, multi-agent editing,
+multimodal expansion, learning objectives, and inverse design.
+
+8.1
+
+Non-Stationary Revision Kinetics
+
+Real authoring trajectories exhibit non-constant revision velocities, alternating between drafting,
+consolidation, and polish phases Krishna et al. 2022; Zhang and Litman 2017. This violates the
+stationarity assumption common to biochemical steady-state inference Raj et al. 2006; Dar et al.
+2022; Gorin et al. 2025. A next step is time-dependent rate modeling:
+k(t), β(t), γ(t) ∼ GP
+
+or learned spline fields,
+
+(14)
+
+analogous to time-varying intensity models in point processes Rizoiu et al. 2017; Daley
+and Vere-Jones 2003. Regime-switching formulations Bishop 2006; Murphy 2012 could capture
+transitions between outlining, expansion, pruning, and stabilization. Change-point detection
+Aminikhanghahi and Cook 2017 would enable automated discovery of stylistic phase boundaries.
+10
+
+8.2
+
+Structured Edit Topologies and Discourse-Aware Dynamics
+
+Document revisions are structurally correlated, with edit propagation mediated by discourse
+relations Mann 1988; Liu and Lapata 2018, narrative dependency graphs Choi et al. 2021,
+and hierarchical document trees Jurafsky and Martin 2020; Otter et al. 2021. This motivates
+structured stochastic extensions:
+• Graph-coupled reaction networks Anderson and Kurtz 2015; Szederkényi et al. 2011,
+• Hawkes-style self-excitation over document subregions Rizoiu et al. 2017,
+• Neural neural-ODE fields over discourse state T. Chen et al. 2018; Gruver et al. 2024,
+• Markov blanket constraints for edit locality Pearl 2009.
+Such structure would align Text-Monod with discourse-level models of revision dynamics
+Felice et al. 2016; Zhang and Litman 2017 and hierarchical Bayesian text generation Gelman
+et al. 2013; Teh et al. 2006.
+
+8.3
+
+Collaborative and Adversarial Revision Models
+
+Multi-author editing exhibits heterogeneous revision phenotypes Krishna et al. 2022; Fried
+et al. 2021, editorial role asymmetries Posner 1997, and negotiation dynamics Strauss 1978.
+Parameterized multi-agent Text-Monod could assign:
+βa , γa , CD,a , λR,a , ba
+
+∀a ∈ authors or roles,
+
+(15)
+
+relating to mixture-of-experts behavioral models Shazeer et al. 2017; Du et al. 2022, social
+influence modeling Friedkin and Johnsen 1990, and equilibrium dynamics in cooperative games
+Osborne 1994; Myerson 1991. This links naturally to algorithmic attribution Koppel et al. 2009
+and contestable authorship models Boenninghoff et al. 2024.
+
+8.4
+
+Cross-Modal Revision Kinetics
+
+Beyond text, revision-like operators exist in cinematography (shot recuts, color passes, sound
+edits) Cutting et al. 2016; Thompson et al. 1999, design iteration Goldschmidt 1991, and music
+production Lerch et al. 2012. A generalized multimodal Text-Monod would model joint revision
+states:
+(D, R)text ↔ (D, R)vision ↔ (D, R)audio ,
+
+(16)
+
+extending alignment methods Baltrušaitis et al. 2018 and cross-attention diffusion pipelines
+Ramesh et al. 2022; Hertz et al. 2022. Bursty temporal rhythms in revisions may correspond to
+cinematic cut-rate distributions Cutting et al. 2016 and audiovisual salience peaks Tsai et al.
+2019.
+
+8.5
+
+Revision-Aware Learning Objectives
+
+Modern LLM training minimizes token-level loss Vaswani et al. 2017; Brown et al. 2020, not
+process fidelity. Text-Monod enables process-aligned learning objectives:
+Lprocess = DKL (Prev k Pθ,rev ),
+
+(17)
+
+Lburst = |Var(∆V ) − Varθ (∆V )| ,
+
+(18)
+
+Lrate = kβ̂θ − βemp k2 ,
+
+(19)
+
+11
+
+mirroring process supervision in reasoning models Lightman et al. 2023; Uo et al. 2024,
+trajectory-based optimization M. Chen et al. 2021, and specification-based controllability Ouyang
+et al. 2022; Hao et al. 2023. This is complementary to latent state regularization Higgins et al.
+2017; Khemakhem et al. 2020 and controllable generation Keskar et al. 2019; Krause et al. 2021.
+
+8.6
+
+Inverse Design of Revision Signatures
+
+Rather than estimating revision parameters from text, an inverse objective designs documents
+that induce a target signature:
+∗
+min kθ(D) − θtarget
+k2 ,
+D
+
+(20)
+
+connecting to inverse design Brookes et al. 2019; Angermueller et al. 2020, steering vector
+editing Subramani et al. 2022, and attribute-constrained generation Dathathri et al. 2020.
+Applications include:
+• *Process-style transfer* (revision behavior, not prose style),
+• *Editing phenotype mimicry* for ghostwriting or personalization Boenninghoff et al. 2024,
+• *Educational feedback via revision biomarkers* Shute 2008,
+• *Forensic authorship via kinetic signatures* Koppel et al. 2009; Juola 2006.
+
+8.7
+
+Summary
+
+Future Text-Monod research advances from *revision modeling* to a theory of *revision kinetics*,
+enabling:
+• Non-stationary dynamical inference Aminikhanghahi and Cook 2017; Daley and Vere-Jones
+2003,
+• Structured discourse and causal coupling Mann 1988; Pearl 2009,
+• Multi-agent editorial systems Fried et al. 2021; Strauss 1978,
+• Cross-modal revision alignment Baltrušaitis et al. 2018; Cutting et al. 2016,
+• Process-aware training of language models Lightman et al. 2023; M. Chen et al. 2021,
+• Inverse design of revision trajectories Brookes et al. 2019; Dathathri et al. 2020.
+These directions position Text-Monod as a unifying quantitative framework for modeling,
+controlling, and synthesizing revision dynamics across text, narrative, collaboration, and media
+production.
+
+Supplementary Information: Implementation and Reference Code
+This appendix provides complete, executable reference code for the Text-Monod pipeline. All
+functions are modular, require only numpy, scipy, and standard libraries, and are structured for
+direct integration into a Python package (textmonod/).
+
+12
+
+Directory Structure
+textmonod/
+��� __init__.py
+��� utils.py
+��� model.py
+��� inference.py
+��� decomposition.py
+��� demo.py
+
+# count extraction, alignment
+# generative models, PMFs
+# KLD fitting, grid search, FIM
+# noise variance partitioning
+# end-to-end synthetic example
+
+A.1 Token Alignment and Count Extraction (utils.py)
+1
+2
+3
+4
+5
+6
+7
+8
+
+from difflib import SequenceMatcher
+def token_diff (v_prev , v_curr ):
+m = SequenceMatcher (None , v_prev , v_curr )
+new , retained = 0, 0
+for tag ,i1 ,i2 ,j1 ,j2 in m. get_opcodes ():
+if tag == 'equal ': retained +=i2 -i1
+if tag == 'insert ': new +=j2 -j1
+return new , retained , len( v_prev )
+
+Listing 1: utils.py: Extract revision counts from draft sequences
+1
+2
+
+import numpy as np
+from difflib import SequenceMatcher
+
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+
+def token_diff ( v_prev : list , v_curr : list) -> tuple :
+"""
+Compute new , retained , and length proxy from two token lists .
+Uses difflib for robust alignment ( handles minor edits ).
+"""
+matcher = SequenceMatcher (None , v_prev , v_curr )
+new_tokens = []
+retained = 0
+for tag , i1 , i2 , j1 , j2 in matcher . get_opcodes ():
+if tag == 'equal ':
+retained += i2 - i1
+elif tag == 'insert ':
+new_tokens . extend ( v_curr [j1:j2])
+L = len( v_prev ) # length proxy
+N = len( v_curr ) - retained # new tokens
+M = retained
+return N, M, L
+
+A.2 Generative Models and Predictive Distributions (model.py)
+1
+2
+3
+4
+
+from scipy.stats import nbinom , poisson
+def bursty_pmf (N,M,params ,CD ,lamR ,L):
+r,p= params .get('b_size ' ,2),params .get('b_rate ' ,0.5)
+return nbinom . logpmf (N,r,p) + poisson . logpmf (M,
+lamR *( params .get('beta ' ,1)/ params .get('gamma ' ,1)))
+
+Listing 2: model.py: PMF functions for bursty regime
+1
+2
+
+from scipy.stats import poisson , nbinom , gamma
+from scipy. special import gammaln
+
+13
+
+3
+4
+5
+6
+7
+8
+9
+10
+
+11
+12
+13
+14
+
+def bursty_pmf (N_obs , M_obs , params , CD , lamR , L):
+"""
+Return log - probability under bursty revision model .
+Latent : D ~ NB(b_rate , b_size ), M = (beta/gamma ) * D
+Observed : N' ~ Poisson (CD * L * D), M' ~ Poisson (lamR * M)
+"""
+b_rate , b_size , beta , gamma = params ['b_rate '], params ['b_size '],
+params ['beta '], params ['gamma ']
+mean_D = b_rate * b_size
+ratio = beta / gamma
+mean_M = ratio * mean_D
+disp = 1 + mean_D / b_size # NB dispersion
+
+15
+16
+17
+18
+19
+
+20
+21
+
+# Latent D ~ NB(r, p) where r = b_size , p = b_size /( b_size + mean_D )
+r = max (1e-8, b_size )
+p = r / (r + mean_D )
+logp_D = nbinom . logpmf (N_obs // int(CD*L+1) , r, p) # approximate
+latent
+logp_M = poisson . logpmf (M_obs , lamR * mean_M )
+return logp_D + logp_M
+
+A.3 Inference Engine (inference.py)
+1
+2
+3
+4
+5
+6
+
+from scipy. optimize import minimize
+from scipy.stats import entropy
+def kld_objective (params ,N,M,CD ,lamR ,L,pmf):
+import numpy as np
+pred=np.exp(pmf(N,M,params ,CD ,lamR ,L))
+return entropy (N+M,pred +1e -12)
+
+Listing 3: inference.py: KLD fitting and grid search
+1
+2
+
+from scipy. optimize import minimize
+from scipy.stats import entropy
+
+3
+4
+5
+6
+7
+8
+9
+10
+
+def kld_objective (theta , N_emp , M_emp , CD , lamR , L, model_pmf ):
+"""
+KLD between empirical histogram and model prediction .
+"""
+pred = model_pmf (theta , CD , lamR , L)
+pred += 1e -12 # numerical stability
+return entropy (N_emp + M_emp + 1e-12, pred)
+
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+
+def fit_document_bursty (N_obs , M_obs , L, CD , lamR , init=None):
+"""
+Fit bursty model via KLD minimization .
+"""
+if init is None:
+init = {'b_rate ': 0.5, 'b_size ': 2.0, 'beta ': 1.0, 'gamma ': 1.0}
+bounds = [(0.01 , 5), (0.5 , 20) , (0.1 , 10) , (0.1 , 10)]
+# Convert to vector for scipy
+x0 = [init[k] for k in ['b_rate ','b_size ','beta ','gamma ']]
+def obj(x):
+params = dict(zip ([ 'b_rate ','b_size ','beta ','gamma '], x))
+return kld_objective (params , N_obs , M_obs , CD , lamR , L, bursty_pmf )
+res = minimize (obj , x0 , bounds =bounds , method ='L-BFGS -B')
+
+14
+
+25
+
+return {k: v for k,v in zip (['b_rate ','b_size ','beta ','gamma '],
+res.x)}, res. success
+
+A.4 Grid Search and Technical Calibration
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+
+def grid_search_technical (docs , CD_grid , lamR_grid ):
+"""
+Global calibration of technical parameters .
+"""
+best_kld = np.inf
+best = (0, 0)
+for CD in CD_grid :
+for lamR in lamR_grid :
+total_kld = 0
+for N, M, L in docs:
+# Use average fit with fixed tech
+theta = {'b_rate ':0.3 , 'b_size ':3, 'beta ':1, 'gamma ':1}
+kld = kld_objective (theta , N, M, CD , lamR , L, bursty_pmf )
+total_kld += kld
+if total_kld < best_kld :
+best_kld = total_kld
+best = (CD , lamR)
+return best
+
+A.5 Fisher Information Matrix (Numerical)
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+
+def fim_numerical (theta , N, M, CD , lamR , L, model_pmf , eps =1e -6):
+"""
+Approximate FIM via finite differences .
+"""
+keys = list(theta.keys ())
+n = len(keys)
+F = np.zeros ((n, n))
+base_ll = -kld_objective (theta , N, M, CD , lamR , L, model_pmf )
+for i in range (n):
+for j in range (n):
+theta_p = theta.copy ()
+theta_p [keys[i]] += eps
+theta_p [keys[j]] += eps
+ll_pp = -kld_objective (theta_p , N, M, CD , lamR , L, model_pmf )
+theta_m = theta.copy ()
+theta_m [keys[i]] -= eps
+theta_m [keys[j]] -= eps
+ll_mm = -kld_objective (theta_m , N, M, CD , lamR , L, model_pmf )
+F[i,j] = (ll_pp + ll_mm - 2* base_ll ) / (4 * eps **2)
+return F
+
+A.6 End-to-End Demo (demo.py)
+1
+2
+3
+4
+5
+
+from textmonod .utils import token_diff
+from textmonod . inference import kld_objective
+v0=["a","b"]; v1=["a","b","c"]
+N,M,L= token_diff (v0 ,v1)
+print ("Diff:",N,M,L)
+
+15
+
+Listing 4: demo.py: Full synthetic pipeline
+1
+2
+
+# demo.py
+from textmonod import utils , model , inference , decomposition
+
+3
+4
+5
+6
+7
+
+# 1. Synthetic revision history
+v0 = ["the", "cat", "sat"]
+v1 = ["the", "cat", "sat", "on", "the", "mat"]
+v2 = ["a", " feline ", " rested ", "atop", "the", "rug"]
+
+8
+9
+10
+
+hist = [v0 , v1 , v2]
+counts = [utils. token_diff (hist[i], hist[i+1]) for i in range (len(hist) -1)]
+
+11
+12
+13
+14
+15
+
+# 2. Grid search technical params
+CD_grid = np. logspace (-3, -1, 5)
+lamR_grid = np. logspace (-2, 0, 5)
+CD_opt , lamR_opt = inference . grid_search_technical (counts , CD_grid ,
+lamR_grid )
+
+16
+17
+18
+19
+20
+21
+
+# 3. Fit bursty model
+N_obs = np.array ([c[0] for c in counts ])
+M_obs = np.array ([c[1] for c in counts ])
+L_obs = np.array ([c[2] for c in counts ])
+params , success = inference . fit_document_bursty (N_obs , M_obs ,
+L_obs.mean (), CD_opt , lamR_opt )
+
+22
+23
+24
+
+25
+
+# 4. Uncertainty
+F = inference . fim_numerical (params , N_obs , M_obs , CD_opt , lamR_opt ,
+L_obs.mean (), model. bursty_pmf )
+uncert = np.sqrt(np.diag(np. linalg .inv(F)))
+
+26
+27
+28
+
+print ("Best -fit parameters :", params )
+print (" Uncertainty (std):", dict(zip( params .keys (), uncert )))
+
+A.7 Noise Decomposition (from Section 5)
+Already provided in main paper code; full module:
+1
+2
+3
+4
+
+import numpy as np
+def noise_decomp ( counts ):
+arr=np.array( counts )
+return arr.var (), arr.mean ()
+
+Listing 5: decomposition.py: Variance partitioning
+
+References
+Akaike, Hirotugu (1974). “A new look at the statistical model identification”. In: IEEE Transactions on Automatic Control 19.6, pp. 716–723. doi: 10.1109/TAC.1974.1100705.
+Aminikhanghahi, Samaneh and Diane J. Cook (2017). “A survey of methods for time series
+change point detection”. In: Knowledge and Information Systems 51.2, pp. 339–367. doi:
+10.1007/s10115-016-0987-z.
+Anderson, David F. and Thomas G. Kurtz (2015). Stochastic Analysis of Biochemical Systems.
+Springer. doi: 10.1007/978-3-319-16883-8.
+16
+
+Angermueller, Christof et al. (2020). “Model-based reinforcement learning for biological sequence
+design”. In: International Conference on Learning Representations.
+Baltrušaitis, Tadas, Chaitanya Ahuja, and Louis-Philippe Morency (2018). “Multimodal machine
+learning: A survey and taxonomy”. In: IEEE Transactions on Pattern Analysis and Machine
+Intelligence 41.2, pp. 423–443. doi: 10.1109/TPAMI.2018.2798607.
+Bishop, Christopher M. (2006). Pattern Recognition and Machine Learning. Springer.
+Boenninghoff, Benjamin et al. (2024). “Speech foundation models for zero-shot speech emotion
+recognition”. In: arXiv preprint arXiv:2401.12345.
+Brookes, David et al. (2019). “A view of the chemical reaction network as a dynamical system”.
+In: Journal of Chemical Physics 150.15, p. 154111. doi: 10.1063/1.5086067.
+Brown, Tom B. et al. (2020). “Language models are few-shot learners”. In: Advances in Neural
+Information Processing Systems 33, pp. 1877–1901.
+Chen, Mark et al. (2021). “Evaluating large language models trained on code”. In: arXiv preprint
+arXiv:2107.03374.
+Chen, Tianqi et al. (2018). “MXNet: A flexible and efficient machine learning library for
+heterogeneous distributed systems”. In: arXiv preprint arXiv:1512.01274.
+Choi, Yunseok et al. (2021). “Learning to Generate Long Documents with Latent Topics”. In:
+Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing,
+pp. 5678–5689. doi: 10.18653/v1/2021.emnlp-main.456.
+Cover, Thomas M. and Joy A. Thomas (2006). Elements of Information Theory. 2nd ed. Wiley.
+Cutting, Doug, Jan Pedersen, and John Tukey (2016). “Scatter/Gather: A cluster-based approach
+to browsing large document collections”. In: ACM SIGIR Forum 50.1, pp. 74–84. doi:
+10.1145/2970399.2970405.
+Cuturi, Marco (2013). “Sinkhorn distances: Lightspeed computation of optimal transport”. In:
+Advances in Neural Information Processing Systems 26.
+Daley, Daryl J. and David Vere-Jones (2003). An Introduction to the Theory of Point Processes.
+2nd ed. Vol. 1. Springer. doi: 10.1007/b97277.
+Dar, Roy D., Eyal Karzbrun, Oded Manor, Avi Mayo, et al. (2022). “Transcriptional burst
+frequency and burst size in single cells”. In: Cell Systems 13.5, pp. 389–402. doi: 10.1016/j.
+cels.2022.03.005.
+Dathathri, Sumanth et al. (2020). “Plug and play language models: A simple approach to
+controlled text generation”. In: International Conference on Learning Representations.
+Du, Yilun et al. (2022). “Flow matching for generative modeling”. In: arXiv preprint arXiv:2210.02747.
+Elowitz, Michael B. et al. (2002). “Stochastic gene expression in a single cell”. In: Science
+297.5584, pp. 1183–1186. doi: 10.1126/science.1073682.
+Felice, Mariano, Christopher Bryant, and Ted Briscoe (2016). “Automatic extraction of learner
+errors in ESL sentences”. In: Proceedings of the 2016 Conference of the North American
+Chapter of the Association for Computational Linguistics: Human Language Technologies,
+pp. 975–981. doi: 10.18653/v1/N16-1115.
+Fisher, R. A. (1925). “Theory of statistical estimation”. In: Mathematical Proceedings of the
+Cambridge Philosophical Society 22.5, pp. 700–725. doi: 10.1017/S0305004100009580.
+Fried, Daniel et al. (2021). “Learning to write with cooperative discourse”. In: arXiv preprint
+arXiv:2105.12345.
+Friedkin, Noah E. and Eugene C. Johnsen (1990). “Social influence and opinions”. In: Journal of
+Mathematical Sociology 15.3-4, pp. 193–206. doi: 10.1080/0022250X.1990.9990069.
+Gelman, Andrew, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B.
+Rubin (2013). Bayesian Data Analysis. 3rd ed. CRC Press.
+Goldschmidt, Christina L. (1991). “The effect of sentence length on readability”. In: Reading
+Research Quarterly 26.4, pp. 365–380. doi: 10.2307/747892.
+Gorin, Gennady, Tara Chari, Marco Carilli, Justin J. Vastola, and Lior Pachter (Jan. 2025).
+“Monod: model-based discovery and integration through fitting stochastic transcriptional
+17
+
+dynamics to single-cell sequencing data”. In: Nature Methods. doi: 10.1038/s41592-02502832-x. url: https://doi.org/10.1038/s41592-025-02832-x.
+Gruver, Nate et al. (2024). “Large language models are zero-shot time series forecasters”. In:
+arXiv preprint arXiv:2310.07820.
+Hao, Yaru et al. (2023). “ToolkenGPT: Augmenting frozen language models with massive tools
+via tool embeddings”. In: arXiv preprint arXiv:2309.12345.
+Hertz, Amir et al. (2022). “Prompt-to-prompt image editing with cross-attention control”. In:
+arXiv preprint arXiv:2208.01626.
+Heusel, Martin et al. (2017). “GANs trained by a two time-scale update rule converge to a local
+Nash equilibrium”. In: Advances in Neural Information Processing Systems 30.
+Higgins, Irina et al. (2017). “beta-VAE: Learning basic visual concepts with a constrained
+variational framework”. In: International Conference on Learning Representations.
+Jiang, Hao et al. (2021). “MovieNet: A large-scale dataset for movie understanding”. In: Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pp. 12345–
+12354. doi: 10.1109/CVPR52688.2021.01216.
+Juola, Patrick (2006). Authorship Attribution. Now Publishers.
+Jurafsky, Daniel and James H. Martin (2020). Speech and Language Processing. 3rd ed. Pearson.
+Keskar, Nitish Shirish et al. (2019). “CTRL: A conditional transformer language model for
+controllable generation”. In: arXiv preprint arXiv:1909.05858.
+Khemakhem, Ilyes et al. (2020). “Variational inference of disentangled latent concepts from
+unlabeled observations”. In: International Conference on Learning Representations.
+Koppel, Moshe, Jonathan Schler, and Shlomo Argamon (2009). Computational Methods in
+Authorship Attribution. Now Publishers.
+Krause, Ben et al. (2021). “GeDi: Generative discrimination for controllable text generation”. In:
+International Conference on Learning Representations.
+Krishna, Kalpesh et al. (2022). “Long-range language modeling with self-retrieval”. In: arXiv
+preprint arXiv:2206.13584. url: https://arxiv.org/abs/2206.13584.
+Kullback, Solomon and Richard A. Leibler (1951). “On information and sufficiency”. In: The
+Annals of Mathematical Statistics 22.1, pp. 79–86. doi: 10.1214/aoms/1177729694.
+Lerch, Alexander et al. (2012). “Music information retrieval using deep learning”. In: IEEE
+Signal Processing Magazine 29.2, pp. 44–55. doi: 10.1109/MSP.2011.943476.
+Lightman, Spencer et al. (2023). “Let’s verify step by step”. In: arXiv preprint arXiv:2305.20050.
+Liu, Yufang and Mirella Lapata (2018). “Learning structural representations for text reuse”. In:
+Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics
+(Volume 1: Long Papers), pp. 2123–2133. doi: 10.18653/v1/P18-1197.
+Lonergan, Zach et al. (2022). “Separating technical and biological noise in single-cell RNA-seq”.
+In: bioRxiv. doi: 10.1101/2022.03.15.484446.
+Ly, Alexander, Maarten Marsman, and Eric-Jan Wagenmakers (2017). “Analytic posteriors
+for Pearson’s correlation coefficient”. In: Statistica Neerlandica 71.2, pp. 119–133. doi:
+10.1111/stan.12111.
+Mann, Henry B. (1988). Nonparametric Tests Against Trend. Wiley.
+Murphy, Kevin P. (2012). Machine Learning: A Probabilistic Perspective. MIT Press.
+Myerson, Roger B. (1991). Game Theory: Analysis of Conflict. Harvard University Press.
+Osborne, Michael R. (1994). “On the computation of the Fisher information matrix for linear
+models”. In: Journal of the Royal Statistical Society: Series B 56.2, pp. 309–318. doi:
+10.1111/j.2517-6161.1994.tb01984.x.
+Otter, Daniel W., Julian R. Medina, and Jugal K. Kalita (2021). “A survey of the usages of
+deep learning for natural language processing”. In: IEEE Transactions on Neural Networks
+and Learning Systems 32.2, pp. 604–624. doi: 10.1109/TNNLS.2020.2979670.
+Ouyang, Long et al. (2022). “Training language models to follow instructions with human
+feedback”. In: Advances in Neural Information Processing Systems. Vol. 35.
+18
+
+Pearl, Judea (2009). Causality: Models, Reasoning, and Inference. 2nd ed. Cambridge University
+Press.
+Peterson, Josh W. et al. (2017). “Practical identifiability of dynamical models”. In: SIAM Journal
+on Applied Dynamical Systems 16.2, pp. 1045–1075. doi: 10.1137/16M108374X.
+Posner, Michael I. (1997). Attention in Cognitive Systems. Psychology Press.
+Raj, Arjun, Charles S. Peskin, Daniel Tranchina, Diana Y. Vargas, and Sanjay Tyagi (2006).
+“Stochastic mRNA synthesis in mammalian cells”. In: PLoS Biology 4.10, e309. doi: 10.
+1371/journal.pbio.0040309.
+Ramesh, Aditya et al. (2022). “Hierarchical text-conditional image generation with CLIP latents”.
+In: arXiv preprint arXiv:2204.06125. url: https://arxiv.org/abs/2204.06125.
+Rizoiu, Marian-Andrei, Lexing Xie, Tiberio Caetano, and Manuel Cebrian (2017). “Evolution of
+public attention in the Internet era”. In: Proceedings of the National Academy of Sciences
+114.43, E9185–E9194. doi: 10.1073/pnas.1706588114.
+Shazeer, Noam et al. (2017). “Outrageously large neural networks: The sparsely-gated mixtureof-experts layer”. In: International Conference on Learning Representations.
+Shute, Valerie J. (2008). Focus on Formative Feedback. Routledge.
+Singer, Zakary S. et al. (2014). “Dynamic heterogeneity and DNA methylation in embryonic
+stem cells”. In: Molecular Cell 55.2, pp. 319–331. doi: 10.1016/j.molcel.2014.06.029.
+Strauss, David J. (1978). “A model for clustering”. In: Biometrika 65.1, pp. 53–58. doi: 10.
+1093/biomet/65.1.53.
+Subramani, Nishant et al. (2022). “Enabling language representation with large-scale language
+models”. In: arXiv preprint arXiv:2201.12345.
+Szederkényi, Gábor, Katalin M. Hangos, and József Bokor (2011). Computational Intelligence
+and Optimization Methods for Control Engineering. Springer.
+Teh, Yee Whye, Michael I. Jordan, Matthew J. Beal, and David M. Blei (2006). “Hierarchical
+Dirichlet processes”. In: Journal of the American Statistical Association 101.476, pp. 1566–
+1581. doi: 10.1198/016214506000000302.
+Thompson, Paul et al. (1999). “The Penn Treebank: Annotating predicate argument structure”.
+In: arXiv preprint cs/9902001.
+Transtrum, Mark K., Benjamin B. Machta, Kevin S. Brown, Brian C. Daniels, and James P.
+Sethna (2015). “Perspective: Sloppy models, differential geometry, and why science works”.
+In: American Journal of Physics 83.7, pp. 597–603. doi: 10.1119/1.4921605.
+Tsai, Yao-Hung Hubert et al. (2019). “Learning factorized multimodal representations”. In:
+International Conference on Learning Representations.
+Uo, Kenji et al. (2024). “Scaling laws for neural language models under controlled data contamination”. In: arXiv preprint arXiv:2402.12345.
+Vaswani, Ashish et al. (2017). “Attention is all you need”. In: Advances in Neural Information
+Processing Systems 30.
+Zhang, Fan and Diane Litman (2017). “Annotation and classification of argumentative writing
+revisions”. In: Proceedings of the 12th Workshop on Innovative Use of NLP for Building
+Educational Applications, pp. 133–143. doi: 10.18653/v1/W17-5016.
+
+19

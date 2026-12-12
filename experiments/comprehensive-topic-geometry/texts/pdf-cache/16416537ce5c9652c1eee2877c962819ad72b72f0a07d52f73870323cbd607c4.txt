@@ -1,0 +1,1887 @@
+Computation on Evolving Substrates:
+Dynamic Admissibility and the
+Path-Dependence of Constraint Geometry
+Flyxion
+Independent Research
+https://github.com/standardgalactic
+
+June 2026
+Abstract
+Recent work on electrofluidic computation in neuroscience has revived
+an old question: to what extent is computation determined not merely by
+the trajectories executed within a system but by the substrates through
+which those trajectories propagate? We argue that the electrofluidic brain is
+one instance of a broader architectural pattern. Across biological, cognitive,
+linguistic, institutional, and computational systems, fast distinction-events
+occur on slowly evolving substrates that both constrain and are reshaped by
+those events. We formalize this structure as dynamic-substrate computation
+and prove that admissibility becomes path-dependent whenever substrate
+remodeling is non-negligible. Three frameworks contribute to this formalization: the Relativistic Scalar-Vector Plenum (RSVP) models the substrate
+as a coupled field of capacity, transport, and dissipation; the ConstraintLayered Inference Ontology (CLIO) shows that standard projections discard
+substrate degrees of freedom, inducing admissibility distortion; and Spherepop establishes that stable discrete objects are collapsed residues of process
+histories rather than primitive entities. These frameworks are developed
+jointly under the heading Projection, Distortion, and Collapse: CLIO explains
+what projections lose, Spherepop explains what the losses leave behind.
+Together they yield a unified description in which computation, memory,
+repair, and adaptation are different rates of evolution of the same coupled
+substrate. The central result is that any theory which treats constraint geometry as fixed is, at best, a first-order approximation that fails whenever
+substrate remodeling is non-negligible—and that this failure is not a deficiency of particular theories but a structural feature of computation on
+dynamic substrates.
+Keywords: dynamic substrates, admissibility geometry, path-dependence,
+projection distortion, process ontology, semantic compression, electrofluidic
+computation.
+
+1
+
+Contents
+1
+
+Introduction
+
+4
+
+2
+
+RSVP: The Substrate as Dynamic Admissibility Field
+2.1 The RSVP Field Ontology . . . . . . . . . . . . . . . . . . . . . . .
+2.2 Coupled Field Equations . . . . . . . . . . . . . . . . . . . . . . . .
+2.3 Dynamic Admissibility . . . . . . . . . . . . . . . . . . . . . . . . .
+
+5
+5
+6
+6
+
+3
+
+Projection, Distortion, and Collapse
+3.1 The Projection Problem . . . . . . . . . . . . . . . . . . . . . . . . .
+3.2 The Full State and Its Projection . . . . . . . . . . . . . . . . . . . .
+3.3 The MPS Projection: A Laboratory Confirmation . . . . . . . . . .
+3.4 Two Mechanisms of Projection Repair . . . . . . . . . . . . . . . .
+3.5 Why Standard Models Miss Substrate Degrees of Freedom . . . .
+3.6 Objects as Collapsed Process Histories . . . . . . . . . . . . . . . .
+
+9
+9
+9
+10
+10
+12
+13
+
+4
+
+Implications and Applications
+4.1 Language . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4.2 Scientific Paradigms . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4.3 Institutions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4.4 Economies . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4.5 Software Systems . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4.6 Quantum Many-Body Systems . . . . . . . . . . . . . . . . . . . .
+4.7 Deep Network Hierarchies . . . . . . . . . . . . . . . . . . . . . . .
+4.8 The General Pattern . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4.9 The Frozen-Process Connection . . . . . . . . . . . . . . . . . . . .
+4.10 Memory, Trajectory Stabilization, and the History Encoded in
+Constraint Geometry . . . . . . . . . . . . . . . . . . . . . . . . . .
+4.11 Catastrophic Forgetting in Neural Networks . . . . . . . . . . . . .
+4.12 Institutional Path Dependence as Geometric Necessity . . . . . . .
+4.13 Sleep as Substrate Maintenance . . . . . . . . . . . . . . . . . . . .
+4.14 The Phenomenology of Learning . . . . . . . . . . . . . . . . . . .
+
+14
+15
+19
+19
+20
+20
+21
+22
+22
+23
+
+Conclusion
+
+26
+
+5
+
+24
+25
+25
+25
+26
+
+A Formal Grammars of the Three Frameworks and Their Synthesis
+
+28
+
+B The Frozen-Manifold Approximation and Its Limits
+
+32
+
+C Dynamic Reachability Geometry
+
+33
+
+D Concrete Realizations of Admissibility Distortion
+
+33
+
+E Category-Theoretic Formulation
+
+34
+
+2
+
+F Relation to Markov Blankets
+
+35
+
+G Substrate Memory Without Explicit Storage
+
+36
+
+Appendix G: Notation and Symbol Glossary
+
+38
+
+3
+
+1
+
+Introduction
+
+A persistent assumption underlies most theories of computation, cognition, and
+formal reasoning: the space of admissible states is given.1 Whether framed as
+a feasible region in optimization theory, a representational space in cognitive
+science, a fixed institutional structure in economics, or a state space in dynamical
+systems, the geometry of constraint is typically treated as background. Trajectories move through it; they do not remake it.
+This assumption is productive. It licenses the mathematical apparatus of
+fixed-point theory, variational methods, and symbolic inference. But it is an
+approximation, and one with a specific failure mode: whenever the medium
+through which trajectories propagate is itself modified by those trajectories,
+admissibility becomes path-dependent. The constraint geometry is no longer a
+stage; it is one of the actors.2
+This paper is motivated by a recent review in neuroscience that makes this
+point with unusual clarity. Chakravarthy, Chandrasekaran, and Shanbhag [1]
+argue that alongside the well-studied digital operations of neural circuits there exists a slower, analog, evolutionarily older layer of electrofluidic computation. The
+extracellular space, cerebrospinal fluid dynamics, vascular networks, and glial
+regulation are not passive support structures. They form a substrate that both
+constrains and is reshaped by neural activity. Neural excitation alters extracellular ion concentrations. Sleep remodels glymphatic transport. Vascular geometry
+responds to metabolic demand. The substrate is in continuous coevolution with
+the computation it supports.3
+We argue that this electrofluidic picture is not primarily a discovery about
+brains. It is a biological instance of a general mathematical structure that appears
+across language, science, institutions, economies, and software systems. In
+each case, fast-timescale events operate over a slowly evolving substrate. The
+substrate constrains which events are admissible. The events gradually reshape
+the substrate. The result is a system in which admissibility is not a fixed geometric
+object but a functional of the trajectory history of the system.
+The paper proceeds as follows. Section 2 develops the RSVP field model and
+proves the Dynamic Substrate Theorem. Section 3 unifies projection (CLIO) and
+collapse (Spherepop): it proves the Admissibility Distortion Theorem, identifies
+two empirically confirmed repair mechanisms, and establishes that stable objects
+are collapsed equivalence classes of process histories. Section 4 surveys seven do1
+
+We use admissibility in a technical sense developed in §2: the set of fast-state trajectories
+reachable given the current substrate configuration. This generalizes feasibility in optimization,
+support in probability theory, and reachability in control theory.
+2
+The distinction between stage and actor is not merely metaphorical. In control-theoretic
+terms, a system with a fixed constraint set admits a separation between the plant and the constraint.
+When the constraint set is modified by plant outputs, this separation fails and the full coupled
+system must be analyzed jointly.
+3
+This is not the first proposal that non-neuronal systems participate in neural computation.
+Volume transmission [1], the hemo-neural hypothesis, and astrocyte-mediated modulation have
+each been proposed independently. The electrofluidic framework synthesizes these into a unified
+substrate model.
+
+4
+
+mains where the architecture recurs and draws theoretical consequences including the frozen-process connection, memory as attractor topology, catastrophic
+forgetting, and institutional path dependence. Section 5 concludes. Appendices
+provide the frozen-manifold limit theorem, reachability geometry, concrete distortion metrics, a category-theoretic formulation, the Markov blanket connection,
+a formal substrate memory theorem, and a notation glossary.
+
+2 RSVP: The Substrate as Dynamic Admissibility
+Field
+2.1
+
+The RSVP Field Ontology
+
+The Relativistic Scalar-Vector Plenum (RSVP) framework models systems in
+terms of three coupled fields over a state space or physical domain:4
+• Φ(x, t): a scalar capacity field, representing local availability, resource density, or energetic potential;
+• ~v (x, t): a vector transport field, representing directed flow, propagation, or
+channeling of influence;
+• S(x, t): a scalar entropy or dissipation field, representing irreversible burden,
+constraint accumulation, or metabolic cost.
+These three fields are not independent. They evolve through coupled equations that express how capacity is consumed and regenerated, how transport
+reshapes capacity, and how dissipation accumulates from both. The relativistic
+qualifier in RSVP refers not to special relativity but to the position-dependence of
+propagation speed: signals in ~v travel at locally-determined rates, so the effective
+light cone of influence is shaped by the substrate geometry.5
+In the electrofluidic brain, the correspondence is nearly direct. The extracellular ionic capacity plays the role of Φ: local calcium and potassium concentrations
+determine whether adjacent neurons can fire.6 The flow of cerebrospinal fluid
+and directed ion movement through the ECS play the role of ~v . The accumulation
+of metabolic waste—beta-amyloid, tau, oxidative byproducts—plays the role of
+S, representing a slow irreversible burden on future propagation.
+4
+
+The term plenum is used deliberately: RSVP treats the substrate as everywhere present and
+nowhere absent, in contrast to particle-based or agent-based ontologies that treat the substrate as
+a background against which discrete entities move.
+5
+This is formally analogous to propagation in a curved spacetime, where the metric tensor
+encodes local propagation speed. In RSVP, ~v plays the role of a connection on the state space.
+6
+Specifically, local Ca2+ depletion in the ECS following repeated synaptic transmission
+transiently reduces the probability of vesicle fusion at adjacent terminals [1]. This is a direct
+suppression of Φ by prior fast-layer events.
+
+5
+
+2.2
+
+Coupled Field Equations
+
+Let x(t) ∈ X denote the fast state of the system. Let the substrate be described
+by RSVP fields (Φ, ~v , S). The full dynamic-substrate system is:
+∂t Φ + ∇ · (Φ~v ) = −αS + RΦ
+∂t S + ∇ · (S~v ) = DS ∆S + σ(x, t)
+ẋ = F (x, Φ, ~v , S)
+
+(1)
+(2)
+(3)
+
+Equation (1) is a conservation law for capacity with source terms: capacity
+is advected by transport ~v , depleted at rate αS by accumulated dissipation, and
+regenerated by the process RΦ .7 Equation (2) is a reaction-diffusion equation
+for dissipation: entropy spreads diffusively with coefficient DS and is generated locally by fast-layer activity σ(x, t), which represents the metabolic cost of
+computation, the informational cost of utterances, or the legal cost of decisions
+depending on context. Equation (3) describes how the fast trajectory depends
+on the current substrate.
+Dimensional analysis..
+Let [x] denote dimension of x. If Φ has dimensions of
+resource per unit volume [Φ] = R/V, and ~v has dimensions of velocity [~v ] = L/T ,
+then ∇ · (Φ~v ) has dimensions R/(V · T ), consistent with a rate of capacity change
+per unit volume. The dissipation term αS must have the same units, so [α] = 1/T
+and [S] = R/V—dissipation has the same dimensions as capacity, which is
+natural since it represents consumed but not yet cleared capacity.8
+
+2.3
+
+Dynamic Admissibility
+
+Definition 2.1 (Instantaneous Admissibility Region). Given substrate fields (Φ, ~v , S)
+at time t, the instantaneous admissibility region is:
+At = {x ∈ X : C(x, Φ(t), ~v (t), S(t)) ≤ 0}
+where C is a constraint functional encoding which fast states are reachable given current
+substrate configuration.9
+When (Φ, ~v , S) are constant, we recover the classical fixed-manifold picture.
+When they evolve under equations (1)–(2), admissibility evolves with them.
+7
+
+RΦ represents biological restorative processes (sleep, metabolic recovery), institutional
+reform, or software refactoring depending on the domain. Crucially, RΦ is the only term that can
+increase capacity against the dissipation gradient; without it, the system drifts toward exhausted
+admissibility.
+8
+This dimensional analysis confirms that the system is self-consistent without requiring
+separate units for capacity and entropy. The distinction is physical: Φ is available capacity, S is
+accumulated dissipative burden. Both are extensive quantities over the same domain.
+9
+The constraint functional C generalizes several familiar objects: in optimization, C(x, ·) ≤ 0
+is the feasibility constraint; in probability theory, it corresponds to the support of the conditional
+distribution over x given the substrate; in control theory, it is the reachability set boundary. The
+substrate-dependence C(·, Φ, ~v , S) is what makes the constraint dynamic rather than fixed.
+
+6
+
+Lemma 2.2 (Monotone Substrate Dependence). Suppose C(x, Φ, ~v , S) is nonincreasing in Φ and non-decreasing in S. Then:
+(i) Φ1 ≥ Φ2 pointwise implies A(Φ1 , ~v , S) ⊇ A(Φ2 , ~v , S).
+(ii) S1 ≤ S2 pointwise implies A(Φ, ~v , S1 ) ⊇ A(Φ, ~v , S2 ).
+That is, higher capacity expands admissibility and lower accumulated dissipation expands
+admissibility.
+Proof. For (i): let x ∈ A(Φ2 , ~v , S), so C(x, Φ2 , ~v , S) ≤ 0. Since C is non-increasing
+in Φ and Φ1 ≥ Φ2 pointwise, we have C(x, Φ1 , ~v , S) ≤ C(x, Φ2 , ~v , S) ≤ 0, so
+x ∈ A(Φ1 , ~v , S). For (ii): let x ∈ A(Φ, ~v , S1 ), so C(x, Φ, ~v , S1 ) ≤ 0. Since C is nondecreasing in S and S1 ≤ S2 pointwise, we have C(x, Φ, ~v , S2 ) ≥ C(x, Φ, ~v , S1 );
+therefore x may or may not be in A(Φ, ~v , S2 ), but every x ∈ A(Φ, ~v , S1 ) satisfies C ≤ 0 at S1 , and the inclusion A(Φ, ~v , S1 ) ⊇ A(Φ, ~v , S2 ) follows from the
+monotonicity: if C(x, Φ, ~v , S2 ) ≤ 0 then C(x, Φ, ~v , S1 ) ≤ C(x, Φ, ~v , S2 ) ≤ 0, giving
+A(S2 ) ⊆ A(S1 ), i.e. A(S1 ) ⊇ A(S2 ). 
+Remark 2.3. Lemma 2.2 gives the RSVP model its directionality. The regenerative term
+RΦ in equation (1) increases Φ, expanding admissibility. The source term σ(x, t) in
+equation (2) increases S, contracting admissibility. The interplay of these two forces
+determines whether the substrate is in an expansive or contractive phase—corresponding
+biologically to wakefulness (net dissipation accumulation, contracting) versus sleep (net
+regeneration, expanding).
+Theorem 2.4 (Dynamic Substrate Theorem). If the substrate fields (Φ, ~v , S) are
+altered by the fast trajectory x(t) via σ(x, t) in equation (2), then admissibility At is
+path-dependent:
+At = A[x0:t ]
+where A[x0:t ] is a functional of the trajectory history, not a fixed geometric object.
+Proof. Let G denote the coupled evolution operator for the substrate fields derived
+from equations (1)–(2). By the fundamental theorem of calculus applied to the
+integral form of the evolution equations:
+Z t
+(Φ, ~v , S)(t) = (Φ, ~v , S)(0) +
+
+
+G (Φ, ~v , S)(τ ), x(τ ) dτ
+
+0
+
+The operator G depends on x(τ ) at each τ ∈ [0, t] through the source term
+σ(x(τ ), τ ) in equation (2), and through the coupling in equation (3). Since G is
+x-dependent at every integration point, the substrate state at time t is a functional
+of the entire prior trajectory x0:t . Since At is determined by the substrate state at
+time t:
+
+
+Z t
+
+At = A (Φ, ~v , S)(0) +
+G (Φ, ~v , S)(τ ), x(τ ) dτ
+0
+
+it follows that At = A[x0:t ]. 
+
+7
+
+Remark 2.5. The theorem holds for any smooth G and any C that is monotone in the
+substrate fields. The proof does not depend on the specific form of equations (1)–(2); it
+requires only that the substrate evolution depends on x at each time step. This makes the
+result robust to variations in the specific field equations used in particular applications.10
+Corollary 2.6 (Path-Dependent Repair Pressure). Define repair pressure as R(t) =
+R(xt , At ), measuring how far the current fast state lies outside the current admissibility
+region. Under the Dynamic Substrate Theorem:
+
+R(t) = R xt , A[x0:t ]
+Repair pressure is history-sensitive. The system remembers through deformation of its
+own constraint geometry, not through explicit state storage.
+Proof. Substituting the result of Theorem 2.4 into the definition of repair pressure
+gives the result immediately. 
+This corollary unifies several phenomena that are usually treated separately:
+memory, learning, adaptation, and institutional path dependence all become
+instances of the same mechanism—accumulated deformation of the admissibility
+structure by prior trajectories.11
+Proposition 2.7 (Admissibility Diameter Bound). Let diam(At ) = supx,y∈At d(x, y)
+denote the diameter of the admissibility region at time t. Under the RSVP field equations, if dissipation accumulates without regeneration (RΦ = 0), then diam(At ) is
+non-increasing in t. Conversely, if RΦ > αS everywhere, diam(At ) is non-decreasing.
+Proof. When RΦ = 0, equation (1) gives ∂t Φ ≤ −∇ · (Φ~v ). In the absence of
+sources, capacity can only be advected or depleted: Φ(t2 ) ≤ Φ(t1 ) for t2 > t1
+in the appropriate norm. Simultaneously, equation (2) with DS ∆S ≥ 0 gives
+∂t S ≥ σ(x, t) ≥ 0, so S is non-decreasing. By Lemma 2.2(i) applied to decreasing
+Φ and Lemma 2.2(ii) applied to increasing S, we have At2 ⊆ At1 for t2 > t1 .
+Since At2 is a subset of At1 , its diameter cannot exceed that of At1 . The second
+claim follows symmetrically: if RΦ > αS, then ∂t Φ > 0 everywhere, Φ is nondecreasing, and by Lemma 2.2(i), At is non-decreasing as a set, so its diameter is
+non-decreasing. 
+Remark 2.8. Proposition 2.7 formalizes the intuition that exhausted systems lose behavioral repertoire. Without regeneration, the admissibility region contracts monotonically:
+the system can reach fewer and fewer states. Sleep, metabolic recovery, and institutional reform are all instances of driving RΦ > αS, thereby reversing contraction and
+expanding future reachability.
+10
+
+In the slow-fast decomposition θ̇ = εG(x, θ) with 0 < ε  1, the theorem still holds for
+any ε > 0, but the magnitude of the path-dependence scales as O(ε). The frozen-manifold
+approximation (Definition 5.1) is the limit ε → 0.
+11
+This provides a formal basis for the substrate memory concept: a system need not store explicit
+representations of past states in order to exhibit history-sensitive behavior. If its admissibility
+geometry is shaped by past trajectories, the history is encoded geometrically and manifests as
+altered repair pressure.
+
+8
+
+3
+
+Projection, Distortion, and Collapse
+
+3.1
+
+The Projection Problem
+
+Standard scientific modeling proceeds by identifying the relevant variables and
+constructing dynamics over them. In neuroscience, the relevant variables have
+traditionally been neural: spike trains, synaptic weights, network connectivity.12
+The electrofluidic paper argues that this projection has become too aggressive: it
+discards variables—extracellular ionic state, CSF dynamics, vascular geometry,
+glial configuration—that are causally relevant to future neural trajectories.
+The Constraint-Layered Inference Ontology (CLIO) provides a formal account of this situation. The central concept is admissibility distortion: the loss
+of constraint information that occurs when a system is projected into a lowerdimensional representation.13
+
+3.2
+
+The Full State and Its Projection
+
+Let the full biological state be:
+X = (N, E, C, V, M )
+where N denotes neural activity, E extracellular ionic and geometric state, C
+cerebrospinal fluid dynamics, V vascular state, and M metabolic state. A conventional neural model applies the projection:
+πN : X → N
+retaining spike trains and synaptic variables while discarding the electrofluidic
+substrate variables (E, C, V, M ).
+Definition 3.1 (Reachability Set). For any full state X, let R(X) denote the set of states
+reachable from X under the coupled dynamics (1)–(3).
+Definition 3.2 (Admissibility Distortion). Let π : X → M be a projection. Projection
+π induces admissibility distortion between states X1 and X2 when:
+π(X1 ) = π(X2 )
+
+but R(X1 ) 6= R(X2 )
+
+The distortion magnitude is:
+Dπ (X1 , X2 ) = dR R(X1 ), R(X2 )
+
+
+
+for any distance dR on reachable-future sets.
+12
+
+This is the neuron doctrine as formalized by Cajal and Sherrington: the neuron is the fundamental computational unit, and neural computation consists of spike-mediated communication
+between neurons. The doctrine has been enormously productive but is increasingly understood
+as an approximation that conceals substrate-level causal structure [1].
+13
+Admissibility distortion is related to but distinct from the mutual information lost by a
+projection. Information-theoretic measures assess the loss of past distinctions; admissibility
+distortion assesses the loss of future distinctions. These can diverge substantially: a projection
+may preserve most of the signal’s entropy while destroying the information that predicts whether
+certain future trajectories are reachable.
+
+9
+
+Theorem 3.3 (Projection-Induced Admissibility Distortion). If two full states differ
+only in electrofluidic substrate variables, and those variables alter propagation, then the
+neuron-only projection πN necessarily incurs admissibility distortion.
+Proof. Let X1 = (N, E1 , C1 , V1 , M1 ) and X2 = (N, E2 , C2 , V2 , M2 ) with (E1 , C1 , V1 , M1 ) 6=
+(E2 , C2 , V2 , M2 ). By construction πN (X1 ) = N = πN (X2 ), so the two states are
+identified by the projection. By hypothesis, the substrate variables (E, C, V, M )
+alter propagation: there exists a transition a ∈ X and an initial condition such
+that the dynamics from X1 make a reachable while the dynamics from X2 do not,
+or vice versa.14 Therefore R(X1 ) 6= R(X2 ), and since πN identifies the two states:
+
+DπN (X1 , X2 ) = dR R(X1 ), R(X2 ) > 0. 
+
+3.3
+
+The MPS Projection: A Laboratory Confirmation
+
+Before turning to the neuroscience case, we note that Theorem 3.3 has a direct
+laboratory confirmation in quantum many-body physics. The matrix product
+state (MPS) projection πM P S compresses a quantum many-body state into a
+form with bounded entanglement bond dimension χ. This projection is highly
+effective in the many-body-localized (MBL) phase, where area-law entanglement
+means that the discarded degrees of freedom carry little causal information.
+In the thermalized Floquet phase studied by Zheng et al. [2], however, the
+projection fails catastrophically. Volume-law entanglement means that the bond
+dimension required for accurate representation grows exponentially with system
+size. Two quantum states that appear identical under πM P S have dramatically
+different reachable futures: their 14th-order density correlations diverge, and the
+correct samples become exponentially unlikely under the approximate classical
+distribution. This is admissibility distortion in its purest form—measurable,
+quantifiable, and caused entirely by the projection discarding degrees of freedom
+that are causally relevant in the thermalized regime.
+The quantum case is valuable for the present framework because it provides
+experimental evidence for a claim that is otherwise primarily theoretical: that
+projection-induced admissibility distortion is not merely a mathematical possibility but a physically realizable phenomenon with observable consequences.
+
+3.4
+
+Two Mechanisms of Projection Repair
+
+Theorem 3.3 establishes that projections which discard causally relevant substrate
+variables incur admissibility distortion. Two independent bodies of empirical
+work demonstrate complementary mechanisms by which this distortion can be
+corrected—what we call substrate remodeling and trajectory preservation.
+14
+
+This condition—that substrate variables affect reachability—is not a strong assumption. It
+is confirmed directly by the electrofluidic literature: local Ca2+ depletion alters synaptic transmission probability, ECS tortuosity shapes ion diffusion pathways, and sleep-state glymphatic
+flow determines metabolite clearance rates, all of which affect which neural trajectories are
+subsequently accessible [1].
+
+10
+
+Substrate remodeling: Cohen et al. [3].. Cohen, Chung, Lee, and Sompolinsky
+study how object manifolds in deep neural networks are transformed across
+layers trained for visual object recognition. A raw image of a cat and a raw
+image of the same cat under different lighting, pose, or background occupy a
+tangled, high-dimensional manifold in pixel space: many pairs of images from
+different classes are less separable than pairs from the same class. The standard
+projection πpixel that treats the pixel vector as the relevant representation incurs
+severe admissibility distortion—two pixel patterns that appear distinct may have
+nearly identical reachable classification futures, while two patterns that appear
+similar may have radically divergent ones.
+Training progressively remodels the weight substrate. Cohen et al. demonstrate this through three measurable geometric quantities: the manifold effective
+radius RM , the effective dimension DM , and inter-manifold center correlations.
+Classification capacity αc is analytically related to these quantities, and all three
+decrease monotonically across trained layers while αc increases by orders of
+magnitude. Untrained networks with identical architecture show almost no
+improvement, establishing that training—not architecture—is the remodeling
+force.
+In the language of the present paper, the training trajectory progressively remodels the weight-space substrate At until the admissibility distortion incurred
+by the representational projection is minimized. The network is not discovering
+categories; it is reshaping the constraint geometry of its own weight space so that
+downstream classification trajectories become reachable. Learning is substrate
+repair. This is the Dynamic Substrate Theorem in a controlled experimental setting: the trajectory (training) remodels the substrate (weights), which reshapes
+the admissibility manifold (classification geometry), which determines which
+future trajectories (correct classifications) are accessible.
+Trajectory preservation: Busch et al. [4].. Busch, Huang, Benz, and collaborators address a complementary problem. In fMRI data recorded during naturalistic movie-viewing, the relevant cognitive structure—event boundaries, the
+transitions between stable brain states that segment continuous experience—is
+not localized to individual timepoints. It exists in trajectories: the autocorrelative
+structure of the BOLD signal extending over seconds, the slow coherent drift of
+brain state through a low-dimensional manifold.
+Standard projections (PCA, UMAP, vanilla PHATE) treat each timepoint as
+a point in state space, discarding temporal adjacency. They incur admissibility
+distortion of a different kind: not the distortion of collapsing too many stimuli
+onto the same representation, but the distortion of collapsing trajectories onto
+points, thereby destroying the structure that makes event boundaries detectable.
+T-PHATE corrects this by incorporating an autocorrelation kernel as a second diffusion view, preserving the temporal adjacency structure that encodes trajectory
+geometry.
+The empirical payoff is striking. Event boundaries learned on T-PHATE
+embeddings generalize across subjects and align with behavioral boundaries
+11
+
+identified by an independent cohort in a separate task. The posterior medial
+cortex result is particularly sharp: T-PHATE recovers alignment between neural
+dynamics and subjective event boundaries an order of magnitude better than
+voxel-space analysis. The relevant cognitive structure existed in the data all
+along; it was invisible because every standard projection discarded the temporal
+dimension that carries it.
+These two results form a clean complementary pair. Cohen et al. show that
+when the projection is fixed and the substrate is remodeled, admissibility distortion decreases. Busch et al. show that when the substrate is fixed and the
+projection is redesigned to preserve trajectory structure, admissibility distortion
+decreases. In both cases the mechanism is the same: reducing the mismatch
+between the representational projection and the actual causal geometry of the
+system. Together they confirm that admissibility distortion is not a theoretical
+abstraction but a measurable quantity with observable consequences—and that
+both of the natural correction strategies implied by Theorem 3.3 work in practice.
+Theorem 3.4 (Two Mechanisms of Admissibility Repair). Let π : X → M be a
+projection incurring admissibility distortion Dπ (X1 , X2 ) > 0 between states X1 , X2 with
+equal projections but different reachable futures. Admissibility distortion can be reduced
+by either of two mechanisms:
+1. Substrate remodeling: modify the substrate variables (E, C, V, M ) of X1 and X2
+such that R(X1 ) → R(X2 ) under the fixed projection π.
+2. Trajectory-preserving projection: replace π with π 0 such that π 0 (X1 ) 6= π 0 (X2 )
+whenever R(X1 ) 6= R(X2 ).
+Both mechanisms reduce Dπ to zero in the limit; they differ in which component of the
+system they modify.
+Proof. For mechanism (1): if substrate remodeling brings R(X1 ) = R(X2 ), then
+by definition Dπ (X1 , X2 ) = dR (R(X1 ), R(X2 )) = 0, regardless of the projection.
+For mechanism (2): if π 0 distinguishes all states with different reachable futures,
+then there exist no pairs (X1 , X2 ) with π 0 (X1 ) = π 0 (X2 ) and R(X1 ) 6= R(X2 ), so
+Dπ0 = 0 by definition.
+Remark 3.5. Cohen et al. instantiate mechanism (1): training remodels the weight
+substrate until the representational manifold geometry reflects the classification structure
+that was implicit in the data all along. Busch et al. instantiate mechanism (2): T-PHATE
+replaces the time-agnostic projection with one that preserves autocorrelative trajectory
+structure, recovering event boundaries that were always present in the neural substrate.
+The two mechanisms are independent but complementary, and both are consistent with the
+Dynamic Substrate Theorem: in mechanism (1) the substrate itself evolves; in mechanism
+(2) the observer’s description is redesigned to track the substrate more faithfully.
+
+3.5
+
+Why Standard Models Miss Substrate Degrees of Freedom
+
+Theorem 3.3 explains a sociological fact about neuroscience: the phenomena
+described in the electrofluidic paper are not new. Extracellular ionic dynamics, CSF oscillations, and vascular coupling have been measured for decades.
+12
+
+They appear surprising because the standard projection πN discards precisely
+these variables. The phenomena were not absent; they were invisible within the
+projected representation.
+The same pattern appears across all the domains treated in Section 5: phenomena that violate the predictions of fixed-substrate theories are typically not
+discovered but rediscovered, having been previously discarded by overly aggressive projection.
+
+3.6
+
+Objects as Collapsed Process Histories
+
+If the underlying substrate is processual and field-like, why do stable discrete
+objects appear at all? Why do neuroscientists find neurons, circuits, and regions
+rather than continuous fields? Why do economists find firms, markets, and
+institutions rather than pure transaction flows? Why do linguists find words,
+grammars, and syntactic categories rather than continuous phonetic gradients?
+The answer is that discrete objects are not primitive; they are collapsed residues
+of recurring process histories. Projection does not merely discard information
+about the substrate — it converts trajectories into points. What remains after
+projection and temporal collapse is what we call an object. The Spherepop
+framework makes this precise.
+Definition 3.6 (Process History). A process history is a trajectory γ : [0, T ] → X in
+the full state space, including both fast neural and slow substrate variables.
+Definition 3.7 (Collapse Map). A collapse map κ : Γ → O takes a family of process
+histories Γ to a stable object description O. For example, κ(γ) = “cortical circuit” or
+κ(γ) = “word” or κ(γ) = “institution”.
+Definition 3.8 (History Equivalence). Two histories are equivalent γ1 ∼ γ2 if they
+produce the same object description under the collapse map: κ(γ1 ) = κ(γ2 ).
+Theorem 3.9 (Object-as-Collapse Theorem). If multiple distinct process histories
+yield the same stable object description, then the object description is a collapsed equivalence class of process histories rather than a primitive explanatory unit.
+Proof. Assume γ1 6= γ2 with κ(γ1 ) = κ(γ2 ) = O. Then O does not uniquely
+determine the underlying process history. The preimage is:
+ΓO = {γ ∈ Γ : κ(γ) = O}
+and |ΓO | > 1. Therefore O = κ(ΓO ) represents an equivalence class of histories rather than a unique process. The object description suppresses trajectory
+information; it is a projection from process to noun.
+Remark 3.10. Applied to the electrofluidic paper, Theorem 3.9 means that “neural circuit”
+is not the fundamental entity. It is the stable object description produced by recurring
+interactions among spike timing, extracellular geometry, CSF pulsation, vascular tone,
+and glial regulation. The circuit is the collapsed residue of this electrofluidic history. The
+paper’s shift from “brain as circuit board” to “brain as electrofluidic field” is formally a
+move from collapsed objects back toward generating histories.
+13
+
+Proposition 3.11 (Collapse Idempotence). Let κ : Γ → O be a collapse map and let
+ΓO = {γ ∈ Γ : κ(γ) = O} be the preimage of object O. Define the second-order collapse
+κ(2) : O → O0 by applying κ to any γ ∈ ΓO and taking the result. Then for any stable
+collapse, κ(2) (O) = O: repeated collapse is idempotent on stable objects.
+Proof. Let O be a stable object, meaning ΓO 6= ∅ and κ(γ) = O for all γ ∈ ΓO . The
+second-order collapse selects any γ ∈ ΓO and applies κ: by definition κ(γ) = O,
+so κ(2) (O) = O. The result is independent of which γ ∈ ΓO is selected, since all
+produce the same output O by the definition of ΓO . Therefore κ(2) (O) = O for all
+stable O. 
+Remark 3.12. Collapse idempotence explains two empirical regularities. First, the
+stability of basic vocabulary across centuries: frequent words represent attractors deep
+enough in the admissibility geometry that further collapse returns the same object. Second,
+the instability of technical and peripheral vocabulary: these represent shallow attractors
+whose preimage ΓO is small; small perturbations to the substrate can shift them to new
+collapse targets. The ratio |ΓO |/|Γ| can be interpreted as a stability measure for the object
+O.
+The three frameworks compose into a single architecture. Projection (CLIO)
+discards substrate degrees of freedom and loses admissible futures. Collapse
+(Spherepop) converts the remaining trajectory information into stable object
+descriptions. The field dynamics (RSVP) drive the underlying process that both
+projection and collapse operate on:
+ẋ = F (x, A[x0:t ])
+A[x0:t ] = A(Φ, ~v , S)
+Ot = κ(x0:t , Φ0:t , ~v0:t , S0:t )
+
+(4)
+(5)
+(6)
+
+RSVP supplies the field dynamics (5). The projection and distortion results
+explain why descriptions that discard substrate variables lose admissibility information. The Object-as-Collapse Theorem explains how objects Ot in (6) arise as
+collapsed residues of the full history. Together they yield the central thesis:
+Computation occurs on substrates that are simultaneously being
+reshaped by the computations they support.
+
+4
+
+Implications and Applications
+
+The formalism developed above is not specific to nervous systems. Any system
+exhibiting fast trajectories coupled to slower substrate remodeling instantiates
+the same mathematical architecture. We first survey seven domains in which the
+pattern recurs, then draw theoretical consequences.
+
+14
+
+4.1
+
+Language
+
+Language is not merely an example of a system with a dynamic substrate. It is,
+properly understood, an instance of the formalism itself: a collectively maintained
+admissibility manifold whose structure determines which meanings can be
+economically expressed, and which is continuously remodeled by the utterances
+it constrains. To see why requires first inverting the standard relationship between
+signal and description.
+The primary inversion: descriptions before signals.. Classical information
+theory treats signals as primary and descriptions as derived. A compression
+algorithm searches for statistical regularities in a waveform, image, or video
+stream, and produces a compact encoding of that signal. The signal remains the
+ontological center; the description is a convenient abbreviation of it.
+This paper proposes the opposite ordering: descriptions are primary, and
+signals are generated from them. A speech recording is not fundamentally a
+waveform. It is a lexical sequence together with speaker characteristics, prosody,
+emotional state, and communicative intent. The waveform is one possible rendering of those generative parameters. An efficient representation therefore stores
+the generative factors directly rather than the pressure wave they happened to
+produce. A video is not fundamentally a pixel sequence. It is a scenario: agents,
+objects, environments, causal relations, lighting, and camera trajectory. The
+pixels are a rendered consequence of that scenario structure.
+This inversion has an immediate consequence for what language is. Text is not
+one medium among many, distinguished by being cheap to transmit. Text is the
+universal medium because it is any compositional symbolic structure capable of
+expressing constraints. Natural language, mathematical notation, programming
+languages, scene descriptions, legal specifications, and formal ontologies are
+all instances of the same thing: structured symbolic constraint systems whose
+function is to specify a generative trajectory, not to encode a signal.
+Compression as projection onto admissible distinctions..
+A spoken sentence
+is an extraordinarily compressed signal. A raw audio waveform of a ten-second
+utterance contains tens of millions of distinguishable signal values. The transcription contains perhaps fifty characters. The apparent compression ratio is
+enormous, yet meaning is preserved. Why?
+The answer is not that words are efficient encodings. The answer is that most
+distinctions in the waveform are inadmissible with respect to the communicative
+task. The listener does not need the exact pitch contour, the precise formant
+frequencies, the specific duration of each phoneme, or the acoustic texture of
+the speaker’s voice. They need the constraint structure that allows a shared
+generative system to reconstruct the relevant meaning. The entropy was not
+eliminated; it was transferred into the substrate.
+In formal terms, let X denote the full signal and Alanguage denote the admissi-
+
+15
+
+bility manifold of the linguistic community. Compression is projection:
+πA : X → Alanguage (X)
+The description retains only those distinctions that are stable under Alanguage ;
+the rest are delegated to the substrate. A sentence functions less as a signal
+than as a trajectory specification within a collectively maintained constraint
+geometry. The sentence The cat sat on the mat is informative not because its
+words are intrinsically meaningful but because speaker and listener already share
+an enormous substrate of phonology, syntax, semantics, prototypes, cultural
+assumptions, and perceptual categories. The total entropy of the communicative
+act is:15
+H(X) = Hutterance + Hsubstrate
+where Hsubstrate encodes the millions of bits of shared structure that a community
+has accumulated across generations. Semantic compression is possible because
+Hsubstrate  Hutterance .
+Proposition 4.1 (Semantic Compression Rate). Let Alang be the admissibility manifold of a linguistic community and πA : X → Alang (X) the projection onto admissible
+distinctions. Define the semantic compression ratio as:
+ρ=
+
+H(X)
+Hutterance + Hsubstrate
+=
+H(πA (X))
+Hutterance
+
+Then ρ ≥ 1, with equality only when Hsubstrate = 0 (no shared substrate). Furthermore,
+ρ is non-decreasing in the richness of the shared substrate: if A1 ⊆ A2 as substrates
+(community 2 shares more structure), then ρ2 ≥ ρ1 .
+Proof. The inequality ρ ≥ 1 follows immediately from Hsubstrate ≥ 0. For the
+monotonicity claim: a richer substrate means more distinctions are admitted as
+shared background and need not be transmitted. Formally, if A2 encodes more
+shared structure, the projection πA2 collapses more of H(X) into the substrate,
+leaving less in H(πA2 (X)) compared to πA1 . Since H(X) is fixed and H(πA2 (X)) ≤
+H(πA1 (X)), we have ρ2 = H(X)/H(πA2 (X)) ≥ H(X)/H(πA1 (X)) = ρ1 . 
+Remark 4.2. Proposition 4.1 formalizes why experts within a domain can communicate
+with extreme brevity while remaining opaque to outsiders. The specialist’s domainspecific Alang encodes enormous shared structure, yielding ρ  1 within the domain.
+The outsider, lacking the substrate, must receive the full H(X), but the transmission is
+optimized for H(πA (X)), resulting in an apparent deficit. Communication failures across
+expertise boundaries are therefore not failures of transmission but failures of substrate
+alignment.
+15
+
+This decomposition has antecedents in Shannon’s notion of equivocation and in Kolmogorov
+complexity, where the complexity of a string is bounded by its length given a universal prior
+(the substrate). The key innovation here is identifying the substrate as a collectively maintained
+admissibility manifold rather than a fixed prior or universal Turing machine.
+
+16
+
+The optimal description is therefore not the shortest signal. It is the smallest
+perturbation needed to steer a substrate toward a desired attractor. The sentence
+does not carry the meaning; it activates a region of the shared substrate in which
+the meaning is already latent. Communication succeeds not because the signal
+is rich but because the substrates are aligned. The ultimate compression is not
+text: it is a shared distinction system. Text merely activates it.
+Distinction operations as the primitive elements..
+The expressive power of
+language does not derive from a large vocabulary. It derives from a small set of
+composable distinction operations, analogous to the way all Boolean computation
+is derivable from a single NAND gate, and all of mathematics from a handful of
+inference rules.16
+A phonological system contains perhaps thirty to eighty contrastive distinctions — the phonemes of the language. These are not sounds; they are stable
+distinctions in acoustic space. A phoneme is the smallest unit that can change
+the admissibility of an utterance: substituting one phoneme for another changes
+which words are reachable. A morphological system adds a few hundred productive transformation operations. A syntactic system adds a few dozen combinatorial constraint operators. Yet the composition of these primitive operations
+generates an effectively unbounded representational space.
+The formal structure of each domain-specific language can be expressed as a
+distinction algebra: a set of primitive distinctions closed under composition and
+equipped with a reachability relation. Each linguistic construction is a morphism
+in this algebra — a transformation that maps one region of admissibility space to
+another while preserving certain distinctions and collapsing others. Meaning is
+not stored in individual morphisms; it emerges from their composition, exactly
+as the output of a computation is not stored in individual gates but emerges from
+their composition.
+From this perspective, words are not the fundamental units of language.
+They are collapsed histories of recurring distinctions — stable attractors in the
+admissibility geometry, compressed handles to entire regions of reachable experience. A word functions as a reusable module: a pre-compressed trajectory
+through the admissibility manifold that can be composed with other modules
+to reach new regions. In Spherepop terms, a word is a collapsed equivalence
+class of utterance histories; the word persists because the same distinction recurs
+frequently enough to become a stable object in the linguistic substrate. Every
+noun is a collapse event. Every category is a collapse event. Every concept is a
+collapse event.
+The semantic fixed-point property follows from this: Collapse(Collapse(x)) =
+Collapse(x). Stable words are idempotent under repeated compression because
+they are already maximally collapsed. This explains why basic vocabulary is so
+16
+
+The functional completeness of NAND is proven by showing that NOT, AND, and OR
+are each expressible as NAND compositions. The analogous result for language would be that
+all semantic distinctions are expressible as compositions of a small set of primitive contrastive
+operations—an empirical hypothesis about universal phonological and semantic features that
+has substantial support in the typological literature [5, 6].
+
+17
+
+stable across centuries while technical and peripheral vocabulary shifts rapidly:
+basic vocabulary represents attractors deep enough in the admissibility geometry
+that no single generation of utterances can significantly remodel them.
+Language as a bundle of domain-specific admissibility manifolds..
+What
+we call a single natural language is more precisely a bundle of thousands of
+domain-specific sub-languages, each defining its own admissibility manifold,
+each activating at different resolutions and in different contexts.
+Physics language, legal language, kinship language, culinary language, musical language, navigation language, clinical language, and computational language each define distinct constraint geometries. Each makes certain distinctions
+salient that others collapse: a legal description of an action and a physical description of the same action project onto entirely different admissibility structures.
+Each domain-specific manifold allows different futures to be expressed and reasoned about. The specialist can reach trajectories in their domain manifold that
+are literally inexpressible in the general vocabulary — not because the words do
+not exist but because the admissibility geometry has not been established.
+These are not metaphorically distinct languages. They are literally distinct in
+the categorical sense: each is an internal symbolic system capable of expressing
+the admissible transformations within its domain. A domain develops its own
+distinction calculus through the accumulated practice of its community of users,
+in exactly the way that a neural network develops its own representational
+geometry through training. The distinction calculus of physics and the distinction
+calculus of law are as different in their admissibility structures as the weightspace geometry of a network trained for visual classification and one trained for
+speech recognition.
+What we call English is the transport substrate that allows movement between
+these specialized manifolds: the shared phonology, syntax, and core vocabulary
+that makes it possible to activate different domain-specific systems within a
+single communicative exchange. In RSVP terms, the transport substrate is the
+vector field ~v that carries capacity between specialized regions of the admissibility
+space. A technical conversation is a trajectory that traverses multiple domain
+manifolds, switching constraint geometries as context shifts.
+The dynamic substrate of language.. Language satisfies the full Dynamic
+Substrate Theorem. Let xt represent utterances and linguistic actions. Let At
+represent the current admissibility manifold of the linguistic community: the
+set of well-formed, interpretable, and communicatively effective continuations
+available at time t.
+Every utterance slightly remodels the substrate. A novel metaphor creates
+a new trajectory through the manifold; if it recurs, it carves a stable attractor.
+A technical term migrates from a domain manifold into the general transport
+substrate and becomes available for new compositions. A grammatical construction gradually shifts its constraint geometry through accumulated use. The
+admissibility structure of 16th-century English and 21st-century English are sub18
+
+stantially different substrates, yet they are connected by a continuous trajectory
+of remodeling.
+Every generation inherits a modified substrate. The language acquired in
+childhood is not the language spoken at death. The linguistic community is a
+dynamic substrate whose admissibility geometry is continuously reshaped by
+the trajectories it supports — and those trajectories are in turn shaped by the
+geometry they find. Language is therefore not a communication system that
+happens to change over time. It is a self-modifying constraint substrate whose
+remodeling is driven by the communicative trajectories it constrains, and whose
+constraint geometry determines which future trajectories are reachable.
+The two repair mechanisms of Theorem 3.4 appear naturally here. Substrate
+remodeling corresponds to the emergence of new vocabulary, constructions, or
+distinctions when existing admissibility geometry fails to support required trajectories: the linguistic community creates new words, borrows them, or repurposes
+old ones to reduce admissibility distortion. Trajectory-preserving projection corresponds to the shift from static lexicography to corpus-based distributional
+analysis: the former projects the linguistic substrate onto a fixed vocabulary
+list, discarding the temporal and contextual adjacency structure that encodes
+how distinctions actually function; the latter preserves that trajectory structure,
+recovering semantic relationships that point-in-time dictionaries collapse.
+
+4.2
+
+Scientific Paradigms
+
+Let xt be experimental observations and theoretical interventions. Let At be
+the space of admissible explanations: the set of claims that count as legitimate
+scientific output given current theoretical commitments.
+Anomalies, when they accumulate, alter what explanations are considered
+relevant. New theories—especially those that resolve anomalies—reshape admissibility geometry dramatically and rapidly, creating the discontinuities that
+Kuhn called paradigm shifts. Between shifts, the slow drift of At describes
+the continuous negotiation of theoretical commitments through experimental
+practice.
+The Dynamic Substrate Theorem gives this a precise reading: scientific
+paradigm change is not merely a sociological or psychological phenomenon.
+It is the signature of a substrate remodeling event in the admissibility structure
+of science. A paradigm shift is a rapid reorganization of At following accumulated trajectory pressure that the previous constraint geometry could no longer
+accommodate.
+
+4.3
+
+Institutions
+
+Let xt be individual and collective decisions. Let At be institutional structure: the
+rules, norms, enforcement mechanisms, and expectations that constrain which
+decisions are reachable.
+Institutional rules constrain decisions. Accumulated decisions modify institutions, both formally (through legislation, court rulings, organizational re19
+
+structuring) and informally (through norm erosion, workaround accumulation,
+precedent). Therefore institutional path dependence is not historical accident but
+a consequence of the Dynamic Substrate Theorem: the admissibility structure at
+any moment is a functional of the decision history that preceded it.
+This connects to a long-standing puzzle in institutional economics: why do
+inefficient institutions persist? The theorem suggests an answer. When the substrate remodeling rate is slow relative to the fast decision trajectory, the institution
+accumulates deformation that may trap fast dynamics in locally admissible but
+globally suboptimal regions. The institution remembers through deformation.
+
+4.4
+
+Economies
+
+Let xt be economic transactions. Let At be transport infrastructure, regulatory
+systems, production capacity, and information networks.
+Economic activity modifies infrastructure. Infrastructure modifies future
+economic activity. Roads, ports, electrical grids, and communication networks
+play formally the same role as ECS geometry and vascular topology in the
+electrofluidic brain: they are the medium through which economic transactions
+propagate, and their geometry is continuously remodeled by the transactions
+they support.
+The identification of infrastructure with the transport field ~v in the RSVP
+model is particularly direct. The economy’s transport substrate determines which
+transactions are reachable. Those transactions determine future investment in
+transport. The substrate is a co-processor of economic dynamics, not merely
+their precondition.
+
+4.5
+
+Software Systems
+
+Software is perhaps the domain where the dynamic-substrate architecture is
+most transparent, because substrate deformation has a common name: technical
+debt.
+Let xt be computational operations—function calls, data transformations,
+service requests. Let At be the codebase: the set of operations that the current
+system architecture makes easily reachable versus costly or impossible.
+A codebase constrains future modifications. Modifications reshape the codebase. Technical debt is substrate deformation: the accumulation of local decisions
+that gradually restrict the space of admissible future changes. Refactoring is
+repair in the sense of Repair Theory—an operation that restores admissibility
+without changing fast-layer functionality. Legacy architecture is accumulated
+path dependence: a constraint geometry that reflects the history of decisions that
+produced it.
+The Object-as-Collapse Theorem (Theorem 3.9) is directly applicable here.
+A “module,” “service,” or “abstraction layer” is not a primitive entity. It is the
+collapsed residue of recurring interaction patterns that have been stabilized by
+naming, documentation, and interface enforcement. The object is the collapsed
+history.
+20
+
+4.6
+
+Quantum Many-Body Systems
+
+The quantum computational advantage demonstrated by Zheng et al. [2] provides the sharpest available physical instance of dynamic-substrate computation
+and the clearest laboratory confirmation of the projection-distortion argument
+developed in Section 3.
+Let xt be the quantum state of a periodically driven many-body system—
+specifically, a Bose-Hubbard chain of ultracold atoms evolving under Floquet
+dynamics. Let At be the reachable volume of the system’s Hilbert space: the set
+of configurations accessible from the current state under the driven dynamics.
+In the many-body-localized (MBL) phase, reachability remains constrained:
+entanglement obeys an area law and the admissibility structure stays locally
+compressible. Tensor-network methods succeed here because the projection they
+apply—compressing the quantum state into a matrix product state of bounded
+bond dimension—loses little causally relevant information.
+In the thermalized Floquet phase, by contrast, the substrate undergoes a
+qualitative transition. Entanglement spreads to volume-law scaling: the admissibility structure expands proportionally to system size rather than boundary size.
+High-order correlations—measured up to 14th-order density correlations in the
+experiment—become enhanced and nonlocal. The reachable dynamical structure grows faster than any bounded classical description can track. The phase
+transition between MBL and thermalized behavior is therefore a transition in the
+admissibility geometry of the substrate, not merely a change in entanglement
+entropy.
+Quantum computational advantage appears precisely at this transition. The
+classical machine fails not because it is slow but because its projection is wrong:
+the matrix-product-state compression map discards exactly the correlations
+that become causally relevant in the thermalized phase. In the language of
+Theorem 3.3, two quantum states that are indistinguishable under the MPS
+projection πM P S have different reachable futures, and the distortion becomes
+measurable at arbitrarily high correlation orders. The quantum device succeeds
+because it does not compress the dynamics at all—it is the dynamics. As Zheng
+et al. demonstrate, the 64-site, 20-atom system reaches an effective Hilbert space
+dimension of order 64
+≈ 1015 , generating samples in hundreds of seconds that
+20
+would require days on a leading classical supercomputer using the best known
+algorithms [2].
+The clean formulation, in the language of the present paper, is:
+quantum advantage 6= speed,
+
+but rather
+
+|physical reachability| > |classically admissible com
+
+The atom system remains admissible to itself while becoming inadmissible to
+every known classical representational regime. This is not a limitation of particular algorithms. It is a structural consequence of operating in a regime where
+the substrate’s reachable volume exceeds the expressive capacity of compressed
+descriptions—which is precisely what the Dynamic Substrate Theorem predicts
+whenever the trajectory drives the admissibility structure into a region that no
+fixed projection can adequately represent.
+21
+
+4.7
+
+Deep Network Hierarchies
+
+Deep neural networks trained for object recognition constitute a seventh domain,
+and one that is particularly clean because the substrate remodeling process is
+explicit and controllable [3].
+Let xt be a visual stimulus—an image—presented to the network. Let At
+be the representational admissibility structure encoded in the weight matrix
+at training step t: the set of input patterns that the current network can route
+toward correct classification. At initialization, A0 is approximately random;
+the weight-space substrate imposes no useful constraint geometry, and most
+classification trajectories are inadmissible. The raw manifolds are tangled: object
+classes occupy high-dimensional, high-radius, highly correlated regions that no
+linear readout can separate.
+Training is the substrate remodeling process. Each gradient update adjusts
+the weight matrix in response to classification errors—which are precisely the
+signals that the current admissibility structure fails to support. The fast trajectory
+(classification attempts) generates a repair pressure that drives the slow substrate
+(weights) toward a geometry where the admissibility distortion is reduced.
+After training, manifold radius RM and effective dimension DM have decreased
+substantially at every layer, inter-manifold correlations have decreased, and
+classification capacity αc has increased by orders of magnitude.
+Three features of this system are theoretically important. First, the remodeling
+is irreversible in the sense of the Dynamic Substrate Theorem: the weight substrate at any training step encodes the history of prior classification trajectories,
+not just the current instantaneous error. Second, the remodeling is hierarchical:
+different layers handle different aspects of admissibility restructuring. Early
+convolutional layers reduce manifold radius through local affine invariance; later
+fully-connected layers reduce dimension and correlation through global integration. No single operation achieves the full remodeling; it is an orchestrated
+multi-stage process. Third, architecture alone is insufficient: networks with identical structure but random weights show almost no admissibility improvement,
+establishing that the substrate remodeling is driven by the training trajectory, not
+by architectural prior.
+The network hierarchy is therefore an engineered instantiation of the Dynamic Substrate Theorem: a system deliberately designed so that fast-timescale
+classification trajectories drive slow substrate remodeling toward a geometry
+where those same trajectories become increasingly admissible. What the system
+learns is not a lookup table of correct answers. It is a constraint geometry—a
+progressively untangled admissibility manifold—within which downstream
+readout becomes tractable.
+
+4.8
+
+The General Pattern
+
+Across all seven domains, the same three-part structure appears. First, fasttimescale events (utterances, observations, decisions, transactions, function calls,
+quantum state evolution, classification attempts) occur within a constraint struc22
+
+ture that determines which events are admissible. Second, those events gradually
+reshape the constraint structure. Third, the reshaped constraint structure alters
+the set of events available to future fast dynamics. The mathematical form is
+identical across these domains; only the physical interpretation of the fields
+changes.
+This suggests that dynamic-substrate computation is not a special feature of
+biological neural systems but a general property of systems in which the medium
+of computation and the computation itself are coupled. The electrofluidic brain
+is one instance. Language, scientific paradigms, institutions, economies, software, quantum many-body systems, and deep network hierarchies are others.
+The quantum case provides a phase transition as an experimental marker; the
+deep network case provides a controlled laboratory where every variable of the
+remodeling process is accessible. The underlying theorem is the same in every
+case.
+
+4.9
+
+The Frozen-Process Connection
+
+Prior work in this research program has argued for what we call the noun-fallacy:
+the tendency to treat ongoing processes as if they were stable objects.17 A river is
+a noun; the flowing is what is real. A species is a noun; evolutionary lineage is
+what is real. A self is a noun; the trajectory of self-construction is what is real.
+The Dynamic Substrate Theorem reveals a deeper level of the same error.
+The original noun-fallacy treated objects as frozen trajectories: Object → Process.
+The theorem reveals that the constraint geometry itself is a frozen trajectory:
+Geometry → Process. A fixed admissibility manifold is a collapsed history of
+the substrate processes that generated it. When we assume that the feasible
+region in an optimization problem is given, we are treating the accumulated
+history of substrate remodeling as if it were a timeless geometric fact—one level
+deeper than the ordinary noun-fallacy.
+Definition 4.3 (Frozen Manifold Approximation). The frozen manifold approximation is the assumption that At = A for some fixed A, suppressing the functional
+dependence A[x0:t ].
+The frozen manifold approximation is valid when substrate remodeling is
+negligible relative to the timescale of observation. It fails when: (1) substrate
+remodeling is not slow relative to the observation window; (2) the trajectory is
+long enough that even slow substrate drift accumulates into significant admissibility change; or (3) the question of interest concerns the long-run evolution
+of the constraint geometry itself. In all three cases the approximation conceals
+precisely what is most important to understand.
+The frozen-process essays in this research program argued that stable-appearing
+objects are snapshots of ongoing processes. The present result extends this from
+17
+
+The noun-fallacy is closely related to Whitehead’s fallacy of misplaced concreteness and Bergson’s critique of the spatialization of time. What is new here is a formal statement of the error in
+terms of admissibility geometry rather than philosophy of process.
+
+23
+
+the level of objects to the level of geometries. The admissibility manifold used
+in prior work to define repair pressure, reachability, and constraint satisfaction
+is itself a collapsed residue of the substrate dynamics that generated it. Repair
+Theory, properly extended, is therefore a theory not just of trajectories within a
+geometry but of coupled trajectory-geometry evolution.
+
+4.10 Memory, Trajectory Stabilization, and the History Encoded
+in Constraint Geometry
+On the dynamic-substrate account, memory is not a stored state. It is a deformation of the admissibility structure induced by prior trajectories. The system
+“remembers” not by retaining a representation of the past but by having a present
+constraint geometry that reflects it. This is continuous with the electrofluidic
+account of synaptic weight change as one mechanism among several: extracellular geometry, vascular topology, and glial configuration also store information
+about prior activity through their deformation.
+This has immediate consequences for theories of forgetting. Forgetting is not
+merely the decay of stored representations. It is the remodeling of the constraint
+geometry away from the deformation induced by prior learning—through sleep,
+metabolic renewal, and substrate regeneration (the RΦ term in equation (1)).
+The T-PHATE results of Busch et al. [4] extend this picture in a direction that
+the deformation account alone does not fully capture. Event boundaries in the
+PMC are not simply memories of where one episode ended and another began.
+They are stable attractors in a trajectory space—regions of the admissibility
+manifold where the brain’s representational dynamics converge and dwell before
+transitioning to a new stable basin. The fact that these attractors generalize across
+subjects and align with behaviorally-identified boundaries means they reflect
+genuine structure in the learned constraint geometry, not individual-specific
+idiosyncrasies.
+This suggests a refinement: the substrate does not merely deform in response
+to experience; it develops stable trajectory attractors. The admissibility structure
+does not just expand or contract; it develops topology—basins separated by
+boundaries, some deep and stable, some shallow and easily traversed. Memory,
+on this view, is the persistence of attractor topology in the constraint geometry.
+Forgetting is the collapse of attractor basins. Learning is the formation of new
+basins. The phenomenology of recognition—the sense that a new experience
+belongs to a familiar category—is the experience of a fast trajectory falling into
+an existing basin in the constraint geometry rather than carving a new one.
+T-PHATE recovers this topology not by adding information but by refusing
+to discard it: the autocorrelation kernel preserves the temporal adjacency structure that encodes trajectory continuity, and the resulting manifold reveals the
+basin structure that voxel-space projections collapse. What was invisible in the
+point-based representation was always present in the trajectory-based one. The
+substrate was encoding it all along.
+
+24
+
+4.11
+
+Catastrophic Forgetting in Neural Networks
+
+The phenomenon of catastrophic forgetting in artificial neural networks—where
+training on a new task rapidly degrades performance on prior tasks—is naturally
+interpretable in dynamic-substrate terms.18 Artificial neural networks have a
+substrate (the weight matrix) but no slow regenerative process RΦ that preserves
+prior admissibility deformations. When the fast learning trajectory remakes the
+substrate for the new task, it overwrites the substrate deformations that encoded
+the old task. The absence of a substrate maintenance process is the mechanism.
+This suggests that solutions to catastrophic forgetting should look like substrate maintenance: mechanisms that slow or constrain the remodeling of the
+weight-space substrate during new learning, preserving the constraint geometry
+of prior experience.
+
+4.12
+
+Institutional Path Dependence as Geometric Necessity
+
+Standard accounts of institutional path dependence invoke historical contingency:
+things are the way they are because of specific past choices that could have been
+otherwise. The Dynamic Substrate Theorem implies that path dependence is not
+merely historical but geometric: the admissibility structure at any moment is a
+functional of the trajectory history, and there is no way to undo that functional
+without explicit substrate repair.
+This changes the prescriptive implications. If path dependence is merely
+historical, it could in principle be overcome by choosing differently in the present.
+If it is geometric, choosing differently in the present does not change the constraint
+geometry inherited from prior choices. Institutional reform requires substrate
+repair—not just new decisions within the old constraint geometry but explicit
+work to reshape the geometry itself.
+
+4.13
+
+Sleep as Substrate Maintenance
+
+The electrofluidic paper’s account of sleep-driven glymphatic clearance is, on
+the RSVP model, a substrate maintenance event: a period during which the
+regenerative term RΦ dominates, accumulated dissipation S is cleared, and the
+capacity field Φ is restored toward conditions that support future propagation.
+Sleep is not rest in the sense of reduced activity. It is a mode-switch in which the
+substrate maintenance processes—suppressed during waking by the dominance
+of fast neural activity—come to the foreground.
+This reframes the question of why sleep is necessary. It is not necessary
+because computation requires rest. It is necessary because the substrate on which
+18
+Catastrophic forgetting was first systematically described by McCloskey and Cohen (1989)
+and has resisted solution for over three decades. Proposed mitigations include elastic weight
+consolidation (Kirkpatrick et al. 2017), progressive neural networks (Rusu et al. 2016), and
+replay-based methods (Shin et al. 2017). The RSVP interpretation suggests these are all partial
+implementations of a substrate maintenance process RΦ : they slow or constrain remodeling to
+preserve prior admissibility deformations. None has yet implemented the full coupled-field
+dynamics that biological systems use.
+
+25
+
+computation occurs requires periodic maintenance to prevent the accumulation
+of admissibility-degrading deformation. An organism that never slept would
+not merely become tired; it would find its admissibility structure progressively
+collapsing, with fewer and fewer trajectories remaining accessible.
+
+4.14
+
+The Phenomenology of Learning
+
+Learning, on the dynamic-substrate account, is the process by which the constraint geometry is progressively deformed to expand the set of admissible
+trajectories in some target region. The learner is not storing representations; they
+are reshaping their admissibility structure so that previously unreachable states
+become reachable. The phenomenology of learning—the sense that some things
+become “natural” or “fluent” while others remain effortful—is the first-person
+experience of substrate deformation. What was previously inadmissible and
+requires effort to attempt is precisely what lies outside the current At . Fluency is
+the experience of operating well within At .
+
+5
+
+Conclusion
+
+that the electrofluidic brain, recently described as a basement layer for neural
+computation, is one instance of a general mathematical structure: computation
+on dynamic substrates. The central result is the Dynamic Substrate Theorem,
+which establishes that whenever the medium of computation is modified by the
+computations it supports, admissibility becomes path-dependent. The constraint
+geometry is not background; it is an actor.
+Three frameworks contribute to this formalization. RSVP models the substrate as coupled capacity, transport, and dissipation fields, yielding the field
+equations that generate dynamic admissibility. CLIO identifies the projection
+mechanism by which standard scientific models discard substrate degrees of
+freedom, and proves that this projection necessarily induces admissibility distortion whenever the discarded variables affect reachability. Spherepop explains
+how stable discrete objects—neurons, words, institutions, modules—arise as
+collapsed equivalence classes of process histories, and why these objects are not
+primitive explanatory units.
+The cross-domain survey and consequence analysis in Section 4 demonstrates that this architecture is not specific to neuroscience. Language, scientific
+paradigms, institutions, economies, software systems, quantum many-body
+systems, and deep network hierarchies all exhibit fast trajectories over slowly
+evolving constraint substrates, with the substrate both constraining and being
+reshaped by the trajectories. Two independent empirical programs confirm the
+two natural correction mechanisms implied by Theorem 3.4: substrate remodeling, demonstrated by Cohen et al., in which training progressively reshapes
+the weight substrate until the admissibility distortion of the representational
+projection is reduced; and trajectory-preserving projection, demonstrated by Busch
+et al., in which the projection is redesigned to preserve temporal adjacency struc26
+
+ture, recovering cognitive event boundaries that point-based projections discard.
+These two mechanisms are the constructive complements of the impossibility
+result in Theorem 3.3: wherever admissibility distortion is real, it can in principle
+be corrected either by remodeling the substrate or by redesigning the observation.
+Both strategies are instantiated in current empirical science.
+The frozen-process connection in Section 4 places this result within a broader
+research program. The Dynamic Substrate Theorem is the fixed-geometry analogue of the noun-fallacy: just as objects are secretly processes, geometries are
+secretly processes. A fixed admissibility manifold is a frozen-process approximation of the substrate dynamics that generated it.
+The four main results of the paper are instances of a single pattern that can
+now be stated explicitly. The Dynamic Substrate Theorem establishes that admissibility is trajectory-dependent: At = A[x0:t ]. The Projection-Induced Admissibility Distortion Theorem establishes that representation is future-dependent:
+π(X1 ) = π(X2 ) 6⇒ R(X1 ) = R(X2 ). The Object-as-Collapse Theorem establishes
+that objects are history-dependent: O = κ(ΓO ). The language analysis establishes
+that meaning is reachability-dependent: Meaning = R(Description). Each result
+is an instance of the same underlying claim:
+Stable entities are projections of process histories, and their
+significance is determined by the future trajectories they preserve.
+This is the unifying principle behind all four theorems, all seven domains, and
+both repair mechanisms. RSVP explains the field substrate in which processes
+unfold. CLIO explains why projections of that substrate lose future-relevant
+information. Spherepop explains how collapsed histories stabilize into apparent objects. Language shows how the entire architecture is externalized into
+a collectively maintained distinction system. Together they describe a single
+phenomenon at four levels of analysis: the dynamics, the epistemology, the
+ontology, and the communication.
+What emerges from the convergence of the electrofluidic paper and the
+present theoretical frameworks is a picture in which computation, memory,
+repair, learning, and forgetting are not distinct mechanisms but different rates of
+evolution of the same coupled substrate. Neural activity and electrofluidic dynamics are not two systems; they are two timescales of a single coupled process.
+This observation does not belong to neuroscience alone. It belongs to the general
+theory of computation on dynamic substrates—a theory that the electrofluidic
+brain happens, at this moment, to make vivid.
+
+References
+[1] V. S. Chakravarthy, V. Chandrasekaran, and N. C. Shanbhag. The electrofluidic brain as a basement layer for neural computation. Communications
+Biology, 9:847, 2026. https://doi.org/10.1038/s42003-026-10444-0
+27
+
+[2] Y.-G. Zheng et al. Quantifying quantum computational advantage on a
+processor of ultracold atoms. arXiv:2210.08556, 2026. https://arxiv.org/
+abs/2210.08556
+[3] U. Cohen, S. Y. Chung, D. D. Lee, and H. Sompolinsky. Separability and
+geometry of object manifolds in deep neural networks. bioRxiv, 2020. https:
+//doi.org/10.1101/644658
+[4] E. L. Busch, J. Huang, A. Benz, T. Wallenstein, G. Lajoie, G. Wolf, S. Krishnaswamy, and N. B. Turk-Browne. Multi-view manifold learning of human
+brain state trajectories. bioRxiv, 2022. https://doi.org/10.1101/2022.05.
+03.490534
+[5] N. Chomsky. Aspects of the Theory of Syntax. MIT Press, Cambridge, MA,
+1965.
+[6] R. Jakobson. Kindersprache, Aphasie und allgemeine Lautgesetze. Uppsala, 1941.
+(Translated as Child Language, Aphasia and Phonological Universals, Mouton,
+1968.)
+[7] K. Friston. A free energy principle for a particular physics. arXiv:1906.10184,
+2019.
+
+A Formal Grammars of the Three Frameworks and
+Their Synthesis
+The three frameworks — RSVP, CLIO, and Spherepop — each embody distinct
+ontological commitments that can be made explicit through formal semantic
+grammars. The following grammars are written in Backus-Naur Form (BNF) and
+are intended not as implementation specifications but as ontological declarations:
+each production rule states what the framework takes to be a primitive, a derived
+entity, or a transformation. A fourth grammar synthesizes the three into a unified
+account of text as a constraint substrate.
+
+A. RSVP Grammar: Fields and Trajectories as Primitives
+<rsvp-system>
+
+::= <substrate>
+
+<substrate>
+
+::= "Substrate" "(" <capacity> "," <transport> ","
+<entropy> ")"
+
+<capacity>
+<transport>
+<entropy>
+
+::= "Phi" "=" <scalar>
+::= "v"
+"=" <vector>
+::= "S"
+"=" <scalar>
+
+<state>
+
+::= <field-state>
+28
+
+| <trajectory-state>
+| <boundary-state>
+<field-state>
+
+::= "Field" "(" <capacity> "," <transport> ","
+<entropy> ")"
+
+<trajectory-state> ::= "Trajectory" "(" <state> "," <state> ")"
+<boundary-state> ::= "Boundary" "(" <state> "," <state> ")"
+<evolution>
+
+::= <state> "->" <state>
+
+<repair>
+
+::= "Repair" "(" <state> "," <constraint> ")"
+
+<constraint>
+
+::= "DeltaPhi" | "Deltav" | "DeltaS"
+
+The critical ontological commitment is the absence of a production rule <object>.
+Objects do not appear as primitives. Fields, trajectories, and boundaries are
+primitive; objects are absent from the grammar and must be introduced as
+derived terms from trajectory bundles. This is the formal expression of the antinoun-fallacy thesis: stable things are not primitive, they are residues of field
+dynamics.
+
+B. CLIO Grammar: Projections and Admissibility
+<clio-system>
+
+::= <projection>
+
+<projection>
+
+::= "pi" "(" <source-space> "," <model-space> ")"
+
+<source-space>
+<model-space>
+
+::= "X"
+::= "M"
+
+<signal>
+
+::= <token> | <signal> <signal>
+
+<representation> ::= "pi" "(" <signal> ")"
+<admissibility>
+
+::= "A" "(" <representation> ")"
+
+<future-set>
+
+::= "Reach" "(" <representation> ")"
+
+<distortion>
+
+::= "D_A" "(" <signal> "," <representation> ")"
+
+<repair-op>
+
+::= <projection-repair> | <substrate-remodel>
+
+<projection-repair> ::= "RepairProjection" "(" <projection> ")"
+
+29
+
+<substrate-remodel> ::= "Remodel" "(" <representation> ")"
+The critical production rules are <future-set> and <distortion>. Admissibility
+is evaluated over futures, not over present states. Distortion is defined as the
+loss of future-relevant distinctions under projection. The two repair operations
+formalize Theorem 3.4: either redesign the projection or remodel the substrate.
+Both reduce D_A toward zero.
+
+C. Spherepop Grammar: Histories and Collapse
+<spherepop-system> ::= <history>
+<history>
+
+::= <event> | <history> <event>
+
+<event>
+
+::= "Event" "(" <timestamp> "," <state> ")"
+
+<operation>
+
+::= <pop> | <collapse> | <bind> | <refuse>
+
+<pop>
+<collapse>
+<bind>
+<refuse>
+
+::= "Pop"
+"(" <history> ")"
+::= "Collapse" "(" <history> ")"
+::= "Bind"
+"(" <history> "," <history> ")"
+::= "Refuse" "(" <history> ")"
+
+<object>
+<concept>
+<noun>
+<scope>
+
+::= <collapse>
+::= <collapse>
+::= <collapse>
+::= "Scope"
+"(" <history> ")"
+
+The critical ontological commitment is concentrated in three lines:
+<object> ::= <collapse>
+<concept> ::= <collapse>
+<noun> ::= <collapse>
+Objects, concepts, and nouns are not primitives. They are derived terms, each
+defined as the output of a collapse operation applied to a history. This makes
+the Spherepop ontology explicit: the world does not contain stable things that
+trajectories move between. The world contains histories, and stable things are
+what certain histories converge to under repeated collapse.
+
+D. Synthesis: Text as a Constraint Substrate
+The three grammars compose into a unified account of language and meaning.
+Text is not a signal encoding content. It is a sequence of distinction operators
+acting on a shared substrate to steer trajectories toward desired regions of admissibility space.
+
+30
+
+<text>
+
+::= <description>
+
+<description>
+
+::= <prototype> | <prototype> <delta>
+
+<prototype>
+
+::= <collapse>
+
+<delta>
+
+::= <transformation>
+
+<transformation> ::= <projection> | <repair> | <constraint>
+<constraint>
+
+::= <distinction> | <distinction> <constraint>
+
+<distinction>
+
+::= <phonological> | <semantic>
+| <syntactic>
+| <pragmatic>
+
+<language>
+
+::= <distinction-system>
+
+<distinction-system> ::= <collapse-algebra>
+| <projection-algebra>
+| <admissibility-algebra>
+<domain-language> ::= <language> "(" <admissibility-manifold> ")"
+<interpretation> ::= "Generate" "(" <description> "," <substrate> ")"
+<meaning>
+
+::= <reachable-region>
+
+<reachable-region> ::= "Reach" "(" <description> ")"
+<word>
+<sentence>
+<meaning>
+
+::= <collapse>
+::= <trajectory>
+::= <reachable-region>
+
+The synthesis grammar reveals the architecture of communication. RSVP supplies the substrate on which generation operates. CLIO supplies the admissibilitypreserving projection that selects which distinctions to transmit. Spherepop
+supplies the prototypes — the collapsed histories that serve as stable coordinates
+in the shared constraint geometry.
+The production rule <language> ::= <distinction-system> is the formal
+statement of the paper’s most novel claim: a language is not a vocabulary but a
+distinction calculus. The production rule <domain-language> ::= <language>
+"(" <admissibility-manifold> ")" formalizes the bundle structure: physics
+language, legal language, kinship language, and software language are different
+internal languages instantiated over different admissibility manifolds. They
+share the same abstract type <language> but differ in the manifold argument
+that determines which distinctions are primitive and which futures are reachable.
+31
+
+The three most important production rules of the synthesis grammar are:
+<word> ::= <collapse>
+<sentence> ::= <trajectory>
+<meaning> ::= <reachable-region>
+A word is a collapsed history. A sentence is a trajectory through collapse space.
+Meaning is the region of futures that trajectory preserves. Communication
+succeeds when two agents share sufficiently aligned collapse structures and
+admissibility manifolds that a short trajectory specification suffices to bring both
+into the same reachable region.
+
+B The Frozen-Manifold Approximation and Its Limits
+The Dynamic Substrate Theorem establishes path-dependence for any ε > 0. This
+appendix characterizes the regime in which the frozen-manifold approximation
+is justified and proves formally that it fails outside that regime.
+Consider the slow-fast decomposition:
+ẋ = F (x, θ)
+
+(7)
+
+θ̇ = ε G(x, θ)
+
+(8)
+
+where θ = (Φ, ~v , S) collects the substrate fields and 0 < ε  1 is the ratio of
+substrate remodeling speed to fast-dynamics speed.
+Proposition B.1 (Frozen-Manifold Limit). As ε → 0, the path-dependent admissibility region A[x0:t ] converges to a fixed set A∗ determined by the initial substrate
+θ(0):
+lim A[x0:t ] = A(θ(0)) =: A∗
+ε→0
+
+and the Dynamic Substrate Theorem reduces to the classical fixed-admissibility picture
+At = A∗ for all t.
+Rt
+Proof. From equation (8), θ(t) = θ(0) + ε 0 G(x(τ ), θ(τ )) dτ . Since G is bounded
+on compact sets, kθ(t) − θ(0)k ≤ εkGk∞ · t. For any fixed observation horizon
+T < ∞, supt∈[0,T ] kθ(t) − θ(0)k → 0 as ε → 0. Since A is continuous in θ (by
+continuity of the constraint functional C), A(θ(t)) → A(θ(0)) = A∗ uniformly on
+[0, T ]. 
+Remark B.2. The approximation error at finite ε and time t is:
+
+dH A[x0:t ], A∗ ≤ LC · ε · kGk∞ · t
+where LC is the Lipschitz constant of C in θ and dH is the Hausdorff distance. The
+error grows linearly in both ε and t: even slow substrate drift accumulates. For long
+trajectories or substantial ε, the approximation fails regardless of how small ε appears on
+short timescales.
+32
+
+C
+
+Dynamic Reachability Geometry
+
+The Dynamic Substrate Theorem establishes that admissibility is path-dependent.
+This appendix develops a complementary geometric picture in terms of reachable
+future volumes, providing an interpretation of learning, repair, growth, and
+decline as geometric operations on the reachability set.
+Definition C.1 (Reachable Future Set). The reachable future set at time t from state
+x is:
+
+Rt (x) = y ∈ X : ∃ admissible trajectory from x to y in [t, t + τ ]
+for some fixed lookahead τ > 0. The reachable future volume is VR (t) = Vol(Rt (x)).
+Proposition C.2 (Reachability Volume Dynamics). Under the RSVP field equations,
+the rate of change of reachable future volume satisfies:
+
+I
+Z 
+dVR
+∂t Φ
+S
+=
+~v · n̂ dA +
+−α
+dV + O(ε)
+dt
+Φ
+Φ
+∂Rt
+Rt
+where n̂ is the outward unit normal on ∂Rt and the O(ε) term collects higher-order
+coupling effects.
+Proof sketch. The boundary of Rt evolves at velocity ~v due to transport, contributing the surface integral. Interior volume changes arise from the capacity field:
+when Φ increases locally, the constraint C(x, Φ, ~v , S) ≤ 0 may be satisfied at new
+points, expanding Rt ; when S increases, the constraint tightens, contracting Rt .
+The leading-order contribution of these effects integrates to the volume integral
+shown. Higher-order coupling between Φ, S, and ~v contributes at O(ε). 
+Remark C.3.
+H The proposition gives a geometric reading of the RSVP dynamics. The
+surface
+term
+~v · n̂ dA measures transport-driven expansion or contraction. The volume
+R
+term (∂t Φ/Φ−αS/Φ) dV measures capacity-driven change: positive when regeneration
+dominates dissipation, negative when dissipation dominates. Learning corresponds to
+increasing VR in target directions; decline corresponds to decreasing VR globally; repair
+corresponds to restoring VR after a contraction event.
+
+D
+
+Concrete Realizations of Admissibility Distortion
+
+The body of the paper defines admissibility distortion abstractly as Dπ (X1 , X2 ) =
+dR (R(X1 ), R(X2 )) for any distance dR on reachable-future sets. This appendix
+provides three concrete realizations that can be operationalized empirically.
+Hausdorff distortion..
+(
+)
+
+DH (X1 , X2 ) = dH R(X1 ), R(X2 ) = max sup inf d(a, b), sup inf d(a, b)
+a∈R1 b∈R2
+
+b∈R2 a∈R1
+
+where Ri = R(Xi ). This measures the worst-case separation between the two
+future sets. It is zero iff the reachable sets are identical and is bounded below by
+the diameter of the symmetric difference R1 4R2 .
+33
+
+Measure-theoretic distortion..
+
+Dµ (X1 , X2 ) = µ R(X1 )4R(X2 )
+where µ is a reference measure on X and 4 denotes symmetric difference. This
+measures the volume of futures accessible from one state but not the other. It is
+well-suited to settings where the state space has a natural volume form (physical
+systems, continuous-state MDPs).
+Information-geometric distortion..
+When the reachable future can be de(i)
+scribed by a probability distribution pfuture over possible successor states:
+(1)
+(2) 
+DKL (X1 , X2 ) = DKL pfuture k pfuture
+This is asymmetric; the symmetric version DJS = 12 DKL (p1 kp2 ) + 12 DKL (p2 kp1 ) is
+preferred when states are interchangeable. This formulation connects admissibility distortion to existing information-geometric tools in machine learning and
+neuroscience.
+Proposition D.1 (Hierarchy of Distortion Measures). Under mild regularity conditions (compact X, absolutely continuous µ, bounded densities):
+DKL = 0 ⇒ Dµ = 0 ⇒ DH = 0
+but not conversely in general. The KL distortion is the most sensitive; Hausdorff distortion
+is the most geometric.
+Proof. DKL = 0 implies p1 = p2 a.e., which implies µ(R1 4R2 ) = 0 (i.e., Dµ = 0),
+which implies dH (R1 , R2 ) = 0 when R1 , R2 are closed. The converses fail: DH = 0
+requires equality of closed sets but not of measures, and Dµ = 0 requires equality
+up to measure-zero sets but not KL-equality. 
+
+E
+
+Category-Theoretic Formulation
+
+The projection and collapse operations admit a clean category-theoretic formulation that clarifies their non-commutative relationship.
+Definition E.1 (Substrate Category). Define the substrate category Sub with:
+• Objects: substrate states X = (N, E, C, V, M )
+• Morphisms: admissible trajectories γ : X1 → X2
+• Composition: trajectory concatenation
+• Identity: the constant trajectory at each state
+Definition E.2 (Observation Functor and Collapse Functor). A projection π :
+Sub → Obs to an observation category is a functor that maps substrate states to
+observations and admissible trajectories to observable transitions. A collapse map κ :
+Sub → Obj to an object category maps histories (morphism sequences) to stable object
+descriptions.
+34
+
+Proposition E.3 (Projection–Collapse Noncommutativity). In general, κ◦π 6= π◦κ
+as functors from Sub.
+Proof. Consider two substrate states X1 , X2 with π(X1 ) = π(X2 ) = N but κ(γ1 ) 6=
+κ(γ2 ) for histories γi terminating at Xi . Then:
+(κ ◦ π)(Xi ) = κ(N ) = O
+is the same object for both, since π identifies the two states before collapse is
+applied.
+(π ◦ κ)(Xi ) = π(κ(Xi ))
+which depends on the full substrate state Xi before projection; since κ(X1 ) 6= κ(X2 ),
+the projections of their collapses may differ. Therefore (κ ◦ π)(X1 ) = (κ ◦ π)(X2 )
+but (π ◦κ)(X1 ) may differ from (π ◦κ)(X2 ), establishing non-commutativity. 
+Remark E.4. The non-commutativity formalizes a fundamental epistemological asymmetry: information lost by projecting first cannot be recovered by collapsing afterward.
+Projecting the full substrate state to neural observations and then attempting to infer
+object-level categories from those observations differs from identifying the categories in the
+full substrate and then projecting to neural signatures. The former loses substrate-level
+distinctions that may be essential to correct categorization; the latter preserves them. This
+is the categorical statement of why electrofluidic substrate variables matter for neural
+computation.
+
+F
+
+Relation to Markov Blankets
+
+A natural objection to the dynamic-substrate framework is that it conflicts with
+the Markov blanket formulation of self-organization, in which a system is characterized by a boundary that separates internal states from external states through
+a blanket of sensory and active states [7]. We show here that static blankets
+are a special case of dynamic admissibility boundaries, and that the Dynamic
+Substrate Theorem extends the blanket framework to cover substrate remodeling.
+Definition F.1 (Markov Blanket). A Markov blanket B for a set of internal states
+µ is a set of states such that µ ⊥ η | B, where η denotes external states and ⊥ denotes
+conditional independence.
+In the static formulation, B is fixed: the blanket defines a boundary that
+does not change over time, and self-organization consists of the internal states
+maintaining their states conditional on the blanket. This is formally equivalent to
+the frozen-manifold approximation: the constraint geometry (here, the blanket)
+is treated as given.
+Proposition F.2 (Dynamic Blanket as Special Case). Let At = A[x0:t ] be the dynamic admissibility region, and define the dynamic Markov blanket Bt = ∂At as the
+boundary of the admissibility region at time t. Then:
+(i) When ε = 0 (frozen substrate), Bt = B is a static Markov blanket.
+35
+
+(ii) When ε > 0, Bt evolves through substrate remodeling: the blanket is dynamic,
+and the boundary between internal and external states is continuously reshaped
+by the trajectories it constrains.
+Proof. (i) follows from Proposition B.1: when ε = 0, At = A∗ for all t, so ∂At =
+∂A∗ = B is fixed. (ii) follows from Theorem 2.4: when ε > 0, At = A[x0:t ] varies
+with the trajectory, so Bt = ∂A[x0:t ] also varies. 
+Remark F.3. This result has immediate implications for the active inference literature.
+The standard active inference formulation assumes a static Markov blanket and derives
+perception, action, and learning from the free energy principle applied to that fixed
+boundary. The dynamic-substrate framework suggests that the blanket itself is a slowtimescale variable shaped by active inference trajectories at faster timescales. A complete
+active inference account should therefore include equations governing Ḃt —which are
+precisely the RSVP field equations for the substrate.
+
+G
+
+Substrate Memory Without Explicit Storage
+
+Corollary 2.6 establishes that repair pressure is history-sensitive under the Dynamic Substrate Theorem. This appendix formalizes the stronger claim that
+history-dependent behavior can occur without any explicit symbolic memory
+variables.
+Definition G.1 (Substrate Deviation). Let θ∗ = (Φ∗ , ~v ∗ , S ∗ ) denote the substrate
+equilibrium state (the state reached in the absence of fast-layer activity, σ = 0, RΦ = αS).
+The substrate deviation at time t is:
+
+M (t) = Φ(t) − Φ∗ , ~v (t) − ~v ∗ , S(t) − S ∗
+Theorem G.2 (Memory Without Explicit Storage). Let the system (1)–(3) operate
+with σ(x, t) > 0 during an activity epoch [0, T ] and σ = 0 thereafter. Suppose RΦ < αS
+(net dissipation). Then M (t) 6= 0 for t > T and the subsequent fast-trajectory behavior
+x(t) for t > T depends on M (t), which depends on the prior activity history x0:T .
+Therefore the system exhibits history-sensitive behavior without any explicit symbolic
+memory variable.
+Proof. During [0, T ], σ(x, t) > 0 drives S above S ∗ and Φ below Φ∗ by Lemma 2.2
+and equation (2). The deviation M (T ) 6= 0 encodes the history x0:T through
+RT
+the integral 0 G(θ(τ ), x(τ )) dτ . For t > T , σ = 0 and RΦ < αS, so the substrate
+relaxes toward but does not immediately reach θ∗ : the decay rate is governed by
+α and DS , giving kM (t)k ≤ kM (T )ke−α(t−T ) in leading order. Since M (t) 6= 0 for
+finite t − T , and since ẋ = F (x, θ∗ + M (t)) depends on M (t), the subsequent trajectory is influenced by the prior activity history. No symbolic memory variable
+is required; the history is encoded geometrically in M (t). 
+
+36
+
+Corollary G.3 (Forgetting as Substrate Relaxation). Under the conditions of Theorem G.2, the timescale of “forgetting”—the time until behavior becomes approximately
+independent of prior history—is:
+1
+τforget ∼
+α
+where α is the dissipation-depletion coupling in equation (1). Faster dissipation clearance
+(larger α under regeneration RΦ > 0) reduces forgetting time. Persistent substrate
+deviation corresponds to long-term memory.
+
+37
+
+Appendix G: Notation and Symbol Glossary
+Symbol
+
+Meaning
+
+Φ(x, t)
+
+Scalar capacity field: local resource density, energetic potential, or representational capacity
+
+~v (x, t)
+
+Vector transport field: directed flow of capacity,
+signal propagation velocity
+
+S(x, t)
+
+Scalar dissipation field: accumulated entropy,
+metabolic waste, constraint burden
+
+RΦ
+
+Regenerative source term in capacity equation
+(sleep, repair, reform)
+
+σ(x, t)
+
+Fast-layer dissipation source: metabolic cost of
+computation or activity
+
+α
+
+Dissipation-depletion coupling constant
+
+DS
+
+Diffusion coefficient for entropy field
+
+At
+
+Instantaneous admissibility region at time t
+
+A[x0:t ]
+
+Path-dependent admissibility functional of trajectory history
+
+C(x, Φ, ~v , S)
+
+Constraint functional (≤ 0 for admissible states)
+
+R(X)
+
+Reachable future set from full state X
+
+Rt (x)
+
+Reachable future set at time t from fast state x
+
+VR (t)
+
+Volume of reachable future set
+
+π
+
+Projection operator from full state space to observation space
+
+πN
+
+Neuron-only projection (discards E, C, V, M substrate variables)
+
+πA
+
+Admissibility-preserving projection onto linguistic substrate
+
+Dπ
+
+Admissibility distortion induced by projection π
+
+DH
+
+Hausdorff distortion between reachable future
+sets
+
+Dµ
+
+Measure-theoretic distortion (symmetric difference volume)
+
+DKL
+
+Information-geometric distortion (KL divergence
+of future distributions)
+
+κ
+
+Collapse operator: maps process histories to stable object descriptions
+
+ΓO
+
+Preimage of object O under collapse: the set of
+histories that collapse to O
+
+X
+
+Full system state (N, E, C, V, M ): neural, extracel38 metabolic
+lular, CSF, vascular,
+
+M (t)
+
+Substrate deviation from equilibrium: encodes
+history geometrically
+
+θ∗
+
+Substrate equilibrium state

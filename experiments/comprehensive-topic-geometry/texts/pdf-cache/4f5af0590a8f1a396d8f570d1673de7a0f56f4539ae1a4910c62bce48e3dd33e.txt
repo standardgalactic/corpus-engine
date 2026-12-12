@@ -1,0 +1,531 @@
+Local Transitions and Global Admissibility:
+Composing Learned Atmospheric Update Operators
+Flyxion
+Independent Researcher
+November 2026
+Abstract
+Hu et al. recently reported STRATA, a transformer emulator of a kilometer-scale global
+atmospheric model that is trained on small local tiles and deployed over the whole planet by
+repeated, overlapping application. The result is a convincing demonstration that a learned
+local transition rule can be composed into globally extended behavior at substantially lower
+reported energy cost per simulated day than the reference model. It is a much weaker
+demonstration that the composed rule preserves the constraints required of a physically
+admissible atmospheric history. This essay separates three properties that are easily
+conflated in evaluations of learned simulators, namely boundedness, constraint satisfaction,
+and physical fidelity, and argues that the validity of a global continuation cannot be inferred
+from the accuracy of its local operators alone. A short calculation shows that partitionof-unity blending of locally conservative flux-form updates introduces an explicit residual
+associated with spatial variations in the blending weights and disagreements among the
+predicted fluxes. The essay then states a trajectory-level admissibility criterion, relates
+it to constraint-first accounts of dynamics, and proposes a small conservative-advection
+experiment in which the claim can be tested directly.
+
+1
+
+What the Result Establishes
+
+The central architectural move in STRATA [1] is to train locally and deploy globally. Rather
+than learning a transformation over all of the roughly twenty-five million horizontal cells of the
+reference simulation at once, the model learns a map from the state of a tile and its supplied
+forcing to the state of that tile one step later, with a step of ten minutes. The reference data
+come from a storm-resolving model with an effective dynamical grid spacing near 3.3 km,
+archived on a 4.9 km grid with 24 vertical levels, and the training set consists of seventeen days
+drawn from simulations representing different seasons. In schematic form the learned operator
+is
+
+b (i) = Fθ X (i) , B (i) ,
+X
+(1)
+t
+t
+t+∆t
+(i)
+
+(i)
+
+where Xt is the state of tile i and Bt its forcing and context. A global step is assembled
+from overlapping tile predictions by a blending operator B, and a trajectory is the iterate
+Xt+n∆t = Fb n (Xt ),
+
+
+
+Fb (X) = B Fθ (X|U1 ), . . . , Fθ (X|Um ) .
+
+(2)
+
+Tiles of about 576 km are defended by the observation that acoustic signals travel only about
+200 km in ten minutes, which makes the locality of a single update a reasonable heuristic. The
+1
+
+distinction that matters is between the locality of an increment and the locality of a trajectory.
+Each step depends on a bounded neighborhood, yet the accumulated sequence of steps can
+carry a disturbance across continents and couple it to planetary circulation. This is the sense in
+which the system is more than super-resolution: its own output is the input to the next step, so
+fine-scale structure can feed back on later evolution. The broader problem of learning reusable
+local evolution rules has also been investigated in neural PDE solvers, including message-passing
+architectures that accommodate different discretizations and address autoregressive stability
+[11].
+The reported engineering is careful. The network keeps height as a spatial axis through
+neighborhood attention in the horizontal and attention along the vertical column, in the lineage
+of rotary position embeddings [3] and neighborhood attention [2]. Its stereographic variant
+of rotary embedding builds coordinates centered on each tile and rotates wind components
+into a shared tangent frame, so that physically equivalent patterns at different latitudes are
+not presented to the network as geometrically distinct. The authors also analyze how patch
+embedding can introduce spatially periodic artifacts and how repeated application can amplify
+them, using the spectral radius ρ(A) of a linearized update to ask whether small perturbations
+grow. A decoder built from bilinear upsampling and depthwise convolution is adopted to
+suppress the resulting checkerboard modes. The reported efficiency gains are large relative to
+the reference model: Table 1 of the paper gives about 48.1 simulated days per megawatt-hour
+on 16 H100 GPUs against 0.78 for the reference model, a ratio near 62, and a maximum
+throughput of 741 simulated days per wall-clock day at 512 GPUs. These figures concern the
+marginal cost of producing a trajectory. They do not include the cost of generating training
+data, training, validation, and correction.
+
+2
+
+What Remains Conditional
+
+Three qualifications bound the claims that the evidence supports.
+The first is that the model is an emulator of a numerical reference and not of the atmosphere.
+If F denotes the evolution operator of the reference model, the learning problem is Fθ ≈ F ,
+and the scientific question splits into two validation problems: whether the reference model
+represents the physical atmosphere adequately, and whether the learned operator reproduces
+the relevant behavior of the reference. Perfect agreement at the second level would still be
+silent about the first, and for climate applications the first is dominated by uncertainties in
+cloud microphysics, aerosols, surface exchange, and unresolved turbulence. The prospect of
+century-scale simulation is a research aspiration of the paper, not one of its results.
+The second is that seventeen days of global data are both impressive and easy to misread.
+Many tiles are extracted from each snapshot, which explains how a common local mechanism
+can be learned from little temporal coverage, but tiles from neighboring regions and successive
+times are strongly correlated, so the effective sample size is far below the raw count. Learning a
+shared local mechanism is a different task from learning the distribution of global states, which
+requires exposure to seasonal variability, rare events, and persistent circulation regimes. The
+evaluation reported consists of six held-out initializations at twelve-hour spacing in October
+2020 with a rollout horizon of twenty-four hours, which supports a claim of useful short-range
+behavior and no more.
+The third is the large-scale circulation. The paper’s precipitation fields show organized,
+propagating convection, while the temperature and wind diagnostics show growing large-scale
+2
+
+error, global mean precipitation biased low by as much as twenty percent, and suppressed
+spectral power at length scales from roughly 100 to 2000 km. These are not peripheral defects.
+Writing the state as X = XL + XS for large- and small-scale components, a faithful multiscale
+model must reproduce both ẊL = FL (XL , XS ) and ẊS = FS (XL , XS ), and the feedback
+between them is precisely what determines whether realistic-looking storms occur in a correct
+planetary state. A model that gets XS plausibly while XL drifts produces convincing weather
+in the wrong world. The authors suggest coupling the emulator to a coarse-resolution global
+emulator, which is sensible, and which raises its own problem of combining two operators
+without suppressing or double-counting their interaction.
+
+3
+
+Boundedness, Constraint Satisfaction, and Fidelity
+
+The appendices describe the interventions that make the production model usable: multistep
+fine-tuning, the modified decoder, spectral filtering of large-scale vertical velocity, and corrections
+for negative humidity and precipitation. Each is a reasonable response to an observed failure,
+and together they show that a learned update operator does not inherit the constraints of the
+system it imitates. The three properties at stake can be stated separately.
+Definition 1. A learned operator is uniformly bounded on a class K of initial states over horizon
+T if supX0 ∈K sup0≤t≤T kXt k ≤ M for a constant M fixed independently of the trajectory. It
+satisfies a constraint g(X) ≥ 0 or g(X) = 0 if the constraint holds along its rollouts. It is
+physically faithful if the distribution of its trajectories, and the budgets accumulated along
+them, agree with those of the system being modeled to within a stated tolerance.
+The horizon and the uniformity carry the content of the first property. For any single finite
+trajectory of finite states, boundedness is automatic, so the meaningful statements are a bound
+uniform over a class of initial conditions and a finite T , and the far stronger requirement of
+a bound uniform in T . Surviving a twenty-four-hour rollout is evidence for the former and
+none for the latter. Even finite-horizon uniform boundedness is mathematically weak, since
+for a continuous finite-dimensional update operator and a bounded set of initial states it often
+follows automatically, so the definition carries less weight than the properties it is meant to
+separate from the others. What matters in practice is stability under perturbation, persistence
+over increasing horizons, and the absence of physically inadmissible attractors, none of which is
+established by a bound alone. The properties are related and not equivalent. Clipping negative
+humidity enforces qv ≥ 0 and says nothing about whether the water budget closes. A spectral
+filter can remove an unstable large-scale mode and still leave the mechanism that excited it.
+A rollout can stay bounded for twenty-four hours while drifting toward the wrong climate
+over a year. Evaluations that report forecast error at a fixed lead time measure none of these
+directly, and the paper, appropriately, claims useful twenty-four-hour stability and nothing
+more comprehensive. The distinction belongs to the wider literature on structure-preserving
+numerical integration, where the long-time behavior of an approximation is studied in relation
+to the geometric and dynamical properties of the equations being approximated [9].
+
+4
+
+Composition Is Not Free
+
+Partition-of-unity constructions are well established in numerical approximation [7]. Their
+use as a means of assembling local approximations does not, however, imply preservation of
+3
+
+every invariant of the underlying evolution. The assembly step deserves more scrutiny than a
+P
+statement that it is smooth. Consider tiles Ui with partition-of-unity weights wi ≥ 0, i wi = 1,
+on a closed surface S2 , and suppose that each tile produces an increment in flux form,
+∆qi = −∆t ∇· Fi + ∆t Si ,
+
+(3)
+
+so that every tile is locally conservative in flux form, up to its source Si . This is a statement
+about
+a local continuity
+equation and notR about the total content of the tile: over Ui one
+R
+R
+has Ui ∆qi dA = −∆t ∂Ui Fi · ni ds + ∆t Ui Si dA, so the tile exchanges quantity with its
+P
+surroundings through its boundary. Write F̄ = j wj Fj for the blended flux.
+P
+
+Proposition 1. The blended increment ∆q =
+∆q = −∆t ∇· F̄ + ∆t
+
+X
+
+i wi ∆qi satisfies
+
+wi Si + ∆t R,
+
+R=
+
+X
+
+i
+
+∇wi · (Fi − F̄ ),
+
+(4)
+
+R dA.
+
+(5)
+
+i
+
+and consequently
+Z
+
+Z
+
+X
+
+∆q dA = ∆t
+S2
+
+S2
+
+Z
+
+wi Si dA + ∆t
+
+i
+
+S2
+
+Proof. The product rule gives ∇ · (wi Fi ) = wi ∇ · Fi + ∇wi · Fi , and summing over i yields
+P
+P
+i wi ∇· Fi = ∇· F̄ −
+i ∇wi · Fi . Therefore
+∆q = −∆t
+
+X
+
+wi ∇· Fi + ∆t
+
+i
+
+X
+
+wi Si = −∆t ∇· F̄ + ∆t
+
+i
+
+X
+i
+
+∇wi · Fi + ∆t
+
+X
+
+wi S i .
+
+i
+
+Since i ∇wi = 0, one has i ∇wi · Fi = i ∇wi · (Fi − F̄ ) = R. The integral of ∇· F̄ over a
+closed surface vanishes, which gives the second identity.
+P
+
+P
+
+P
+
+The residual R is zero wherever the tiles agree on the flux or wherever the weights are
+constant, and it is generically nonzero in the overlap zones, where both conditions fail together.
+R
+A nonzero pointwise residual does not by itself imply a nonzero global drift, since R dA
+can vanish while R 6≡ 0. The precise conclusion is that partition-of-unity blending does not
+guarantee conservation, and not that it must violate it; stated this way the result is immune
+to counterexamples built on cancellation. Smooth blending therefore guarantees continuity
+across tile boundaries and gives no guarantee of conservation. The proposition concerns a
+flux-form idealization of overlapping prediction assembly and is not a derivation of the internal
+conservation error of STRATA. Its significance for that model is diagnostic: overlapping state
+predictions do not acquire conservation guarantees merely because the assembly is smooth, and
+the actual budget residual must be measured for the complete implemented update.
+A minimal analytic example shows both behaviors. On the periodic interval [0, 1) take
+w1 = 12 (1 + cos 2πx) and w2 = 1 − w1 , each tile defined on the whole circle, which is the extreme
+case of overlap. If the two tiles predict constant fluxes F1 = a and F2 = b with no sources, then
+∆q1 H= ∆q2 = 0 and F̄ = b + (a − b)w1 , while R = (a − b)w10 is nonzero wherever sin 2πx 6= 0,
+yet R dx = 0 and no mass drifts. If instead F1 = sin 2πx and F2 = 0, each tile conserves
+total mass separately, since ∆q1 = −2π∆t cos 2πx and ∆q2 = 0 both integrate to zero, but the
+blended increment is −π∆t cos 2πx (1 + cos 2πx) and
+Z 1
+
+Z 1
+
+∆q dx = ∆t
+0
+
+0
+
+w10 (F1 − F2 ) dx = −π∆t
+4
+
+Z 1
+0
+
+sin2 2πx dx = − π2 ∆t 6= 0.
+
+Two locally conservative operators therefore compose into a globally nonconservative one, with
+no neural network involved.
+The proposition motivates a definition of the property an assembly should have. Let Ai be
+the set of locally admissible increments on Ui and AG the set of globally admissible increments,
+Q
+and let K ⊆ i Ai be a compatibility set of tuples of local increments that share a common
+initial state and compatible boundary data. The set K encodes compatibility of the inputs and
+not agreement of the predicted fluxes, since otherwise the preceding counterexample could be
+excluded by definition.
+Definition 2. An assembly operator B is admissibility-preserving if B(K) ⊆ AG .
+The example above shows that partition-of-unity blending of increments is not admissibilitypreserving when the global condition is conservation of total mass, so local admissibility together
+with input compatibility does not imply a globally admissible composition. This gives the
+argument a plain structure: a counterexample to automatic admissibility preservation, followed
+by a definition of the property that a composition procedure ought to possess.
+The proposition is conditional on flux-form predictions. A network that predicts the
+increment ∆qi directly has no Fi to inspect, and the corresponding defect is then simply
+whatever the integrated increment fails to match, which can only be measured and not
+controlled by construction. This suggests a direct diagnostic for the model in question, namely
+the conservation residuals of mass and water before and after stitching, reported separately at
+tile boundaries and at the face boundaries of the underlying cubed-sphere grid.
+A second compatibility condition concerns the geometry. Predictions on overlapping
+tiles are expressed in different local frames and ought to agree after the transition map,
+Xi0 |Ui ∩Uj = Tij (Xj0 |Ui ∩Uj ). Stereographic coordinates and tangent-frame wind rotation are steps
+toward this condition, and averaging is the pragmatic means of resolving whatever disagreement
+remains. Averaging incompatible predictions does not demonstrate that they were compatible.
+Two notions of continuation can accordingly be distinguished. A weak continuation yields a
+globally defined state by reconciling local predictions numerically. A strong continuation yields
+local predictions that satisfy stated compatibility conditions before reconciliation, or comes with
+an argument that reconciliation preserves them. The system described is a practical instance of
+the first and makes partial progress toward the second.
+Two geometric consistency tests should be kept distinct. Coordinate changes between
+overlapping local frames must satisfy the cocycle condition on triple overlaps, Tij Tjk Tki = I
+with composition order adjusted to the convention in use, whereas parallel transport around a
+closed spatial path generally has nontrivial holonomy. On a sphere of radius a, the oriented
+rotation produced by parallel transport around a simple closed loop is the enclosed area divided
+by a2 , modulo 2π, a consequence of the Gauss–Bonnet theorem [6]. A geometric consistency test
+must therefore distinguish errors in the composition of coordinate transitions from discrepancies
+between learned transport and the holonomy prescribed by the underlying curvature.
+
+5
+
+Admissible Histories
+
+A sequence of plausible states need not be an admissible history. Let γ = (X0 , . . . , XT ) be
+a trajectory and let C[γ] collect the violations of specified physical and geometric conditions,
+including budgets accumulated across the whole history.
+
+5
+
+Definition 3. A trajectory γ is admissible at tolerance ε relative to a declared constraint set if
+kC[γ]k ≤ ε, where C collects the violations of exactly those constraints. A learned operator is
+admissibly composable on a class of initial states if its iterates are admissible at tolerance ε for
+every initial state in the class and every horizon up to T .
+Admissibility is relative to the declared constraints and does not establish fidelity unless
+those constraints suffice to characterize the intended dynamics. The identity operator Xt+1 = Xt
+preserves mass, energy, and positivity indefinitely and represents no atmospheric evolution at
+all. The point reinforces the earlier separation of constraint satisfaction from fidelity, and it
+keeps admissibility from becoming a synonym for physical correctness. A snapshot evaluation
+inspects properties of individual Xt . A trajectory evaluation inspects the relations between
+successive states, and a persistent moisture-budget error is invisible to the first and decisive for
+the second, since each frame may show realistic precipitation while the history as a whole is
+inadmissible. This motivates a training objective with an explicit history term,
+L = Lpred + λc Lconstraint + λh Lhistory ,
+
+(6)
+
+in which the first term measures agreement with the reference, the second penalizes violations
+of local requirements, and the third penalizes accumulated deviations that no single snapshot
+reveals. This formulation is a proposal and is not part of the paper. Multistep fine-tuning
+already moves in this direction by penalizing error over several steps, though its target is
+agreement with the reference and not the budgets themselves.
+The same distinction clarifies the role of the corrections applied during rollout. The state
+accepted for continuation is the output of the network together with every filter and clipping
+that follows it, and an honest description of the simulation must attribute the trajectory to
+that whole procedure. A record of each transition that separates the raw prediction from the
+accepted state, along with the operator version, the forcing, and the constraint checks, would
+make the history auditable in the sense that deterministic replay of an event log is auditable in
+append-only systems. Logging every cell update is infeasible, and the practical form is periodic
+checkpoints with content-addressed state identifiers and summarized conservation diagnostics.
+
+6
+
+Constraint-First Readings
+
+The preceding distinctions have a natural statement in constraint-first accounts of dynamics, in
+which a transition is a member of an admissible set determined by the current state and not a
+free choice of next state. In such a reading, a field theory with a scalar capacity Φ, a vector
+flow v, and an entropy field S would require that an update ∆Xi proposed on region Ui satisfy
+∆Xi ∈ A(Xt |Ui ), and that the blended update satisfy a second condition at the global level,
+
+
+B {∆Xi } ∈ Aglobal (Xt ).
+
+(7)
+
+Local admissibility of each proposal and global admissibility of their composition are different
+requirements, and the proposition above is an instance of their difference: each tile can be
+conservative while the composition is not. These are conceptual correspondences and do not
+amount to an identification of meteorological variables with those of any particular framework,
+and the paper does not use such a framework. The correspondence earns its place only if A is
+made concrete enough to measure, for instance through dry-air mass, water and energy budgets,
+6
+
+positivity conditions, and consistent fluxes. Entropy requires particular care, since a coarsegrained atmospheric entropy budget includes transport, irreversible production, and exchange
+with surroundings, and cannot be reduced to a demand that entropy increase separately within
+every tile.
+The information-theoretic analysis in the paper bears on the same point. The authors argue
+that kilometer-scale emulation needs about ten times more computation per grid point than
+extrapolation from coarse models would predict, and they support the claim with differential
+entropies of standardized increments, covariance structure, and compressibility, comparing
+the reference simulation with reanalysis data [4]. The scaling observation is empirical and
+meaningful. The proposed explanation is less secure, because differential entropy depends on
+variables, normalization, and sampling interval, and because the entropy of an increment is not
+the conditional entropy H(Xt+∆t | Xt , Bt ) that governs predictability. A field can have high
+marginal entropy and be highly predictable given its past, and a low-entropy variable can be
+hard to predict when its dynamics depend on omitted information. Three quantities are worth
+separating: the information needed to represent a state, the information needed to predict its
+successor, and the information needed to preserve the distinctions on which a physically valid
+continuation depends. Two configurations that are close under a coarse spatial metric may
+differ in a localized moisture gradient that decides whether convection develops within a few
+steps, and a representation that discards that gradient preserves appearance while destroying
+predictive relevance. A constrained rate-distortion formulation [5] expresses the question:
+R(D, ε) = inf I(X; Z)
+
+subject to
+
+b ≤ D, E kC[γ
+b ]k ≤ ε.
+E d(X, X)
+
+(8)
+
+Here Z is a compressed representation of the state, d measures reconstruction distortion
+b and γ
+b is the trajectory generated from the
+between the state and its reconstruction X,
+decoded representation. The infimum is taken over a specified class of stochastic encoders and
+associated decoders and rollout operators, and the mutual information requires additional care
+for deterministic encoders of continuous variables. Unlike ordinary rate-distortion theory, the
+proposed constraint also restricts the admissibility residual accumulated along the reconstructed
+trajectory, so this is a proposed extension of the classical formulation and not an established
+result. The question it poses is how much information a model must retain to preserve admissible
+future evolution and not merely to reconstruct the present state.
+
+7
+
+A Test Where the Answer Is Known
+
+The claim that local accuracy does not settle global admissibility can be tested in a setting
+where the invariants are exact. Finite-volume methods provide the relevant numerical baseline
+because their discrete conservation properties follow from flux accounting across cell interfaces
+[8], and conservation-oriented discretization has a substantial history in atmospheric modeling
+[10]. Take a scalar density on a periodic square
+domain Ω obeying ∂t q + ∇· (qu) = 0 with
+R
+a prescribed velocity field, so that M (t) = Ω q dx is constant. Train a local neural update
+operator on tiles, assemble global predictions with overlapping partition-of-unity weights, and
+track the relative mass drift
+|M (t) − M (0)|
+εM (t) =
+.
+(9)
+|M (0)|
+Compare three assemblies, referred to below as increment blending (ordinary blending of
+predicted increments), flux blending (blending of fluxes followed by a divergence), and shared7
+
+interface fluxes (a conservative assembly in which interface fluxes are shared by adjacent tiles so
+that they cancel exactly). Record in addition the overlap disagreement εij = kXi0 −Tij (Xj0 )kUi ∩Uj
+before blending and the long-horizon error against a trusted numerical solver. The Proposition
+predicts that increment blending permits mass drift driven by R, and that flux blending
+eliminates global drift under a conservative discretization of the divergence. The two flux-based
+assemblies are not automatically different, since a conservative discrete divergence of a single
+blended flux field already uses consistent interface fluxes in many finite-volume implementations,
+and the two may then coincide. To make the comparison meaningful the discretizations must
+be specified. Flux blending interpolates the tile-predicted fluxes onto a common grid before
+applying a conservative divergence. Shared-interface fluxes instead reconcile explicitly the
+numerical fluxes supplied independently by neighboring tiles, so that adjacent cells use the
+same flux with opposite signs. Global conservation and local conservative consistency are
+separate requirements, and the experiment tests whether the additional reconciliation improves
+long-horizon fidelity, without presuming that it is a strictly stronger conservation property.
+The informative outcome is whether enforcing compatibility improves the continuation of the
+system at long horizons, and not merely the smoothness of the output. The natural next step
+is shallow-water flow on the sphere, where curvature, wave propagation, and global coupling
+make the geometric and conservation conditions demanding in the way the atmospheric case is.
+Remark 1 (Epistemic status). The blending-residual proposition and the periodic counterexample are exact results, with the explicit hypothesis that tile updates are in flux form. The
+notion of an admissibility-preserving assembly is a definition. The trajectory-level admissibility
+criterion, the history term in the training objective, the constrained rate-distortion formulation,
+and the conservative-advection comparison are proposals, and none of them has been tested
+here. Statements about STRATA rest on the reported results of its authors and not on an
+independent evaluation.
+
+8
+
+Conclusion
+
+The work under discussion shows that a learned local transition rule can be composed over
+an entire planetary domain with substantially lower reported inference energy cost than the
+reference simulation, on the hardware and accounting the authors describe, while retaining
+substantial short-range dynamical structure. It also exposes the limits of that strategy. Local
+prediction accuracy does not give global dynamical fidelity, geometric consistency does not
+give conservation, numerical stability does not give physical correctness, and a sequence of
+realistic states is not thereby an admissible history. The general proposition suggested by the
+case is that the validity of a global continuation cannot be inferred solely from the accuracy of
+its local transition operators and must also be established through the compatibility of their
+composition and the preservation of constraints across the resulting history. The proposition is
+broad enough to apply well outside atmospheric science and specific enough to be tested with
+the conservative-advection experiment above.
+
+References
+[1] Z. Hu, A. Subramaniam, N. Keen, T. Ge, J. Pathak, M. S. Abbas, S. Ravuri, K. Kashinath,
+N. Mahfouz, P. Caldwell, M. Pritchard, and N. Brenowitz. Scaling Storm-Resolving
+8
+
+Atmospheric AI Simulation to the Entire Planet. arXiv:2606.31248, June 2026.
+[2] A. Hassani, S. Walton, J. Li, S. Li, and H. Shi. Neighborhood Attention Transformer. In
+Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition,
+2023.
+[3] J. Su, Y. Lu, S. Pan, A. Murtadha, B. Wen, and Y. Liu. RoFormer: Enhanced Transformer
+with Rotary Position Embedding. arXiv:2104.09864, 2021.
+[4] H. Hersbach et al. The ERA5 Global Reanalysis. Quarterly Journal of the Royal Meteorological Society, 146(730):1999–2049, 2020.
+[5] T. M. Cover and J. A. Thomas. Elements of Information Theory, 2nd edition. Wiley, 2006.
+[6] M. P. do Carmo. Differential Geometry of Curves and Surfaces. Prentice-Hall, 1976.
+[7] I. Babuška and J. M. Melenk. The Partition of Unity Method. International Journal for
+Numerical Methods in Engineering, 40(4):727–758, 1997.
+[8] R. J. LeVeque. Finite Volume Methods for Hyperbolic Problems. Cambridge University
+Press, 2002.
+[9] E. Hairer, C. Lubich, and G. Wanner. Geometric Numerical Integration: StructurePreserving Algorithms for Ordinary Differential Equations, 2nd edition. Springer, 2006.
+[10] A. Arakawa and V. R. Lamb. Computational Design of the Basic Dynamical Processes of
+the UCLA General Circulation Model. In Methods in Computational Physics, volume 17,
+pages 173–265. Academic Press, 1977.
+[11] J. Brandstetter, D. E. Worrall, and M. Welling. Message Passing Neural PDE Solvers. In
+International Conference on Learning Representations, 2022.
+
+9

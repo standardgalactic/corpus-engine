@@ -1,0 +1,1386 @@
+Text as Substrate:
+On Semantic Compression and the Emergence
+of a Universal Representational Medium
+Flyxion
+March 22, 2026
+Abstract
+Contemporary compression theory is grounded in the statistical structure of signals: redundancy within waveforms, frequency-domain regularities, and inter-frame correlations are exploited to reduce bitrate while preserving fidelity. This essay proposes and develops a categorically distinct
+paradigm, in which compression is achieved not through signal approximation but through semantic reduction. Multimodal data is translated into
+structured textual representations capable of regenerating perceptually equivalent output via a shared generative substrate. Audio is encoded as lexical
+content augmented by prosodic and vocal metadata; video is represented as
+structured scenario descriptions composed of agents, actions, environments,
+and camera dynamics. The result is a universal representational medium
+in which text functions as a compact, interpretable, and generative interface
+between raw sensation and structured meaning.
+The theoretical development proceeds across three registers. First, an
+information-theoretic analysis demonstrates how semantic compression redistributes entropy between the description and the generative model, recovering a generalized rate–distortion framework in which model expressiveness replaces channel capacity as the primary resource. Second, a categorical
+formalization treats compression and reconstruction as adjoint functors between a category of multimodal signals and a category of structured textual
+descriptions, with natural transformations enforcing cross-modal coherence,
+fibered categories capturing hierarchical template structure, and sheaf conditions governing the local-to-global assembly of descriptions. Third, a constructive account introduces prototype libraries, structured deviation encod-
+
+1
+
+ing, and iterative multi-scale refinement as the mechanisms through which
+this framework becomes computationally feasible.
+This convergence of information theory, category theory, and generative
+modeling redefines compression as an interpretive act rather than a purely
+numerical one. Its implications extend beyond storage and transmission to
+touch the foundations of representation, cognition, and the ontology of media itself.
+
+Contents
+1 Introduction
+
+3
+
+2 Audio as Prosodic Text
+2.1 Formal Encoding of Speech . . . . . . . . . . . . . . . . . . . . . . .
+2.2 Non-Speech Audio . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+4
+4
+5
+
+3 Video as Scenario Description
+3.1 Scenario Graphs . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3.2 Camera and Rendering Parameters . . . . . . . . . . . . . . . . . . .
+
+5
+6
+6
+
+4 Text as Universal Medium
+
+7
+
+5 Information-Theoretic Foundations
+5.1 The Semantic Rate–Distortion Function . . . . . . . . . . . . . . . .
+5.2 The Information Bottleneck Connection . . . . . . . . . . . . . . . .
+
+8
+8
+9
+
+6 Compression as Interpretation: The Epistemic Dimension
+
+9
+
+7 Kolmogorov Complexity and Model-Relative Compression
+
+10
+
+8 Entropy Redistribution and Model Dependence
+
+11
+
+9 Categorical Structure of Semantic Compression
+11
+9.1 Adjoint Structure . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+10 Hierarchical Templates as Objects in a Fibered Category
+
+13
+
+11 Compositionality and Monoidal Structure
+
+13
+
+12 Natural Transformations and Cross-Modal Consistency
+
+14
+
+2
+
+13 Sheaf-Theoretic Gluing of Local Descriptions
+
+15
+
+14 Enriched Categories and Metric Semantics
+
+16
+
+15 Higher Categories and Generative Histories
+
+17
+
+16 Semantic Compression as a Limit Construction
+
+17
+
+17 Functorial Factorization of Representation
+
+18
+
+18 Prototype Libraries and Generative Priors
+19
+18.1 Nearest-Prototype Projection . . . . . . . . . . . . . . . . . . . . . . 19
+18.2 Difference Encoding as Structured Deviation . . . . . . . . . . . . . 20
+19 Differential Structure of Deviations
+
+20
+
+20 Compression as Variational Inference
+
+21
+
+21 Compositional Delta Algebra and Groupoid Structure
+
+21
+
+22 Temporal Factorization and Event Streams
+
+22
+
+23 Iterative Refinement and Multi-Scale Approximation
+
+23
+
+24 Semantic Fixed Points and Compression Stability
+
+23
+
+25 Learning the Prototype Space
+
+24
+
+26 Adaptive Prototype Expansion
+
+25
+
+27 System Architecture and Layered Design
+
+25
+
+28 A Textual Intermediate Representation
+
+26
+
+29 Human Interpretability and Co-Authoring
+
+27
+
+30 Cognitive Alignment and Perceptual Structure
+
+27
+
+31 Generative Media Ontology: Description Replaces Signal
+
+28
+
+32 Ethical and Epistemic Considerations
+29
+32.1 Authenticity and Provenance . . . . . . . . . . . . . . . . . . . . . . 29
+32.2 Epistemic Stability . . . . . . . . . . . . . . . . . . . . . . . . . . . . 30
+
+3
+
+32.3 Manipulation and Deception . . . . . . . . . . . . . . . . . . . . . . 30
+33 Economic and Infrastructural Implications
+
+30
+
+34 Toward Practical Implementation
+
+31
+
+35 Toward a Generative Media Ecology
+
+32
+
+A Formalization of Semantic Compression as an Optimization Problem
+
+33
+
+B Rate–Distortion Interpretation with Model Dependence
+
+33
+
+C Categorical Equivalence up to Perceptual Isomorphism
+
+34
+
+D Sheaf-Theoretic Construction of Global Descriptions
+
+35
+
+E Lie Group Structure of Transformations
+
+35
+
+F Kolmogorov Complexity Relative to a Generative Model
+
+36
+
+G Fixed Point and Stability Analysis
+
+36
+
+H Functorial Semantics of the Textual Language
+
+37
+
+I
+
+37
+
+Asymptotic Universality
+
+4
+
+1 Introduction
+Traditional approaches to data compression are grounded in signal processing
+and statistical estimation. Audio is reduced through frequency-domain approximations, psychoacoustic masking, and scalar quantization [2]. Video is compressed through motion estimation, inter-frame prediction, and block-transform
+coding [1]. In each case, the guiding principle is fidelity: the compressed representation must permit reconstruction of a signal sufficiently close to the original,
+as measured by domain-specific distortion criteria.
+The implicit assumption underlying all such methods is that the signal itself
+is the appropriate object of representation. The compressed artifact is a degraded
+or approximated version of the original waveform or pixel array, not a description
+of anything. There is no interpreter; there is only an approximation.
+A fundamentally different approach becomes possible once two conditions
+are met: first, that generative models of sufficient fidelity exist, capable of synthesizing high-quality audio and video from compact structured inputs; and second,
+that the structure underlying such generation can be captured in a computable,
+transmissible form. Under these conditions, compression need no longer preserve the signal but may instead preserve its generative description—the structured
+account of the information required to produce a perceptually equivalent output.
+This reorientation is not merely a technical refinement but a conceptual transformation. It shifts the object of compression from signals to meanings, from
+redundancy elimination to semantic abstraction, and from numerical approximation to interpretive inference. In this paradigm, a compressed representation is a
+program for generating experience, not a reduced copy of one.
+The present essay develops this claim systematically. Section 2 treats audio as
+prosodic text; Section 3 develops the corresponding framework for video as structured scenario description. Section 4 establishes the sense in which text constitutes a universal representational medium. Sections 5–8 examine the informationtheoretic foundations, including a generalized rate–distortion analysis, a Kolmogorovcomplexity interpretation, and an entropy-redistribution principle. Sections 9–
+15 develop the categorical formalism: functors, adjunctions, fibered categories,
+sheaves, monoidal structure, and higher categories. Sections 18–26 treat the constructive mechanisms of prototype-based compression, including nearest-prototype
+projection, differential deviation encoding, variational inference, and multi-scale
+refinement. Sections 27–32 address system-level considerations including architecture, interoperability, human interpretability, and ethical implications. The
+
+5
+
+appendices collect formal proofs and technical constructions.
+Throughout, the essay maintains the view that compression, understanding,
+and generation are not three distinct processes but three perspectives on a single
+underlying structure: the mapping between signals and their generating descriptions.
+
+2 Audio as Prosodic Text
+An audio signal is, at the most primitive level of description, a time-indexed
+sequence of pressure values. The standard compression pipeline—exemplified
+by MP3 and AAC—exploits the statistical structure of this sequence by working
+in the frequency domain, applying psychoacoustic models to identify and discard components below perceptual threshold, and encoding the residual with
+variable-rate quantization [2]. The result is a compressed bitstream that reconstructs a signal approximating the original within perceptual tolerance.
+This approach treats the waveform as opaque. It makes no commitment to
+what the signal means. A speech recording and a piece of music are processed by
+the same pipeline, which has no access to the linguistic content of the former or
+the harmonic structure of the latter. The compression is blind to semantics.
+Semantic compression proceeds differently. It begins by observing that the
+vast majority of audio signals of interest to humans are not arbitrary waveforms
+but instances of a small number of generative processes: speech, music, environmental sound, and their combinations. Each of these processes is governed by
+structured principles—phonology, prosody, harmonic grammar, physical acoustics—
+that can be represented explicitly.
+
+2.1 Formal Encoding of Speech
+For spoken language, the encoding decomposes the signal into its constituent
+generative parameters. A spoken utterance is characterized by its lexical content,
+the identity and physiological properties of the speaker, the prosodic contour
+governing pitch, timing, and rhythm, and the affective or emotional register that
+modulates delivery.
+Definition 2.1 (Audio Semantic Encoding). Let W denote the space of acoustic
+waveforms. A semantic audio encoding is a map
+A : W → (T, P, V, E),
+6
+
+where T is the textual transcription, P ∈ RdP a vector of prosodic parameters
+(pitch contour, duration, stress pattern, speech rate), V ∈ RdV a vector of vocal
+characteristics (fundamental frequency statistics, formant structure, breathiness,
+speaker identity embedding), and E ∈ RdE an affective parameter vector (arousal,
+valence, modality).
+c
+Reconstruction is performed by a generative model Ga : (T, P, V, E) → W,
+which synthesizes a waveform consistent with the specified parameters. Contemporary text-to-speech architectures demonstrate that such models can achieve
+perceptual equivalence with human speech across a wide range of conditions [6].
+The compression ratio achievable by this representation depends on semantic rather than statistical redundancy. Repeated syntactic structures, consistent
+speaker identity across an utterance, and predictable prosodic patterns contribute
+to efficient encoding. In cases where the content is highly predictable—as in
+formulaic speech, repeated phrases, or acoustically consistent narration—the description length can be orders of magnitude smaller than the raw or even traditionally compressed waveform.
+
+2.2 Non-Speech Audio
+For non-speech audio, the semantic encoding must be adapted to the generative
+structure of the relevant domain. Music can be encoded via score-like representations augmented with performance parameters: tempo, dynamics, articulation,
+instrument identity, and mixing configuration. Environmental sound can be described in terms of source events, spatial configuration, and acoustic environment
+parameters.
+In each case, the encoded representation captures the generative structure of
+the signal rather than the signal itself. The waveform becomes a derived object,
+produced on demand by the generative model from the compact structured description.
+
+3 Video as Scenario Description
+Video compression has historically relied on the spatial and temporal redundancy
+of natural images. Block-based transform coding exploits intra-frame correlations; motion compensation exploits inter-frame correlations; variable-rate entropy coding exploits statistical regularities in the resulting residuals. The H.265
+
+7
+
+and AV1 codecs represent the mature development of this approach, achieving
+compression ratios that were unimaginable in the early history of digital video.
+Yet these methods remain semantically blind. They operate on pixel arrays,
+not on scenes. They have no representation of agents, objects, actions, or causal
+relations. A video of a person walking is processed identically to a video of random noise, except that the statistical regularities of the former permit more efficient encoding.
+Semantic video compression exploits the fact that natural video is not random but generative: it arises from a physical world containing objects that obey
+physical laws, agents that act according to intentions, and cameras that follow
+trajectories through space.
+Definition 3.1 (Video Semantic Encoding). Let V denote the space of video sequences. A semantic video encoding is a map
+V : V → (S, E, C),
+where S is a scenario graph (encoding agents, their properties, their actions, and
+their causal relationships over time), E ∈ RdE is an environment and rendering
+parameter vector (lighting, materials, weather, visual style), and C is a camera trajectory specification (position, orientation, focal parameters, and their temporal
+evolution).
+
+3.1 Scenario Graphs
+A scenario graph is a directed temporal hypergraph in which nodes represent entities and events, and edges represent causal, spatial, or temporal relations. Each
+entity node carries attributes: identity, type, physical dimensions, surface appearance, and behavioral disposition. Each event node carries temporal coordinates
+and a description of the action or state transition it represents.
+This structure closely resembles the internal representation used by physicallybased game engines and simulation systems. The key difference lies in its use as
+a compression format: instead of storing frames, one stores the causal structure
+sufficient to regenerate them.
+
+3.2 Camera and Rendering Parameters
+The camera specification encodes the observer’s trajectory through the scene. Parameters include position and orientation as functions of time, focal length and
+8
+
+depth-of-field configuration, and post-processing effects such as color grading,
+motion blur radius, and noise characteristics. These parameters are themselves
+compact, often requiring only a small number of keyframes with interpolation.
+The reconstruction map
+b
+Gv : (S, E, C) → V
+is realized by a neural renderer or physically-based simulation engine that accepts the structured description and produces a corresponding video sequence.
+The output need not be pixel-identical to the original; it is required only to be
+perceptually equivalent under the chosen distortion metric.
+
+4 Text as Universal Medium
+The convergence of the audio and video frameworks suggests a unifying claim:
+that text, when extended to include structured symbolic descriptors beyond ordinary natural language, can function as a universal medium for representing
+multimodal sensory data.
+The word “text” here does not denote natural language alone. It denotes any
+compositional, linearizable, symbolic representation capable of encoding complex hierarchical structure. Text in this sense subsumes natural language, formal
+notation, data serialization formats, and programming languages. What these
+share is compositionality: the meaning of a complex expression is determined by
+the meanings of its parts and the rules by which they are combined.
+Definition 4.1 (Universal Textual Substrate). A universal textual substrate for a category of signals M is a structured symbolic language L together with a generative
+interpreter · : L → M such that for every x ∈ M and every ϵ > 0, there exists
+t ∈ L with d(x, t) < ϵ.
+The information-theoretic content of this definition is that L is dense in M with
+respect to the perceptual metric d. Text need not represent every signal exactly
+but must be able to approximate every signal to arbitrary precision.
+The argument for universality rests on two claims. First, the physical world
+that gives rise to audio and video signals is governed by computable laws, and
+the space of its configurations is parameterizable in principle. Second, generative models of sufficient expressive power exist to approximate the map from
+descriptions to signals. Together, these claims imply that the space of signals is
+9
+
+well-approximated by the image of a sufficiently rich textual language under a
+sufficiently powerful generative interpreter.
+
+5 Information-Theoretic Foundations
+5.1 The Semantic Rate–Distortion Function
+Classical rate–distortion theory, due to Shannon [1], characterizes the achievable
+trade-off between coding rate and reconstruction distortion for a given source
+distribution and distortion measure. The rate–distortion function R(D) specifies
+the minimum rate required to achieve expected distortion at most D:
+R(D) =
+
+inf
+
+I(X; T ),
+
+q(t|x):E[d(x,x̂)]≤D
+
+where the infimum is over all conditional distributions q(t|x) and x̂ is the reproduction of x under the encoder-decoder pair.
+Semantic compression modifies this framework in an essential way: the reconstruction is performed not by a simple lookup or linear mapping but by a
+generative model G that encodes substantial prior knowledge about the structure
+of signals in M. The distortion becomes
+d(x, G(t)),
+and the mutual information I(X; T ) quantifies only the information required to
+specify the description t, not the information required to reconstruct x from scratch.
+Definition 5.1 (Semantic Rate–Distortion Function). Given a source X over M,
+a generative model G : T → M, and a distortion functional d, the semantic rate–
+distortion function is
+RG (D) = inf
+
+q(t|x)
+
+{
+[ (
+)]
+}
+I(X; T ) Ex,t d x, G(t) ≤ D .
+
+Proposition 5.2. For any generative model G and distortion D, RG (D) ≤ R(D), with
+equality when G implements the identity (no generative prior). Moreover, RG (D) is nonincreasing in the expressive power of G.
+Proof sketch. Any encoder-decoder pair (q(t|x), x̂(t)) achieving rate R and distortion D in the classical sense can be replicated in the semantic framework by setting
+G(t) = x̂(t), recovering the same rate. When G incorporates additional structural
+10
+
+knowledge—such as the fact that x is a speech signal—the same distortion can be
+achieved with a description t of lower information content, since the generative
+model fills in what the description does not specify. Monotonicity follows from
+the fact that a more expressive model can always be used as a less expressive one
+by ignoring the additional capacity.
+
+5.2 The Information Bottleneck Connection
+The semantic rate–distortion framework is closely related to the information bottleneck principle of Tishby and Zaslavsky [18], which characterizes the optimal
+compression of a source X with respect to a relevance variable Y :
+min [I(X; T ) − β I(T ; Y )] .
+q(t|x)
+
+In the semantic setting, the relevance variable Y can be interpreted as the
+space of perceptual categories relevant to the downstream task. A description
+that preserves the perceptually relevant structure of a signal while discarding
+perceptually irrelevant detail achieves a favorable bottleneck trade-off. This interpretation connects semantic compression directly to the theory of perceptual
+relevance and task-dependent coding.
+
+6 Compression as Interpretation: The Epistemic Dimension
+The shift from signal-based to semantic compression reframes compression as an
+epistemic act. The encoder is not merely measuring statistical properties of a signal but interpreting it: identifying the underlying generative structure, assigning
+it to a category of meaningful events, and expressing the result in a form legible
+to a shared generative substrate.
+This interpretive character distinguishes semantic compression from all prior
+compression paradigms. It introduces a dependency on a shared prior—the generative model—that must be established between encoder and decoder before any
+communication can occur. The compressed representation is not self-contained;
+it is an instruction issued within a shared semantic context.
+This has several consequences. First, the efficiency of compression depends
+on the match between the generative model’s prior and the actual distribution
+of signals. A model trained on natural speech will achieve high compression for
+11
+
+speech but poor compression for adversarial perturbations designed to lie outside the model’s distribution. Second, compression and understanding become
+inseparable: an encoder that cannot understand a signal cannot compress it semantically. Third, errors in interpretation propagate into errors in reconstruction,
+introducing a qualitatively different failure mode from the artifact-based distortions of signal compression.
+The compression–interpretation equivalence can be made precise in the framework of minimum description length (MDL) [4]: the optimal compressed description of a signal is the shortest description relative to a model, and finding this
+description requires solving the same inference problem as understanding the
+signal within the model.
+
+7 Kolmogorov Complexity and Model-Relative Compression
+Kolmogorov complexity provides a resource-independent characterization of information content. The Kolmogorov complexity K(x) of a string x is the length
+of the shortest program p on a universal Turing machine U such that U (p) = x [3].
+Classical Kolmogorov complexity does not depend on any statistical model and
+constitutes an absolute measure of descriptive complexity.
+Semantic compression can be understood as computing a model-relative Kolmogorov complexity. Given a generative model G, the model-relative complexity
+of a signal x at tolerance ϵ is
+Kϵ (x | G) = min{|t| : d(x, G(t)) < ϵ},
+where |t| denotes the description length of t.
+Proposition 7.1 (Model Compression Bound). For any generative model G and signal
+x,
+Kϵ (x | G) ≤ Kϵ (x) − K(G) + O(1),
+where Kϵ (x) is the ϵ-approximate Kolmogorov complexity of x and K(G) is the complexity
+of the model itself.
+Proposition 7.1 formalizes the intuition that complexity can be offloaded into
+the shared model. The total description cost of transmitting x is approximately
+Kϵ (x | G) + K(G). When G is large but shared (i.e., its cost is amortized over many
+12
+
+transmissions), the per-signal cost is determined entirely by Kϵ (x | G), which can
+be dramatically smaller than Kϵ (x) for signals well within G’s distribution.
+This analysis connects semantic compression to the two-part code formulation
+of MDL [4]: the optimal code consists of a model description followed by a data
+description conditional on the model.
+
+8 Entropy Redistribution and Model Dependence
+A central claim of semantic compression is that it does not eliminate entropy but
+redistributes it between the description and the generative model. This redistribution can be formalized as follows.
+Let HG (X) denote the entropy of the source as seen by the generative model:
+the entropy of the minimal description T required for reconstruction to within
+tolerance ϵ. The conservation relation
+H(X) ≈ HG (X) + IG (X)
+holds, where IG (X) measures the information about X that is implicitly encoded
+in G—that is, the reduction in description entropy attributable to the model’s prior
+knowledge.
+Increasing the expressive power of G increases IG (X) and therefore decreases
+HG (X), enabling more efficient compression. In the limit where G perfectly models the generative process producing X, the residual entropy HG (X) approaches
+the entropy of the model’s stochastic variation, which may be negligible.
+This perspective places semantic compression within the broader tradition of
+predictive coding [17]: compression is efficient to the extent that the model accurately predicts the signal, requiring only the transmission of unpredicted residuals. The difference is that predictive coding operates at the level of individual
+signal values, while semantic compression operates at the level of generative programs.
+
+9 Categorical Structure of Semantic Compression
+The transition from signal-based to semantic compression admits a natural and
+illuminating formulation in category-theoretic terms. Rather than viewing compression as a function between sets of bit-strings, we treat it as a functor between
+structured categories whose morphisms capture admissible transformations.
+13
+
+Definition 9.1 (Category of Multimodal Signals). Let M be the category whose
+objects are multimodal signals (audio streams, video sequences, composite recordings) and whose morphisms are admissible perceptual transformations: temporal rescaling, perspective change, transposition, normalization, and analogous
+operations.
+Definition 9.2 (Category of Textual Descriptions). Let T be the category whose
+objects are structured textual descriptions (in the sense of Section 4) and whose
+morphisms are interpretability-preserving transformations: paraphrase, refinement, abstraction, compositional extension.
+Semantic compression and reconstruction are then captured by a pair of functors:
+C :M→T,
+
+(1)
+
+G : T → M.
+
+(2)
+
+The composite G ◦ C approximates the identity on M up to perceptual equivalence. The quality of compression depends on how closely this composite approximates the identity functor IdM under the perceptual metric.
+
+9.1 Adjoint Structure
+The pair (C, G) exhibits an adjoint-like structure. In an exact adjunction, there
+would exist natural transformations
+η : IdM ⇒ G ◦ C,
+
+ε : C ◦ G ⇒ IdT ,
+
+satisfying the triangle identities. In the semantic compression setting, these identities hold only approximately: ηx maps each signal to its reconstruction up to
+perceptual tolerance, and εt maps each description to a canonical compressed
+form of its reconstruction.
+The deviation from exact adjointness measures the semantic gap: the extent
+to which compression introduces irreversible abstraction. A system with small
+semantic gap approximates an equivalence of categories; a system with large semantic gap loses significant perceptual information in the encoding step.
+Perfect reconstruction—in the sense of categorical equivalence—corresponds
+to the existence of a functor C such that G ◦C ∼
+= IdM/∼ , where M/ ∼ is the quotient
+category obtained by identifying perceptually equivalent signals.
+14
+
+10 Hierarchical Templates as Objects in a Fibered Category
+Semantic descriptions are rarely flat. They exhibit hierarchical organization in
+which high-level structures—narrative templates, scene archetypes, prosodic patterns—
+constrain and generate lower-level detail. The mathematical structure appropriate to this hierarchy is that of a fibered category (Grothendieck fibration).
+Definition 10.1 (Grothendieck Fibration for Templates). Let B be a base category
+whose objects are abstract templates (scene layouts, narrative structures, conversational patterns, acoustic environments) and whose morphisms are template
+refinements. Over each b ∈ B, define a fiber category Fb consisting of concrete
+instantiations of template b: all descriptions consistent with b’s structure.
+A fibration π : E → B is a functor from the total category E (all instantiations
+over all templates) to the base, satisfying the Cartesian lifting condition: for every
+morphism f : b → b′ in B and every object e′ ∈ Fb′ , there exists a Cartesian
+morphism over f with codomain e′ .
+A semantic description is then a section of π: a functor σ : B → E such that π ◦
+σ = IdB . Compression consists in selecting a base template b and specifying only
+the fiber element σ(b) ∈ Fb , i.e., the deviations from the template that individuate
+the particular signal.
+The Cartesian lifting condition ensures that template morphisms (refinements,
+specializations, transitions between templates) can be lifted consistently to the
+level of concrete descriptions. This coherence property is essential for the modular assembly of complex descriptions from hierarchical components.
+The practical significance of this structure is substantial. The bulk of the information in a complex signal is captured by its template assignment; the fiber
+element—specifying the particular instantiation—contains comparatively little
+information. Template-based compression is therefore efficient by design, with
+efficiency increasing as the template library approaches coverage of the signal
+space.
+
+11 Compositionality and Monoidal Structure
+Both semantic descriptions and generative processes exhibit compositional structure that warrants a symmetric monoidal categorical treatment. The tensor prod-
+
+15
+
+uct
+⊗:T ×T →T
+captures the independent composition of descriptions: two sub-scenes, two simultaneous audio streams, or two independent agents can be described independently and composed into a joint description without interaction.
+Definition 11.1 (Monoidal Functors). The compression and reconstruction functors C and G are monoidal if they preserve the tensor product structure up to coherent natural isomorphism:
+C(x ⊗ y) ∼
+= C(x) ⊗ C(y),
+
+G(s ⊗ t) ∼
+= G(s) ⊗ G(t).
+
+Monoidality ensures that the compression and reconstruction of composite
+signals respects independence: the encoding of a scene containing two independent sub-scenes factors into the encodings of the sub-scenes, and their joint reconstruction factors through the individual reconstructions. This property is essential for modular, scalable compression systems.
+In practice, independence is approximate rather than exact: two sub-scenes
+may share lighting, background audio may correlate with foreground events, and
+agent actions may causally constrain one another. The monoidal structure then
+provides an idealized baseline, with departures from it captured by explicit interaction terms in the scenario graph.
+The symmetric monoidal category also accommodates the braiding of descriptions: the composition order of independent components should not matter, a
+property encoded by the symmetry isomorphism x ⊗ y ∼
+= y ⊗ x.
+
+12 Natural Transformations and Cross-Modal Consistency
+A central requirement of multimodal semantic compression is cross-modal coherence: the audio description and the video description of the same event must be
+mutually consistent. A speaker’s lip movements must match the encoded phonemic content; the ambient sound must be consistent with the visual environment;
+temporal events must be synchronized across modalities.
+Let Ca : Ma → T and Cv : Mv → T denote the audio and video compression
+functors, mapping into a common textual description category. Cross-modal con-
+
+16
+
+sistency is expressed by a natural transformation
+η : Ca ◦ Φ ⇒ C v ,
+where Φ : Mv → Ma is a synchronization functor extracting the audio track from
+a video. The naturality condition requires that for any morphism f : v → v ′ in
+Mv , the square
+Ca (Φ(v))
+
+Ca (Φ(f ))
+
+ηv ′
+
+ηv
+
+Cv (v)
+
+Ca (Φ(v ′ ))
+
+Cv (f )
+
+Cv (v ′ )
+
+commutes. Naturality ensures that cross-modal consistency is preserved under
+all admissible signal transformations: temporal editing, perspective change, and
+resampling all propagate consistently from video descriptions to audio descriptions.
+In reconstruction, an analogous natural transformation governs the synchronized generation of audio and video from a joint textual description, ensuring
+that the generative processes for different modalities remain coordinated.
+
+13 Sheaf-Theoretic Gluing of Local Descriptions
+Complex signals extend over continuous spacetime domains and are naturally
+analyzed by decomposing them into local regions. Each local region can be described independently; the challenge is to assemble local descriptions into a coherent global representation. This problem has an exact mathematical counterpart
+in sheaf theory [14].
+Definition 13.1 (Description Sheaf). Let X be a topological space representing
+the spacetime domain of a signal (e.g., X = [0, T ] for a temporal signal or X =
+[0, T ] × R2 for a video). A description sheaf S assigns to each open subset U ⊆ X a
+set S(U ) of admissible textual descriptions over U , together with restriction maps
+ρU V : S(U ) → S(V ) for V ⊆ U .
+S is a sheaf if it satisfies the gluing axiom: for any open cover {Ui } of U and
+any collection of local descriptions ti ∈ S(Ui ) satisfying ρUi ,Ui ∩Uj (ti ) = ρUj ,Ui ∩Uj (tj )
+for all i, j, there exists a unique t ∈ S(U ) such that ρU,Ui (t) = ti for all i.
+The sheaf condition formalizes a fundamental property of coherent descriptions: local consistency implies global existence. When local fragments of a scene
+17
+
+description agree on their overlap regions—shared boundaries, acoustic transitions, agent positions at cut points—they can be assembled into a unique global
+description.
+This structure supports two important practical capabilities. First, modular
+compression: large signals can be compressed by independently encoding local
+regions, with consistency enforced at boundaries. Second, partial description: one
+may maintain a description that is detailed in some regions and abstract in others,
+corresponding to sections of the sheaf that are specified over some open sets but
+not others.
+The failure of the sheaf condition—a situation in which locally consistent fragments cannot be globally assembled—signals a genuine semantic inconsistency
+in the description, one that cannot be resolved by local refinement. This provides
+a principled diagnostic for detecting incoherence in semantic representations.
+
+14 Enriched Categories and Metric Semantics
+The equivalence between compressed and reconstructed data is perceptual rather
+than exact. This suggests enriching the categorical structure over a metric space
+to accommodate graded notions of equivalence.
+Definition 14.1 (Metric Enrichment). An R≥0 -enriched category (Lawvere metric
+space) Md assigns to each pair of objects (x, y) a non-negative real number d(x, y)
+representing their perceptual dissimilarity, satisfying d(x, x) = 0 and d(x, z) ≤
+d(x, y) + d(y, z).
+In this setting, the compression-reconstruction composite G ◦ C is required to
+satisfy
+d(x, G(C(x))) < ϵ
+for a task-dependent tolerance ϵ. The functors C and G are then required to be
+non-expansive with respect to the enrichment: they do not increase distances.
+Different modalities and tasks call for different enrichments. For speech, the
+perceptual metric may weight intelligibility and speaker identity more heavily
+than spectral fine structure. For video, it may emphasize structural coherence and
+motion consistency over exact photometric reproduction. The categorical framework accommodates these variations by allowing different enrichment structures
+over the same underlying categorical skeleton.
+The metric enrichment also enables a precise formulation of the trade-off between compression and fidelity: a more aggressive compression corresponds to a
+18
+
+functor C that maps more distant signals to the same description, accepting larger
+values of d(x, G(C(x))) in exchange for a shorter description.
+
+15 Higher Categories and Generative Histories
+The generative process underlying reconstruction is inherently dynamic. It does
+not produce a signal in a single step but through a sequence of transformations:
+prototype selection, deviation application, rendering, and post-processing. Two
+distinct generative sequences may produce perceptually equivalent outputs. The
+space of equivalences between generative processes is itself a structured object,
+requiring higher-categorical treatment.
+In a 2-category framework:
+• 0-cells (objects) correspond to textual descriptions.
+• 1-cells (morphisms) correspond to generative processes mapping descriptions to signals.
+• 2-cells (morphisms between morphisms) correspond to equivalences between
+generative processes that produce perceptually indistinguishable outputs.
+The 2-categorical structure captures the multiplicity of valid realizations without collapsing it. Rather than selecting a canonical reconstruction, the framework
+maintains the full space of equivalent generative histories. This is particularly
+relevant for stochastic generative models, where the reconstruction is not deterministic: the same description may give rise to many perceptually valid outputs,
+and the 2-cells encode the equivalences among them.
+Furthermore, higher cells can capture reparameterization equivalences: two
+descriptions that are syntactically distinct but semantically identical under the
+generative model are connected by a 2-cell. This structure supports a principled
+notion of canonical form for textual descriptions—the choice of a preferred representative from each equivalence class.
+
+16 Semantic Compression as a Limit Construction
+The derivation of a compact description from a complex signal can be interpreted
+as a limit construction in the category of representations.
+Definition 16.1 (Description Diagram). A description diagram for signal x is a diagram Dx : J → T in the category of descriptions, where each object Dx (j) is a
+19
+
+candidate description for x and morphisms in J are refinement relations between
+candidates.
+The compressed representation of x is the limit of this diagram:
+C(x) = lim Dx ,
+J
+
+which is the most constrained description consistent with all the constraints encoded in the diagram. Taking the limit corresponds to finding the tightest description that satisfies all imposed semantic constraints simultaneously.
+Dually, reconstruction can be viewed as a colimit: the signal G(t) is assembled
+from a diagram of local generative components, each responsible for a part of the
+output, with the colimit ensuring their coherent assembly. The duality between
+limits (compression) and colimits (reconstruction) reflects the fundamental asymmetry between the interpretive and generative directions of the compression cycle.
+
+17 Functorial Factorization of Representation
+The mapping from signals to text typically proceeds through intermediate stages.
+A video is first parsed into a scene graph; the scene graph is then verbalized into
+a textual description. This staged process corresponds to a factorization of the
+compression functor.
+Definition 17.1 (Two-Stage Factorization). Let S be an intermediate category of
+structured semantic graphs. A two-stage factorization of C consists of functors
+C1 : M → S,
+
+C2 : S → T ,
+
+such that C = C2 ◦ C1 .
+The category S captures the structural content of the data independently of
+any particular linguistic realization. The scene graph for a video encodes which
+entities are present and how they interact, without committing to a specific textual verbalization. The functor C2 then translates this structure into text, a process that may itself admit multiple implementations corresponding to different
+linguistic conventions or levels of detail.
+Reconstruction factorizes analogously:
+G = G1 ◦ G2 ,
+20
+
+where G2 : T → S parses text into semantic structure and G1 : S → M renders semantic structure into signals. This layered decomposition mirrors the architecture of modern vision-language models and neural renderers, providing a
+categorical framework for their analysis.
+The factorization also clarifies the respective roles of understanding and generation in the compression cycle. The category S serves as the locus of meaning:
+it is where signal and text meet, where the referential content of a description is
+anchored to the structural properties of the signal.
+
+18 Prototype Libraries and Generative Priors
+The abstract framework developed in the preceding sections becomes computationally tractable through the introduction of prototype libraries. Rather than
+searching an unconstrained space of textual descriptions, the encoder selects from
+a structured library of canonical templates and parameterizes departures from
+them.
+Definition 18.1 (Prototype Category). A prototype category P is a subcategory of
+T whose objects are canonical parameterized templates—scenario archetypes,
+acoustic environments, prosodic patterns—each corresponding to a generative
+program capable of producing entire families of signals. Morphisms in P are
+refinement relations between templates.
+The objects of P are constructed to cover the space of signals: their union under the generative operator G should be dense in M with respect to the perceptual
+metric. As the library grows, coverage improves and the maximum residual—the
+deviation required to represent any input—decreases.
+From a categorical perspective, P functions as a basis for T : every description
+can be approximated by a prototype plus a structured modification. The quality of this approximation depends on the density and diversity of the prototype
+library.
+
+18.1 Nearest-Prototype Projection
+Given an input signal x ∈ M, compression begins by identifying the prototype
+that best approximates x:
+(
+)
+π(x) = arg min d x, G(p) .
+p∈P
+
+21
+
+(3)
+
+This is a projection in the categorical sense: it maps x to the nearest object in
+the image of P under G. The efficiency of this step depends on both the coverage
+of P and the availability of efficient algorithms for solving (3).
+For large libraries, exact nearest-prototype search is intractable. One therefore introduces an embedding ϕ : M → Rn and an index embedding ι : P → Rn
+such that proximity in Rn approximates proximity under d. The projection then
+becomes an approximate nearest-neighbor problem in Rn , for which highly efficient algorithms exist.
+
+18.2 Difference Encoding as Structured Deviation
+Once the nearest prototype p = π(x) has been identified, the remaining information is captured by a structured description of deviations:
+∆(x, p) ∈ HomT (p, tx ),
+where tx is the full description of x and the morphism ∆(x, p) specifies the transformation from p to tx .
+The compressed representation is the pair (p, ∆(x, p)), which factorizes the
+full description into a template identifier and a structured delta. The template
+captures the bulk of the generative structure; the delta encodes only the specific
+variation that distinguishes this instance from the canonical template.
+
+19 Differential Structure of Deviations
+When the prototype parameter space is smooth, the deviation ∆(x, p) can be refined by introducing differential structure. Let Θp denote the parameter manifold
+of prototype p, with tangent space Tp Θp . An infinitesimal deviation is a tangent
+vector ξ ∈ Tp Θp , and reconstruction becomes
+x ≈ G(p + ξ),
+where p + ξ denotes the prototype perturbed in the direction ξ. Finite deviations
+are expressed via the exponential map: G(expp (ξ)).
+This differential structure enables gradient-based optimization. The encoder
+refines ξ iteratively:
+(
+)
+ξk+1 = ξk − α ∇ξ d x, G(expp (ξk )) ,
+22
+
+converging to the optimal deviation within the tangent space. The resulting vector ξ ∗ is then discretized and encoded as the textual delta.
+When the relevant transformations form a Lie group G acting on P—as they
+do for geometric transformations such as rotations, translations, and scaling—the
+parameter space has the structure of a Lie algebra g, and the exponential map
+exp : g → G provides an efficient global parameterization of the deviation space.
+This is particularly useful for encoding camera trajectories, where the relevant
+group is SE(3).
+
+20 Compression as Variational Inference
+The selection of a prototype and its associated deviation can be unified in a varia∪
+tional inference framework. Let z = (p, ξ) ∈ P × p Tp Θp denote a latent description. The optimal compressed representation minimizes the functional
+(
+)
+L(z; x) = d x, G(z) + λ L(z),
+
+(4)
+
+where L(z) = L(p) + L(ξ) is the total description length and λ > 0 controls the
+compression-fidelity trade-off.
+This is precisely the objective of the variational autoencoder [7] when the prior
+over z is set by the prototype library and the posterior is concentrated on a single
+prototype-deviation pair. The Euler–Lagrange condition for (4) is
+)
+∂ (
+∂
+d x, G(z) + λ L(z) = 0,
+∂z
+∂z
+balancing the gradient of distortion against the gradient of description length.
+The variational formulation makes the MDL interpretation explicit: the optimal description z ∗ is a concise explanation of x within the generative model.
+Shorter explanations are preferred, but only insofar as they do not sacrifice too
+much reconstruction fidelity. The parameter λ encodes the relative cost of description bits versus distortion.
+
+21 Compositional Delta Algebra and Groupoid Structure
+The set of deviations ∆(x, p) forms an algebraic structure under composition.
+Given deviations ∆1 : p → p′ and ∆2 : p′ → p′′ , their composition ∆2 ◦ ∆1 : p → p′′
+23
+
+represents the sequential application of transformations. This composition is associative by the associativity of morphism composition in T .
+Proposition 21.1 (Groupoid Structure of Deviations). When every deviation is invertible—
+i.e., every transformation applied to a prototype can be undone—the category of prototypes
+and deviations forms a groupoid.
+In this groupoid, objects are prototypes and morphisms are invertible transformations between them. The groupoid structure enables the reuse and recombination of transformations: a deviation library of common transformations (lighting
+changes, camera motions, speed adjustments) can be applied to many prototypes,
+dramatically reducing the total description length across a corpus.
+The textual language of deviations thus becomes a compositional algebra: complex transformations are expressed as compositions of primitive operations, each
+stored once in the deviation library and referenced by name. This reduces description length from O(n) for n independent deviations to O(log n) for compositions
+of library elements.
+
+22 Temporal Factorization and Event Streams
+Video signals possess intrinsic temporal structure that can be exploited for more
+efficient compression. Natural video is not a continuous homogeneous sequence
+but a concatenation of events: coherent episodes during which the configuration
+of agents and the camera trajectory are governed by consistent generative programs.
+Definition 22.1 (Event Segmentation). An event segmentation of a video x : [0, T ] →
+F (where F is the space of frames) is a partition {[t0 , t1 ], [t1 , t2 ], . . . , [tk−1 , tk ]} of
+[0, T ] such that each segment x|[ti−1 ,ti ] is well-approximated by a prototype pi with
+a single deviation ∆i .
+The compressed representation is the event sequence
+(
+)
+C(x) = (p1 , ∆1 , t1 ), (p2 , ∆2 , t2 ), . . . , (pk , ∆k , tk ) ,
+which specifies, for each event, the prototype, the deviation, and the event boundary. Temporal continuity is enforced by requiring that the final state of event i
+matches the initial state of event i + 1 under the generative model.
+
+24
+
+This factorization reduces the complexity of compression by localizing variation. Within each event, the generative structure is nearly stationary, and the deviation ∆i captures only the specific configuration of that episode. Across event
+boundaries, the description changes discontinuously, capturing genuine semantic transitions.
+The event segmentation problem—identifying the partition that minimizes
+total description length—is itself a meaningful inference problem, related to optimal change-point detection and scene boundary detection in computer vision.
+
+23 Iterative Refinement and Multi-Scale Approximation
+A single prototype may not suffice to capture all aspects of a complex scene, particularly for signals with rich fine-grained structure. Iterative refinement provides a principled approach: after selecting a coarse prototype, the residual is
+analyzed to identify structures requiring additional description, which are themselves matched to secondary prototypes.
+This yields a hierarchical representation
+(
+)
+x ≈ G ∆n ◦ pn ◦ · · · ◦ ∆1 ◦ p1 ,
+where each level captures structure at a different spatial or temporal resolution.
+The first level establishes the global scene layout; subsequent levels refine the
+agent trajectories, surface details, and acoustic fine structure.
+∑
+The total description length is ni=1 L(pi ) + L(∆i ), which decreases as the prototype library becomes more expressive at each scale. In the limit of an infinitely
+rich library, the description length approaches Kϵ (x | G), the model-relative Kolmogorov complexity from Section 7.
+The multi-scale structure aligns with the fibered and sheaf-theoretic constructions of Sections 10 and 13: each level of the hierarchy corresponds to a layer of
+the fibration, and the gluing of local descriptions at each scale is governed by the
+sheaf condition.
+
+24 Semantic Fixed Points and Compression Stability
+A compressor that operates on its own outputs should not diverge. This stability
+requirement is formalized as a fixed-point condition.
+25
+
+Definition 24.1 (Stable Representation). A signal x∗ ∈ M is a semantic fixed point
+of the compression-reconstruction operator Φ = G ◦ C if Φ(x∗ ) ≈ x∗ within perceptual tolerance.
+Theorem 24.2 (Existence of Semantic Fixed Points). If Φ is a contraction on (M, d)—
+i.e., d(Φ(x), Φ(y)) ≤ κ d(x, y) for some κ < 1—then by the Banach fixed-point theorem,
+Φ admits a unique fixed point in each connected component of M.
+The contraction condition requires that compression followed by reconstruction does not amplify small differences: nearby signals should remain nearby
+after the compression cycle. This is a natural requirement for perceptual stability.
+Stable representations correspond to semantically robust descriptions: signals
+that lie at the “center” of their prototype-deviation class, insensitive to minor perturbations. In practice, iterative application of Φ to an arbitrary signal converges
+to the fixed point, providing a self-reinforcing process of semantic normalization.
+This process can be interpreted as the generative model “clarifying” ambiguous
+inputs, projecting them onto the manifold of signals it can generate with high
+fidelity.
+
+25 Learning the Prototype Space
+The effectiveness of the framework depends critically on the construction of the
+prototype library. Rather than hand-engineering templates, one learns them from
+data.
+Given a corpus {x1 , . . . , xN } ⊂ M, the optimal prototype set minimizes the
+expected description length:
+[ (
+)]
+P ∗ = arg min Ex∼µ L C(x) ,
+P
+
+where µ is the empirical distribution over the corpus. This is a joint optimization
+over the prototype library and the compression strategy.
+Vector-quantized variational autoencoders (VQ-VAEs) [7] implement a discrete approximation of this optimization: a codebook of latent prototypes is learned
+jointly with an encoder-decoder pair, and the codebook entries correspond to the
+objects of P. The training objective—reconstruction loss plus commitment loss—
+approximates the variational functional (4).
+As the codebook size grows, the coverage of P improves, and the description
+length decreases. In the limit of infinite codebook size, the system approaches
+26
+
+the fundamental bound established by Proposition 7.1.
+The adaptive expansion of Section 26 below provides a complementary approach: rather than pre-specifying the codebook size, one grows the library incrementally as new patterns are encountered, inserting new prototypes whenever
+the residual exceeds a threshold.
+
+26 Adaptive Prototype Expansion
+The prototype library need not be static. When the encoder encounters a signal that cannot be efficiently represented using existing prototypes—i.e., when
+minp d(x, G(p)) exceeds a threshold τ —a new prototype can be introduced.
+Definition 26.1 (Adaptive Expansion Rule). Given a threshold τ > 0, the adaptive
+expansion rule adds a new prototype pnew to P when
+(
+)
+min d x, G(p) > τ.
+p∈P
+
+The new prototype is initialized to C(x) (the full description of the current input)
+and subsequently refined to serve as a generalizable template for similar inputs.
+The adaptive library can be viewed categorically as a colimit construction: P
+grows by incorporating new objects and morphisms as novel patterns are encountered. In the long run, the library converges to a covering of the signal distribution, with coverage rate determined by the rate of novel patterns in the input
+stream.
+The trade-off between library size and description efficiency is governed by a
+rate-distortion-complexity surface: larger libraries reduce per-signal description
+length but increase the cost of storing and searching the library. The optimal
+balance depends on the distribution of the signal source and the constraints of
+the deployment environment.
+
+27 System Architecture and Layered Design
+The realization of semantic compression as a practical system requires a layered
+architecture in which each component is responsible for a well-defined aspect of
+the transformation between signals and descriptions.
+The encoder performs interpretation: it segments the input signal, assigns each
+segment to a prototype, computes the deviation, and serializes the result as struc27
+
+tured text. The encoding pipeline has the factored structure C = C2 ◦ C1 : a perceptual parser C1 that maps signals to semantic graphs, followed by a textualizer C2
+that serializes semantic graphs as structured descriptions.
+The generative substrate is the shared generative model G, which must be synchronized between encoder and decoder. It defines the space of admissible reconstructions, embedding prior knowledge about speech, physical motion, visual
+appearance, and their interactions. In practice, this substrate consists of one or
+more large pre-trained generative models, potentially specialized by modality.
+The decoder executes the textual description as a generative program. It parses
+the description, resolves prototype references, applies deviations, and invokes
+the appropriate generative policies to synthesize the output. The decoder is essentially a generative runtime for the textual description language.
+The tight coupling between these layers is essential: the textual description
+language is defined by the generative substrate, and the encoder’s output is interpretable only within the context of that substrate. This coupling introduces a
+dependency that must be managed through versioning and compatibility protocols.
+
+28 A Textual Intermediate Representation
+Central to the system is a carefully designed textual intermediate representation (TIR)
+that balances expressiveness against compactness. The TIR must:
+1. Encode hierarchical structure (nested scenes, sub-events, recursive templates).
+2. Represent temporal dynamics (event sequences, state transitions, continuous trajectories).
+3. Capture cross-modal relations (synchronization, correlation, causal dependencies).
+4. Admit partial specification (coarse descriptions that are subsequently refined).
+5. Be linearizable as text for storage and transmission.
+These requirements suggest a language occupying an intermediate position
+between natural language and formal programming languages. The TIR employs
+the descriptive richness of natural language—enabling human interpretability
+and approximate matching—while imposing enough syntactic structure to support precise compositional semantics.
+
+28
+
+The functorial semantics of Section 17 provide a mathematical foundation for
+the TIR’s design. The compositionality requirement translates into a context-free
+grammar for the TIR, with each production rule corresponding to a functor in
+the categorical decomposition. The monoidal structure translates into a tensor
+product operator in the TIR, enabling independent components to be composed
+without interaction.
+
+29 Human Interpretability and Co-Authoring
+A distinctive and consequential property of text-based compression is that the
+compressed representation is directly legible to humans. Unlike the bitstreams
+produced by signal-based codecs, textual descriptions can be read, understood,
+and modified by human users.
+This interpretability enables a novel form of media interaction: semantic coauthoring. A viewer who can read the textual description of a video can identify
+the agents, events, and camera dynamics that constitute it, and can modify them
+directly—changing an agent’s behavior, altering the lighting, or substituting a different camera trajectory—without access to the original signal or a conventional
+video editor. The modified description, when executed by the generative substrate, produces a new video consistent with the user’s modifications.
+This capability transforms the relationship between media and its audience.
+Media consumption becomes an instance of collaborative authorship, with the
+generative substrate serving as the medium of co-production. The compressed
+description is not a closed artifact but an open specification, inviting interpretation and modification.
+The interpretability of the TIR also facilitates debugging and quality control.
+An encoder that produces a description that does not reconstruct well can be
+inspected at the semantic level: one can identify which prototype was selected,
+which deviations were applied, and where the generative model failed to capture
+the intended structure.
+
+30 Cognitive Alignment and Perceptual Structure
+The semantic compression framework is not merely an engineering convenience
+but reflects a deep alignment with the structure of human cognition. Decades of
+research in cognitive science have established that humans perceive and remember the world not as sequences of sensory values but as structured descriptions
+29
+
+of events, objects, and agents [21]. The same hierarchical, event-based, agentcentered structure that efficient semantic compression requires is the structure in
+which human experience is naturally organized.
+This alignment has several consequences. First, it suggests that the prototype
+library learned by the system will converge toward representations that mirror
+human conceptual categories—not because human categories are imposed as a
+prior, but because natural video is generated by a world structured around the
+same categories. Second, it implies that the cognitive load required to process a
+textual description is lower than the load required to process the corresponding
+signal, since descriptions are represented in a format closer to the natural currency of cognition.
+Third, it connects semantic compression to the predictive processing framework [17],
+in which perception is understood as a process of active inference: the brain constructs a generative model of the world and continuously updates it to minimize
+prediction error. In this framework, the description maintained by the encoder
+corresponds to the brain’s active model, and the residual corresponds to the prediction error that drives model updating. Semantic compression, in other words,
+is cognitive compression—the same process by which the mind reduces the world
+to manageable form.
+
+31 Generative Media Ontology: Description Replaces
+Signal
+The framework developed here has implications that extend beyond compression
+technology into the ontology of media itself. If every signal can be faithfully represented by a generative description, and if that description is the object stored
+and transmitted, then the signal—the waveform, the pixel array—ceases to be the
+fundamental unit of media and becomes instead a derived, transient realization
+of the description.
+This inversion is ontologically significant. In traditional media, the recording
+is primary: the film, the tape, the digital file. The description, if it exists at all,
+is metadata. In the semantic compression paradigm, the description is primary
+and the signal is generated on demand. Media becomes, in the terminology of
+Section 1, a program rather than a recording.
+The implications cascade:
+• Storage: What is stored is a description, not a recording. The storage cost is
+30
+
+determined by the complexity of the description, not the duration or resolution of the signal.
+• Transmission: What is transmitted is a compact description, not a high-bandwidth
+signal. Reconstruction is performed locally by the receiver’s generative substrate.
+• Editing: Editing operates directly on the description—modifying agents,
+events, parameters—rather than on the signal. The result is a new description, not a modified recording.
+• Versioning: Multiple descriptions may share a single prototype, with different deviations capturing different versions of the same basic event. Version
+control becomes a matter of managing description delta histories.
+This paradigm shift transforms the economics of media production and distribution: the bottleneck moves from bandwidth and storage to generative capability and description quality.
+
+32 Ethical and Epistemic Considerations
+The transformation of media into generative descriptions raises profound ethical
+and epistemic challenges.
+
+32.1 Authenticity and Provenance
+When a video is stored as a description rather than a recording, the link between
+the signal and its origin is severed. Multiple distinct descriptions may produce
+perceptually indistinguishable videos; a single description may be modified to
+change the depicted events while preserving the overall appearance. The traditional notion of an authentic recording—a waveform that bears a causal trace of
+its origin—does not survive the semantic compression paradigm.
+This requires new mechanisms for provenance and verification. Rather than
+authenticating the signal, one must authenticate the description: establish its origin, its generation history, and the integrity of the generative model that produces
+it. Cryptographic commitment schemes, description-level watermarking, and auditable generative substrates are among the tools that can address this challenge.
+
+31
+
+32.2 Epistemic Stability
+The shared generative model underlying semantic compression embeds a worldview: a set of priors about what kinds of events, agents, and configurations are
+canonical. Signals that fall outside this worldview will be poorly represented,
+compressed to the nearest prototype even when that prototype is semantically
+inappropriate.
+This raises concerns about epistemic closure. A system trained on data from
+one cultural or physical context will develop prototypes suited to that context,
+potentially misrepresenting signals from other contexts. The adaptive expansion
+mechanism of Section 26 partially addresses this concern by incorporating novel
+patterns, but the initial distribution of prototypes remains biased by the training
+data.
+
+32.3 Manipulation and Deception
+The ease with which textual descriptions can be modified—precisely the property
+that enables co-authoring—also enables manipulation. A malicious actor with
+access to the description of a recording can alter agent behaviors, speech content,
+or causal relations, producing a modified video that is perceptually plausible but
+semantically false.
+Mitigating this risk requires both technical and social measures: authenticated
+descriptions with tamper-evident encodings, normative frameworks governing
+the use of generative editing tools, and public literacy about the generative nature
+of media in the semantic compression paradigm.
+
+33 Economic and Infrastructural Implications
+The shift to semantic compression redraws the economic geography of media infrastructure. In the traditional model, storage and bandwidth are the dominant
+costs, and economies of scale in data centers and network infrastructure have concentrated media distribution in a small number of large platforms.
+Semantic compression inverts this calculus. The cost of storage and transmission is radically reduced—descriptions are orders of magnitude smaller than the
+signals they encode—while the cost of generative computation is incurred locally
+at the point of consumption. This redistribution favors decentralized architectures: media can be distributed as compact descriptions, with each device performing its own reconstruction.
+32
+
+The resulting ecosystem introduces new forms of value and new competitive
+dynamics. The prototype library and the generative model become strategic assets: whoever controls the most expressive and comprehensive generative substrate controls the quality of media reconstruction. This concentrates power in
+the development of generative models even as it distributes the infrastructure of
+media distribution.
+New markets emerge around the production and curation of prototype libraries, the certification of generative substrates, and the development of textual
+description standards. These markets have no counterpart in the traditional media economy; they are artifacts of the semantic compression paradigm.
+
+34 Toward Practical Implementation
+A practical semantic compression system would consist of four main components:
+a shared prototype library P, a perceptual embedding for nearest-prototype search,
+a textual description language (the TIR of Section 28), and a generative substrate
+G.
+The prototype library is pre-trained on a large corpus and deployed as a shared
+resource, with versioning to support library evolution. The perceptual embedding maps both signals and prototypes into a common metric space, enabling
+approximate nearest-neighbor search at scale. The description language is standardized and versioned independently of the generative substrate, allowing different implementations of G to be used with the same descriptions.
+The encoding pipeline operates as follows: given input x, compute the perceptual embedding ϕ(x); search for the nearest prototype p∗ = π(x) in the embedded
+space; compute the structured deviation ∆(x, p∗ ) by gradient-based optimization
+in the prototype’s parameter manifold; serialize (p∗ , ∆(x, p∗ )) as a TIR document;
+apply iterative refinement if required by the distortion budget.
+The decoding pipeline: parse the TIR document to recover (p∗ , ∆); apply the
+deviation to the prototype parameter vector; invoke G to render the resulting description; optionally apply post-processing to match target fidelity requirements.
+As generative models improve, the size of the required deviation decreases,
+and the efficiency of compression increases. The framework scales naturally with
+advances in generative modeling: each improvement in G directly reduces the
+minimum achievable description length for a given distortion budget.
+
+33
+
+35 Toward a Generative Media Ecology
+The framework developed throughout this essay points toward a broader transformation in the nature of media itself. Static files are replaced by dynamic generative processes; recordings are replaced by descriptions; storage and transmission
+are replaced by program exchange. In this generative ecology, media is not an
+artifact but a process.
+This process is inherently evolutionary. Prototype libraries grow as new patterns are encountered. Generative models improve as training data accumulates.
+Description languages evolve to accommodate new modalities and new forms of
+experience. The media ecology is not a fixed infrastructure but a living system,
+continuously adapting to the signals it is called upon to represent.
+Text serves as the connective tissue of this ecology. As the medium of description, it links the physical world of signals to the computational world of generative models. As the medium of communication, it enables the sharing and modification of descriptions across participants. As the medium of interpretation, it
+aligns machine generation with human understanding.
+In the long run, the semantic compression paradigm suggests a convergence
+between the technologies of communication, computation, and cognition. Compression, interpretation, and generation converge to a single underlying process:
+the extraction and expression of generative structure from the stream of experience. Text, as the medium in which this structure is encoded, becomes the primary interface between minds and the worlds they inhabit.
+
+34
+
+Appendices
+A Formalization of Semantic Compression as an Optimization Problem
+Let M be a measurable space of multimodal signals and T a space of structured
+textual descriptions. Let G : T → M be a generative operator and d : M × M →
+R≥0 a perceptual distortion functional.
+Semantic compression is defined as the variational problem
+[ (
+)
+]
+C(x) = arg min d x, G(t) + λ L(t) ,
+t∈T
+
+where L : T → R≥0 is a description length functional and λ > 0 is a trade-off
+parameter.
+Assuming T admits a parameterization t = (p, δ) with p ∈ P and δ ∈ Tp Θp ,
+one obtains
+C(x) = arg
+
+min
+
+p∈P, δ∈Tp Θp
+
+[ (
+)
+]
+d x, G(p, δ) + λ (L(p) + L(δ)) .
+
+Under regularity assumptions on G (specifically, that G is Fréchet differentiable with respect to δ), the first-order optimality condition for the continuous
+part is
+(
+)
+Dδ G(p, δ)∗ ∇G d x, G(p, δ) + λ ∇δ L(δ) = 0,
+where Dδ G ∗ is the adjoint of the Fréchet derivative. This establishes semantic
+compression as a constrained inference problem in a generative model, analogous
+to rate–distortion theory but with structure-dependent priors.
+
+B Rate–Distortion Interpretation with Model Dependence
+Let X be a random variable over M and T a random variable over T . Define a
+joint distribution induced by an encoder q(t|x). The expected distortion is
+[ (
+)]
+D = Ex∼X, t∼q(·|x) d x, G(t) .
+
+35
+
+The semantic rate–distortion function is
+RG (D) = inf {I(X; T ) | E[d(x, G(t))] ≤ D} .
+q(t|x)
+
+For any generative model G and any D, RG (D) ≤ R(D), where R(D) is the classical rate–distortion function. The gap R(D) − RG (D) measures the compression
+gain attributable to the shared generative prior.
+When G is a perfect generative model for the source (i.e., when the source
+itself is generated by G applied to a low-dimensional latent), the semantic rate–
+distortion function satisfies
+RG (D) = H(Z) − I(Z; residual),
+where Z is the latent variable and the residual captures the stochastic variation
+not explained by the compressed description.
+
+C Categorical Equivalence up to Perceptual Isomorphism
+Define a relation ∼ϵ on M by x ∼ϵ y ⇐⇒ d(x, y) < ϵ. Let M/ ∼ϵ denote the
+quotient category in which ∼ϵ -equivalent signals are identified.
+Semantic compression achieves categorical equivalence if there exists a functor
+C : M/ ∼ϵ → T such that
+G◦C ∼
+= IdM/∼ϵ .
+This expresses the condition that every equivalence class of perceptually indistinguishable signals admits a textual representative whose reconstruction lies
+in the same class. The category T serves as a skeletal representation of M/ ∼ϵ —a
+choice of one object from each equivalence class.
+The existence of such a C is guaranteed when G is surjective up to ϵ (i.e., every
+signal is ϵ-approximated by some reconstruction) and G is metrically injective on
+T (distinct descriptions produce perceptually distinct signals).
+
+36
+
+D Sheaf-Theoretic Construction of Global Descriptions
+Let X = [0, T ] × R2 be the spacetime domain. Define a presheaf F on X by
+assigning to each open set U ⊆ X the set of admissible textual descriptions over
+U , with restriction maps
+ρU V : F(U ) → F (V ),
+
+V ⊆ U,
+
+obtained by restricting the scope of the description to V .
+The sheaf condition requires: for any open cover {Ui } of U , if ti ∈ F(Ui ) satisfy
+ρUi ,Ui ∩Uj (ti ) = ρUj ,Ui ∩Uj (tj ) for all i, j, there exists a unique t ∈ F(U ) such that
+ρU,Ui (t) = ti .
+The sheaf condition is verified when the generative model G is locally determined: the output of G over V depends only on the restriction of the description to
+V . This condition fails when descriptions contain global context (e.g., an overall
+color grade or a speaker identity parameter that applies across the entire signal);
+in such cases, the global parameter must be factored out before the local descriptions are assembled.
+
+E Lie Group Structure of Transformations
+Let G be a Lie group acting smoothly on P:
+α : G × P → P.
+The action is required to be compatible with the generative map: G(α(g, p)) =
+Tg (G(p)), where Tg is the corresponding transformation on signals. This compatibility ensures that Lie group actions on descriptions correspond to well-defined
+perceptual transformations on signals.
+The Lie algebra g parameterizes infinitesimal deviations via the exponential
+map exp : g → G, with exp(0) = e (identity element). For small deviations ξ ∈ g,
+G(α(exp(ξ), p)) ≈ G(p) + Dξ G(p) · ξ + O(∥ξ∥2 ),
+enabling first-order approximation of deviations by elements of g.
+For camera trajectories, the relevant group is SE(3) = SO(3) ⋉ R3 , with Lie
+algebra se(3) parameterizing instantaneous rotations and translations.
+37
+
+F Kolmogorov Complexity Relative to a Generative
+Model
+The model-relative Kolmogorov complexity of x ∈ M at tolerance ϵ with respect
+to generative model G is defined as
+Kϵ (x | G) := min{|t|U : d(x, G(U (t))) < ϵ},
+where U is a fixed universal Turing machine and |t|U is the length of the shortest program t such that U (t) outputs a description for which G produces an ϵapproximation to x.
+By the invariance theorem of Kolmogorov complexity, up to an additive constant c:
+Kϵ (x | G) ≤ Kϵ (x) + c,
+with the improvement Kϵ (x) − Kϵ (x | G) ≈ K(G) − O(1) when G captures the
+generating process of x.
+The quantity K(G) is the Kolmogorov complexity of the generative model
+itself. When G is shared between encoder and decoder (amortized over many
+transmissions), the per-signal cost is Kϵ (x | G) alone, yielding compression gains
+proportional to K(G).
+
+G Fixed Point and Stability Analysis
+Define the compression-reconstruction operator Φ = G ◦ C : M → M.
+Theorem G.1 (Banach Fixed Point for Compression). If (M, d) is a complete metric
+space and Φ is a strict contraction—i.e., d(Φ(x), Φ(y)) ≤ κ d(x, y) for κ ∈ [0, 1)—then
+Φ has a unique fixed point x∗ ∈ M, and for any x0 ∈ M, the iterates xn+1 = Φ(xn )
+converge to x∗ with rate κn .
+The contraction condition is plausible when G and C are well-matched: compression discards high-frequency or perceptually irrelevant variation, and reconstruction re-introduces this variation from the generative prior, but only within
+the range determined by the prior, not tracking the original signal’s variation. Repeated application therefore contracts toward the mode of the prior conditional
+on the description.
+When Φ is not a global contraction but is a local contraction on connected
+
+38
+
+components of M, the Banach theorem guarantees local fixed points—stable attractors within each perceptual category.
+
+H Functorial Semantics of the Textual Language
+Let L be a context-free grammar defining the textual intermediate representation. The free model of L is a category F(L) whose objects are types and whose
+morphisms are derivations.
+A semantic interpretation is a functor
+· : F(L) → M,
+mapping syntactic types to signal domains and derivations to generative processes.
+Compositionality is the requirement that this functor be monoidal: A ⊗ B =
+A⊗B. This ensures that the semantics of a composite description is determined by
+the semantics of its components, enabling modular construction and verification.
+The full completeness condition requires that every morphism in M (every generative process) be the image of some derivation in F(L). Full completeness characterizes the expressiveness of the TIR: it holds when the language is sufficiently
+rich to describe every admissible generative process.
+
+I Asymptotic Universality
+Let {Gn }n≥1 be a sequence of generative models of increasing expressive power
+(e.g., obtained by increasing the parameter count of a neural network), with corresponding compression functors {Cn } and description length functionals {Ln }.
+∪
+Theorem I.1 (Asymptotic Universality). Suppose that G = n Gn is a universal approximator for M in the sense that for every x ∈ M and ϵ > 0, there exists N and t ∈ T
+such that d(x, GN (t)) < ϵ. Then
+lim Kϵ (x | Gn ) = Kϵ∗ (x),
+
+n→∞
+
+where Kϵ∗ (x) is the fundamental limit: the minimum description length achievable by any
+effective procedure.
+This theorem characterizes the ultimate potential of semantic compression:
+as generative models approach universal approximation, the description lengths
+39
+
+achievable by semantic compression approach the information-theoretic lower
+bound. Text becomes a universal coordinate system for the space of perceptual
+phenomena, and compression ratios increase without bound as model expressiveness grows.
+
+40
+
+References
+[1] C. E. Shannon, “A Mathematical Theory of Communication,” Bell System
+Technical Journal, vol. 27, pp. 379–423, 1948.
+[2] T. M. Cover and J. A. Thomas, Elements of Information Theory, Wiley, 2nd
+edition, 2006.
+[3] A. N. Kolmogorov, “Three Approaches to the Quantitative Definition of Information,” Problems of Information Transmission, vol. 1, no. 1, pp. 1–7, 1965.
+[4] J. Rissanen, “Modeling by Shortest Data Description,” Automatica, vol. 14,
+pp. 465–471, 1978.
+[5] G. E. Hinton and R. R. Salakhutdinov, “Reducing the Dimensionality of Data
+with Neural Networks,” Science, vol. 313, no. 5786, pp. 504–507, 2006.
+[6] A. van den Oord, N. Kalchbrenner, and K. Kavukcuoglu, “Pixel Recurrent
+Neural Networks,” International Conference on Machine Learning, 2016.
+[7] A. van den Oord, O. Vinyals, and K. Kavukcuoglu, “Neural Discrete Representation Learning,” Advances in Neural Information Processing Systems, 2017.
+[8] A. Ramesh, M. Pavlov, G. Goh, S. Gray, C. Voss, A. Radford, M. Chen, and
+I. Sutskever, “Zero-Shot Text-to-Image Generation,” International Conference
+on Machine Learning, 2021.
+[9] J. Ho, A. Jain, and P. Abbeel, “Denoising Diffusion Probabilistic Models,”
+Advances in Neural Information Processing Systems, 2020.
+[10] P. Esser, R. Rombach, and B. Ommer, “Taming Transformers for HighResolution Image Synthesis,” IEEE/CVF Conference on Computer Vision and
+Pattern Recognition, 2021.
+[11] A. Radford, J. W. Kim, C. Hallacy, A. Ramesh, G. Goh, S. Agarwal, G. Sastry, A. Askell, P. Mishkin, J. Clark, G. Krueger, and I. Sutskever, “Learning
+Transferable Visual Models From Natural Language Supervision,” International Conference on Machine Learning, 2021.
+[12] S. Mac Lane, Categories for the Working Mathematician, Springer, 2nd edition,
+1998.
+[13] F. W. Lawvere and S. H. Schanuel, Conceptual Mathematics: A First Introduction to Categories, Cambridge University Press, 2nd edition, 2009.
+41
+
+[14] B. Jacobs, Categorical Logic and Type Theory, Elsevier, 1999.
+[15] D. I. Spivak, Category Theory for the Sciences, MIT Press, 2014.
+[16] I. Goodfellow, Y. Bengio, and A. Courville, Deep Learning, MIT Press, 2016.
+[17] K. Friston, “The Free-Energy Principle: A Unified Brain Theory?” Nature
+Reviews Neuroscience, vol. 11, pp. 127–138, 2010.
+[18] N. Tishby and N. Zaslavsky, “Deep Learning and the Information Bottleneck
+Principle,” IEEE Information Theory Workshop, pp. 1–5, 2015.
+[19] R. Rombach, A. Blattmann, D. Lorenz, P. Esser, and B. Ommer, “HighResolution Image Synthesis with Latent Diffusion Models,” IEEE/CVF Conference on Computer Vision and Pattern Recognition, 2022.
+[20] W. Weaver, “Recent Contributions to the Mathematical Theory of Communication,” in C. E. Shannon and W. Weaver, The Mathematical Theory of Communication, University of Illinois Press, 1949.
+[21] J. Barwise and J. Perry, Situations and Attitudes, MIT Press, 1983.
+[22] N. Chomsky, Aspects of the Theory of Syntax, MIT Press, 1965.
+[23] J. Pearl, Causality: Models, Reasoning, and Inference, Cambridge University
+Press, 2nd edition, 2009.
+[24] C. M. Bishop, Pattern Recognition and Machine Learning, Springer, 2006.
+[25] D. M. Blei, A. Y. Ng, and M. I. Jordan, “Latent Dirichlet Allocation,” Journal
+of Machine Learning Research, vol. 3, pp. 993–1022, 2003.
+[26] E. Riehl, Category Theory in Context, Dover Publications, 2016.
+[27] A. Grothendieck, “Catégories fibrées et descente,” in Séminaire de Géométrie
+Algébrique du Bois-Marie, 1959.
+[28] M. Artin, A. Grothendieck, and J.-L. Verdier, Théorie des Topos et Cohomologie
+Étale des Schémas (SGA 4), Springer, 1972.
+[29] J. R. Pierce, An Introduction to Information Theory: Symbols, Signals and Noise,
+Dover, 1980.
+[30] J. Schmidhuber, “Formal Theory of Creativity, Fun, and Intrinsic Motivation,” IEEE Transactions on Autonomous Mental Development, vol. 2, no. 3, 2010.
+42
+
+[31] M. Li and P. Vitányi, An Introduction to Kolmogorov Complexity and Its Applications, Springer, 3rd edition, 2008.
+[32] B. Fong and D. I. Spivak, An Invitation to Applied Category Theory: Seven
+Sketches in Compositionality, Cambridge University Press, 2019.
+[33] F. Lorégian, (Co)end Calculus, Cambridge University Press, 2021.
+[34] D. Silver, A. Huang, C. J. Maddison, A. Guez, L. Sifre, G. van den Driessche,
+J. Schrittwieser, I. Antonoglou, V. Panneershelvam, M. Lanctot, S. Dieleman,
+D. Grewe, J. Nham, N. Kalchbrenner, I. Sutskever, T. Lillicrap, M. Leach,
+K. Kavukcuoglu, T. Graepel, and D. Hassabis, “Mastering the Game of Go
+with Deep Neural Networks and Tree Search,” Nature, vol. 529, pp. 484–489,
+2016.
+[35] Flyxion, “Text as Substrate: Semantic Compression via Generative Description,” Unpublished manuscript, 2026.
+
+43

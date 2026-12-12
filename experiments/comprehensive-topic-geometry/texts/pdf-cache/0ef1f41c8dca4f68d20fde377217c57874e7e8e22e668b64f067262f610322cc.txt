@@ -1,0 +1,1960 @@
+Distributed Material Archives:
+Multidimensional Optical Encoding, Embedded Manufacture,
+and the Physical Replication of Public Knowledge
+Flyxion
+Independent Researcher
+October 2026
+Abstract
+This essay specifies a research program in which digital archives are written into optically
+distinguishable structures during the fabrication of ordinary manufactured objects, so that
+bricks, tiles, tabletops, printed components, and textiles could carry replicated public
+knowledge as a routine by-product of manufacture. The central difficulty is a confusion
+between three quantities that popular accounts of multidimensional storage tend to merge:
+the number of possible inscriptions, the amount of information that one inscription can
+reliably carry, and the number of independently recoverable archives that can share one
+physical region. The first grows exponentially with the number of adjustable fabrication
+parameters, the second grows only linearly in the same parameters, and the third is bounded
+by the second. The essay develops these distinctions as theorems with complete proofs,
+derives capacity bounds under bounded and Gaussian noise, specifies a reader architecture
+at the level of its analogue front end, digital controller, and error-correcting back end, and
+treats the steganographic and cryptographic aspects of an archive that is meant to be
+both unobtrusive and publicly recoverable. Numerical studies are carried out for twelve,
+one hundred forty-four, and thirteen thousand adjustable parameters, and the resulting
+tables are conditional calculations that depend on explicit physical assumptions. Material
+capacities, endurance, and manufacturing yield remain experimental questions, and the
+final sections lay out the experimental sequence, the controls, and the conditions under
+which the program would fail.
+
+Contents
+1 From Dedicated Storage Devices to Archival Manufacture
+
+4
+
+2 Existing Foundations and the Proposed Contribution
+
+5
+
+3 Definitions: What Is Being Counted
+
+6
+
+4 The Complete Write–Store–Read Model
+
+7
+
+5 The Combinatorial Capacity Theorem
+
+8
+
+1
+
+6 Geometric Scaling from Elements to Objects
+
+9
+
+7 Observational Equivalence
+
+10
+
+8 Robust Capacity as a Packing Problem
+
+11
+
+9 Overlapping Storage and Independently Recoverable Channels
+
+12
+
+10 Linear Multiplexing, Rank, and Crosstalk
+
+13
+
+11 Fixed-Resource Scaling and the Cost of More Modes
+
+14
+
+12 Candidate Substrates and Manufacturing Pathways
+
+16
+
+13 Reader Circuits and Instrumentation
+13.1 Signal chain . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13.2 Detection noise . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13.3 Level resolution and the required signal-to-noise ratio . . . . . . . . . . . . . .
+13.4 Controller design . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13.5 Reading time and system cost . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+17
+17
+17
+18
+19
+20
+
+14 Calibration, Discovery, and Reconstruction of the Reader
+
+20
+
+15 Error Correction, Localized Damage, and Verified Recovery
+
+22
+
+16 Concealment, Encryption, and Public Discoverability
+16.1 Threat models . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+16.2 Pattern repertoires are not ciphers . . . . . . . . . . . . . . . . . . . . . . . . .
+16.3 Uniform-looking inscriptions are conspicuous . . . . . . . . . . . . . . . . . . .
+16.4 How much can be hidden . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+16.5 Composition and the dual-layer design . . . . . . . . . . . . . . . . . . . . . . .
+
+23
+23
+23
+24
+24
+26
+
+17 The Experimental Sequence: Twelve, One Hundred Forty-Four, and Thirteen
+Thousand Parameters
+27
+18 Baselines, Controls, and Falsification
+
+28
+
+19 Distributed Archives and Correlated Survival
+
+29
+
+20 The Library in the Environment
+
+30
+
+21 Publication Program and Open Problems
+
+32
+
+A Notation
+
+33
+
+B Worked Budget for a One-Square-Centimetre Coupon
+
+33
+
+2
+
+C A Container Format for the Introductory and Archive Layers
+
+33
+
+D Estimating Information from Confusion Matrices
+
+34
+
+3
+
+1
+
+From Dedicated Storage Devices to Archival Manufacture
+
+Digital knowledge currently survives through a chain of dependencies that are rarely examined
+together: functioning organizations that host it, networks that deliver it, accounts that authorize
+access to it, electricity that powers the machines that hold it, and specialized storage equipment
+whose formats are understood by a small number of manufacturers. Each link is individually
+reliable, and the chain as a whole has proved durable for a few decades, but it is a chain, and
+a failure at any link removes access for everyone downstream. The proposal examined here
+concerns a different mode of survival. Selected public archives would travel not only through
+dedicated storage devices but also through manufacturing and construction, so that reference
+collections might be embodied in tiles, technical manuals embedded in replacement parts, and
+dated encyclopedic snapshots distributed with household objects. The archive would then
+persist for the same reason that a pattern in a brick persists, namely that the object is useful
+for other reasons and is therefore made, shipped, installed, and kept.
+The motivating object is an ordinary brick carrying two inscriptions. The first is an obvious
+and sparse introductory inscription that states what the object contains and how to read it.
+The second is a dense optical archive written into a face or into the volume of the unit during
+manufacture. This single example poses the entire problem at once. The archive must survive
+manufacture, which subjects it to heat, pressure, shrinkage, and handling. It must remain
+discoverable by someone who does not know it is there, which requires that the introductory
+layer be recognizable. It must permit alignment and calibration of a reader to the particular
+specimen, since no two bricks are identical. It must identify its own format. And it must
+yield verified files through a reader that an independent party can reconstruct from published
+specifications, because an archive that can be read only with a proprietary scanner, a cloud
+account, or an undocumented decoding model has replaced one dependency with another.
+The value of such a scheme has two distinct sources that the essay keeps apart throughout.
+The first is density, meaning the number of recoverable bits per unit area or volume of material.
+The second is distribution, meaning the number of independent physical copies and the diversity
+of the objects and places that hold them. A modest archive replicated across millions of ordinary
+objects could be socially consequential even if its density never exceeded that of specialized
+archival media, because the consequence derives from the cost of replication and the dispersal
+of copies rather than from the packing of bits. Conversely, an extraordinarily dense medium
+confined to a few vaults provides the vulnerability of centralized storage regardless of how much
+each vault holds. Density determines how large an archive an object of a given size can carry,
+and distribution determines how likely it is that some copy survives, and the program must
+establish both.
+The technical argument is organized as follows. Section 2 situates the proposal among
+existing work on laser-written glass, volume holography, and multiplexed optical encoding,
+and identifies what a new contribution would have to be. Section 3 fixes the vocabulary that
+separates addresses from payloads and fabrication controls from observable states. Section 4
+introduces the write–store–read model on which every later claim rests. Sections 5 through 11
+develop the mathematical core: the combinatorial capacity of a product alphabet, geometric
+scaling to areas and volumes, the limiting role of observational equivalence, robust capacity as
+4
+
+a packing problem, overlapping storage, linear multiplexing with crosstalk, and fixed-resource
+scaling in a Gaussian channel. Sections 12 through 15 address substrates, reader circuits,
+calibration and self-description, and error correction. Section 16 treats concealment and
+confidentiality, which for an archive intended to be publicly recoverable are in tension with the
+principal design goal and therefore require careful accounting. Sections 17 through 19 specify
+the experimental sequence, the controls, and the system-level analysis of replication. Section 20
+returns to the broader vision in a less formal register, and Section 21 lays out the resulting
+publication program. Appendices collect worked budgets, a container format, and the notation.
+
+2
+
+Existing Foundations and the Proposed Contribution
+
+The proposal stands on substantial prior engineering, and the purpose of this section is to identify
+that foundation precisely enough that the contribution of the present program can be stated
+without overclaiming. Laser writing in glass is the nearest precedent. Early demonstrations of
+five-dimensional recording in glass combined three spatial coordinates with two optical properties
+of laser-induced nanostructures, namely the orientation and the strength of the retardance that
+the structure induces in transmitted light, and showed that polarization-controlled material
+modifications could carry digital information [20]. Subsequent work demonstrated multilayer
+recording with error-free recovery over many layers in silica [19]. The most developed recent
+result, reported by the Project Silica team, integrates inscription, optical readout, decoding,
+error correction, and retention testing, and reports usable capacities of several terabytes in a
+single glass specimen of standard plate dimensions [17]. The accompanying systems literature
+considers how such a medium becomes part of an archival architecture rather than remaining
+a laboratory demonstration [1]. These results establish that volumetric optical archiving in
+glass is a real engineering discipline with measured capacities. They do not establish that
+comparable performance transfers to stone, ceramic, cloth, or the heterogeneous materials of
+the built environment, and the present program treats that transfer as an open experimental
+question.
+A second body of work concerns holographic data storage, in which data are encoded as
+interference patterns and multiple pages share a volume through angular, wavelength, or phase
+multiplexing. The foundational reference collects the theory of recording media, multiplexing,
+optical architectures, and system optimization [5], and a recent survey examines the density,
+energy efficiency, and switching difficulties that have repeatedly prevented holographic storage
+from displacing competing technologies [4]. That survey is an essential counterweight to capacity
+arguments based solely on nominal degrees of freedom, because it records the dynamic-range
+and interference limits that appear when many holograms share a material.
+A third body of work concerns fabricated metasurfaces, in which structure at or below the
+wavelength scale controls the phase, amplitude, and polarization of reflected or transmitted
+light. Metasurface holography has demonstrated orbital-angular-momentum multiplexing
+in momentum space with complex-amplitude control [14], and structural multiplexing with
+diffractive neural networks in three-dimensionally printed elements [8]. Those demonstrations
+concern reconstructed images, and image fidelity should not be equated with verified digital-file
+5
+
+capacity, since the error criterion for an archive is exact recovery of every bit after error
+correction rather than perceptual similarity.
+Optical research already investigates multiplexing through wavelength, polarization, incident
+angle, and orbital angular momentum, so the general observation that light supplies many
+usable degrees of freedom is not a contribution. The contribution of the present program, if it
+has one, must be located in one of four places: a specific encoding architecture whose capacity
+is established under an explicit error criterion; a fabrication method that writes the encoding
+during ordinary manufacture rather than in a dedicated inscription step; a reader that can be
+reconstructed independently from published specifications; or an archival system that makes
+replication across everyday objects operationally meaningful. The essay develops all four at
+the level of specification and bounds, and the experimental sections state which claims each
+experiment would support or refute.
+The mathematical apparatus is deliberately elementary, since the central difficulty lies in
+stating the counting problem correctly rather than in advanced technique. Counting principles,
+functions and relations, equivalence classes, and the pigeonhole principle, as presented in
+standard discrete mathematics texts [7, 10], suffice for the first half of the development.
+Shannon’s framework for reliable communication through noisy channels [15, 6] supplies the
+second half. Digital control and circuit analysis are treated using the standard treatments of
+logic design [11] and linear circuits [2], supplemented in Section 13 by specialized references
+that a final bibliography would add for photodetection and optical design.
+
+3
+
+Definitions: What Is Being Counted
+
+Most errors in popular discussions of multidimensional storage arise from counting the wrong
+thing, and the definitions below are chosen to make the intended count explicit. A manufacturing
+control is an adjustable input to the fabrication process, such as pulse duration, pulse energy,
+inscription orientation, feature depth, spatial frequency, layer position, or composition. A
+material state is the physical configuration that results from fabrication, which depends on the
+controls and also on the substrate and on process variation. A readout observable is a measurable
+response of a material state under a specified reader configuration, such as transmitted intensity,
+retardance, scattering angle, or phase. A recoverable symbol is a member of a codebook whose
+elements are distinguishable under stated operating conditions with a stated error probability.
+These four notions form a chain from what the manufacturer adjusts to what the reader can
+decide, and a count taken at the first link says nothing about a count taken at the last.
+Three distinctions follow, each of which prevents a specific accounting error. The first is
+between controls and states: several different settings of the controls can produce the same
+material state, as when two pulse widths leave the same mark, so the number of control settings
+overstates the number of states. The second is between states and observations: different
+material states can produce indistinguishable observations, so the number of states overstates
+the number of recoverable symbols. The third is between an address and a payload: an
+enormous space of possible inscriptions is an address space, and it becomes a storage capacity
+only to the extent that each address can be written and read reliably and carries information
+6
+
+that the reader did not already possess. A physical storage site is a region that is written
+and read as a unit, and it must be distinguished from an optical mode, which is one of several
+independently addressable components of the response of a single site. An overlapping archive,
+in which several collections share a region, must in turn be distinguished from an alternative
+interpretation of one archive, in which the same observations are decoded in different ways to
+yield different files, since only the former adds payload.
+Definition 3.1 (Capacity of a configuration space). Let U be a finite set of fabrication settings,
+Y the set of readout observations, and ω : U → Y the nominal readout map. A zero-error
+codebook is a subset K ⊆ U on which ω is injective, and the zero-error capacity of one site is
+blog2 |ω(U)|c bits, which equals the logarithm of the number of distinct observations that the
+reader can produce.
+The definition has a consequence that will be used repeatedly: capacity is a property of the
+image of the readout map and not of its domain. The number of fabrication settings, which
+is the quantity that grows without limit as parameters are added, enters the capacity only
+through the number of distinct observations those settings produce.
+
+4
+
+The Complete Write–Store–Read Model
+
+Every capacity claim in the essay refers to the following chain of operations, which makes the
+roles of substrate variation, ageing, and reader configuration explicit:
+Fs
+Dt
+Rv
+E
+G
+b
+X −−→ U −−→
+Z0 −−→
+Zt −−→
+Y −−→ X.
+
+Here X is the source message, E the encoder, which includes compression, error-correcting
+coding, and the mapping from coded symbols to fabrication settings, U the resulting fabrication
+instructions, Fs the substrate-dependent fabrication process indexed by a vector s of substrate
+and process conditions, Z0 the as-fabricated material state, Dt the degradation process over
+time t, Zt the aged state, Rv the reader operating under configuration v, Y the raw observation,
+b the recovered message. The maps Fs , Dt , and Rv are random in
+G the decoder, and X
+general, and the model should be read as a composition of channels rather than of deterministic
+functions.
+The decomposition matters because failures belong to different links and have different
+remedies. A decoder may work on an ideal simulation and fail after printing shrinkage, which
+is a failure of Fs . A physical inscription may remain stable for centuries while its reader
+becomes unavailable, which is a failure of Rv and of the documentation that would permit
+its reconstruction. An inscription that is fully readable on the day of manufacture may be
+unreadable after abrasion or weathering, which is a failure of Dt . A program that measured
+only the first link would overstate the usefulness of an archive, and all three kinds of failure
+belong within the research program.
+The primary performance condition is
+
+b 6= X ≤ ε,
+Pr X
+7
+
+(1)
+
+evaluated under a specified distribution of manufacturing conditions s, environmental exposures
+t, and reader tolerances v. Every capacity claim in the essay is accompanied by a statement of
+ε and of that distribution, because a capacity without an error criterion is not a well-defined
+quantity. For an archive of verified files the natural criterion is exact recovery of each block
+after error correction, with a small ε per block and an explicit policy for blocks that cannot be
+recovered.
+
+5
+
+The Combinatorial Capacity Theorem
+
+The first proposition establishes precisely the exponential growth that motivates the program,
+together with the less celebrated fact that payload grows only linearly in the number of
+properties.
+Proposition 5.1 (Distinguishable product states). Suppose a storage element supports d
+independently selectable and jointly distinguishable properties, and that property i has Li ≥ 2
+usable levels. The complete product alphabet then contains
+M=
+
+d
+Y
+
+Li
+
+i=1
+
+states, and the maximum fixed-length binary payload of one element is
+d
+k
+
+ jX
+b = log2 M =
+log2 Li .
+i=1
+
+Proof. The set of joint states is the Cartesian product of the sets of levels, whose cardinality is
+the product of the cardinalities, which gives M . An injective encoding of all b-bit messages into
+the M states exists if and only if 2b ≤ M , so the largest admissible b is blog2 M c. The second
+form follows because the logarithm of a product is the sum of the logarithms.
+Corollary 5.2 (Linear growth of payload). If every property has the same number of levels L,
+then M = Ld and b = bd log2 Lc. Adding one independent property multiplies the number of
+states by L and adds exactly log2 L bits to the payload.
+The corollary is the most important sentence in the quantitative argument. The number of
+possible inscriptions, which is the number of joint states, grows exponentially in d and quickly
+exceeds any physical count, while the information that an element carries, which is the logarithm
+of that number, grows only linearly. An immense repertoire of patterns is therefore compatible
+with a modest payload, and the repertoire by itself does not demonstrate storage. The joint
+distinguishability assumption in Proposition 5.1 is also an assumption to be demonstrated for
+each candidate set of properties, and the later sections of the essay explain how it fails.
+With sixteen distinguishable levels per property, so that each property contributes four bits,
+the illustrative cases are those of Table 1. The state counts in the table were computed directly
+from 24d .
+8
+
+Independent properties d
+
+Joint states 16d
+
+Information per element
+
+Bytes per element
+
+12
+144
+13,000
+
+248 ≈ 2.81 × 1014
+2
+≈ 2.47 × 10173
+52,000
+2
+≈ 3.63 × 1015,653
+
+48 bits
+576 bits
+52,000 bits
+
+6
+72
+6,500
+
+576
+
+Table 1: Product-alphabet capacity with sixteen reliably distinguishable levels per property.
+State counts are exact exponents converted to scientific notation.
+The last row supplies an astronomical repertoire of possible inscriptions, a number with
+more than fifteen thousand decimal digits, which exceeds by an enormous margin the commonly
+cited order of 1080 for the number of atoms in the observable universe, and the same row states
+honestly that the corresponding payload is 6.5 kilobytes per element, under exceptionally strong
+physical assumptions. The two halves of that sentence belong together in any statement of the
+result. The case for a research program does not require the first half alone, since 6.5 kilobytes
+at every site of a surface at modest pitch is already a very large capacity, as the next section
+computes, and the astronomical repertoire becomes relevant for a different purpose, namely
+that it makes exhaustive search over fabrication settings infeasible, which is a property of the
+address space and not of the stored information.
+The proposition counts a single alphabet. Two refinements are needed for real designs.
+First, the levels need not be equal across properties, and a property that supports only two
+reliably distinguishable levels contributes one bit while one that supports sixty-four contributes
+six. Second, the floor in the formula applies once to the total and not to each term, so that
+a collection of properties with non-power-of-two level counts can still use mixed-radix coding
+to avoid wasting fractional bits. A property with three levels contributes log2 3 ≈ 1.585 bits
+to the total, and twenty such properties contribute 31.7 bits, so thirty-one bits can be stored
+across twenty ternary properties by representing the payload in a mixed-radix numeral system.
+
+6
+
+Geometric Scaling from Elements to Objects
+
+The next step translates capacity per element into capacity per area and per volume. For a
+square surface array with element pitch p, usable area A, and payload b bits per element,
+Braw =
+
+jAk
+p2
+
+b.
+
+(2)
+
+For a layered volume with n` independently readable layers, the same expression is multiplied
+by n` , and for a volume of side-by-side voxels with pitch p in all three directions the number of
+sites is bV /p3 c.
+A purely illustrative square metre with a pitch of 100 µm contains 108 sites. Applying the
+assumptions of Table 1, the ideal raw capacities are given in Table 2, where decimal gigabytes
+are used and calibration, indexing, error correction, unusable sites, and other overhead are
+excluded.
+The crucial qualification is that the parameter count d, the pitch p, and the reader resolution
+cannot in general be chosen independently. Supporting thirteen thousand observable properties
+9
+
+Properties per site
+
+Bits per site
+
+Ideal raw capacity per square metre
+
+12
+144
+13,000
+
+48
+576
+52,000
+
+0.6 GB
+7.2 GB
+650 GB
+
+Table 2: Ideal raw capacity of a surface at 100 µm pitch (108 sites per square metre), sixteen
+levels per property.
+at a site may require a much larger site, because each independent observable requires its own
+physical degree of freedom with enough response amplitude above the noise floor; it may require
+extensive sequential measurements, because the reader may have to illuminate and detect many
+times per site; or it may require a substantial optical volume per site, since the number of
+resolvable modes of a beam is bounded by the number of independent spatial and spectral
+degrees of freedom in its aperture. The experimental question is therefore whether the increase
+in information per site survives the increase in site size, measurement time, and cost. Writing
+b(p) for the payload that can be supported at pitch p, the density is b(p)/p2 per unit area, and
+a larger payload at a larger pitch beats a smaller payload at a smaller pitch only if b grows
+faster than p2 . The program treats the function b(p) as the central empirical object for each
+substrate.
+
+7
+
+Observational Equivalence
+
+Proposition 7.1 (Observational equivalence limits capacity). In a deterministic readout model,
+call two writable configurations equivalent if they produce identical observations under every
+permitted reader configuration. This is an equivalence relation on the set of configurations. A
+zero-error codebook contains at most one representative from each equivalence class, so the
+zero-error capacity is at most log2 K bits, where K is the number of equivalence classes.
+Proof. Reflexivity, symmetry, and transitivity follow from the corresponding properties of
+equality of observations. Suppose a codebook contained two distinct equivalent configurations
+that were assigned to different messages. The decoder receives the same evidence for both
+and is a function of that evidence, so it returns the same output for both, and it is therefore
+wrong for at least one of the two messages. A zero-error codebook therefore has at most one
+configuration per class. The number of messages that can be assigned to distinct classes is at
+most K, which gives the stated bound.
+The proposition explains why increasing the number of fabrication controls does not
+necessarily increase storage capacity. It supplies a practical screening rule as well: a candidate
+parameter earns its place only if changing it changes recoverable observations under some
+permitted reader configuration, and a parameter that changes only the fabrication recipe is
+a distinction without a difference. The count of equivalence classes is also the object that
+Section 17 proposes to estimate experimentally. In practice the equivalence is not exact, since
+noisy readout makes observations of nominally different configurations overlap with some
+10
+
+probability, and the paper would replace exact equivalence by measured confusion probabilities
+and by distinguishability criteria.
+For the noisy case the governing inequality is Fano’s. If a message X uniform over M values
+is encoded, passed through any channel, and decoded from the observation Y , then
+b 6= X) ≥ 1 −
+Pr(X
+
+I(X; Y ) + 1
+,
+log2 M
+
+where I(X; Y ) is the mutual information in bits [6]. The bound shows that reliable recovery
+of a message of log2 M bits requires the channel to convey at least nearly that much mutual
+information, and it supplies the quantitative link between a measured confusion matrix and the
+payload that a site can be trusted with.
+
+8
+
+Robust Capacity as a Packing Problem
+
+Proposition 8.1 (Bounded-noise decoding). Suppose codeword i produces a nominal observation
+yi ∈ Rm , and the readout error has norm at most δ. If
+min kyi − yj k > 2δ,
+i6=j
+
+then nearest-neighbour decoding recovers every codeword correctly.
+Proof. Let the true codeword be i and the observation y = yi +e with kek ≤ δ. Then ky−yi k ≤ δ.
+For any j 6= i the triangle inequality gives ky − yj k ≥ kyi − yj k − ky − yi k > 2δ − δ = δ. The
+observation is therefore strictly closer to yi than to any competing nominal observation, and
+the nearest-neighbour rule returns i.
+The resulting research problem is a packing problem in observation space: how many
+sufficiently separated responses can the material and reader jointly support? The next result
+bounds the answer in the simplest nontrivial setting and shows that apparently continuous
+freedoms become a finite, experimentally meaningful codebook.
+Proposition 8.2 (Packing bounds under sup-norm noise). Let the nominal observations lie in
+the cube [−R, R]m and let the readout error satisfy kek∞ ≤ δ with 0 < δ ≤ R. Any codebook that
+m
+is decodable without error under this noise has at most 1 + R/δ
+codewords, and a codebook
+m
+of bR/δc codewords exists. Consequently the payload per site lies between m log2 bR/δc and
+m log2 (1 + R/δ) bits.
+Proof. For the upper bound, decodability under every error of sup-norm at most δ requires
+that the cubes yi + [−δ, δ]m be pairwise disjoint, since an observation in the intersection of two
+such cubes could have come from either codeword. Each such cube lies in [−R − δ, R + δ]m ,
+which has volume (2(R + δ))m , while each has volume (2δ)m . Disjointness gives M (2δ)m ≤
+(2(R + δ))m , hence M ≤ (1 + R/δ)m . For the lower bound, choose in each coordinate the points
+−R + j(2δ + ) for j = 0, 1, . . . that lie in [−R, R], with  > 0 small. The number of such
+points is b2R/(2δ + )c + 1, which for sufficiently small  is at least bR/δc. The product grid
+11
+
+has pairwise sup-distance at least 2δ +  > 2δ and is therefore decodable by Proposition 8.1 in
+the sup norm, which is proved identically. Taking logarithms gives the payload range.
+The proposition is the sense in which a continuous parameter becomes a finite alphabet. A
+property measured over a range R with noise δ supports between log2 bR/δc and log2 (1 + R/δ)
+bits, so the number of usable levels is the dynamic range divided by the noise width, and halving
+the noise buys one additional bit per property. The same calculation explains the dependence
+on the reader: improving measurement precision increases capacity only logarithmically, which
+is why capacity claims that depend on extremely fine resolution of a continuous variable should
+be treated with suspicion.
+The program investigates three refinements. The first is anisotropic noise: the angle, depth,
+and intensity measurements of a site will have different ranges and different uncertainties, and
+P
+the payload of a site with independent coordinates is i log2 bRi /δi c in the notation of the
+proposition applied coordinatewise. The second concerns systematic drift, which cannot be
+treated as independent random noise merely for convenience, since it is correlated across sites.
+One remedy is differential reading.
+Proposition 8.3 (Differential reading removes common offsets). Suppose every observation
+on a specimen is shifted by a common unknown offset c ∈ Rm , so that y = yi + c + e with
+kek ≤ δ, and suppose a reference symbol with known nominal observation y0 is observed as
+yref = y0 + c + e0 with ke0 k ≤ δ. Then the difference y − yref = (yi − y0 ) + (e − e0 ) is independent
+of c and carries noise of norm at most 2δ. Nearest-neighbour decoding of the difference is
+correct whenever mini6=j kyi − yj k > 4δ.
+Proof. The algebraic identity eliminates c. Applying Proposition 8.1 to the shifted nominal
+observations yi − y0 with noise bound 2δ gives the separation condition 2(2δ) = 4δ.
+Differential reading therefore trades a doubling of the effective noise bound for immunity to
+any offset that is common to the symbol and its reference, at a cost of one bit per property if the
+codebook was previously separated by exactly 2δ and the range is fixed. The third refinement
+is that offsets that vary across a specimen require references distributed densely enough that
+the offset is approximately constant between a symbol and its nearest reference, which is a
+requirement on the layout of calibration structures taken up in Section 14.
+
+9 Overlapping Storage and Independently Recoverable Channels
+This section formalizes the idea that several archives may occupy the same physical region and
+be read through different illumination conditions or decoding operations.
+Proposition 9.1 (Joint distinguishability requirement). Let archive j ∈ {1, . . . , k} have Mj
+possible contents. If every combination of archive contents can be written into one region and
+every archive can be recovered without error from the available measurements, then the region
+
+12
+
+supports at least
+
+j=1 Mj jointly distinguishable states, and the combined payload is
+
+Qk
+
+Btotal =
+
+k
+X
+
+log2 Mj .
+
+j=1
+
+b1 , . . . , X
+bk ). If two distinct tuples of archive
+Proof. Consider the tuple of decoder outputs (X
+contents produced identical complete observational evidence, the decoder would return the
+same tuple for both and would be wrong about at least one archive. Hence the map from
+Q
+the j Mj tuples to total observational evidence is injective, so the number of distinguishable
+states of the region is at least the product, and its logarithm is the sum.
+Overlapping inscription can increase the utilization of a material region, but it does not
+remove the requirement that the reader obtain enough information to distinguish the joint
+contents. The proposition has a useful corollary for decoder side information. Suppose the
+decoder uses a dictionary, a trained model, or an external key K that contains information
+about the archive contents. Then the recovered payload should be counted as Btotal − H(K) in
+the worst case, since a decoder that already knows H(K) bits of the answer has been given
+those bits outside the object. This closes a loophole by which a very large decoder could claim
+an arbitrarily large payload from a small physical inscription, and all experiments in Section 17
+disclose and account for decoder-resident information.
+A convenient count for planning is the number of overlapping archives of a given size that a
+region can hold. A region of net capacity Bnet bits holds at most bBnet /Sc distinct archives
+of S bits if all of them must be simultaneously recoverable and none is compressible against
+another. A square metre at the 144-property ideal of Table 2 holds 7.2 gigabytes, which is seven
+hundred and twenty independent ten-megabyte archives, but it does not hold more, regardless
+of how many illumination conditions are available, unless those conditions yield additional
+jointly distinguishable observations.
+
+10
+
+Linear Multiplexing, Rank, and Crosstalk
+
+A tractable first model expresses the measured response as
+y = Ha + n,
+
+(3)
+
+where a ∈ Rd contains the encoded mode amplitudes, H ∈ Rm×d describes their mixing through
+the material and optics, and n is measurement noise.
+Proposition 10.1 (Continuous identifiability). In the noiseless model y = Ha, arbitrary
+coefficient vectors a ∈ Rd are uniquely recoverable from y if and only if H has full column rank,
+that is, rank H = d.
+Proof. Suppose rank H < d. Then the nullspace of H contains a nonzero vector v, and a and
+a + v produce the same observation, so recovery fails for both. Conversely, if rank H = d then
+H > H is invertible and a = (H > H)−1 H > y is a left inverse.
+13
+
+The result must be delimited carefully. A restricted finite codebook can remain distinguishable even when arbitrary continuous vectors are not identifiable. 
+If a1 ∈ {0, 1} and a2 ∈ {0, 2},
+and the observation is the single number y = a1 + a2 , then H = 1 1 has rank one, yet the
+four codewords produce the four distinct observations 0, 1, 2, 3, and the payload of two bits is
+fully recoverable. Mixed-radix coding of this kind exploits the discreteness of the codebook to
+recover more than the rank of H would suggest.
+Full rank alone does not guarantee robust recovery, since very small singular values amplify
+noise. The next result quantifies the effect.
+Proposition 10.2 (Noise amplification). Let H have full column rank with smallest singular
+value σmin > 0, let the noise satisfy knk2 ≤ δ, and let a codebook A ⊂ Rd satisfy ka − a0 k2 >
+2δ/σmin for all distinct a, a0 ∈ A. Then nearest-neighbour decoding in observation space recovers
+every codeword correctly.
+Proof. For distinct a, a0 ∈ A, the definition of the smallest singular value gives kH(a − a0 )k2 ≥
+σmin ka − a0 k2 > 2δ. The nominal observations Ha are therefore separated by more than 2δ,
+and Proposition 8.1 applies in the Euclidean norm.
+!
+1 κ
+A two-mode example shows the cost of crosstalk. Let H =
+with 0 ≤ κ < 1, whose
+κ 1
+singular values are 1 + κ and 1 − κ. The sufficient condition of Proposition 10.2 requires
+coefficient spacing larger than 2δ/(1 − κ), which is 1/(1 − κ) times the spacing needed without
+crosstalk, so over a fixed coefficient range the number of levels per mode shrinks by that factor
+
+and the payload per mode decreases by log2 1/(1 − κ) bits. A crosstalk coefficient of 0.5 costs
+one bit per mode, and one of 0.9 costs more than three. The calculation is a sufficient-condition
+estimate and not a tight bound, but it shows how rapidly nominal parameter counts erode
+when modes mix.
+The one hundred forty-four and thirteen thousand parameter studies therefore report
+singular-value spectra, confusion matrices, and decoding errors rather than nominal parameter
+counts. Holographic storage research has long identified material dynamic range and interference
+between multiplexed pages as the substantive constraints on multiplexing [5, 4], and the spectrum
+of H is the compact way to express them: a spectrum that decays rapidly means that many of
+the nominal modes are effectively unobservable at the available signal-to-noise ratio.
+
+11
+
+Fixed-Resource Scaling and the Cost of More Modes
+
+The article now asks what happens when total optical power, measurement time, detector area,
+and material volume are held fixed while the number of modes increases. An illustrative model
+uses d parallel real Gaussian channels with equal noise variance N and a total signal power P
+divided equally among them, so that each carries P/d. The capacity of the combination, in
+bits per joint channel use, is
+C(d) =
+
+d
+X
+i=1
+
+1
+2 log2
+
+
+
+1+
+
+
+Pi  d
+P 
+= log2 1 +
+,
+N
+2
+dN
+14
+
+(4)
+
+under the normalization of real channels [15, 6].
+Proposition 11.1 (Saturation under a fixed power budget). Let x = P/N > 0. The function
+C(d) of equation (4) is increasing in d and bounded above by x/(2 ln 2), and C(d) → x/(2 ln 2)
+P
+as d → ∞. Moreover, among all allocations (P1 , . . . , Pd ) with i Pi = P , the equal allocation
+maximizes the capacity.
+Proof. Write f (d) = d ln(1 + x/d), so that C(d) = f (d)/(2 ln 2). Differentiating, f 0 (d) =
+x/d
+ln(1 + x/d) −
+, and since ln(1 + u) ≥ u/(1 + u) for u > 0, the derivative is nonnegative,
+1 + x/d
+so f is increasing. The inequality ln(1 + u) ≤ u gives f (d) ≤ d · x/d = x. The limit
+limd→∞ d ln(1 + x/d) = x is the standard limit of ln(1 + u)/u as u → 0 with u = x/d. For the
+allocation claim, the function Pi 7→ 12 log2 (1 + Pi /N ) is concave, so by Jensen’s inequality the
+sum is maximized, subject to the sum constraint, when all Pi are equal.
+With P/N = 100, corresponding to a signal-to-noise ratio of 20 dB, the computed values of
+C(d) are shown in Table 3.
+Modes d
+
+Capacity C(d) (bits per joint use)
+
+1
+4
+16
+64
+256
+1024
+∞ (limit)
+
+3.33
+9.40
+22.86
+43.44
+60.89
+68.83
+72.13
+
+Table 3: Capacity of d parallel real Gaussian channels sharing a fixed power budget at
+P/N = 100. Increasing the number of modes yields rapidly diminishing returns.
+The example demonstrates why unlimited parameter multiplication does not establish
+unlimited physical capacity: within these assumptions the capacity saturates near 72 bits
+per joint use however many modes are added, because splitting a fixed power among more
+channels lowers the signal-to-noise ratio of each. The engineering question becomes especially
+interesting here, namely which added modes provide new resources and which merely divide
+the resources already available. A mode that has its own source and its own detector, so that
+its power budget and noise are independent of the others, adds capacity linearly, since in that
+case each channel contributes 12 log2 (1 + Pi /N ) with a power Pi that does not shrink as modes
+are added. A mode obtained by multiplexing a single beam among many functions divides one
+budget. The design principle that follows is that parallel physical resources, such as separate
+wavelengths with separate detection chains or detector arrays with independent pixels, scale
+capacity, whereas additional encodings squeezed into one measurement chain saturate. Which
+regime an architecture is in is a measurable property, and the program requires that every
+added parameter be classified accordingly.
+
+15
+
+12
+
+Candidate Substrates and Manufacturing Pathways
+
+The materials program begins with controlled coupons and expands toward ordinary objects,
+because the first question is whether a mechanism works at all and the second is whether it
+survives realistic manufacturing. Engineered glass supplies a demanding optical benchmark,
+since the precedents of Section 2 were obtained there and give a calibration of what the bestunderstood medium can do. Coated ceramics and polymers explore more accessible fabrication,
+in which a thin archival layer is added to a body that supplies the structural function. Textiles
+and rough stone introduce deformation, scattering, and strongly heterogeneous surfaces, and
+they are the cases in which the claim of the program, that ordinary objects can carry archives,
+is most stringently tested.
+Each substrate receives its own model of writable features, readable observables, damage
+thresholds, and environmental sensitivity, and the assumptions of Table 4 are working hypotheses
+for the experimental design rather than established properties.
+Substrate
+
+Candidate writable features
+
+Candidate observables
+
+Principal risks
+
+Engineered
+glass
+
+Nanostructure orientation, strength, depth,
+layer
+Ablation depth, spot geometry, coating thickness
+Layer geometry, infill
+texture, embedded inserts
+Weave pattern, dye density, fibre orientation
+Engraved micro-relief,
+mineral contrast
+
+Retardance, slow-axis
+angle, transmission
+
+Cost of writing; reader
+precision
+
+Reflectance, diffraction
+pattern
+
+Firing shrinkage, glaze
+variation
+
+Coated ceramic
+Printed
+mer
+
+poly-
+
+Textile
+Rough stone
+and brick
+
+Surface relief, scatter- Anisotropy, shrinkage,
+ing, subsurface con- yield
+trast
+Reflectance
+texture, Deformation, washing,
+diffraction from weave wear
+Scattered
+intensity, Heterogeneity, weatherspeckle statistics
+ing
+
+Table 4: Candidate substrates, with hypothesized writable features, observables, and risks.
+Entries are design hypotheses to be tested.
+The proposal investigates four modes of introduction: direct inscription of a finished object,
+archival coatings applied to a structural body, embedded inserts that carry the archive and
+are installed during assembly, and patterns introduced during additive manufacturing. These
+approaches should be compared experimentally rather than assumed equivalent, since they
+differ in the access that the writer has to the material, in the thermal and mechanical history
+that the inscription must survive, and in how closely the written structure is coupled to the
+structural function of the body.
+For three-dimensional printing the specification examines layer geometry, orientation, local
+texture, accessible internal structures, shrinkage, and reproducibility from print to print. It also
+measures whether embedding data changes the mechanical performance or the manufacturing
+yield of the object, because an archive that weakens the part it rides on will be removed by the
+manufacturer, whatever its theoretical merit. The criterion for each pathway is net recovered
+16
+
+payload per unit area or volume at a specified error rate, together with the fractional change in
+the primary function of the object.
+
+13
+
+Reader Circuits and Instrumentation
+
+This section is the central one for a circuits-oriented readership. It specifies the reader as a
+chain whose analogue front end, digital controller, and error-correcting back end are each given
+quantitative requirements derived from the capacity model.
+
+13.1
+
+Signal chain
+
+The reader performs acquisition, registration, calibration, channel estimation, symbol detection,
+error correction, and file verification, and the hardware that supports these operations consists
+of illumination drivers, exposure or pulse control, polarization switching where applicable,
+positioning or beam steering, photodetector interfaces, analogue amplification, digitization,
+synchronization, and digital processing. Figure 1 shows the intended structure.
+Illumination
+driver
+
+Verification
+and output
+
+Photodetector
+array
+
+Inscribed
+specimen
+
+Detector and
+decoder
+
+Digital
+controller
+
+Transimpedance
+stage
+
+ADC and
+sample clock
+
+Figure 1: Reader signal chain. The controller sequences illumination, positioning, and acquisition
+and passes samples to the detector and decoder; the arrow from the controller to the illumination
+driver represents exposure and polarization control.
+The specification of the reader includes dynamic range, noise, sampling requirements,
+timing accuracy, processing throughput, power consumption, component cost, and sensitivity
+to misalignment. The remainder of the section derives the first two of these from the capacity
+model and gives a controller design for the sequencing.
+
+13.2
+
+Detection noise
+
+A photodiode of responsivity R illuminated by optical power Po produces a photocurrent
+I = RPo , which a transimpedance stage of feedback resistance Rf converts to a voltage
+V = −IRf . The current noise of such a stage at detection bandwidth B has a thermal
+component, which is the Johnson noise of the feedback resistor,
+s
+4kB T B
+ith =
+,
+Rf
+and a shot-noise component,
+ish =
+
+p
+2qIB,
+17
+
+where kB is Boltzmann’s constant, T the absolute temperature, and q the elementary charge.
+The two are independent, so their powers add. Under a standard compensated design, the
+p
+closed-loop bandwidth of the stage is approximately GBW/(2πRf Cin ) for an operational
+amplifier of gain-bandwidth product GBW and total input capacitance Cin .
+Example 13.1 (Noise budget of one detection channel). Take Rf = 1 MΩ, T = 300 K,
+B = 100 kHz, R = 0.5 A/W, and Po = 1 µW, so that I = 0.5 µA. The thermal noise current
+is 4.07 × 10−11 A, which is√ 40.7 pA, and the shot noise current is 1.27 × 10−10 A, which is
+126.6 pA, so the total is 40.72 + 126.62 ≈ 133 pA. The electrical signal-to-noise ratio is
+
+20 log10 500,000/133 ≈ 71.5 dB. For an operational amplifier with GBW = 100 MHz and
+Cin = 10 pF, the stage bandwidth is approximately 1.26 MHz, comfortably above the 100 kHz
+detection bandwidth.
+The example shows that electronic noise in a competently designed front end is a small
+contribution compared with the noise sources that arise in the optics and the material, such as
+speckle, scattering, and specimen variation, and the program therefore characterizes the full
+chain empirically rather than relying on the front-end budget. Its value lies in establishing
+that the dynamic range needed for multilevel detection, derived next, is not limited by the
+electronics.
+
+13.3
+
+Level resolution and the required signal-to-noise ratio
+
+Suppose a single observable is used to carry one of L equally spaced levels, with spacing s, and
+is read through additive Gaussian noise of standard deviation σ. A nearest-level detector places
+its decision thresholds at the midpoints between levels.
+Proposition 13.2 (Multilevel detection error and required signal-to-noise ratio). The symbol
+error probability of the nearest-level detector for L equiprobable levels is
+Z ∞
+
+1  s 
+1
+2
+Pe = 2 1 −
+Q
+,
+Q(x) = √
+e−t /2 dt,
+L
+2σ
+2π x
+and the average signal power of the zero-mean constellation is s2 (L2 −1)/12, so the signal-to-noise
+ratio required to achieve a given Pe is
+SNR =
+
+L2 − 1  s  2
+.
+12
+σ
+
+Proof. An interior level has two neighbours at distance s, and an error occurs if the noise
+exceeds s/2 in magnitude in either direction, which has probability 2Q(s/2σ). An edge level
+has one neighbour and error probability Q(s/2σ). Averaging over the L − 2 interior and 2 edge
+
+levels gives 2(L − 2) + 2 /L · Q(s/2σ) = 2(1 − 1/L)Q(s/2σ). For the average power, the levels
+are ±s/2, ±3s/2, . . . , ±(L − 1)s/2, and the mean of their squares is s2 (L2 − 1)/12, a standard
+sum. Dividing by σ 2 gives the signal-to-noise ratio.
+Solving for a target of Pe = 10−6 per symbol gives the requirements in Table 5.
+18
+
+Levels L
+
+Bits per observable
+
+Required SNR (dB) at Pe = 10−6
+
+2
+4
+8
+16
+32
+64
+
+1
+2
+3
+4
+5
+6
+
+13.5
+20.7
+27.0
+33.1
+39.1
+45.1
+
+Table 5: Signal-to-noise ratio needed for equally spaced L-level detection through Gaussian
+noise at a symbol error probability of 10−6 before error correction.
+Each doubling of the number of levels requires about 6 dB of additional signal-to-noise ratio,
+which is the quantitative statement that bits per observable cost power linearly in decibels, and
+the earlier observation that halving the noise width buys one bit is the same fact in different
+units. For the sixteen-level case of the capacity tables the required signal-to-noise ratio is
+33.1 dB, and the standard approximation relating the signal-to-noise ratio of an ideal converter
+to its resolution, SNR ≈ 6.02N + 1.76 dB for an N -bit converter driven by a full-scale sinusoid,
+gives an effective resolution of about 5.2 bits. A converter for such a channel must therefore
+deliver at least six effective bits after accounting for the headroom that the constellation
+requires, and an eight-bit converter is a conservative choice. For the twelve-property studies
+the converter must sustain this resolution on each of twelve observables, which can be satisfied
+by multiplexing one converter among the channels if the sampling rate is adequate.
+
+13.4
+
+Controller design
+
+The digital controller sequences the reader through alignment, calibration, scanning, decoding,
+and verification, and it can be specified as a finite-state machine in the standard formalism
+of synchronous sequential logic [11]. Let the states be IDLE, ALIGN, CALIBRATE, SCAN,
+DECODE, VERIFY, DONE, and FAIL, which number eight and therefore fit in three flip-flops
+under binary encoding or in eight under one-hot encoding. The inputs are start, aligned, retry,
+calibrated, scan_done, decoded, more, and enough, where more indicates unread blocks remain
+and enough indicates that at least k verified blocks have been recovered, so that the erasure
+code of Section 15 can reconstruct the source. The transitions are given in Table 6.
+With one-hot encoding the next-state equations are read directly from the table. Writing
+each state name for the corresponding flip-flop output, the equations for three of the flip-flops
+are
+ALIGN+ = IDLE · start + ALIGN · aligned · retry,
+SCAN+ = CALIBRATE · calibrated + SCAN · scan_done + VERIFY · enough · more,
+DONE+ = VERIFY · enough + DONE · reset,
+and the remaining equations follow similarly. The design is deliberately small. The controller
+does not decode symbols, which is the task of a separate processing block, and its function
+is to guarantee that a damaged specimen leads to a bounded sequence of retries rather than
+19
+
+Present state
+
+Condition
+
+Next state
+
+IDLE
+ALIGN
+ALIGN
+ALIGN
+CALIBRATE
+CALIBRATE
+SCAN
+DECODE
+VERIFY
+VERIFY
+VERIFY
+
+start
+aligned
+aligned · retry
+aligned · retry
+calibrated
+calibrated
+scan_done
+decoded
+enough
+enough · more
+enough · more
+
+ALIGN
+CALIBRATE
+ALIGN
+FAIL
+SCAN
+FAIL
+DECODE
+VERIFY
+DONE
+SCAN
+FAIL
+
+Table 6: Controller transition table. A state not listed with a satisfied condition holds its
+present value, and DONE and FAIL return to IDLE on reset.
+a hang. The enough input embodies the central design choice that a read terminates when
+sufficient verified blocks have been collected and not when all blocks have been read, which lets
+the reader skip damaged regions at no cost.
+Boylestad’s analysis of linear circuits [2] supplies the techniques for the electrical behaviour
+of the front end, namely the gain, bandwidth, and noise of the amplifier stages and the response
+of the driver circuits, while the logic-design treatment [11] supplies the addressing, sequencing,
+register, and data-handling structure of the controller and its interfaces.
+
+13.5
+
+Reading time and system cost
+
+The reading time is T = Nsites /(r nch ), where r is the site rate of one detection channel and nch
+the number of parallel channels. A 100 kHz detection bandwidth supports a site rate of order 105
+sites per second per channel, so a square metre of 108 sites requires 103 seconds with one channel
+and 100 seconds with ten. A major design comparison concerns where complexity belongs. A
+carrier requiring expensive fabrication might permit a simple reader, and a cheaper inscription
+might demand elaborate optics and reconstruction. The research should therefore measure the
+complete system cost, writing and reading together, rather than optimizing inscription density
+alone. Writing Cw for the cost of fabricating an archive of payload S on a given object and Cr
+for the cost of a reader amortized over the number nread of times it is used, the quantity of
+interest is Cw + Cr /nread at fixed S and ε, and the optimum depends strongly on how many
+readings the archive is expected to receive over its life.
+
+14
+
+Calibration, Discovery, and Reconstruction of the Reader
+
+Every archive includes an accessible introductory layer identifying its purpose, version, orientation, and decoding conventions, and calibration structures provide known symbols and
+geometric references without requiring access to the archived files. The design distinguishes aids
+needed for routine reading from documentation needed to reconstruct a reader from scratch.
+20
+
+The latter must be sufficient for a competent independent party to build a functioning reader
+from the specimen and the specification alone, and the essential specifications are themselves
+redundantly distributed across the layers so that the failure of one region does not remove
+them.
+A tiered layout serves these purposes. The outermost layer carries large features readable by
+eye or by an inexpensive magnifier or camera, and it states in a natural-language and pictorial
+form what the object is, where the denser layers are, and which standard governs them. A
+second layer carries medium-density structures whose decoding requires only a modest reader,
+and it contains the calibration symbols, the layer table, and the complete format specification
+in compressed text. The bulk layers carry the archive proper. This arrangement lets each tier
+bootstrap the next, so that an inexpensive reader can recover the specification that describes
+how to build a better one.
+The density of calibration references is determined by how quickly the systematic offsets
+vary across the specimen.
+Proposition 14.1 (Reference density for slowly varying offsets). Suppose the offset field c(x) is
+Lipschitz with constant λ in position, so that kc(x) − c(x0 )k ≤ λ|x − x0 |, and suppose references
+are placed on a square grid of spacing g and each symbol is corrected by the nearest reference.
+√
+√
+The residual offset error is at most λg/ 2, and keeping it below η requires g ≤ 2 η/λ. With
+site pitch p, the fraction of sites devoted to references is
+ρ ≥
+
+p2
+λ2 p2
+=
+.
+g2
+2η 2
+
+√
+Proof. Every point of the plane lies within Euclidean distance g/ 2 of some grid point, since
+√
+the farthest points from a lattice node are the cell centres at distance g/ 2. The Lipschitz
+condition then bounds the difference between the offset at the symbol and at its reference by
+√
+λg/ 2. Requiring this to be at most η gives the spacing condition. There is one reference per
+cell of area g 2 , and the number of sites per cell is g 2 /p2 , so the fraction of reference sites is
+p2 /g 2 .
+The result expresses the calibration overhead in terms of measurable quantities: the rate at
+which the offset field varies, the tolerable residual, and the pitch. It also shows that overhead
+grows quadratically with the roughness of the substrate, which is one reason that rough stone
+and woven cloth are more demanding substrates than polished glass.
+An independent-recovery experiment provides the strongest evidence of archival independence. An independent team is given a specimen and the published specification but no private
+calibration files or writer-side data. Successful recovery by that team gives stronger evidence of
+independence than repeated decoding by the team that fabricated the sample, since the latter
+cannot detect undocumented dependencies that its own members carry in their heads.
+
+21
+
+15 Error Correction, Localized Damage, and Verified Recovery
+The archive format organizes data into independently verifiable blocks, with interleaving chosen
+to spread localized damage across correctable units. The relevant erasure model is natural
+for physical media, because scratches, missing fragments, damaged patches, and unreadable
+layers remove whole regions and the reader knows which regions failed when it runs a per-block
+integrity check.
+Proposition 15.1 (Block-erasure tolerance). An (n, k) maximum-distance-separable code over
+a field with at least n elements can reconstruct its k source blocks from any k surviving encoded
+blocks.
+Proof. Take the field Fq with q ≥ n, treat the k source symbols as the coefficients of a polynomial
+f of degree less than k, and define encoded symbol j as f (αj ) for distinct field elements
+α1 , . . . , αn , which is the Reed–Solomon construction [13]. Given any k surviving encoded
+symbols with indices j1 , . . . , jk , the linear system for the coefficients has the Vandermonde
+
+Q
+matrix αjts s,t , whose determinant is s<s0 (αjs0 − αjs ) and is nonzero because the α’s are
+distinct. The matrix is invertible, so the coefficients are uniquely determined. Applying the
+construction independently to each symbol position of the blocks yields the statement for
+blocks.
+Proposition 15.2 (Burst tolerance by interleaving). Interleave the symbols of D codewords,
+each able to correct up to t symbol errors, so that consecutive transmitted symbols belong to
+the codewords in cyclic order. Any contiguous burst of length at most tD damages at most t
+symbols of each codeword and is therefore fully corrected.
+Proof. A burst of length ` contains ` consecutive symbols, and because consecutive symbols
+belong to cyclically distinct codewords, each codeword receives at most d`/De of them. For
+` ≤ tD this is at most t.
+The applications connect these familiar results to the physical failures of interest. A scratch
+across a surface is a burst in the scan order, and a spatial interleaver that distributes the
+symbols of each codeword over widely separated regions converts a scratch, a damaged corner,
+or a lost layer into a bounded number of erasures per codeword. The net payload of an object
+after calibration and coding is
+k
+Bnet = (1 − ρ) Braw ,
+(5)
+n
+where ρ is the fraction of sites devoted to calibration and indexing and k/n is the code rate.
+With ρ = 0.02 and k/n = 0.8 the net payload is 78.4% of the raw payload, and this factor, a
+number the experiments must measure and not assume, multiplies every raw capacity quoted
+elsewhere in the essay.
+The manuscript separates accidental-error detection from authenticity. A checksum can
+detect many corruptions and is inexpensive to compute. A cryptographic digest supports
+stronger integrity checking when the expected digest is itself trustworthy, since an attacker who
+can alter the object can also alter an adjacent digest. A digital signature additionally requires
+22
+
+a trusted verification key, and the question of how that key is distributed to a reader that may
+have no network connection is one of the open design problems of Section 16.
+
+16
+
+Concealment, Encryption, and Public Discoverability
+
+An archive meant to be publicly recoverable and an inscription meant to be unobtrusive pull in
+opposite directions, and the design must say, layer by layer, which property it is purchasing
+and at what cost. The section separates three goals that are often run together. Capacity
+is the amount of information the object carries. Concealment, in the sense of steganography,
+is the property that an observer who inspects the object does not learn that an inscription
+of a particular kind is present. Confidentiality, in the sense of encryption, is the property
+that an observer who knows an inscription is present and can read it learns nothing about its
+content without a key. An archive of public knowledge wants capacity and discoverability, and
+has no use for either of the other two, while an optional protected layer might want all three.
+The formal separation between concealment and confidentiality rests on the observation that
+they are measured against different distributions, a point developed in general terms in the
+cryptographic literature [3, 9, 18] and specialized here to physical inscriptions.
+
+16.1
+
+Threat models
+
+The meaning of any security claim depends on what the observer can do. Four observers are
+distinguished in Table 7. The statements of the later propositions are made relative to one of
+these observers, and a claim that does not name its observer is not meaningful.
+Observer
+
+Capability
+
+Relevant question
+
+Casual user
+Inspector
+
+Sees and touches the object
+Optical or electron microscopy, standard instruments
+A pristine specimen or the
+mold and process data
+The reader and the public
+specification
+
+Does the object look ordinary?
+Do surface statistics differ from
+the substrate class?
+
+Reference holder
+Reader holder
+
+Does the object differ from the
+known manufacturing output?
+Can the archive be recovered, and
+can the protected layer be read?
+
+Table 7: Observers against whom concealment and confidentiality claims are made.
+
+16.2
+
+Pattern repertoires are not ciphers
+
+An enormous pattern repertoire does not by itself establish cryptographic security, and the
+point can be made precisely. Suppose the mapping from patterns to symbols is public, as it
+must be for an open archive. Then anyone holding the object and the specification reads it,
+whatever the size N of the repertoire, and the confidentiality is exactly zero. Suppose instead
+the mapping is a fixed secret bijection between a symbol alphabet of size q and patterns. This
+is a monoalphabetic substitution, which is among the oldest ciphers and the easiest to break.
+23
+
+Shannon’s measure of how much ciphertext determines the key is the unicity distance
+U=
+
+H(K)
+,
+D
+
+(6)
+
+where H(K) is the entropy of the key and D is the redundancy of the plaintext in bits per
+symbol [16]. For a secret bijection on q = 16 symbols, H(K) = log2 16! ≈ 44.25 bits, and a
+plaintext with redundancy D bits per symbol is determined after about 44.25/D symbols of
+ciphertext, which for an uncompressed source is a few tens of symbols. Compressing the source
+before encoding lowers D toward zero and raises U correspondingly, but this only illustrates
+that the security would come from the key and the compression and none from the repertoire.
+The correct design uses a standard authenticated encryption scheme with a secret key for any
+protected content, and treats the pattern repertoire solely as the modulation alphabet, whose
+job is capacity.
+
+16.3
+
+Uniform-looking inscriptions are conspicuous
+
+The first concealment result is the physical analogue of a basic separation between encryption
+and steganography. Let the natural surface texture of a substrate class, as seen by an observer,
+be a distribution T over n-site patterns, and let patterns be described by n bits.
+Proposition 16.1 (Pseudorandom inscriptions are detectable). Suppose there is an efficiently
+decidable set S ⊆ {0, 1}n with |S| ≤ 2n/2 and PrT [x ∈ S] ≥ 12 , as is the case when natural
+textures have a correlation structure that random patterns lack. An inscription whose observed
+pattern is computationally indistinguishable from a uniformly random n-bit string is distinguished
+from natural texture by the observer that outputs 1 exactly when the pattern lies in S, with
+advantage at least 12 − 2−n/2 − negl(n).
+Proof. Under natural texture the observer outputs 1 with probability at least 12 . A uniform string
+lies in S with probability at most |S|/2n ≤ 2−n/2 , and by computational indistinguishability
+the inscription lies in S with probability at most 2−n/2 + negl(n), since membership in S is
+efficiently decidable and is therefore itself a distinguisher. The advantage is the difference.
+The consequence is that encrypting data, or compressing it to near-uniformity, before
+writing it makes it less concealed on any substrate whose natural texture has structure, because
+ciphertext and compressed data look random and natural textures do not. A strongly secret
+inscription is not a hidden one, and the two goals must be pursued by different mechanisms.
+
+16.4
+
+How much can be hidden
+
+Two bounds characterize concealed capacity, according to whether the observer uses the same
+instrument as the reader or a coarser one. Write R for the reader’s observation of a site, W for
+the observer’s observation, and suppose the observer’s observation is a function W = φ(R) of
+the reader’s, so that the observer sees no more than the reader.
+Proposition 16.2 (Concealed capacity with a coarser observer). Consider a keyed inscription
+of n sites carrying a uniformly random payload M of B bits, recovered exactly from the
+24
+
+reader’s observations Rn and the key K, and perfectly concealed in the sense that the observer’s
+pattern W n has its natural distribution whatever M is. Let Nw = |φ−1 (w)| be the number of
+reader-distinguishable states compatible with the observation w. Then
+B ≤ max
+n
+w
+
+n
+X
+
+log2 Nwi .
+
+i=1
+
+If in addition the natural distribution of R is uniform on each fibre φ−1 (w), the bound is
+achieved with equality when each Nw is a power of two.
+Proof. Because the payload is recovered exactly, H(M | Rn , K) = 0, and since M is independent
+of K we have B = H(M ) = H(M | K) = I(M ; Rn | K). As W n is a function of Rn , the chain
+rule gives I(M ; Rn | K) = I(M ; W n | K) + I(M ; Rn | W n , K). The first term is zero because
+W n has the same distribution for every value of M and K, so it is independent of both. The
+second is at most H(Rn | W n ), which is at most the logarithm of the number of Rn compatible
+P
+with W n , namely i log2 Nwi , maximized over wn . For achievability, if the natural distribution
+is uniform on each fibre, choose the reader state within the fibre of the natural observation wi
+according to log2 Nwi bits of the (uniform) payload; the resulting joint distribution of (R, W )
+is exactly the natural one, and the reader, who can compute W = φ(R) and hence the fibre,
+recovers the bits from the index within the fibre.
+The bound has a clean reading. Concealed capacity is the logarithm of the number of
+reader-distinguishable states that hide behind each observation the warden can make, and it is
+the quantity that multidimensional encodings enlarge. A site observed by an inspector only
+through its optical transmission intensity, but by the reader through retardance and slow-axis
+orientation as well, has a large fibre, and an inscription written entirely in the hidden dimensions
+leaves the inspector’s observation unchanged. This is the formal content of the intuition that
+laser-written structures in glass can be nearly invisible to the eye and still carry data.
+When the observer uses the same instrument as the reader, the fibre has one element and
+the proposition gives zero, which is the case where the information-theoretic entropy bound
+applies.
+Proposition 16.3 (Concealed capacity with an identical observer). Let the natural pattern of
+n sites be i.i.d. with per-site distribution P of entropy H(P ). If a keyed inscription carrying a
+uniformly random payload of B bits is perfectly concealed, meaning that the observed pattern is
+distributed exactly as P n , and the payload is recovered exactly from the pattern and the key,
+then B ≤ nH(P ).
+Proof. Let Y n be the observed pattern. Exact recovery gives H(M | Y n , K) = 0, so B =
+H(M ) = H(M | K) = I(M ; Y n | K) ≤ H(Y n | K) ≤ H(Y n ) = nH(P ), where the last equality
+uses the perfect concealment assumption.
+The bound is achieved asymptotically by distribution matching, in which the payload
+bits, followed by fresh random bits, drive an arithmetic decoder for the natural distribution,
+so that the output has the natural law while the payload is recoverable by an arithmetic
+25
+
+encoder [6]. The proposition says that if the instrument can see everything the reader sees,
+concealed capacity is limited by the natural entropy of the substrate, and is zero for a perfectly
+deterministic process. Table 8 shows the scale for a surface of 108 sites per square metre.
+Natural entropy h per site (bits)
+
+Concealed capacity per square metre
+
+0.5
+2
+8
+
+6.25 MB
+25 MB
+100 MB
+
+Table 8: Concealed capacity per square metre under Proposition 16.3 for an identical observer,
+at 108 sites per square metre, as a function of the natural entropy of the substrate per site.
+For comparison, the ideal overt capacity of the twelve-property case is 0.6 GB per square
+metre, so identical-observer concealment costs one to two orders of magnitude of capacity
+unless the substrate is highly variable. A consequence that bears on manufacturing is that
+mass-produced identical units are a poor cover against an observer who holds a reference
+specimen, since the natural entropy is only the process variability, whereas handmade or
+naturally heterogeneous substrates such as fired clay and quarried stone have much more.
+
+16.5
+
+Composition and the dual-layer design
+
+The two goals compose in one order, as in the general setting.
+Proposition 16.4 (Encrypt, then embed). Let Enck1 produce pseudorandom ciphertexts under
+chosen-plaintext attack and let the embedding be concealed for uniformly random payloads under
+key k2 . The embedding of Enck1 (m) under k2 is concealed, and an observer who learns k2 still
+faces the chosen-plaintext security of Enck1 .
+Proof. Replace Enck1 (m) by a uniform string of the same length; the change is undetectable by
+the pseudorandomness of ciphertexts. The embedding of a uniform payload is, by assumption,
+indistinguishable from natural texture. An observer who learns k2 and extracts the embedded
+string obtains Enck1 (m) only.
+By Proposition 16.1 the reverse order, embedding and then encrypting, yields a pseudorandom pattern that is conspicuous. The proposition therefore says that encryption serves
+concealment as a preprocessing step that supplies uniform payload bits and does not provide
+concealment itself.
+The architectural consequence is a dual-layer design in which an accessible public reference
+archive coexists with optional protected data. The public layer is overt, carries the introductory
+inscription, and uses an open decoding method, so its capacity is limited by the engineering of
+Sections 5 through 15 and not by concealment. The protected layer is written in dimensions the
+casual and inspector observers do not see, as in Proposition 16.2, encrypted under a key held
+outside the object, and accounted for separately, so that the total payload is Bpub + Bprot and
+the loss of the key destroys only Bprot . The design contains an honest tension. The presence of
+an obvious public archive raises the prior that the object carries more than it shows, and an
+26
+
+object that proclaims itself an archive is a worse cover than one that does not, so a deployment
+must decide whether the protected layer is to be concealed or merely confidential. An authentic
+archive also needs a verification key distributed to readers who may be offline, and the principle
+of replication proposed for the archives applies to the key fingerprint as well: publishing the
+fingerprint in many places, including the introductory layers of many objects, lets a reader
+cross-check a signature against several independent sources.
+
+17 The Experimental Sequence: Twelve, One Hundred FortyFour, and Thirteen Thousand Parameters
+The twelve-parameter study establishes a fully inspectable baseline. Candidate controls are
+varied individually and jointly to measure coupling, repeatability, and incremental information
+gain, and the study does not require all twelve to survive screening. A screening statistic is
+needed that attributes recoverable information to each control without requiring the full joint
+codebook to be written.
+Proposition 17.1 (Marginal information lower-bounds joint information). Let the fabrication
+controls U1 , . . . , Ud be independent random variables, and let Y be the observation. Then
+I(U1 , . . . , Ud ; Y ) ≥
+
+d
+X
+
+I(Ui ; Y ).
+
+i=1
+
+Proof. By the chain rule, I(U1 , . . . , Ud ; Y ) =
+i I(Ui ; Y | U1 , . . . , Ui−1 ). For each i, independence of the controls gives I(Ui ; U1 , . . . , Ui−1 ) = 0, so I(Ui ; Y | U<i ) = I(Ui ; Y, U<i ) −
+I(Ui ; U<i ) = I(Ui ; Y, U<i ) ≥ I(Ui ; Y ), using that adding variables to the second argument
+cannot decrease mutual information. Summing over i gives the claim.
+P
+
+The proposition makes one-at-a-time screening informative: if each control is varied independently and its marginal mutual information with the observation is estimated from a
+measured confusion matrix, the sum of the estimates is a lower bound on the information
+carried by the full joint codebook when the controls are written independently. The bound can
+be loose, since interactions can add information, but it never overstates the achievable payload,
+which is the safe direction for a research program that wishes to avoid inflated claims. The
+ˆ
+effective alphabet size of a control can then be reported as 2Ii with Iˆi the estimate.
+The one-hundred-forty-four-parameter study investigates structured arrays, repeated mode
+families, and hierarchical readout. It compares physically adding independent observables
+with merely adding more adjustable coefficients to a model, in the sense of Section 11. The
+thirteen-thousand-parameter study begins computationally, using a declared forward model and
+realistic resource constraints. A fabricated specimen follows only if simulation and the smaller
+experiments support identifiable, robust modes, and throughout the study “13,000 parameters”
+remains a description of the model or control space until recoverable information has been
+measured. Table 9 summarizes the sequence.
+
+27
+
+Stage
+
+Activity
+
+d = 12
+
+Fabricate coupons; vary Marginal Iˆi per control;
+controls
+singly
+and confusion matrices; σmin
+jointly; read with the of the mixing matrix
+baseline reader
+Structured arrays and hi- Net payload per area at
+erarchical readout on the stated ε; singular-value
+best substrate
+spectra
+Simulation with declared Identifiable rank; capacforward model; specimen ity under fixed power
+only if supported
+(Prop. 11.1)
+
+d = 144
+
+d = 13,000
+
+Decision statistic
+
+Proceed if
+P ˆ
+Total
+i Ii
+exceeds binary
+baseline net of
+overhead
+Net density exceeds d = 12 at
+equal cost
+Rank
+and
+SNR survive
+resource constraints
+
+Table 9: Staged experimental sequence and the decision statistic that governs progression.
+For every scale, the decisive output is the net recovered payload per area or volume, at a
+specified error rate, reading time, writing time, and cost.
+A statistical rule governs the reporting of error rates. To claim that a block error probability
+does not exceed ε with confidence 1 − α from trials that produced no failures, the number of
+independent trials must satisfy (1 − ε)N ≤ α, which is the probability of observing no failures
+if the true error rate were ε, and therefore
+N≥
+
+ln(1/α)
+ln(1/α)
+≈
+.
+− ln(1 − ε)
+ε
+
+For α = 0.05 this is approximately 3/ε, so establishing a block error rate below 10−3 at ninetyfive percent confidence requires about three thousand failure-free trials, and the experimental
+design must budget for that scale of repetition.
+
+18
+
+Baselines, Controls, and Falsification
+
+The proposal compares its candidates with simpler patterns fabricated using the same equipment,
+substrate, area, and time budget. The principal baseline is a binary encoding, one bit per site,
+which is the format of most existing optical media, together with a multilevel encoding of a
+single observable. A complicated optical encoding should earn its complexity by improving
+a declared metric, namely net recovered payload per unit area at fixed error rate and cost,
+and the comparison must be run on specimens fabricated in the same batch to remove the
+confounding effect of process drift.
+Experiments use previously unseen payloads and report unsuccessful reads. Recovering
+random payloads establishes storage without relying on source redundancy, and recovering
+compressed documents demonstrates an archival workflow. Decoder training data and dictionaries are disclosed and included in the accounting, in accordance with the side-information
+correction of Section 9, whenever they contain source-specific information. Reports include the
+full distribution of block outcomes, including failures, rather than only the best specimens.
+The program explicitly permits negative results. Added controls might provide no inde28
+
+pendent information, which Proposition 7.1 identifies as the expected outcome for controls
+that merely change the fabrication recipe. Fabrication variation might overwhelm multilevel
+encoding, so that the usable number of levels is small and the payload falls toward the binary
+baseline. Calibration overhead might eliminate a raw-density advantage, as in Proposition 14.1.
+Reader cost might exceed the benefit of density. Each such outcome would still identify useful
+limits and guide better designs, and the program is organized so that these are measured and
+reported and not discovered after the fact.
+
+19
+
+Distributed Archives and Correlated Survival
+
+At the architectural level the paper distinguishes unique stored content from replicated content,
+and replication is the second source of value identified in Section 1.
+Proposition 19.1 (Conditional replication benefit). If r complete copies fail independently
+with probability p each, the probability that all copies fail is pr .
+Proof. The event that all fail is the intersection of the independent failure events, whose
+probability is the product pr .
+The next paragraph examines the assumption. Copies can share a vulnerable reader, a
+material, a decoder, a manufacturing defect, or an institution, and these are common-mode
+failures.
+Proposition 19.2 (Common-mode floor). Suppose a common-mode event destroys access to
+all copies with probability q, independently of the copies’ individual failures, and each of r copies
+otherwise fails independently with probability p. The probability that the archive is lost is
+q + (1 − q) pr ≥ q,
+which cannot be reduced below q by adding copies.
+Proof. The archive is lost if the common-mode event occurs, which has probability q, or if it
+does not occur, with probability 1 − q, and all r copies fail independently, with probability
+pr . The two cases are disjoint and the sum gives the formula. Since (1 − q)pr ≥ 0, the loss
+probability is at least q.
+With p = 0.1 and q = 10−3 , the loss probability is 0.1009 for one copy, 0.0110 for two, 0.0020
+for three, 0.0011 for four, and 0.001001 for six, so beyond about four copies further replication
+buys almost nothing, because the common-mode term dominates. The research program
+therefore studies diversity of substrate, geography, reader implementation, and documentation
+as the means of reducing q, which is the variable that replication itself cannot address. A
+million inscriptions that depend on a single unavailable decoding service have extensive physical
+replication but limited operational independence.
+A collection must also be defined as a bounded object. A dated encyclopedic release, a
+technical reference library, and a collection of scientific articles can be measured and verified,
+29
+
+whereas “the internet” is a popular shorthand for many selected collections that change and
+cannot be preserved as a single readable snapshot. Immutable releases carry manifests, content
+identifiers, provenance, and explicit dates. Updates can be distributed as complete new copies
+or as deltas, and the latter create dependencies on earlier versions.
+Proposition 19.3 (Cost of delta chains). Suppose each version is held by m independent
+copies, each surviving with probability s, so that version availability is a = 1 − (1 − s)m . If
+recovering version v requires all of the v versions in its chain, and versions are independent,
+the availability of version v is av , whereas a complete snapshot of version v has availability a.
+Proof. The chain is available only if every one of its v links is, and the links are independent,
+so the probability is the product av . A snapshot depends on a single link.
+For a = 0.99, a chain of twenty versions has availability 0.9920 ≈ 0.82 and a chain of
+one hundred versions has 0.99100 ≈ 0.37. The design problem therefore concerns how much
+historical independence to preserve: a slightly larger complete snapshot might be more useful
+after institutional disruption than a smaller update that requires several missing predecessors,
+and periodic complete snapshots bound the length of every chain.
+
+20
+
+The Library in the Environment
+
+The preceding sections were deliberately austere, and this one returns to the central images of
+the program in a less formal register while keeping the arithmetic honest. The images are walls
+carrying reference collections, furniture carrying repair libraries, garments transporting small
+archives, and inexpensive objects dispersing public knowledge through ordinary circulation.
+The question that makes them more than whimsy is quantitative: how much surface does a
+useful archive need?
+Using the net factor of 0.784 from equation (5) and the ideal raw densities of Table 2,
+Table 10 gives the area required to carry an archive of illustrative size S. The sizes of one and
+one hundred gigabytes are chosen to span the scale of a substantial text collection and of a
+much larger multimedia collection, and they are not claims about the size of any particular
+collection.
+Properties per site
+
+Area for S = 1 GB
+
+Area for S = 100 GB
+
+12
+144
+13,000
+
+2
+
+213 m2
+17.7 m2
+0.196 m2
+
+2.13 m
+0.177 m2
+19.6 cm2
+
+Table 10: Surface area needed to carry an archive of size S at 100 µm pitch, sixteen levels per
+property, and net factor 0.784. All figures are conditional on the idealizations of the preceding
+sections.
+The difference between the rows is the difference between an archive spread across a building
+and an archive that fits on a small tile. A standard brick has a stretcher face of about
+215 × 65 mm, which is roughly 0.014 m2 , and at the same assumptions its face carries a net
+30
+
+payload of about 6.6 MB in the twelve-property case, 79 MB in the one-hundred-forty-fourproperty case, and 7.1 GB in the thirteen-thousand-property case. The first of these is a library
+of reference text, the second a substantial technical corpus, and the third a large collection.
+None is measured, and each is a target that the experimental sequence of Section 17 is designed
+to confirm or refute.
+Two deliberately absurd scenarios illustrate the proposition behind the program in an
+exaggerated form, and their value is that they make a structural point vivid. The first is the
+crumpled paper ball, a sheet carrying an archive that is folded into a compact object so that a
+negligible-looking thing contains an unexpectedly consequential collection. Crumpling does not
+itself compress the information, because folding changes the geometry and accessibility of the
+carrier and leaves the encoded representation unchanged, and any reduction in the length of
+the encoded representation requires a separate compression method acting on the source. The
+distinction is productive: it separates the physical smallness of an object, which depends on
+how the carrier occupies space, from the informational smallness of its content, which depends
+on redundancy in the source, and the program’s mathematics concerns only the second and
+the density of the carrier. A culture’s knowledge becomes materially small without becoming
+informationally trivial.
+The second is an edible or biodegradable carrier, given the deliberately provocative label
+“weaponized manna” for a speculative distribution scenario in which a perishable object carries
+a durable collection. The tension is that ordinary use of each individual carrier destroys its
+inscription, and the question becomes whether the archive as a whole persists when its carriers
+are consumed. A simple model captures the answer. Let each copy independently be lost at
+rate µ and independently produce a new copy at rate β, so that the number of copies is a linear
+birth–death process.
+Proposition 20.1 (Persistence of perishable copies). Starting from one copy, the probability
+that the archive eventually becomes extinct is min(1, µ/β), and starting from N0 independent
+copies it is min(1, µ/β)N0 . In particular, the archive persists with positive probability if and
+only if the copying rate exceeds the loss rate.
+Proof. Condition on the first event experienced by a single copy. With probability µ/(β + µ) it
+is a loss, and the lineage is extinct. With probability β/(β + µ) it is a birth, after which there
+are two independent copies, each of whose lineages goes extinct with the same probability q.
+µ
+β
+Hence q =
++
+q 2 , which rearranges to βq 2 − (β + µ)q + µ = 0, and factoring gives
+β+µ β+µ
+(q − 1)(βq − µ) = 0. The extinction probability is the smallest nonnegative root, which is µ/β
+if µ < β and 1 otherwise. Independent lineages multiply, which gives the second statement.
+The proposition formalizes the earlier remark that an edible carrier introduces a tension
+between individual perishability and collective persistence: each individual copy is expendable,
+and the archive survives if reproduction of copies, which is a social and manufacturing process,
+outpaces their consumption. Whether such a carrier is feasible is a separate materials question,
+including whether the inscription survives handling and whether the carrier remains suitable
+for its intended use, and nothing in the argument depends on its answer.
+31
+
+The decisive requirement across all of these scenarios is recoverability without the institution that produced the object. A wall containing a magnificent archive would offer limited
+independence if reading it required a proprietary scanner, a cloud account, or an undocumented
+decoding model. A stronger design, as Section 14 specified, carries a readily recognizable
+introductory inscription that explains the format, the calibration marks, the error correction,
+and the reader requirements, with progressively denser layers holding the larger collection, so
+that the object preserves enough instructions to help reconstruct its own means of access. The
+larger possibility is that archival replication becomes an ordinary consequence of making things.
+A brick could carry a library alongside its maker’s mark, and a table could arrive with reference
+works embedded beneath its finish. Even modest capacity, repeated across enough ordinary
+objects with an open reading method, could produce substantial independence from centralized
+storage, and its value depends on whether people can recognize, read, verify, and maintain
+those archives across generations.
+
+21
+
+Publication Program and Open Problems
+
+The program yields a coherent sequence of papers. A theoretical article would treat distinguishable material states and capacity bounds, comprising the results of Sections 5 through 11.
+An experimental article would address a specific substrate, with the staged measurements
+of Section 17. A circuits article would address the reader, comprising Section 13 and the
+calibration and error-correction material, and it is the natural contribution for a circuits and
+design venue. A systems article would address distributed archival manufacture, comprising
+Sections 19 and 20. The long foundational essay explains how these contributions fit together
+without presenting projected experiments as completed achievements.
+Several problems are explicitly open. The first is empirical and central: for each substrate,
+the function b(p) of Section 6 that relates payload per site to site pitch has not been measured,
+and the viability of the program depends on its shape. The second is the effective rank of the
+mixing matrix of Section 10 for large numbers of nominally independent optical properties,
+where the proof techniques here give only sufficient conditions. The third is concealment against
+an observer who uses the same instrument as the reader on a substrate with little natural
+entropy, where Proposition 16.3 says that very little can be hidden and no construction here
+improves on that. The fourth is the offline distribution of trust, that is, how a reader with
+no network connection obtains a verification key it can believe, for which the replication of
+key fingerprints across many objects is proposed here and has not been analyzed. The fifth is
+standardization: the introductory layer, the container format of Appendix C, and the calibration
+conventions must be stable enough for independent teams to build compatible readers, and
+the experience of other archival formats suggests that this is as much a social as a technical
+problem.
+The central thesis can now be stated in the form that the analysis supports. Multidimensional
+optical encoding may make ordinary manufactured objects useful carriers of substantial public
+archives, but its capacity must be established through independently recoverable information,
+and its archival value through independently sustainable access. The astronomical combinatorics
+32
+
+of the address space, the overlapping inscriptions, and the radical distribution of copies are all
+part of the picture, and each enters the argument in its proper place: the first as an address
+space, the second as a constraint on joint distinguishability, and the third as a sociotechnical
+multiplier whose effect is limited by common-mode failures.
+
+A
+
+Notation
+
+Symbol
+
+Meaning
+
+d
+Li
+M, b
+p, A, V
+Braw , Bnet
+ρ, k/n
+H, σmin
+δ, ε
+Rf , B
+s, σ
+p, q, r
+
+Number of independent properties or modes per site
+Number of reliably distinguishable levels of property i
+Number of joint states; payload bits per site, b = blog2 M c
+Site pitch; usable area; usable volume
+Raw and net payload of an object
+Calibration fraction; code rate
+Mixing matrix; its smallest singular value
+Readout noise bound; target error probability
+Feedback resistance; detection bandwidth
+Level spacing; noise standard deviation
+Copy failure probability; common-mode probability; number of copies (context decides)
+
+B
+
+Worked Budget for a One-Square-Centimetre Coupon
+
+A coupon of area 1 cm2 at 100 µm pitch has 104 sites. The raw payload and the net payload,
+using the factor 0.784 from equation (5), are given in Table 11 for the three parameter counts
+of the essay with sixteen levels per property.
+Properties per site
+
+Bits per site
+
+Raw payload
+
+Net payload
+
+12
+144
+13,000
+
+48
+576
+52,000
+
+60 kB
+720 kB
+65 MB
+
+47.0 kB
+564 kB
+51.0 MB
+
+Table 11: Coupon budget: 104 sites, decimal units, ρ = 0.02 and k/n = 0.8.
+The coupon is the natural unit of the first experiments. A coupon of the first row is large
+enough to hold a complete specification document together with a test file of tens of kilobytes,
+and it can be written and read in minutes with the reader of Section 13, which makes the
+twelve-parameter study feasible at small scale.
+
+C A Container Format for the Introductory and Archive Layers
+The following grammar is a sketch of the container that Section 14 requires, intended to be
+implementable by an independent party from the text of the specification alone.
+
+33
+
+Archive
+Sentinel
+Intro
+Calib
+
+:= Sentinel Intro Calib LayerTable Manifest Block*
+:= fixed pattern, rotation-invariant, repeated at corners
+:= plain-language statement, version, pointer to LayerTable
+:= reference symbols for every observable, on a grid
+of spacing g (Prop. refs), known nominal values
+LayerTable:= (layer id, depth, pitch, observables, levels) per layer
+Manifest := (block id, digest, size, role) per block, signed
+Block
+:= Header Payload Digest
+Header
+:= block id, layer id, code (n, k), stripe index
+Payload
+:= coded symbols, spatially interleaved (Prop. burst)
+Digest
+:= cryptographic hash of Payload before coding
+The manifest lists every block with its digest so that a reader can verify each recovered block
+independently and stop as soon as the enough condition of Table 6 holds.
+
+D
+
+Estimating Information from Confusion Matrices
+
+The screening of Section 17 requires estimates of mutual information from finite measurements.
+Given N labelled trials of a control with |X| settings and an observation quantized into |Y |
+bins, the plug-in estimate of I(X; Y ) from the empirical joint frequencies is biased upward by
+approximately
+(|X| − 1)(|Y | − 1)
+bits
+2N ln 2
+for large N [12], and the bias must be subtracted or the experiments made large enough that
+it is negligible. Intervals for the block error rate follow from the rule of Section 17, and the
+program reports the estimates with their uncertainties, never as point values alone.
+
+References
+[1] P. Anderson et al. Project Silica: Towards sustainable cloud archival storage in glass.
+Proceedings of the 29th ACM Symposium on Operating Systems Principles (SOSP), 166–181,
+2023.
+[2] R. L. Boylestad, D. Edgar, J. Jenness, J. Tompkin. Boylestad’s Circuit Analysis, second
+Canadian edition.
+[3] C. Cachin. An information-theoretic model for steganography. Information Hiding, 1998.
+[4] N. Cheriere et al. Holographic storage for the cloud: advances and challenges. ACM
+Transactions on Storage 21(1), article 3, 2025.
+[5] H. J. Coufal, D. Psaltis, G. T. Sincerbox, editors. Holographic Data Storage. Springer
+Series in Optical Sciences 76. Springer, 2000.
+[6] T. M. Cover, J. A. Thomas. Elements of Information Theory, second edition. Wiley, 2006.
+34
+
+[7] S. S. Epp. Discrete Mathematics with Applications, fourth edition.
+[8] Z. Fan et al. Holographic multiplexing metasurface with twisted diffractive neural network.
+Nature Communications 15, 9416, 2024.
+[9] N. Hopper, J. Langford, L. von Ahn. Provably secure steganography. CRYPTO, 2002.
+[10] B. Kolman, R. C. Busby, S. C. Ross. Discrete Mathematical Structures, fifth edition.
+[11] M. M. Mano, C. R. Kime. Logic and Computer Design Fundamentals, third edition.
+[12] G. A. Miller. Note on the bias of information estimates. In H. Quastler, editor, Information
+Theory in Psychology, 1955.
+[13] I. S. Reed, G. Solomon. Polynomial codes over certain finite fields. Journal of the Society
+for Industrial and Applied Mathematics 8(2), 300–304, 1960.
+[14] H. Ren, X. Fang, J. Jang, J. Bürger, J. Rho, S. A. Maier. Complex-amplitude metasurfacebased orbital angular momentum holography in momentum space. Nature Nanotechnology
+15, 948–955, 2020.
+[15] C. E. Shannon. A mathematical theory of communication. Bell System Technical Journal
+27, 379–423 and 623–656, 1948.
+[16] C. E. Shannon. Communication theory of secrecy systems. Bell System Technical Journal
+28, 656–715, 1949.
+[17] Microsoft Research Project Silica Team. Laser writing in glass for dense, fast and efficient
+archival data storage. Nature 650, 606–612, 2026.
+[18] G. J. Simmons. The prisoners’ problem and the subliminal channel. CRYPTO, 1983
+(published 1984).
+[19] H. Wang et al. 100-layer error-free 5D optical data storage by ultrafast laser nanostructuring
+in glass. Laser & Photonics Reviews 16(4), 2100563, 2022.
+[20] J. Zhang, M. Gecevičius, M. Beresna, P. G. Kazansky. 5D data storage by ultrafast laser
+nanostructuring in glass. CLEO: 2013 Postdeadline Paper Digest, paper CTh5D.9. Optical
+Society of America, 2013.
+
+35

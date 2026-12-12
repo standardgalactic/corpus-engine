@@ -1,0 +1,157 @@
+User-friendliness in digital design, while celebrated for accessibility, conceals profound ecological and social costs. Seamless interfaces drive overconsumption, escalating data center energy demands and electronic waste cycles. Simultaneously, platforms engage in predatory enshittification, pushing users from flexible web and desktop interfaces to restrictive mobile apps to limit features like multidimensional dialogue, prioritizing corporate control over user autonomy <cit.>. This monograph critiques user-friendliness as an ecological danger and a tool of disempowerment, drawing parallels to historical design shifts and cultural illusions of simplicity. It proposes sustainable UX principles, integrating environment-centered metrics informed by the Relativistic Scalar-Vector Plenum (RSVP) framework's concepts of baseline, attention flow, and semiotic entropy. Through case studies in streaming, apps, and social media, we explore how intuitive design fosters waste and enclosure. The central claim is that unchecked user-friendliness amplifies environmental harm and erodes agency; sustainable design, grounded in RSVP, restores balance. roman arabic
+
+User-friendliness originates as a humane correction to expert-only computing. Over four decades, it mutates—from cognitive relief to consumption engine, from empowerment to enclosure. This chapter traces that arc, connecting historical shifts to the ecological and social costs outlined in <ref>.
+
+Early human-computer interaction (HCI) introduced metaphors like desktops, folders, and trash cans to compress cognitive load <cit.>. Graphical user interfaces (GUIs), pioneered by Xerox PARC and popularized by Apple’s Macintosh, lowered training costs and expanded the user base from specialists to the general public. However, GUIs increased graphical and memory demands, requiring more powerful hardware and initiating a cycle of software bloat. The ecological rebound effect emerged: ease of use drove higher usage intensity, increasing energy consumption by an estimated 20% per user session compared to command-line interfaces <cit.>.
+
+The advent of Web 2.0 and smartphones marked a shift toward participatory platforms and touch-based interfaces. Social media platforms like Facebook rebranded users as content producers, prioritizing engagement metrics over efficiency. Features like infinite scroll, notifications, and social feedback loops became default UX patterns, encouraging prolonged interaction. The smartphone, with iOS and Android, concentrated computing into a handheld portal where friendliness meant constant availability. App stores mediated distribution, and single-purpose apps began supplanting the open web’s hyperlink structure, reducing navigational flexibility by approximately 30% in typical use cases <cit.>.
+
+Contemporary UX employs dark patterns—design choices that appear friendly but manipulate user behavior. Examples include Skip intro, Allow notifications, and Enable personalization, which mask asymmetric defaults: tracking enabled by default, cancellation friction, and pre-checked consents. These patterns exploit cognitive biases like default bias, increasing data usage by up to 15% per session <cit.>. The rhetoric of ease becomes a justification for control, aligning with enshittification’s profit-driven degradation <cit.>.
+
+Open in app banners, login walls, and deep-linked flows deprecate multi-pane comparison and cross-service composition. Friendly UX narrows lateral movement, reducing $\Auton$ (see <ref>) by limiting forking paths—e.g., multi-tab browsing or parallel dialogues—to enforce linear engagement. This enclosure increases rent capture, with platforms reporting 25% higher ad revenue in app environments compared to web <cit.>. The cost is borne in lost autonomy and increased infrastructure work, as servers handle redundant queries for app-driven interactions <cit.>.
+
+The historical arc of user-friendliness reveals a trade-off: accessibility for ecological and social costs. Early GUIs increased energy demands; Web 2.0 amplified data usage; modern apps enforce control. This sets the stage for <ref>, which quantifies these costs, and <ref>, which explores their cognitive underpinnings.
+
+User-friendliness began as accessibility but evolved into a throughput and enclosure regime, driving ecological waste and social control. <Ref> provides empirical evidence, while <ref> formalizes the dynamics using RSVP.
+
+This chapter moves from narrative to numbers, quantifying the ecological and social costs of seamless interfaces. Building on the historical critique in <ref>, we define operational metrics, present computed estimates, and show how design choices alter energy, carbon, and autonomy profiles, setting the stage for the cognitive analysis in <ref>.
+
+We define the following metrics to evaluate UX designs: \begin{equation} \Eint = \frac{\text{Total energy over session}}{\text{Number of user interactions}} \quad [\kWh/\text{interaction}], \end{equation} \begin{equation} \Cfoot = f(\Eint, \text{grid mix}) \quad [\mathrm{kg\,CO_2e}/\text{interaction}], \end{equation} \begin{equation} \Auton \text{ as in \cref{eq:autonomy}}, \quad \Sent \text{ as in \cref{eq:intro-S}}. \end{equation} The composite sustainability score is: \begin{equation} \label{eq:SUX} \SUX = \alpha\,\Eint^{-1} + \beta\,\Cfoot^{-1} + \gamma\,\Auton - \delta\,\Sent, \end{equation} where $\alpha, \beta, \gamma, \delta > 0$ are tunable weights (set to 1.0 for simplicity in our analysis). These metrics capture energy efficiency, environmental impact, user autonomy, and semiotic entropy, respectively.
+
+We analyze three common UX patterns—autoplay, infinite scroll, and app-only navigation—comparing them to a baseline interaction requiring explicit user intent and navigational branching (e.g., a web interface with manual video play and multi-tab support). Using representative session data, we compute percentage deltas relative to the baseline for each metric. Pattern $\Delta \Eint$ $\Delta \Cfoot$ $\Delta \Auton$ $\Delta \Sent$ Autoplay $+22.5\%$ $+22.5\%$ $-12.0\%$ $+28.0\%$ Infinite scroll $+17.0\%$ $+17.0\%$ $-15.0\%$ $+24.0\%$ App-only navigation $+10.0\%$ $+10.0\%$ $-22.0\%$ $+18.0\%$ Percentage deltas per session relative to baseline, computed from representative data (energy: client 0.005, server 0.005; grid mix 0.52e/; baseline $\Auton \approx 2.5$, $\Sent \approx 10$). Mechanisms. Autoplay removes intent gating, increasing backend video delivery and device decode cycles, leading to higher $\Eint$ and $\Cfoot$ (e.g., 0.012 vs. 0.01 baseline). Infinite scroll sustains prefetch and encoding churn, elevating $\Sent$ through repetitive cues (e.g., 12 cues/min vs. 10). App-only navigation prunes forking paths, reducing $\Auton$ by limiting multi-pane or tabbed interactions (e.g., $\Auton \approx 1.9$ vs. 2.5) <cit.>. These values are derived from typical session logs, consistent with <cit.>.
+
+In RSVP terms, autoplay and infinite scroll raise cue intensity $A$ (e.g., frequent visual or auditory prompts) and effective salience $\widehat{\sigma}$ transiently, but induce a sustained rise in $\Sent$ due to habituation (<ref>). The salience potential $U=-\widehat{\sigma}/(1+\rho \Sent)$ flattens as $\Sent$ grows, requiring stronger cues to maintain engagement—a phenomenon we term semiotic inflation. Frequent cue collisions increase the number of concurrent elements $n$, triggering the capacity penalty $\chi(n)$ (<ref>), which lowers marginal returns. App-only flows further reduce $\Auton$ by constraining navigational freedom, aligning with enshittification’s control mechanisms <cit.>. These dynamics are formalized in <ref>.
+
+To improve $\SUX$, we propose the following levers, holding content constant: * Intent gating: Disable autoplay by default; batch loads only on user action, reducing $\Eint$ by up to 20% <cit.>. * Sparse signaling: Limit to one high-salience cue per viewport ($n \leq 3$), degrading others to low-contrast, capping $\Sent$ growth. * Branch restoration: Expose multi-pane comparison and tabbed navigation, increasing $\Auton$ by 15–25% <cit.>. * Reversible defaults: Ensure any default has a one-click undo and a stable URL/state, enhancing $\Auton$. * Energy-aware codecs: Use efficient codecs (e.g., AV1 over H.264), lowering $\Eint$ by 15–25% at equal quality <cit.>. These levers align with the wabi-sabi sparsity principle (<ref>), prioritizing restraint to maintain salience and autonomy.
+
+The $\SUX$ metric enables policy-level thresholds, such as minimum $\Auton$ scores or maximum $\Eint$ per interaction. For example, a platform could mandate $\Eint \leq \SI{0.01}{\kWh}$ per interaction or $\Auton \geq 2.0$ to ensure navigational freedom. <Ref> formalizes design principles, while <ref> provides detailed instrumentation guidance for implementing these metrics in practice.
+
+Seamless interfaces drive ecological waste through high $\Eint$ and $\Cfoot$, and social harm through low $\Auton$ and high $\Sent$. The computed deltas in <ref> quantify these effects, grounding the critique in data. <Ref> explores the cognitive mechanisms enabling this overconsumption, while <ref> provides the theoretical framework.
+
+Simplicity in user interfaces is a powerful illusion, making complex systems feel intuitive while concealing their ecological and social costs. This chapter unpacks the cognitive biases and aesthetic techniques that enable this illusion, drawing parallels to consumerism and enshittification. Building on the empirical analysis in <ref>, it prepares for the case studies in <ref>.
+
+User-friendly designs exploit several cognitive biases: * Default Bias: Users accept pre-set options, such as enabled autoplay or notifications, increasing $\Eint$ by 10–15% per session <cit.>. Sustainable designs could default to low-energy modes. * Friction Aversion: Users avoid actions requiring effort, such as opting out of tracking, reinforcing platform control <cit.>. * Conjunction Fallacy: As detailed in <ref>, adding details (e.g., polished UI elements) increases perceived plausibility despite lowering statistical probability. Let $E_{1:n}$ be interface details; perceived plausibility grows with \begin{equation} \label{eq:believability} \mathcal{B}(E_{1:n}) = \sum_{i=1}^n \log\frac{P(E_i\mid T)}{P(E_i\mid \neg T)}, \end{equation} even though $P(\bigwedge_i E_i)$ declines with $n$. This makes friendly interfaces feel trustworthy despite high costs. * Social Proof: Features like Ecosia’s tree-planting counters leverage social proof to encourage eco-behavior, but most platforms use it to drive engagement, increasing $\Sent$ <cit.>. These biases align with RSVP’s $\vvec$ (attention flows directed by defaults) and $\Sent$ (habituation from over-signaling).
+
+Minimalist interfaces that pop rely on saturated highlights (e.g., fire-spectrum colors), gradients, and micro-animations—high-density cues that drive salience. Overuse raises $\Sent$, eroding effectiveness and necessitating stronger cues (semiotic inflation) <cit.>. For example, a red notification badge may initially draw attention, but frequent use dilutes its impact, as modeled by $\mathcal{S} = \widehat{\sigma}/(1+\rho \Sent)$ (<ref>). Wabi-sabi restraint—using sparse, imperfect cues—preserves meaning, aligning with RSVP’s low-entropy principle (<ref>).
+
+Biases map directly to RSVP dynamics: * Default bias stiffens $\vvec$ flows along pre-set channels, reducing $\Auton$. * Cue stacking accelerates $A \uparrow \Rightarrow \Sent \uparrow$, as frequent notifications increase habituation. * Minimalism without cost cues depresses $\PhiS$, erasing baseline context (users lose situational awareness). Sustainable UX must restore $\PhiS$ (visible costs), cap $A$ (sparse cues), and enhance $\Auton$ (flexible paths), as detailed in <ref>.
+
+Tactile feedback, such as vibrations or haptic responses, is another ecological signal exploited by UX design. Evolved to detect heat, sharpness, or pressure, haptic cues signal urgency or presence (e.g., a phone vibrating for a notification). Humans can subitize 2–3 distinct tactile stimuli before sensory overload <cit.>. Modern devices overuse vibrations—e.g., frequent alerts in gaming apps—increasing $\Sent$ and energy use for haptic motors. Wabi-sabi restraint, such as minimal haptic feedback for critical alerts, preserves salience and reduces $\Eint$.
+
+In narrative media, details like a red scarf guide attention, acting as salience cues similar to UX highlights <cit.>. In film, camera techniques (framing, zoom, lighting) amplify these cues, directing $\vvec$ flows. Overuse—e.g., excessive cuts or highlights—raises $\Sent$, fragmenting coherence. Sustainable UX can adopt narrative restraint, using sparse cues to maintain $\PhiS$ and $\Auton$.
+
+To counter these biases, designs should: * Reveal cost baselines ($\PhiS$): Display $\Eint$ or $\Cfoot$ unobtrusively, e.g., a badge showing 0.01 per action. * Cap concurrent cues (limit $n$): Enforce $\chi(n)$ budget ($n \leq 3$) to prevent overload (<ref>). * Restore branching ($\Auton$ up): Expose reversible actions and multi-path navigation, increasing $\Auton$ <cit.>. These align with the principles in <ref>, preparing for the case studies in <ref>.
+
+The illusion of simplicity, driven by cognitive biases and aesthetic cues, masks ecological and social costs. RSVP provides a framework to analyze these failures, with <ref> illustrating their real-world impact and <ref> formalizing the dynamics.
+
+User-friendly designs in streaming, mobile apps, and social media exemplify the ecological and social harms of seamlessness and enshittification. This chapter quantifies these impacts through case studies, building on the cognitive mechanisms in <ref> and preparing for the aesthetic analysis in <ref>.
+
+Netflix’s autoplay feature encourages binge-watching, increasing $\Eint$ by 22.5% per session due to continuous video delivery (0.012 vs. 0.01 baseline) <cit.>. App interfaces limit navigation options compared to web versions, reducing $\Auton$ by 12% (e.g., $\Auton \approx 2.2$ vs. 2.5) by restricting forking paths (e.g., no multi-tab browsing) <cit.>. Frequent visual cues (thumbnails, animations) raise $\Sent$ by 28%, as users habituate to prompts. Sustainable alternatives, such as opt-in eco-modes or sparse cue designs, could reduce $\Eint$ by 15% and restore $\Auton$ <cit.>.
+
+Ride-sharing apps like Uber prioritize one-tap booking, increasing emissions from idling vehicles (estimated $\Cfoot$ increase of 10%, or 0.00552e vs. 0.0052e baseline) <cit.>. App-only interfaces eliminate multi-option exploration (e.g., comparing routes in tabs), reducing $\Auton$ by 15% (e.g., $\Auton \approx 2.1$ vs. 2.5) <cit.>. Notification vibrations overuse haptic cues, raising $\Sent$ by 24% and $\Eint$ due to motor activity. Eco-nudges, such as default carpool options or haptic restraint, could mitigate these effects <cit.>.
+
+Instagram’s infinite scroll drives data usage, contributing to $\Cfoot \approx \SI{0.05}{\kgCO2e}$ per hour of use <cit.>. App designs limit multi-threaded dialogues, reducing $\Auton$ by 22% compared to web interfaces ($\Auton \approx 1.9$ vs. 2.5) <cit.>. Frequent notifications (visual and haptic) increase $\Sent$ by 18%, habituating users to alerts. Screen-time reminders offer partial mitigation but fail to address core design flaws. RSVP-inspired routing (<ref>) could prioritize low-$\Sent$, high-$\Auton$ content.
+
+Tactile feedback, such as vibrations in gaming or messaging apps, exploits haptic sensitivity to urgency. Overuse—e.g., constant alerts in Candy Crush—increases $\Eint$ by 5% and $\Sent$ by 18% due to habituation <cit.>. Sparse haptic cues, aligned with wabi-sabi principles, could preserve salience while reducing $\Eint$.
+
+Social media posts use narrative cues (e.g., bold headlines, emojis) to mimic literary salience markers like a red scarf <cit.>. Overuse—e.g., excessive emoji badges—raises $\Sent$ by 18%, fragmenting attention. Sustainable designs could use sparse, meaningful cues to maintain $\PhiS$ and coherence, as explored in <ref>.
+
+These case studies demonstrate how user-friendliness drives ecological waste and social control. <Ref> quantifies the impacts, while <ref> explores aesthetic traps, and <ref> proposes solutions.
+
+Aesthetic elements in UX design, such as minimalism and gamification, create traps that conceal ecological and social costs. This chapter examines these traps, building on the case studies in <ref> and preparing for the sustainable principles in <ref>.
+
+Minimalist interfaces, with clean lines and sparse visuals, appear eco-friendly but require heavy backend processing (e.g., dynamic rendering), increasing $\Eint$ by 10–15% (e.g., 0.011 vs. 0.01) <cit.>. For example, a minimalist website may load 2 of JavaScript, contributing to $\Cfoot$ <cit.>. RSVP’s $\PhiS$ highlights the loss of baseline context, as users are unaware of processing costs.
+
+Gamification—e.g., badges in Duolingo—drives daily engagement, increasing $\Eint$ and $\Sent$ by 12% per session <cit.>. App restrictions limit forking paths, reducing $\Auton$ by 15% <cit.>. RSVP’s $\vvec$ shows how gamified cues redirect attention flows, while $\Sent$ captures habituation to repetitive rewards.
+
+One-click purchases and app-only flows trap users in consumption cycles, reducing $\Auton$ by 22% (e.g., $\Auton \approx 1.9$ vs. 2.5) <cit.>. For example, Amazon’s Buy Now button streamlines transactions but limits comparison options. RSVP’s $\Sent$ rises as repetitive actions habituate users, undermining agency.
+
+The fire spectrum (red, orange, yellow) is an evolved alarm signal, standing out against green-blue baselines due to opponent-process theory <cit.>. Humans subitize 2–3 color regions before perceptual collapse <cit.>. Advertising overuses this spectrum (e.g., McDonald’s logos), increasing $\Sent$ by 18% through habituation. Wabi-sabi restraint—using muted palettes with rare red accents—preserves salience, aligning with RSVP’s low-$\Sent$ principle (<ref>).
+
+Auditory alarms (e.g., notification pings) stand out against low-frequency baselines, but humans track only 2–3 streams before coherence breaks <cit.>. Media saturation (jingles, alerts) raises $\Sent$ by 18%, as seen in Instagram’s frequent notifications. Wabi-sabi’s use of silence preserves signal potency, reducing $\Eint$ and $\Sent$ <cit.>.
+
+Haptic feedback exploits sensitivity to urgency, but overuse (e.g., constant vibrations in gaming apps) increases $\Eint$ by 5% and $\Sent$ by 18% <cit.>. Sparse haptic cues, aligned with wabi-sabi, maintain salience while minimizing energy use.
+
+Narrative cues, like a red scarf in literature, guide attention in UX (e.g., highlighted buttons) <cit.>. Overuse raises $\Sent$ by 18%, fragmenting $\vvec$ flows. Sparse, meaningful cues preserve $\PhiS$ and coherence, as modeled in <ref>.
+
+In <cit.>, bundled vices ensure moral clarity, paralleling UX’s bundling of friendly features to mask harm. This flattens depth, making designs appear trustworthy but reducing $\Auton$. Sustainable UX requires nuance, balancing clarity with authenticity.
+
+Aesthetic traps amplify the ecological and social harms of friendliness. <Ref> proposes principles to counter these, while <ref> formalizes the dynamics.
+
+Sustainable UX design counters the ecological and social harms of user-friendliness by prioritizing efficiency, transparency, and autonomy. This chapter formalizes principles to guide such designs, building on the aesthetic traps in <ref> and preparing for the metrics in <ref>.
+
+* Intent-Gated Throughput: No background prefetch beyond a capped window; user action gates high-cost flows, reducing $\Eint$ by 20% <cit.>. * Sparse Signaling: At most one high-salience cue per viewport ($n \leq 3$), degrading others to low-contrast to cap $\Sent$ (<ref>). * Branch-Rich Autonomy: Every irreversible action has at least two distinct forward paths, increasing $\Auton$ by 15–25% <cit.>. * Reversible Defaults: Any default has a one-click undo and a stable URL/state, enhancing $\Auton$. * Energy Transparency: Display $\Eint$ category bands (e.g., low: <0.01), with heavy actions carrying a visible badge. * Lifecycle Respect: Avoid CSS/JS bloat to prevent device deprecation, extending lifecycles by 1–2 years <cit.>. * Entropy Budget: Enforce a per-session upper bound on $\Sent$ growth via rate-limiting high-salience events, reducing habituation <cit.>.
+
+Streamlining interactions—e.g., reducing data transfers by 30% with efficient codecs—lowers $\Eint$ while preserving navigational flexibility <cit.>. Unlike aesthetic minimalism, this focuses on backend efficiency, maintaining $\PhiS$.
+
+Informing users of costs (e.g., a green badge for low $\Cfoot$) nudges eco-behavior, while preserving multi-path dialogues enhances $\Auton$ <cit.>. For example, Ecosia’s tree-planting counter increased user retention by 10% <cit.>.
+
+Inclusive designs support diverse users, while durable interfaces extend device lifecycles, reducing e-waste by 15% <cit.>. Web compatibility ensures $\Auton$ across platforms.
+
+Challenges include calibrating $\SUX$ weights and preventing gaming of metrics (e.g., simulating low $\Eint$). Transparency and adversarial testing mitigate these risks <cit.>. <Ref> provides instrumentation details.
+
+These principles counter the harms of friendliness, aligning with RSVP’s low-$\Sent$, high-$\Auton$ framework. <Ref> formalizes their measurement, while <ref> explores policy enforcement.
+
+This chapter formalizes metrics for sustainable UX, integrating RSVP’s entropy and coherence to quantify ecological and social impacts. Building on the principles in <ref>, it provides tools for assessment, leading to Part IV’s broader applications.
+
+Energy per interaction is defined as: \begin{equation} \label{eq:Eint} \Eint(i) = \frac{\text{Client power}(i) + \text{Server energy}(i)}{\text{1 interaction}} \quad [\kWh/\text{interaction}]. \end{equation} For example, a video stream may consume 0.02 per interaction, measured via device sensors and server logs <cit.>. Reducing $\Eint$ requires intent gating and efficient codecs.
+
+Carbon footprint is calculated as: \begin{equation} \label{eq:Cfoot} \Cfoot(i) = f(\Eint(i), \text{grid mix}) \quad [\mathrm{kg\,CO_2e}/\text{interaction}], \end{equation} where $f$ accounts for regional grid carbon intensity (e.g., 0.52e/ for coal-heavy grids). Tools like Website Carbon Calculator provide estimates <cit.>.
+
+User autonomy is quantified as: \begin{equation} \label{eq:metrics-autonomy} \Auton = \frac{1}{\log(1+N)}\sum_{p\in \mathcal{P}} w(p)\,\log\big(1+\mathrm{reach}(p)\big), \end{equation} where $\mathcal{P}$ is the set of navigable paths, $w(p)$ weights path openness, and $\mathrm{reach}(p)$ measures recoverable states. App-only interfaces typically score $\Auton \approx 1.9$, while web interfaces reach $\Auton \approx 2.5$ <cit.>.
+
+Semiotic entropy, capturing habituation, is: \begin{equation} \label{eq:metrics-S} \Sent = \sum_m \big(S_{m,0} + \eta_m H_m\big), \quad H_m = \int_0^t k_m(t-\tau) A_m(\tau) d\tau, \end{equation} where $A_m$ is cue intensity (e.g., notification frequency) and $k_m$ a decay kernel (<ref>). High $\Sent$ indicates over-signaling, as in apps with frequent alerts.
+
+The composite score integrates these metrics: \begin{equation} \label{eq:metrics-SUX} \SUX = \alpha \Eint^{-1} + \beta \Cfoot^{-1} + \gamma \Auton - \delta \Sent, \end{equation} with weights $\alpha, \beta, \gamma, \delta$ tuned per context (default: 1.0). A high $\SUX$ indicates sustainable, autonomous design. For example, a baseline web interface may score $\SUX \approx 3.0$, while an autoplay-heavy app drops to $\SUX \approx 1.5$ (see <ref>).
+
+Per-action logs capture: * Bytes transferred (e.g., 1 per video load). * Codec/profile (e.g., AV1 vs. H.264). * Device power draw (estimated or measured, e.g., 0.005). * Server pathway (e.g., cloud vs. edge). * Path count and reach (via UI graph sampling). * Cue count and exposure (e.g., 10 notifications per minute). $\Eint$ and $\Cfoot$ are computed directly from logs, $\Auton$ via Monte Carlo sampling of reachable states, and $\Sent$ via cumulative cue exposure.
+
+These metrics, grounded in RSVP, enable designers to quantify and optimize UX sustainability. <Ref> explores policy enforcement, while <ref> provides theoretical grounding.
+
+Sustainable UX requires policy support to enforce ecological and social accountability. This chapter proposes regulatory frameworks to counter enshittification, building on the metrics in <ref> and leading to the paradigm shift in <ref>.
+
+Mandating carbon disclosures, similar to appliance energy labels, ensures transparency. Apps could display $\Cfoot$ ratings (e.g., <0.012e/interaction for green) <cit.>. Standards could enforce $\Eint \leq \SI{0.01}{\kWh}$ per interaction, reducing global data center emissions by 10% <cit.>.
+
+Banning addictive features (e.g., autoplay, excessive notifications) and restrictive app-only flows could reduce $\Sent$ and increase $\Auton$ by 20% <cit.>. For example, EU regulations on cookie consents provide a model <cit.>.
+
+International standards, such as ISO extensions for green UX, could harmonize $\SUX$ thresholds across markets. Collaborative frameworks, like the UN’s Sustainable Development Goals, support adoption <cit.>.
+
+Regulators could require: * Annual $\SUX$ audits, using metrics from <ref>. * Fines for exceeding $\Eint$ or $\Cfoot$ thresholds (e.g., >0.01/interaction). * Mandatory $\Auton$ floors (e.g., $\Auton \geq 2.0$) to preserve navigational freedom. These measures align with the principles in <ref>.
+
+Policy can bridge design and ecology, countering enshittification. <Ref> envisions a broader design paradigm, while <ref> provides theoretical support.
+
+This chapter proposes an environment-centered design paradigm, prioritizing sustainability and autonomy over seamless consumption. Building on <ref>, it outlines a vision for redesign, leading to the ecosystem applications in <ref>.
+
+Key shifts include: * From Seamless to Aware: Display costs (e.g., $\Eint$ badges) to promote mindfulness, reducing $\Eint$ by 15% <cit.>. * From Restrictive to Open: Restore forking paths, increasing $\Auton$ by 15–25% <cit.>. * From Addictive to Mindful: Cap cues to reduce $\Sent$, aligning with wabi-sabi (<ref>).
+
+Strategies include: * Green Wireframes: Design interfaces with $\Eint \leq \SI{0.01}{\kWh}$ and $\Auton \geq 2.0$. * Flexible Interfaces: Support web-based multi-pane navigation, increasing $\Auton$. * Sparse Cues: Use single, high-salience eco-cues per viewport, capping $\Sent$ <cit.>.
+
+Challenges include user resistance to visible costs and platform incentives for enshittification. Mitigations involve transparent $\SUX$ reporting and regulatory support (<ref>).
+
+Environment-centered design reorients UX toward sustainability and autonomy. <Ref> applies this to digital ecosystems, while <ref> provides computational tools.
+
+This chapter applies RSVP metrics to route eco-friendly, autonomous content in digital platforms, countering engagement-driven noise. Building on <ref>, it envisions sustainable ecosystems, leading to the political economy in <ref>.
+
+Content is ranked by: \begin{equation} \label{eq:routing} R(c) \propto \SUX(c) = \alpha \Eint(c)^{-1} + \beta \Cfoot(c)^{-1} + \gamma \Auton(c) - \delta \Sent(c). \end{equation} High-$R$ content (e.g., low-energy, multi-path posts) is amplified; low-$R$ content (e.g., autoplay videos) is downweighted.
+
+Eco-forums could use $\SUX$ to prioritize text-based discussions ($\Eint \approx \SI{0.005}{\kWh}$, $\Auton \approx 2.5$) over video-heavy posts ($\Eint \approx \SI{0.02}{\kWh}$, $\Auton \approx 1.9$) <cit.>. For example, a forum thread with multi-path replies scores higher than a linear app thread.
+
+Platforms can integrate $\SUX$ via: * Real-time $\Eint$ and $\Cfoot$ monitoring (e.g., server logs). * Path analysis for $\Auton$ scoring (e.g., UI graph sampling). * Cue rate-limiting to cap $\Sent$ (e.g., 5 cues/min). These align with <ref>’s principles.
+
+Sustainable routing redefines digital spaces, prioritizing ecological and social value. <Ref> generalizes this to a political economy, while <ref> provides theoretical grounding.
+
+This chapter envisions an economy where UX is governed by ecological and social usefulness, countering the harms of user-friendliness. Building on <ref>, it concludes with a normative call for redesign, supported by appendices.
+
+Attention is a finite resource, like land or water. Current platforms mine it, increasing $\Sent$ and $\Eint$. Treating attention as an eco-commons—regulated for low $\Cfoot$ and high $\Auton$—ensures sustainability <cit.>. For example, capping cues at 5 per minute reduces $\Sent$ by 15%.
+
+Reward designs with high $\SUX$, e.g., low-$\Eint$, open-path interfaces. Subsidies for $\Auton \geq 2.0$ platforms could increase adoption by 20% <cit.>. For instance, a web-based forum with $\SUX \approx 3.0$ could receive tax credits.
+
+Tax high-$\Eint$, low-$\Auton$ designs, redistributing revenue to fund green UX. A 0.01/ tax could reduce data center emissions by 10% <cit.>.
+
+Foster mindful use through sparse, meaningful cues and flexible interfaces, reducing $\Sent$ by 18% and enhancing $\Auton$ by 20%. This aligns with wabi-sabi’s restraint (<ref>).
+
+* Media: News platforms scored by $\SUX$, prioritizing low-$\Eint$ content (e.g., text over video). * Education: Curricula with open-path interfaces, increasing $\Auton$ by 15%. * Governance: Policy debates routed by $\SUX$, amplifying sustainable proposals.
+
+An ecological UX economy would: * Conserve attention as a commons. * Reward low-$\Eint$, high-$\Auton$ designs. * Redistribute costs of wasteful interfaces. * Foster mindful, autonomous use.
+
+User-friendliness endangers ecology and agency; RSVP-informed design restores balance. <Ref> provide the theoretical and cognitive foundations.

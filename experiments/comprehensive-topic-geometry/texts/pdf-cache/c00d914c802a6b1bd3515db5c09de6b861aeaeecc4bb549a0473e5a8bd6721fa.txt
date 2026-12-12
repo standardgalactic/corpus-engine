@@ -1,0 +1,1065 @@
+Geodesics of Attention
+Cinema, Gesture, and the Geometry of Perception
+Flyxion
+March 13, 2026
+Abstract
+We propose a unified geometric framework in which cinema, painting, drawing, swipegesture input, and visual perception are instances of a single underlying structure: directed
+motion through a structured spatial or perceptual field. A film is modeled as a continuous
+path through a scenario manifold S = C × A × L × E whose factors encode camera
+configuration, actor pose, lighting, and environment. The perceptual impact of that path is
+determined not by its geometry in S but by its image under a rendering-and-perception map
+Π : S → P into a perceptual manifold P whose coordinates are attentional focus, revealed
+narrative information, occlusion structure, emotional intensity, and compositional balance.
+Our central result—the Geodesic Principle of Cinematic Naturalness— states that cinematographically natural camera movements correspond to paths that locally minimize the
+perceptual action functional on P, and that the metric governing this functional is the
+Fisher-Rao metric on the statistical manifold of viewer attentional distributions. Narrative
+intent is encoded as a potential function that forces paths toward perceptually salient states,
+yielding a variational equation that unifies classical editing rules (the 180-degree rule,
+match cuts, continuity editing, montage) as geometric constraints in P.
+We then demonstrate that the same variational structure governs painting strokes guided
+by image-gradient fields, children’s drawing as a sequential grammar of spatial action, QWERTY swipe gestures as a trajectory language over a discrete keyboard manifold, and eye
+saccades as perceptual sampling paths. The topology of gesture classes provides additional
+invariants that explain why swipe keyboards tolerate large motor variability. We further
+argue that artistic development constitutes a progressive shift from object-graph representations to field-based and finally radiance-model representations of the canvas. The
+framework connects cinematography, game-engine simulation, information geometry, embodied
+cognition, and trajectory-based generative models.
+
+Contents
+1
+
+Introduction
+
+2
+
+2
+
+Scenario Space
+2.1 Product structure . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2.2 Films as paths . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+3
+3
+3
+
+3
+
+The Perceptual Manifold
+3.1 Perceptual coordinates . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3.2 Riemannian metric and perception map . . . . . . . . . . . . . . . . . . . . .
+
+4
+4
+5
+
+4
+
+Naturalness as a Geodesic Principle
+4.1 Central theorem . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4.2 Narrative forcing . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+5
+5
+6
+
+5
+
+Editing as Trajectory Transformation
+5.1 Cuts and perceptual distance . . . . . . . . . . . . . . . . . . . . . . . . .
+5.2 Dissolves and wipes . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5.3 Montage . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5.4 The 180-degree rule as a chart condition . . . . . . . . . . . . . . . . . . .
+5.5 Match cuts and eyeline matches . . . . . . . . . . . . . . . . . . . . . . . .
+
+7
+7
+7
+7
+8
+8
+
+6
+
+Information Geometry of the Perceptual Metric
+6.1 Viewer attention as a statistical manifold . . . . . . . . . . . . . . . . . . . .
+6.2 Continuity editing as optimal attentional transport . . . . . . . . . . . . . . .
+
+8
+8
+9
+
+7
+
+Painting as Gradient-Field Integration
+7.1 The canvas as an evolving scalar field . . . . . . . . . . . . . . . . . . . .
+7.2 Gradient guidance . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7.3 Structure tensor and dominant orientation . . . . . . . . . . . . . . . . . . .
+
+9
+9
+9
+10
+
+8 Drawing as a Sequential Grammar of Spatial Action
+8.1 Goodnow’s grammar of action . . . . . . . . . . . . . . . . . . . . . . . . .
+8.2 Developmental stages as metric refinement . . . . . . . . . . . . . . . . . .
+8.3 Kellogg’s primitive trajectories . . . . . . . . . . . . . . . . . . . . . . .
+
+10
+10
+11
+11
+
+9 QWERTY Swipe as a Trajectory Language
+9.1 The keyboard as an embedded graph . . . . . . . . . . . . . . . . . . . . .
+9.2 Geometric invariants . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+9.3 Geometric taxonomy of the lexicon . . . . . . . . . . . . . . . . . . . . . .
+
+11
+11
+12
+12
+
+10 Topology of Gesture Classes
+
+12
+1
+
+11
+
+Eye Saccades and Embodied Perception
+11.1 Saccades as perceptual sampling trajectories . . . . . . . . . . . . . . . . . .
+11.2 Three trajectory systems . . . . . . . . . . . . . . . . . . . . . . . . . . .
+11.3 Mimetic hypothesis and motor simulation . . . . . . . . . . . . . . . . . . . .
+
+13
+13
+13
+14
+
+12 Trajectory Space and the Painter’s Trace
+12.1 Trajectories as field-modifying traces . . . . . . . . . . . . . . . . . . . .
+12.2 Painting as a continuous gesture language . . . . . . . . . . . . . . . . . . .
+12.3 Perception as trajectory reconstruction . . . . . . . . . . . . . . . . . . . .
+
+14
+14
+15
+15
+
+13 Curvature Control in Cinematic Motion
+
+15
+
+14 Developmental Arc: From Object Grammar to Radiance Model
+
+16
+
+15 Learning Cinematic Trajectories
+
+17
+
+16 Conclusion
+
+17
+
+2
+
+1
+
+Introduction
+
+Many cultural activities that seem superficially unrelated share a common deep structure: they
+are all instances of directed motion through a structured spatial or perceptual field, where
+meaning or aesthetic quality emerges from the shape of that motion rather than from its endpoints
+alone. A filmmaker choosing a camera angle, a painter laying down a brushstroke, a child completing
+a figure on a page, a typist swiping a word, and a viewer’s eye jumping between salient features of
+a scene are all performing versions of the same cognitive and bodily operation.
+This paper proposes a unified mathematical framework for these activities. The central object
+is a trajectory: a continuous path γ(t) through some structured space, where the space is endowed
+with a geometry that determines which paths are natural, smooth, or costly. We argue that the
+appropriate notion of naturalness is always determined by a perceptual metric—a metric tensor on a
+manifold of experiential states—rather than by a purely physical or symbolic metric.
+The framework has five main components.
+(1) Scenario manifold S: the product of camera, actor, lighting, and environment configuration
+spaces.
+(2) Perceptual manifold P: the space of viewer experiential states, carrying a metric derived
+from information geometry.
+(3) Rendering-and-perception map Π : S → P: the operator that converts scenario states into
+perceptual states.
+(4) Geodesic principle: cinematographic naturalness corresponds to approximate geodesic motion
+in P subject to a narrative potential function.
+(5) Generality: the same variational structure governs painting strokes, drawing grammars,
+swipe gestures, eye saccades, and musical perception.
+Modern film production already instantiates part of this structure. Virtual production systems
+such as Unreal Engine represent a scene as a game state g = (C, A, L, E) whose components are
+camera pose, actor configurations, lighting, and environment, and the camera path through that
+state space is literally a trajectory. But a film recorded with a physical camera also constitutes a
+path through a latent scenario space, whether or not that space is ever explicitly simulated. The
+theoretical reinterpretation proposed here treats this implicit structure as the primary object of
+analysis.
+Section 2 defines scenario space formally. Section 3 introduces the perceptual manifold and
+its metric. Section 4 states the central theorem and derives the variational equations. Section 5
+reinterprets classical editing conventions. Section 6 grounds the metric in information geometry.
+Section 7 extends the framework to painting and visual gradients. Section 8 addresses children’s
+drawing and the grammar of spatial action. Section 9 treats QWERTY swipe gestures as a trajectory
+language. Section 10 develops topological invariants of gesture classes. Section 11 connects the
+3
+
+framework to eye saccades and embodied cognition. Section 12 makes explicit the equivalence between
+painting traces and other trajectory systems. Section 13 analyzes curvature control in cinematic
+motion. Section 14 describes the developmental arc from object grammar to radiance model. Section 15
+discusses implications for generative models. Section 16 concludes.
+
+2
+
+Scenario Space
+
+2.1
+
+Product structure
+
+The scenario manifold is the product
+S = C × A × L × E,
+where C is the camera configuration space, A is the actor configuration space, L is the lighting
+space, and E is the environmental state space. Each factor is a smooth manifold, so S inherits a
+product smooth structure.
+Definition 2.1 (Scenario state). A scenario state is a tuple
+s = (C, A, L, E) ∈ S
+where:
+� C = (x, y, z, θ, φ, f ) ∈ C ∼
+= R3 × S 2 × R>0 encodes camera position, orientation, and
+focal length;
+� A = (a1 , . . . , ak ) ∈ A encodes the pose and animation state of each of k actors, with each
+ai in a body-pose Lie group;
+� L ∈ L encodes lighting configuration (source positions, intensities, color temperatures);
+� E ∈ E encodes environmental parameters (weather, time of day, set geometry).
+For discrete categorical parameters (shot type, costume change) the smooth structure is
+replaced by a stratified space. We work in the smooth case throughout.
+
+2.2
+
+Films as paths
+
+Definition 2.2 (Film). A film is a piecewise-smooth path
+γ : [0, T ] → S.
+Each frame corresponds to a sample st = γ(t). The observable image at time t is the output
+of a rendering operator:
+It = R(st ),
+
+R : S → L2 (Ω, R3 ),
+4
+
+where Ω ⊂ R2 is the image plane and L2 (Ω, R3 ) is the space of square-integrable color-valued
+functions on Ω. The observable film is the family (It )t∈[0,T ] , i.e., the image of the trajectory
+under R.
+Remark 2.3. Writing R : S → L2 (Ω, R3 ) makes explicit that an image is an element of an
+infinite-dimensional function space, not merely a finite array. In a real-time game engine, S is the
+engine’s world state and R is the rendering pipeline. A film recorded on a physical set has the same
+abstract structure, with R replaced by the physical optics of the camera and the photochemical or
+electronic response of the sensor.
+Scenario manifold S
+γ(t)
+
+R
+
+L2 (Ω, R3 )
+It = R(st )
+
+Π
+Perceptual manifold P
+attention
+
+information
+emotion
+
+γ̃(t)
+
+Figure 1: The scenario manifold S, rendering map R, and perceptual manifold P. A film is a
+path γ(t) in S; its aesthetic quality is determined by the induced perceptual path γ̃(t). Selected
+coordinate axes of P are indicated inside the lower blob.
+
+3
+
+The Perceptual Manifold
+
+The scenario manifold describes what the world is; the perceptual manifold describes what a viewer
+experiences. A physically simple camera move can feel disorienting, while a physically elaborate
+tracking shot can feel effortless. The difference lies not in S but in P.
+
+3.1
+
+Perceptual coordinates
+
+Definition 3.1 (Perceptual state). A perceptual state is a point
+p = (a, r, o, e, q) ∈ P ⊂ ∆(X ) × [0, 1]4
+where ∆(X ) is the probability simplex over the set X of salient scene objects, and:
+� a ∈ ∆(X ) is the viewer’s attentional distribution over salient objects;
+5
+
+� r ∈ [0, 1] is revealed narrative information (cumulative proportion of withheld story
+information disclosed);
+� o ∈ [0, 1] is occlusion coherence (stability of depth ordering and figure-ground relations);
+� e ∈ [0, 1] is emotional intensity (arousal level induced by the scene);
+� q ∈ [0, 1] is compositional balance (degree of visual equilibrium in the frame).
+Treating a as a probability distribution rather than a scalar makes the embedding P ⊂ ∆(X )×
+[0, 1]4 natural and connects immediately to the Fisher-Rao metric developed in Section 6.
+
+3.2
+
+Riemannian metric and perception map
+
+The perceptual manifold P carries a Riemannian metric tensor gij (p) that measures the cognitive
+cost of moving between perceptual states. The infinitesimal perceptual distance is
+ds2 =
+
+X
+
+gij (p) dpi dpj .
+
+i,j
+
+Definition 3.2 (Rendering-and-perception map). The rendering-and-perception map is a smooth map
+Π:S→P
+that assigns to each scenario state the perceptual state it induces in a standard viewer. A film
+trajectory γ(t) in S induces the perceptual trajectory
+γ̃(t) = Π(γ(t)) ∈ P.
+The metric on P pulls back to a metric on S via the Jacobian DΠs : Ts S → TΠ(s) P:
+(DΠ∗ g)s (u, v) = gΠ(s) (DΠs · u, DΠs · v),
+
+u, v ∈ Ts S.
+
+In this pullback metric, scenario directions that induce large perceptual change are far apart even
+if they are physically close, giving a precise sense in which Π compresses or stretches directions
+according to their perceptual significance.
+
+4
+
+Naturalness as a Geodesic Principle
+
+4.1
+
+Central theorem
+
+Theorem 4.1 (Geodesic Principle of Cinematic Naturalness). Let γ : [0, T ] → S be a scenario
+trajectory and γ̃ = Π ◦ γ the induced perceptual trajectory in (P, g). Among all scenario
+trajectories connecting fixed perceptual endpoints γ̃(0) and γ̃(T ), the cinematographically natural
+
+6
+
+trajectories are those whose induced perceptual paths locally minimize the perceptual action
+Z
+1 T
+A[γ̃] =
+gij (γ̃(t)) γ̃˙ i (t) γ̃˙ j (t) dt.
+2 0
+These critical paths satisfy the geodesic equation
+γ̃¨ k + Γkij γ̃˙ i γ̃˙ j = 0,
+where Γkij are the Christoffel symbols of g.
+Proof. The action A is the standard energy functional on a Riemannian manifold. Its EulerLagrange equations are derived from the Lagrangian L(p, ṗ) = 12 gij (p)ṗi ṗj . Varying A with
+fixed endpoints and applying the Leibniz rule yields
+ 1
+d
+gk` γ̃˙ ` = (∂k gij )γ̃˙ i γ̃˙ j ,
+dt
+2
+which, after raising an index with g k` and symmetrizing, gives precisely the geodesic equation with
+the standard Christoffel symbols Γkij = 12 g k` (∂i gj` + ∂j gi` − ∂` gij ) [7].
+The geodesic equation says that a naturally filmed sequence has no perceptual acceleration:
+the viewer’s experiential state changes at a steady rate with no sudden jolts. This is the mathematical
+content of the intuitive principle that good cinematography feels effortless.
+
+4.2
+
+Narrative forcing
+
+A purely geodesic path in P does not capture the director’s intention to reveal information or
+guide attention toward specific story events. We introduce a narrative potential V : P → R,
+where low values of V correspond to perceptually important or informationally rich states.
+Definition 4.2 (Cinematic action with narrative potential). The cinematic action is
+
+Z T
+1
+i
+j
+J [γ̃] =
+gij (γ̃) γ̃˙ γ̃˙ + λ V (γ̃) dt,
+2
+0
+where λ > 0 balances perceptual smoothness against narrative urgency.
+Proposition 4.3. The Euler-Lagrange equations of J are the narratively forced geodesic
+equation
+γ̃¨ k + Γkij γ̃˙ i γ̃˙ j + λ g k` ∂` V (γ̃) = 0,
+or equivalently, using the covariant derivative along the path,
+Dγ̃˙
+= −λ ∇g V (γ̃).
+dt
+
+7
+
+Remark 4.4. The parameter λ encodes directorial style. A director who prizes compositional
+fluidity operates at small λ (Tarkovsky, Ophüls); a director who prioritizes narrative information
+density operates at large λ (Eisenstein, Greengrass).
+e
+narrative-forced
+pure geodesic
+min V (narrative target)
+
+a
+
+Figure 2: Narrative forcing bends the perceptual path toward the attractor min V (the narratively
+important state) at the cost of some smoothness. Coordinate axes a (attentional focus) and e (emotional
+intensity) label two dimensions of P.
+
+5
+
+Editing as Trajectory Transformation
+
+Film editing introduces discontinuities or structured transformations in the scenario trajectory. We
+interpret classical editing operations as geometric operations on paths in P, drawing on the theoretical
+framework of Bordwell and Thompson [4] for the underlying film-language taxonomy.
+
+5.1
+
+Cuts and perceptual distance
+
++
+A hard cut at time t0 is a jump discontinuity: γ(t−
+0 ) 6= γ(t0 ). In P the cost of the cut is proportional
++
+to dP (γ̃(t−
+0 ), γ̃(t0 )). A cut is invisible when this distance is small, i.e., when the cut preserves
+attentional focus a, occlusion coherence o, and compositional balance q. This is the geometric content
+of continuity editing.
+
+5.2
+
+Dissolves and wipes
+
+A dissolve blends two scenario states:
+It = (1 − α(t)) R(γ1 (t)) + α(t) R(γ2 (t)),
+
+α : [0, 1] → [0, 1].
+
+The dissolve is perceptually smooth when the source paths Π(γ1 ) and Π(γ2 ) are close in P.
+
+5.3
+
+Montage
+
+A montage sequence is a piecewise trajectory γ = (γ1 , γ2 , . . . , γk ) with jump discontinuities at
+the joints. Montage deliberately creates large perceptual jumps, but ideally along semantically
+8
+
+meaningful axes (primarily e and r), so that perceptual cost is compensated by conceptual gain.
+Eisenstein’s principle of intellectual montage is precisely that large excursions in P along the
+r-axis (narrative revelation) can be aesthetically productive even at high perceptual cost in the
+a and o coordinates.
+
+5.4
+
+The 180-degree rule as a chart condition
+
+Proposition 5.1. The 180-degree rule is the condition that the camera trajectory remains within
+a single local chart of P with respect to the occlusion coordinate o. Crossing the line forces a
+coordinate singularity in that chart.
+Proof. If actors lie along an axis ` ⊂ R3 , a camera on one side of ` assigns consistent left-right
+screen positions to the actors. Crossing ` reverses this assignment, producing an abrupt change in o
+that cannot be connected by a path of small g-length in P. Formally, the occlusion coordinate o
+has a fold singularity at the axial plane, so the camera trajectory must remain in one connected
+component of {o > 0} to remain within a single chart.
+
+5.5
+
+Match cuts and eyeline matches
+
++
+A match cut at time t0 satisfies kγ̃1 (t−
+0 )− γ̃2 (t0 )kP < ε for small ε. The match cut is the editorial
+operation that minimizes perceptual distance across a cut. An eyeline match aligns the attentional
+distribution a of one shot with the implied object of attention in the next, preserving continuity in
+the ∆(X ) component of P.
+
+6
+
+Information Geometry of the Perceptual Metric
+
+6.1
+
+Viewer attention as a statistical manifold
+
+We ground the metric g on P in information geometry by modeling the viewer’s attentional coordinate
+a as a probability distribution Pt ∈ ∆(X ) over salient scene objects. When Pt is parameterized by
+θ ∈ Θ, the Fisher information metric is
+
+
+∂ log P (x; θ) ∂ log P (x; θ)
+F
+gij (θ) = EP (·;θ)
+.
+∂θi
+∂θj
+This is the unique (up to scale) Riemannian metric on ∆(X ) invariant under sufficient statistics
+[5, 1].
+Theorem 6.1. The perceptual metric g on P can be taken to dominate the Fisher-Rao metric on the
+attentional component ∆(X ). A scenario trajectory γ is perceptually smooth if and only if the
+induced attentional path t 7→ Pt has bounded Fisher-Rao velocity.
+
+9
+
+Proof sketch. The attentional distribution Pt is the marginal of the full perceptual state over
+RT
+the a-component. Bounded Fisher-Rao velocity means 0 gijF (Pt )Ṗti Ṗtj dt < ∞, which bounds
+the rate of change of all attentional statistics. By smoothness of the inclusion ∆(X ) ,→ P, this
+bounds the full perceptual action A[γ̃].
+
+6.2
+
+Continuity editing as optimal attentional transport
+
+The cost of a cut from distribution P − to P + can be measured by the Wasserstein-2 distance:
+−
+
++
+
+W2 (P , P ) =
+
+Z
+inf
+
+π∈Π(P − ,P + )
+
+1/2
+d(x, y) dπ(x, y)
+,
+2
+
+X2
+
+where the infimum is over all couplings π with marginals P − and P + [15]. A cut is invisible
+when W2 (P − , P + ) is small: viewer attention can be transported cheaply from the pre-cut to the
+post-cut distribution.
+Corollary 6.2. Continuity editing minimizes the expected Wasserstein-2 attentional transport cost
+across shot boundaries. Invisible cuts are precisely those for which the optimal transport plan is
+nearly the identity.
+This gives a precise measure-theoretic account of why continuity editing works, independent of
+any appeal to viewer habit or cultural convention.
+
+7
+
+Painting as Gradient-Field Integration
+
+7.1
+
+The canvas as an evolving scalar field
+
+A painting-in-progress is a scalar field Bt : Ω → R, where Ω ⊂ R2 is the canvas. A brushstroke
+γpaint : [0, τ ] → Ω updates the canvas:
+Z dt
+K(x − γx (t), y − γy (t)) dt,
+
+Bt+dt (x, y) = Bt (x, y) +
+0
+
+where K is the brush footprint kernel. Painting is the process of writing trajectories into a field;
+crucially, each stroke modifies the field through which subsequent strokes move.
+
+7.2
+
+Gradient guidance
+
+The structural information of the scene is encoded in the gradient ∇I = (Ix , Iy ) of the luminance
+field I : Ω → R, approximated in practice by Sobel filters: Gx = Sx ∗ I, Gy = Sy ∗ I,
+p
+|∇I| = G2x + G2y . Painters often align strokes with the isophote direction T = (−Iy , Ix ),
+
+10
+
+tangent to level curves of I, yielding the stroke differential equation
+dγpaint
+= α T (γpaint (t)) + β ∇I(γpaint (t)).
+dt
+This has the same form as the narratively forced geodesic of Section 4: motion follows a vector
+field derived from perceptual structure, balancing contour-following (α) against gradientcrossing (β) in a manner precisely analogous to the balance between perceptual smoothness and
+narrative urgency in cinematography.
+
+7.3
+
+Structure tensor and dominant orientation
+
+The structure tensor
+J=
+
+Ix2
+Ix Iy
+
+Ix Iy
+Iy2
+
+!
+
+summarizes local orientation. Its dominant eigenvector gives the preferred direction of edges and
+forms [13, 9].
+Proposition 7.1. A painter who aligns brushstrokes with the dominant eigenvector field of J is
+integrating a trajectory through the metric induced by J on Ω. Each stroke is a geodesic segment
+in this derived metric.
+Painterly rendering algorithms such as those of Hertzmann [9] make this explicit computationally, generating curved brushstrokes aligned with image curvature flow—a direct algorithmic
+implementation of the gradient-field integration described here.
+
+8
+
+Drawing as a Sequential Grammar of Spatial Action
+
+8.1
+
+Goodnow’s grammar of action
+
+Jacqueline Goodnow’s empirical studies demonstrate that children’s drawings are not arbitrary marks
+but records of structured action sequences [8]. Children follow systematic strategies for initiating
+figures, attaching new elements, and expanding outward—a procedural grammar of action governing
+how gestures combine to produce spatial structures.
+In the present framework, a drawing is a sequence of trajectories γ1 , γ2 , . . . , γn each depositing
+a stroke on the canvas field B, governed by an iterative mapping
+Bt+1 = F (Bt , at ),
+where at is the stroke action at step t. Goodnow’s attachment and expansion rules constrain F : new
+strokes are placed near existing structures, extend boundaries, or occupy regions that preserve
+compositional balance.
+11
+
+8.2
+
+Developmental stages as metric refinement
+
+Goodnow’s progression from simple attachment rules in early childhood to symmetric, hierarchically
+organized compositions in older children can be interpreted as the progressive acquisition of a
+more refined metric on compositional state space. Young children use a coarse metric dominated
+by proximity; older children weight symmetry, distribution, and relational coherence alongside
+proximity.
+
+8.3
+
+Kellogg’s primitive trajectories
+
+Rhoda Kellogg’s survey of children’s early drawing identifies recurring geometric primitives
+[10]: loops, spirals, zigzags, arches, and radiating lines. These correspond to the simplest geodesic
+shapes in the plane (constant-curvature curves, piecewise-linear paths, self-similar expanding
+paths). Their cross-cultural universality supports the claim that the trajectory grammar is prior
+to, and independent of, semantic representation—children explore the geometry of gesture before
+they represent objects.
+Viktor Lowenfeld’s developmental stages from scribble through schematic to realistic representation [12] map cleanly onto this progression: the scribble stage is kinesthetic trajectory
+exploration; the schematic stage is the emergence of stable object-templates as trajectory prototypes; realistic drawing is the beginning of field-based representation.
+
+9
+
+QWERTY Swipe as a Trajectory Language
+
+9.1
+
+The keyboard as an embedded graph
+
+Let K = (V, E) be the QWERTY keyboard graph with vertex coordinates φ : V → R2 . This
+makes K a finite metric space in the induced Euclidean metric.
+Definition 9.1 (Swipe trajectory). For a word w = w1 · · · wn ∈ Σ∗ , the swipe trajectory is the
+piecewise-linear path P (w) = (φ(w1 ), φ(w2 ), . . . , φ(wn )) ⊂ R2 .
+Theorem 9.2 (Trajectory encoding). The map P : Σ∗ → T is a nontrivial homomorphism from the
+free monoid (Σ∗ , ·) into the monoid (T , ·) of piecewise-linear planar paths under concatenation.
+Hence QWERTY swipe induces a formal trajectory language.
+Proof. Concatenation w = uv maps to path concatenation P (w) = P (u) · P (v) (joined at P (u)’s
+endpoint), giving the monoid homomorphism property. Nontriviality holds because distinct words
+generically produce distinct polygonal chains.
+
+12
+
+9.2
+
+Geometric invariants
+
+Each word w has a geometric signature:
+L(w) =
+
+Pn−1
+
+(path length),
+
+C(w) =
+
+Pn−1
+
+(turn complexity),
+
+i=1 kφ(wi+1 ) − φ(wi )k
+i=2 |θi |
+
+X(w) = (self-intersection count),
+)−φ(w1 )k
+κclose (w) = 1 − kφ(wnL(w)
+
+(closure index).
+
+Definition 9.3 (Trajectory equivalence). Words w, u ∈ Σ∗ are trajectory-equivalent if dF (Pe(w), Pe(u)) <
+ε, where Pe is the arc-length-normalized version of P and dF is Fréchet distance.
+
+9.3
+
+Geometric taxonomy of the lexicon
+Shape class
+
+Example
+
+Dominant invariant
+
+Loop / circle
+Rectilinear
+Braided
+Arch
+Hook
+Ribbon sweep
+Spiral
+Zigzag
+
+tent
+route
+magic
+con
+do
+all
+crying
+Zeno
+
+high κclose
+few turn directions
+X(w) ≥ 1
+smooth convex arc
+large single turn, short L
+large L, small C
+increasing radius
+alternating diagonal segments
+
+Corollary 9.4. Any lexicon L ⊂ Σ∗ inherits a trajectory semantics via P , making it simultaneously
+a symbolic language and a geometric codebook. The natural-language vocabulary occupies a proper
+submanifold of the full swipe trajectory space.
+The swipe keyboard thus corresponds to the painter’s canvas in discretized form: instead of
+depositing pigment continuously, the gesture snaps to discrete letter centers. The dual reading of
+a swipe word is w 7→ (semantic meaning, gesture class). This was first formalized computationally
+in the SHARK2 system of Kristensson and Zhai [11], which demonstrated that large-vocabulary
+shorthand writing can be recovered from gesture trajectories alone.
+
+10
+
+Topology of Gesture Classes
+
+Trajectory languages can be analyzed through topological invariants preserved under continuous
+deformation without crossing a forbidden region.
+
+13
+
+Definition 10.1 (Topological equivalence). Two trajectories γ1 , γ2 ∈ T are topologically equivalent if one can be continuously deformed into the other within R2 \ O, where O is the set of
+obstacle regions (keyboard edges, object boundaries).
+Key invariants include:
+X(γ) = signed self-intersection count,
+ω(γ) = winding number around a reference point,
+κsign (γ) = signed curvature sequence.
+These partition trajectory space into gesture classes:
+Class
+
+Topological invariant
+
+Example
+
+Loop
+Spiral
+Zigzag
+Pretzel
+
+ω=1
+circular swipe or closed brushstroke
+ω>1
+expanding trajectory
+alternating curvature sign segmented gesture
+X≥1
+self-crossing trajectory
+
+The significance is that human motor systems naturally produce gestures that remain stable
+within a topological class: small variations in speed or curvature do not change the qualitative
+shape. Swipe keyboards tolerate large motor variability precisely because recognition operates
+on topological class membership rather than exact geometric matching. This also explains why
+artists develop characteristic stroke families that constitute a personal topological vocabulary of
+movement.
+
+11
+
+Eye Saccades and Embodied Perception
+
+11.1
+
+Saccades as perceptual sampling trajectories
+
+Visual perception does not occur through smooth continuous scanning. The eye moves through
+sequences of rapid fixation jumps called saccades. If fixation points are p1 , p2 , . . . , pn ∈ I, the
+visual scan path is a trajectory γeye (t) through the image plane.
+Yarbus [16] showed that scan paths are not random: they are governed by a saliency field
+σ : I → R≥0 , where high saliency corresponds to edges, faces, motion, and high-contrast regions.
+The saccade trajectory approximately maximizes accumulated saliency subject to a motor cost for
+large eye movements—a constrained optimization structurally identical to the variational principle
+of Theorem 4.1.
+
+11.2
+
+Three trajectory systems
+
+Three trajectory systems operate jointly in visual culture:
+14
+
+System
+
+Body part
+
+Eye saccades
+Ocular muscles
+Brushstrokes Arm and hand
+Swipe gestures Finger
+
+Function
+Perceptual sampling
+Image construction
+Symbol generation
+
+All three: γ(t) through a structured field.
+The hand trajectory of a painter tends to follow the same image features that the eye’s
+saccades follow (edges, contours, saliency peaks), because both are guided by the same gradient
+field. The painter is externalizing the visual scan path as a stroke.
+
+11.3
+
+Mimetic hypothesis and motor simulation
+
+Cox’s mimetic hypothesis holds that music perception recruits internal motor representations [6].
+The perceptual trajectory in that case moves through motor activation space. Central pattern
+generators (CPGs) provide a neural substrate: a CPG chain produces rhythmic sequences of motor
+states mt+1 = F (mt ), a trajectory through motor state space driveable by auditory input.
+Baddeley’s phonological loop [3] is a cyclic CPG:
+a1 → a2 → · · · → an → a1 ,
+maintaining verbal information through repeated traversal of an articulatory trajectory.
+The unified claim is:
+Perception and expression across modalities share a common structure: they are
+trajectories through structured fields, whether those fields are spatial gradients
+on a canvas, geometric lattices on a keyboard, saliency maps in an image, or motor
+activation manifolds in the nervous system.
+
+12
+
+Trajectory Space and the Painter’s Trace
+
+12.1
+
+Trajectories as field-modifying traces
+
+The painter’s gesture γpaint : [0, T ] → Ω deposits pigment along its trace Tr(γ) = {γ(t) : t ∈
+[0, T ]}. Unlike the cinematic case, where γ merely samples a pre-existing S, a brushstroke actively
+modifies the field it moves through: each stroke changes the canvas over which subsequent strokes
+will be laid. This creates a dynamic feedback between trajectory and environment absent from
+cinematography.
+The equivalence of trajectory types is now complete:
+
+15
+
+System
+
+Field
+
+Trajectory product
+
+Swipe typing
+Brushstroke
+Eye saccade
+Camera path
+
+keyboard graph K
+canvas Bt (evolving)
+saliency map σ
+scenario manifold S
+
+symbolic word
+pigment distribution
+sampled percept
+rendered film
+
+All four: γ(t) through a field with guidance vector F .
+
+12.2
+
+Painting as a continuous gesture language
+
+Painting may be understood as a continuous gesture language whose vocabulary consists of trajectory
+primitives. Just as words correspond to characteristic swipe shapes on a keyboard, painterly marks
+correspond to characteristic trajectory families in the plane. The geometric primitives of Kellogg’s
+catalog (loops, spirals, arches, zigzags, hooks) appear both in early children’s drawings and in
+the gestural marks of mature painters, arising because they are stable trajectories under simple
+vector fields.
+
+12.3
+
+Perception as trajectory reconstruction
+
+When a viewer observes a painting, the eye’s saccadic path tends to follow the same edges and
+contours that guided the painter’s hand. Perception retraces the trajectories that produced the
+image. The painting is not merely an object but a frozen trajectory system: its geometry encodes
+the gestures that created it, and perception partially reconstructs those gestures.
+
+13
+
+Curvature Control in Cinematic Motion
+
+Beyond geodesic smoothness, cinematic trajectories exhibit characteristic curvature profiles that
+influence the viewer’s perception of motion.
+Definition 13.1 (Perceptual curvature). Let γ̃(t) = Π(γ(t)) be the perceptual trajectory. Its
+perceptual curvature at time t is
+κ(t) =
+
+˙ × γ̃(t)k
+¨
+kγ̃(t)
+.
+3
+˙
+kγ̃(t)k
+
+Low perceptual curvature corresponds to smooth, drifting motion typical of contemplative
+cinema; high curvature corresponds to abrupt shifts in experiential orientation. Different cinematic
+techniques produce characteristic profiles:
+
+16
+
+Technique
+
+Curvature pattern
+
+Tracking shot κ(t) small and slowly varying
+Whip pan
+brief spike in κ(t)
+Match cut
+curvature discontinuity at the cut boundary
+Montage
+repeated high-κ transitions
+Dolly zoom
+κ spike with compensating V -gradient
+Proposition 13.2. The aesthetic smoothness of a camera move correlates with bounded perceptual
+curvature κ(t). Mechanical stabilizers (steadicams, gimbals) produce visually pleasing motion
+because they implicitly constrain κ in physical space, which bounds κ in P through the Lipschitz
+continuity of Π.
+RT
+In virtual cinematography the same principle guides camera planning: minimizing 0 κ(t) dt in
+P rather than in physical space generates movements that feel perceptually natural even when
+the underlying path in S is geometrically complex.
+
+14
+
+Developmental Arc: From Object Grammar to Radiance Model
+
+Artistic development can be interpreted as a progressive shift in the representational model
+underlying trajectory production, moving through three conceptual layers.
+Stage 1: Object-oriented. The page is a set of discrete entities. A drawing is an object graph
+G = (R, E) where regions Ri correspond to symbolic shapes (circle for head, lines for limbs)
+and edges E encode attachment or containment. Strokes follow object boundaries. This is the stage
+described by Goodnow’s grammar of action in early childhood.
+Stage 2: Field-based. The page becomes a tonal field I(x, y). Strokes follow the gradient
+and isophote structure of the field rather than symbolic object boundaries. The artist observes
+continuous phenomena—shadow, reflection, graduated tone—and reconstructs them as trajectories
+through the gradient field.
+Stage 3: Radiance model. The experienced artist understands the image as the projection of a
+physical light-transport process, implicitly solving the inverse problem encoded by the rendering
+equation:
+Z
+Lo (x, ω) = Le (x, ω) + fr (x, ω 0 , ω) Li (x, ω 0 ) (ω 0 · n) dω 0 .
+Ω
+
+The artist does not compute this integral explicitly but has internalized how light behaves and
+places strokes that reproduce its effects.
+This three-stage arc corresponds to a progression from a symbolic object metric to an informationgeometric field metric as the criterion for naturalness of strokes—exactly the progression the
+present framework formalizes.
+
+17
+
+15
+
+Learning Cinematic Trajectories
+
+The variational framework suggests a principled approach to learning cinematic style from observed
+films.
+Given a corpus with associated perceptual state sequences γ̃1 , . . . , γ̃N (approximated via automatic
+annotation of attention, composition, and narrative labels), one can learn:
+(a) the metric gθ on P by fitting a Riemannian metric to minimize geodesic deviation of observed
+trajectories;
+(b) the potential Vφ by fitting the forced geodesic equation to observed perceptual paths;
+(c) the map Πψ by learning to predict perceptual coordinates from scenario states.
+A generative cinematography system samples new scenario trajectories γ(t) that induce perceptual trajectories γ̃(t) minimizing J [γ̃] for a specified narrative potential.
+Remark 15.1. This framework is compatible with diffusion-based video generation models, where
+the denoising trajectory can be interpreted as navigation through scenario space. Conditioning on a
+perceptual metric and narrative potential constrains the generative trajectory to cinematographically natural paths, providing an interpretable inductive bias absent from purely data-driven
+approaches.
+Applications include: automatic cinematography for virtual production; camera planning in game
+engines; film style analysis and director fingerprinting; trajectory-based video generation with
+aesthetic constraints; and gesture-driven interfaces for creative tools.
+
+16
+
+Conclusion
+
+We have proposed a unified geometric framework in which diverse cultural practices—cinema,
+painting, drawing, swipe-gesture input, and visual perception—share a common mathematical structure:
+directed motion through a structured field, where naturalness is determined by a variational
+principle on a Riemannian manifold.
+The central theoretical contribution is the Geodesic Principle of Cinematic Naturalness (Theorem 4.1): natural camera movement approximates a geodesic in the perceptual manifold P, subject
+to forcing by a narrative potential V . This principle is grounded in the Fisher-Rao metric on the
+statistical manifold of viewer attentional distributions (Theorem 6.1), and gives a precise measuretheoretic account of continuity editing as optimal attentional transport. Classical editing conventions
+emerge as geometric constraints in P: the 180-degree rule is a chart condition (Proposition 5.1);
+match cuts minimize perceptual distance; montage deliberately exploits high-curvature excursions
+along semantically productive axes.
+The same variational structure governs the painter’s brush (guided by tonal gradient fields
+and the structure tensor), the child’s drawing hand (constrained by a grammar of spatial action
+18
+
+that constitutes a form of metric learning), the typist’s swiping finger (moving through a discrete
+keyboard manifold that functions as a trajectory codebook, as shown in Theorem 9.2), and the
+viewer’s eye (whose saccadic path retraces the gradient trajectories that produced the image).
+Topological invariants of gesture classes provide an additional layer of structure explaining the
+robustness of gesture recognition to motor variability.
+Across all these modalities, meaning and aesthetic quality emerge from the shape of motion
+through a structured field, not from the endpoint of that motion.
+The deeper implication is that human creative and perceptual culture is, to a significant degree,
+a civilization of gesture: the organized motion of bodies through structured fields, leaving
+traces that carry meaning because of the geometry of how they were made. A comprehensive
+understanding of that geometry requires the tools of Riemannian geometry, information geometry,
+optimal transport, and variational calculus—all of which the present framework brings to bear on
+the study of human expression.
+
+19
+
+References
+[1] Amari, Shun-ichi, and Hiroshi Nagaoka. Methods of Information Geometry. Providence:
+American Mathematical Society, 2000.
+[2] Arnheim, Rudolf. Art and Visual Perception: A Psychology of the Creative Eye. Berkeley:
+University of California Press, 1954.
+[3] Baddeley, Alan. Working Memory, Thought, and Action. Oxford: Oxford University Press,
+2007.
+[4] Bordwell, David, and Kristin Thompson. Film Art: An Introduction. 10th ed. New York:
+McGraw-Hill, 2013.
+[5] Chentsov, Nikolai N. Statistical Decision Rules and Optimal Inference. Providence: American
+Mathematical Society, 1982.
+[6] Cox, Arnie. Music and Embodied Cognition: Listening, Moving, Feeling, and Thinking. Bloomington: Indiana University Press, 2016.
+[7] do Carmo, Manfredo P. Riemannian Geometry. Boston: Birkhäuser, 1992.
+[8] Goodnow, Jacqueline J. Children Drawing. Cambridge, MA: Harvard University Press, 1977.
+[9] Hertzmann, Aaron. “Painterly Rendering with Curved Brush Strokes of Multiple Sizes.”
+Proceedings of SIGGRAPH 1998. New York: ACM Press, 1998, pp. 453–460.
+[10] Kellogg, Rhoda. Analyzing Children’s Art. Palo Alto: Mayfield Publishing, 1969.
+[11] Kristensson, Per-Ola, and Shumin Zhai. “SHARK2 : A Large Vocabulary Shorthand Writing
+System for Pen-Based Computers.” Proceedings of UIST 2004. New York: ACM Press, 2004,
+pp. 43–52.
+[12] Lowenfeld, Viktor, and W. Lambert Brittain. Creative and Mental Growth. New York: Macmillan, 1947.
+[13] Perona, Pietro, and Jitendra Malik. “Scale-Space and Edge Detection Using Anisotropic
+Diffusion.” IEEE Transactions on Pattern Analysis and Machine Intelligence 12.7 (1990):
+629–639.
+[14] Tversky, Barbara. Mind in Motion: How Action Shapes Thought. New York: Basic Books, 2019.
+[15] Villani, Cédric. Optimal Transport: Old and New. Berlin: Springer, 2009.
+[16] Yarbus, Alfred L. Eye Movements and Vision. New York: Plenum Press, 1967.
+
+20

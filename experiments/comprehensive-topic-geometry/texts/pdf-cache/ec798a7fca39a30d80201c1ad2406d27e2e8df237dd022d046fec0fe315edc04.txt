@@ -1,0 +1,892 @@
+The Geometry of What Is Learned
+
+1
+
+The Geometry of What Is Learned:
+Realization Maps, Fiber Structure, and the Semantic
+Manifold
+
+Flyxion
+
+Independent Researcher
+March 2026
+
+The parameters of a neural network are not its Abstract
+meaning. This essay develops the geometric consequences
+of that observation. The central object is the realization map Φ : Θ → N , sending parameter vectors to
+the functions they compute. Its bers are the equivalence classes of implementations of the same function,
+forming smooth submanifolds of Θ whose dimension is determined by the architectural symmetry group
+G . The quotient N ∼
+= Θ/G is the semantic manifold: the space of distinct realizable functions equipped
+with a canonical Riemannian metric derived from the data distribution. Standard quantities used to analyze learningatness, parameter magnitude, gradient normsare not invariant under G and carry no
+semantic content. The correct geometry is that of N : learning is gradient ow on (N , g), generalization depends on the semantic dimension d = dim N and the connection curvature κ, and compression is lossless if
+and only if it preserves the ber. Entanglementthe failure of the horizontal distribution to be integrable,
+measured by the connection curvature Ωsimultaneously degrades optimization, generalization, and compression capacity. The semantic manifold carries a canonical statistical structure, a universal categorical
+characterization, a gauge interpretation of redundancy, and a global topology that constrains optimization.
+The correct unit of analysis is the equivalence class under Φ: meaning is invariant under implementation.
+A
+
+A
+
+A
+
+1. Introduction
+The parameters of a neural network are not its meaning. This distinction, though obvious when stated, is
+almost never taken seriously as a mathematical commitment. The prevailing practice treats the parameter vector θ ∈ Θ as the primary object of study:
+loss functions are dened over Θ, optimization trajectories are traced through Θ, generalization bounds
+are stated in terms of properties of Θ, and pruning
+methods operate by removing coordinates of θ. The
+implicit assumption is that the geometry of Θ is the
+geometry that matters. It is not.
+A neural network with parameters θ computes a function fθ : X → Y . Two parameter vectors θ and
+θ′ that compute the same function are, from every
+behavioral and semantic standpoint, identical. Yet
+the Euclidean geometry on Θ treats them as distinct
+points, assigns them dierent gradient norms, and
+would have an optimizer treat moving from one to
+the other as meaningful. None of this is meaningful. It is an artifact of the coordinate system, not a
+property of the model.
+
+der the assumption that they contribute little to
+the realized functionbut magnitude is coordinatedependent and can be redistributed arbitrarily within
+an equivalence class of identical functions.
+The resolution begins with a single observation: there
+is a map
+Φ:Θ→N
+sending each parameter vector to the function it
+computes, where N is the space of realizable functions. This map is the fundamental object of study.
+Its bers Φ−1 (f ) are the sets of all parameter vectors computing the same function. The quotient
+N ∼
+= Θ/∼ is the space where meaning lives.
+
+This essay develops the consequences of taking Φ seriously as a mathematical object across its full geometric, statistical, categorical, and topological dimensions. The argument proceeds through local dierential structure, global topology, statistical grounding, categorical universality, variational derivation
+of learning, stability theory, gauge interpretation
+of symmetry, and information geometry. The goal
+throughout is not maximum generality but the minimal structure sucient to make the core claims preThe failure runs deeper than a notational inconvecise.
+nience. The standard interpretation of at minima
+as a signature of generalization is not invariant under reparameterization of Θ: a sharp minimum in 2. System Model
+one parameterization can be made arbitrarily at
+by a smooth coordinate change that leaves fθ un- Overview. This section collects all primitive obchanged. The same problem infects pruning, where jects into a single formal tuple and introduces the
+parameters with small magnitude are removed un- notation used throughout.
+
+The Geometry of What Is Learned
+Table 1: Principal notation.
+
+Symbol
+
+Meaning
+Θ⊆R
+Parameter space
+X,Y
+Input and output spaces
+F(X , Y)
+Function space
+Φ:Θ→N
+Realization map
+N
+Semantic manifold
+G
+Architectural symmetry group
+Φ (f )
+Implementation ber over f
+V = ker DΦ(θ) Vertical subspace
+H =V
+Horizontal subspace
+g
+Semantic metric on N
+G
+Pullback metric on Θ
+Ω
+Connection curvature
+d = dim N
+Semantic dimension
+κ = ∥Ω∥
+Entanglement measure
+C(f )
+Policy complexity
+S(f )
+Policy entropy
+F(f )
+Semantic free energy
+n
+
+A
+−1
+
+θ
+
+θ
+
+⊥
+θ
+
+f
+
+θ
+
+2
+All claims about manifold structure and learning dynamics refer to level (D) unless stated otherwise.
+
+3. Dierential Structure of the Realization Map
+Overview.
+
+All subsequent structure depends on
+the local behavior of DΦ(θ). This section establishes
+the rank stratication, introduces the singular set,
+and derives a local normal form making the ber geometry explicit.
+
+Denition 3.1 (Rank and Regularity). The rank of
+
+Φ at θ is rank(DΦ(θ)) := dim image(DΦ(θ)). A
+point θ is regular if this rank equals d = dim N ; otherwise it is singular. The singular set is Σ := {θ ∈
+Θ | rank(DΦ(θ)) < d}.
+
+Proposition 3.2 (Generic Regularity). Under mild
+smoothness assumptions on A, the singular set Σ has
+Denition 2.1 (Realization Map). The realization measure zero in Θ. This follows from Sard's theomap of architecture A is Φ : Θ → F(X , Y), dened rem applied to the smooth map Φ, which for typical
+architectures is polynomial or piecewise smooth.
+by Φ(θ) = f . The semantic space N := image(Φ) is
+θ
+
+the set of all realizable functions.
+
+All subsequent statements are understood to hold on
+the regular locus Θreg := Θ \ Σ.
+
+Denition 2.2 (Implementation Fiber). For f ∈ N ,
+the implementation ber is Φ−1 (f ) = {θ ∈ Θ | Proposition 3.3 (Local Normal Form). Let θ ∈
+Φ(θ) = f }. The equivalence relation θ ∼ θ′ if and Θreg . Then there exist local coordinates (u, v) on a
+only if Φ(θ) = Φ(θ′ ) partitions Θ and yields the quo- neighborhood U ⊂ Θ with u ∈ Rd , v ∈ Rn−d , such
+tient N ∼
+= Θ/∼.
+that Φ(u, v) = u.
+Denition 2.3 (Architectural Symmetry Group). Sketch. Since θ is regular, DΦ(θ) has full rank d. By
+The symmetry group GA is the group of dieomor- the constant rank theorem, there exist coordinates in
+
+phisms σ : Θ → Θ satisfying Φ ◦ σ = Φ.
+
+which Φ reduces to projection onto the rst d coordinates.
+
+Proposition 2.4 (Smooth Quotient). When GA acts
+freely and properly on the regular locus Θreg , the quo- Three corollaries follow immediately.
+tient N reg = Θreg /GA is a smooth manifold of dimension n − dim GA , and Φ is a smooth principal Corollary 3.4 (Explicit Fiber, Vertical Space, SeGA -bundle.
+mantic Dimension). In the coordinates of Proposition 3.3: the ber through (u0 , v0 ) is {(u0 , v) | v ∈
+Denition 2.5 (Horizontal and Vertical Subspaces). Rn−d }; the vertical space is Vθ = span{∂/∂vi } and
+At each regular θ, dene the vertical subspace Vθ := the horizontal space is Hθ = span{∂/∂uj }; and the
+ker DΦ(θ) and the horizontal subspace Hθ := Vθ⊥ , so semantic dimension d = rank(DΦ(θ)) is constant on
+Θreg .
+that Tθ Θ = Hθ ⊕ Vθ .
+. The paramRemark 2.6 (Geometric levels). Four levels of struc- Proposition 3.5 (Rank Stratication)
+Fd
+ture are active simultaneously. Level (A): param- eter space decomposes into strata Θ = k=0 Θk where
+eter space Θ ⊂ Rn , nite-dimensional and Eu- Θk := {θ | rank(DΦ(θ)) = k}, each a submanifold.
+clidean. Level (B): function space F(X , Y), innite- Points in lower-rank strata correspond to degenerdimensional; we do not work here directly. Level (C): ate parameterizations: dead neurons, redundant laygraph of Φ, dieomorphic to Θ. Level (D): semantic ers, or collapsed representations. The regular locus
+space N = image(Φ), the primary object of study. Θreg = Θd is open and dense.
+
+The Geometry of What Is Learned
+
+3
+
+The realization map behaves locally as a projection: the spectrum of ∇2 (L ◦ Φ)(θ∗ ) is not invariant unΦ
+Θ ≈ Rd ×Rn−d −
+→ Rd . The rst factor carries seman- der GA . For any M > 0 there exists σ ∈ GA with
+∗
+∗
+2
+∗
+tic degrees of freedom; the second carries implemen- Φ(σ(θ )) = Φ(θ ) and λmax (∇ (L ◦ Φ)(σ(θ ))) > M .
+tation degrees of freedom. All subsequent construc- The atness measure is therefore a property of the
+tions are global consequences of this local structure. coordinate representation, not of the function.
+At singular points, the semantic dimension collapses,
+the ber dimension increases, and the geometry of N Sketch. For a two-layer ReLU network, the transforbecomes non-smooth.
+mation (w, v) 7→ (αw, v/α) is in GA for any α > 0
+and leaves fθ unchanged. The dominant term of the
+Hessian scales as α2 in the rescaled neuron direc4. Fiber Geometry
+tion. Taking α → ∞ drives λmax to innity while
+∗
+Overview. Fibers are the geometric expression of Φ(σα (θ )) remains xed.
+implementation redundancy. Their dimension, curvature, and relationship to the symmetry group determine what optimization can do without changing
+the model.
+
+At a regular θ, the ber has dimension n −
+rank(DΦ(θ)), which quanties the irreducible redundancy of the parameterization.
+
+Proposition 5.2 (Parameter magnitude is not a semantic invariant). For any architecture with a scaling
+symmetry and any ϵ > 0, there exists σ ∈ GA with
+Φ(σ(θ)) = Φ(θ) and ∥σ(θ)∥1 < ϵ. Parameter magnitude can be redistributed arbitrarily within a ber.
+
+Proposition 5.3 (Gradient descent is not reparameterization-invariant). Let ψ : Θ′ → Θ be a smooth
+Proposition 4.1 (Fiber-Orbit Coincidence). If GA dieomorphism that is not an isometry. Then the
+acts freely and transitively on the bers of Φ at regular gradient descent trajectory in Θ′ and the image unpoints, then Φ−1 (Φ(θ)) = GA · θ for all regular θ, and der ψ−1 of the trajectory in Θ are generically distinct
+Θ → N is a principal GA -bundle.
+paths, even though they converge to the same semantic minimizers.
+Denition 4.2 (Fiber Curvature). The ber curvature at θ is the second fundamental form IIθ : Proposition 5.4 (Non-invariance implies semantic
+Vθ × Vθ → Hθ of the ber Φ−1 (Φ(θ)) as a submani- vacuity). Let Q : Θ → R not be constant on bers
+fold of (Θ, g). It measures the rate at which the ber's of Φ. Then there exist θ , θ with Φ(θ ) = Φ(θ )
+1 2
+1
+2
+tangent space rotates as one moves along it.
+and Q(θ1 ) ̸= Q(θ2 ). Any conclusion drawn from Q
+about f = Φ(θ) is either coincidental or assumes a
+Proposition 4.3 (Pruning as Fiber Projection). A canonical ber representative.
+pruning map P : Θ → Θ′ ⊆ Θ is lossless at θ if and
+only if Φ(P (θ)) = Φ(θ), i.e., P moves θ within its Parameter space has two legitimate roles: as a comber.
+putational substrate for optimization, and as the toFor ReLU networks, the activation pattern is locally
+constant within each polyhedral region of Θ, making Φ locally linear and the ber locally ane. Fiber
+curvature is concentrated at activation boundaries,
+where the local linear structure of Φ changes discontinuously.
+
+5. The Failure of Parameter Geometry
+
+tal space of a ber bundle over N . In both roles it
+is studied relative to Φ, not as an intrinsic Euclidean
+space.
+
+6. The Quotient Manifold
+Overview.
+
+This section establishes the smooth
+structure, metric, geodesics, curvature, and free energy of N .
+
+Overview. A quantity Q : Θ → R is a semantic Denition 6.1 (Semantic Metric). Let D be a disinvariant if Q(θ) = Q(σ(θ)) for all σ ∈ GA , equiva- tribution on X . For δf1 , δf2 ∈ Tf N , dene
+lently if Q factors through Φ. Three standard proxies
+for semantic properties fail this test.
+
+gf (δf1 , δf2 ) := Ex∼D [δf1 (x) δf2 (x)].
+
+Proposition 5.1 (Flatness is not a semantic invari- The semantic distance is d(f1 , f2 ) := (Ex∼D [(f1 (x) −
+ant). For any architecture with scaling symmetries, f2 (x))2 ])1/2 .
+
+The Geometry of What Is Learned
+
+4
+
+Proposition
+
+6.2 (Pullback Metric and Sketch. Expand the divergence to second order. The
+Fisher Information). The pullback Gθ (u, v) := rst variation vanishes at t = 0, and the second varigΦ(θ) (DΦ(θ)u, DΦ(θ)v) equals the Fisher informa- ation yields a quadratic form that, by direct compution matrix up to a positive constant for probabilistic tation, equals the Fisher information inner product.
+models [3].
+The identication follows from Denition 6.1.
+Proposition 6.3 (Vertical Directions are Metrically
+Null). For all θ ∈ Θreg and all v ∈ Vθ , Gθ (v, w) = 0
+for all w. The pullback metric descends to a nondegenerate metric on Hθ ∼
+= TΦ(θ) N .
+
+Proposition 7.3 (Metric Equivalence). For probabilistic models with likelihood pθ (y | x), the pullback
+metric Gθ coincides up to a positive constant with
+the Fisher information matrix E(x,y) [∇θ log pθ (y |
+⊤
+Proposition 6.4 (Curvature Decomposition). Let x) ∇θ log pθ (y | x) ].
+ẽ1 , ẽ2 be horizontal lifts of orthonormal e1 , e2 ∈ Tf N .
+Proposition 7.4 (Semantic Divergence is Well-DeThen
+ned). The divergence D(f1 , f2 ) := D(µf ∥µf ) deK N (e1 , e2 ) = K Θ (ẽ1 , ẽ2 ) + ∥Ω(ẽ1 , ẽ2 )∥2 − B(ẽ1 , ẽ2 ), pends only on [f1 ], [f2 ] ∈ N and is invariant under
+GA . All statistical distinguishability lives on N , not
+where Ω is the connection curvature and B depends on Θ.
+on the second fundamental form of the bers [6]. The
+term ∥Ω∥2 contributes positively: ber twisting in- The Wasserstein-2 metric W2 (µf , µf ) denes an alcreases the intrinsic curvature of N .
+ternative geometry on N based on optimal transport
+1
+
+1
+
+Denition 6.5 (Semantic
+Free Energy). The policy
+R
+complexity is C(f ) :=R X ∥∇x f (x)∥2 dµ(x), the policy
+entropy is S(f ) := − pf (y) log pf (y) dy, and the semantic free energy is F(f ) := C(f )−τ S(f ) for τ > 0.
+
+Low free energy indicates a favorable balance between
+simplicity and informativeness.
+
+2
+
+2
+
+[8], measuring global transport cost rather than local distinguishability. Both are induced by Φ and are
+therefore semantic. The geometry of N is simultaneously geometric, functional, and statistical.
+
+8. The Quotient as a Universal Construction
+
+7. Pushforward Measures and Statisti- Overview. The semantic manifold N is charactercal Structure
+ized by a universal property: it is the unique object
+Overview.
+
+The semantic metric arises naturally
+from the pushforward of the data distribution
+through Φ. This section shows that the Fisher metric
+is not an additional assumption but a consequence of
+the realization map, and connects N to information
+geometry and optimal transport.
+
+through which all semantic invariants factor. This
+places the invariance thesis on categorical footing.
+
+The equivalence relation induced by Φ can be expressed as a ber product Θ ×N Θ := {(θ1 , θ2 ) ∈
+Θ × Θ | Φ(θ1 ) = Φ(θ2 )}, with two canonical projections π1 , π2 : Θ ×N Θ ⇒ Θ.
+
+Denition 7.1 (Model Distribution). For θ ∈ Θ, de- Proposition 8.1 (Coequalizer Characterization).
+ne the model distribution µθ := fθ # D, the pushfor- The semantic space N is the coequalizer of the diΦ
+ward of D through fθ . The statistical realization map agram Θ ×N Θ ⇒ Θ −
+→ N . For any space Z and
+Φstat : Θ → P(Y), Φstat (θ) = µθ , factors through Φ: map Q : Θ → Z satisfying Q ◦ π1 = Q ◦ π2 , there
+µθ = µθ whenever Φ(θ) = Φ(θ′ ). Thus statistical exists a unique map Q̃ : N → Z with Q = Q̃ ◦ Φ.
+′
+
+structure depends only on the semantic class.
+
+Corollary 8.2 (Factorization of Invariants). Every
+Proposition 7.2 (Second-Order Expansion of Diver- semantic invariant Q factors uniquely through N .
+gence). Let ft be a smooth curve in N with f0 = f . The semantic manifold is the minimal representation
+Then
+of all semantically meaningful quantities.
+D(µft ∥µf ) = 12 t2 gf (f˙, f˙) + o(t2 ),
+
+Proposition 8.3 (Non-Invariance as Obstruction).
+where gf is the semantic metric of Denition 6.1. Let Q : Θ → Z not be constant on bers. Then there
+The semantic metric is therefore the innitesimal does not exist any map Q̃ : N → Z with Q = Q̃ ◦
+form of statistical distinguishability.
+Φ. Non-invariant quantities cannot be interpreted as
+
+The Geometry of What Is Learned
+
+5
+
+functions of the learned model; they are functions of High connection curvature generates signicant verthe implementation.
+tical drift per step, causing the optimizer to wander
+within bers while the semantic trajectory converges.
+
+The following statements from earlier sections become immediate corollaries of the universal property: Proposition 9.5 (Curvature and Eective Learning
+Proposition 5.4 holds because any non-invariant Q Rate). In a region with |K N | ≤ K0 , the eective step
+fails to factor through N ; the semantic metric g is size for guaranteed semantic progress satises ηeff ≤
+well-dened because it depends only on Φ(θ); and the (L + K0 d(f, f ∗ ))−1 . High curvature forces smaller
+pushforward measure µθ depends only on the equiv- steps and degrades the convergence rate.
+alence class [θ]. The quotient N is not a convenient
+abstraction; it is the unique space in which semanti10. Projected Dynamics and Variacally meaningful quantities can be dened.
+
+tional Principle
+
+9. Learning as Geometric Motion
+
+Overview.
+
+This section derives the natural gradient from a constrained variational principle, removing
+Overview. This section analyzes what optimiza- any arbitrariness from the learning rule and establishtion does when viewed through Φ, showing that gra- ing that learning is a projection problem induced by
+dient descent decomposes into horizontal (semantic) Φ.
+and vertical (redundant) components, and that the
+The desired semantic evolution is f˙ = −gradg L(f ),
+correct algorithm is natural gradient descent.
+which induces the constraint on parameter velocities:
+Proposition 9.1 (Gradient Descent is Horizontal). DΦ(θ) θ̇ = −gradg L(Φ(θ)). Among all velocities satThe standard gradient ∇θ (L ◦ Φ)(θ) = DΦ(θ)∗ ∇f L isfying this constraint, the natural choice is the one
+lies entirely in H = (ker DΦ(θ))⊥ . The vertical com- of minimal norm.
+θ
+
+ponent vanishes identically.
+
+Proof. The image of DΦ(θ)∗ is (ker DΦ(θ))⊥ = Hθ ,
+
+since im(A∗ ) = (ker A)⊥ for any linear map between
+inner product spaces.
+
+Proposition 10.1 (Constrained Variational Characterization). The natural gradient ow is the solution
+to
+min ∥θ̇∥2
+θ̇∈Tθ Θ
+
+Despite this, standard gradient descent is not semantically correct: the horizontal component corresponds
+to a direction in Tf N via DΦ(θ), but when the horizontal subspace is dened by the Euclidean metric
+on Θ rather than the semantic metric g , the resulting
+motion in N is not the Riemannian gradient of L.
+This is the core mismatch.
+
+subject to DΦ(θ) θ̇ = −gradg L(Φ(θ)).
+
+Proof. Introduce a Lagrange multiplier λ ∈ Tf∗ N
+and consider J (θ̇, λ) = ∥θ̇∥2 + ⟨λ, DΦ(θ)θ̇ + gradg L⟩.
+Stationarity in θ̇ gives 2θ̇ + DΦ(θ)∗ λ = 0, so θ̇ =
+− 12 DΦ(θ)∗ λ. Substituting into the constraint gives
+DΦ(θ)DΦ(θ)∗ λ = 2 gradg L, determining λ. Substituting back yields the natural gradient.
+
+Denition 9.2 (Natural Gradient). The natural gra- Corollary 10.2 (Natural Gradient as Pseudoinverse
++
++
+dient update is θ̇ = −G+
+θ ∇θ ℓ(θ), where Gθ = Projection). The solution is θ̇ = −DΦ(θ) gradg L,
++ −1
++∗
++
+∗
+∗
+−1
+DΦ(θ) (gΦ(θ) )DΦ(θ)
+is the pseudoinverse of the where DΦ(θ) := DΦ(θ) (DΦ(θ)DΦ(θ) )
+is the
+pullback metric.
+Moore-Penrose pseudoinverse. The natural gradient
+is the least-squares solution to the semantic descent
+Proposition 9.3 (Natural Gradient is Semantically equation.
+Correct). The natural gradient satises: θ̇ ∈ Hθ ;
+DΦ(θ)θ̇ = −gradg L(Φ(θ)); and the update is GA - Proposition 10.3 (Projection Interpretation). The
+invariant. Standard gradient descent is not GA - operator Πθ := DΦ(θ)∗ (DΦ(θ)DΦ(θ)∗ )−1 DΦ(θ) is
+invariant.
+the orthogonal projector onto Hθ . Learning proceeds
+by projecting the gradient onto Hθ and discarding all
+Proposition 9.4 (Vertical Drift and Connection vertical components.
+Curvature). For a gradient step of size η ,
+Proposition 10.4 (Uniqueness of the Natural
+(θ′ − θ)V = − η2 Ω(θ̇, θ̇) + O(η 3 ).
+Gradient). Among all parameter updates satisfying
+2
+
+The Geometry of What Is Learned
+
+6
+
+DΦ(θ)θ̇ = −gradg L, the natural gradient is the Proposition 11.5 (Observables are Semantic Invariunique update minimizing ∥θ̇∥. It is therefore not a ants). Every function Q : Θ → R estimable from
+
+input-output data is constant on bers and therefore
+factors through Φ. Observable and semantic invariProposition 10.5 (First-Order Consistency). For ant are equivalent conditions.
+step size η, the discrete update satises Φ(θk+1 ) =
+Φ(θk ) − η gradg L + O(η 2 ), inducing the correct rst- The invariance thesis thus has an observational reading: meaning is not what remains after ignoring
+order semantic motion.
+heuristic but a canonical construction.
+
+implementationit is what remains after exhausting
+Standard gradient descent fails because it does not all possible observations. Parameter norms, individsolve the constrained variational problem: it uses ual weights, and neuron activations tied to specic
+the Euclidean metric to measure parameter velocity parameterizations are unobservable and cannot be ininstead of nding the minimum-norm velocity that ferred from data.
+achieves the desired semantic change. The geometry
+of Φ determines both the constraint and its solution. 12. Stability and Perturbation Theory
+
+Overview.
+
+The geometry induced by Φ determines
+how sensitive model outputs are to perturbations.
+section develops a perturbation theory for Φ,
+Overview. The realization map determines not This
+connecting stability to the singular structure of DΦ
+only semantic content but everything that can be oband the curvature of N .
+served. The equivalence relation induced by Φ coincides with observational equivalence: no experiment For a perturbation δθ, the induced change in funcon inputs and outputs can distinguish points within tion space is δf = DΦ(θ) δθ. A perturbation δθ has
+the same ber.
+zero semantic eect if and only if δθ ∈ Vθ ; vertical
+directions are exactly the zero-sensitivity directions.
+Denition 11.1 (Observational Equivalence). Parameters θ, θ′ ∈ Θ are observationally equivalent if Proposition 12.1 (Sensitivity Spectrum). Let
+fθ (x) = fθ′ (x) for all x ∈ X .
+DΦ(θ) = U ΣV ⊤ be the singular value decomposition
+with singular values σ1 ≥ · · · ≥ σd > 0. Large
+Proposition 11.2 (Equivalence with Fiber Rela- singular values correspond to highly sensitive directions; small singular values to weakly sensitive
+tion). θ ∼obs θ′ if and only if Φ(θ) = Φ(θ′ ).
+
+11. Identiability and Observability
+
+Fibers are exactly the sets of parameters indistinguishable by any input-output experiment.
+
+Proposition 11.3 (Failure of Identiability). For
+architectures with nontrivial GA , statistical identiability fails: σ(θ) ̸= θ but µσ(θ) = µθ for all
+σ ∈ GA . The model is identiable only up to equivalence classes, and this is the strongest identiability
+condition that can hold.
+
+ones; and zero singular values to redundant (vertical)
+directions. The condition number κ(θ) := σmax /σmin
+controls the anisotropy of sensitivity and the stability
+of inversion.
+
+Proposition 12.2 (Second-Order Eects). Even
+when δθ ∈ Vθ , higher-order terms may induce
+nonzero semantic changes: DΦ(θ)δθ = 0 does not
+imply Φ(θ + δθ) = Φ(θ). The second-order expansion
+is Φ(θ + δθ) = Φ(θ) + DΦ(θ)δθ + 12 D2 Φ(θ)(δθ, δθ) +
+O(∥δθ∥3 ), so vertical directions are only innitesiTheorem 11.4 (Indistinguishability under Φ). Let mally null.
+O be any observer with access only to input-output
+pairs (x, fθ (x)) drawn from D. For any θ, θ′ with Proposition 12.3 (Inverse Stability). The minimal= δf is δθ = DΦ(θ)+ δf ,
+Φ(θ) = Φ(θ′ ), the distributions of observations are norm solution to DΦ(θ)δθ
+−1
+∥δθ∥ ≤ σmin ∥δf ∥. Small σmin produces
+identical: (x, fθ (x)) =d (x, fθ (x)). No statistical test satisfying
+large
+parameter
+changes for small functional changes.
+can distinguish θ from θ′ , regardless of dataset size,
+test procedure, or computational resources.
+Proposition 12.4 (Noise Filtering and Geodesic
+Deviation). If parameters are perturbed by noise δθ,
+Proof. Φ(θ) = Φ(θ′ ) implies fθ = fθ , so the joint the output variance is Var(δf ) = DΦ(θ) Σθ DΦ(θ)⊤ .
+Vertical noise is completely ltered: δθ ∈ Vθ implies
+distribution of (x, fθ (x)) is identical.
+′
+
+′
+
+The Geometry of What Is Learned
+
+7
+
+Var(δf ) = 0. Curvature of N introduces geodesic point: learning is constrained to remain orthogonal
+deviation: D2 δf /dt2 = −R(γ̇, δf )γ̇ , so positive cur- to all gauge directions, eliminating gauge redundancy
+vature contracts nearby trajectories and negative cur- at the level of dynamics.
+vature causes divergence.
+The realization map acts as a lter: it removes redundant directions, attenuates weakly sensitive ones, and
+amplies sensitive ones. Stability is therefore a property of how Φ transforms parameter perturbations
+into functional changes, not a property of parameters per se. Flat regionswhere ∥DΦ(θ)∥ is small
+in relevant directionscorrespond to low sensitivity,
+robustness to noise, and improved generalization.
+
+13. Gauge Symmetry and Redundancy
+
+Every gauge-invariant function descends to N , and
+gauge invariance is sucient for semantic invariance.
+The central thesis acquires a gauge-theoretic reading:
+parameters are coordinates in a gauge space; models
+are points in the quotient.
+
+14. Generalization and Flat Minima
+Overview.
+
+Generalization depends on the semantic dimension of the hypothesis class and the connection curvature, not on the parameter count.
+
+The redundancy of parameter space is Denition 14.1 (Semantic Hypothesis Class).
+structured by symmetry. This section shows that the HB,κ := {f ∈ N | F(f ) ≤ B, ∥Ωf ∥ ≤ κ}, where
+bers of Φ arise from a gauge symmetry and that F is the semantic free energy of Denition 6.5.
+learning dynamics have a natural gauge-xed interProposition 14.2 (Semantic Dimension Reduction).
+pretation.
+log N (ε, HB,κ , d) ≤ C1 d log(AB /ε) + C2 κ ε−1 . The
+Proposition 13.1 (Innitesimal Gauge Generators covering number depends on the semantic dimension
+are Vertical). For ξ ∈ g = Lie(GA ), dene the vector d, not the parameter count n.
+eld Xξ (θ) = (d/dt)|t=0 exp(tξ) · θ. Then Xξ (θ) ∈
+Theorem 14.3 (Semantic Generalization Bound).
+Vθ = ker DΦ(θ).
+With probability ≥ 1 − δ , uniformly for all f ∈ HB,κ ,
+)
+(
+Proof. Since Φ(exp(tξ) · θ) = Φ(θ) for all t, dierenr
+C1 d log(AB /ε) + C2 κ ε−1 + log(1/δ)
+tiating at t = 0 gives DΦ(θ)Xξ (θ) = 0.
+.
+GenErr(f ) ≤ inf ε +
+ε>0
+n
+Vertical directions are therefore generated by inp
+nitesimal symmetries. Gauge equivalence implies seWhen κ is small the bound reduces to d log n/n
+′
+′
+mantic equivalence: θ ∼gauge θ implies Φ(θ) = Φ(θ ),
+(dimension-dominant regime); when κ is large the
+though the converse need not hold if the full ber is
+bound degrades to (κ/n)1/3 (curvature-dominant
+larger than the group orbit.
+regime), showing that entanglement worsens the generalization rate independently of model size.
+Denition 13.2 (Connection as Gauge Fixing). A
+choice of horizontal subspace Hθ complementing Vθ
+Theorem 14.4 (Rademacher Bound on the Semanis a connection on the bundle Θ → N . Choosing Hθ
+tic Class). Under the assumptions of the hypothesis
+is equivalent to selecting a gauge: it picks a unique
+class denition,
+representative of each equivalence class for innitesir
+mal motion. Natural gradient descent is motion in a
+√ 1/2 
+C ′ L √
+log(1/δ)
+GenErr(f ) ≤ √
+d + κ AB +
+,
+xed gauge.
+n
+n
+
+Overview.
+
+Proposition 13.3 (Curvature as Gauge Obstruction). The curvature Ω(X, Y ) = projV ([X H , Y H ]) is
+the obstruction to integrability of the horizontal distribution. Nonzero curvature implies that parallel transport is path-dependent and that no global gauge xing
+exists. This corresponds to entanglement between semantic and implementation degrees of freedom.
+Proposition 13.4 (Gauge-Projected Dynamics).
+The natural gradient ow satises θ̇ ∈ Hθ at every
+
+up to logarithmic factors. The two terms measure
+semantic complexity and geometric entanglement respectively.
+
+Denition 14.5 (Semantic Flatness). A minimizer
+f ∗ ∈ N is semantically at if ∇2g L(f ∗ ) has small
+eigenvalues in the metric g . This is GA -invariant; the
+at minima heuristic in Θ is its coordinate-dependent
+approximation, correct only when DΦ(θ) is approximately an isometry.
+
+The Geometry of What Is Learned
+15. Projection and Compression
+Overview.
+
+The realization map induces a compression from parameter space to semantic space.
+This section formalizes all compression schemes as
+instances of a single construction and derives the geometric criterion for lossless compression.
+
+Denition 15.1 (Compression Map). A compression
+map ρ : Θ → Θ′ is lossless at θ∗ if Φ(ρ(θ∗ )) =
+Φ(θ∗ ).
+The compression error is E(ρ, θ∗ ) :=
+d(Φ(ρ(θ∗ )), Φ(θ∗ )).
+
+Pruning, distillation, low-rank factorization, and
+quantization are all instances: they dier in the
+form of Θ′ and the degree to which they are beraware. Distillation directly minimizes E ; the others
+use coordinate-dependent proxies. A compression is
+ber-aware if ρ(θ∗ ) − θ∗ lies approximately in Vθ∗ ; in
+that case E(ρ, θ∗ ) ≤ δ∥DΦ(θ∗ )∥·∥ρ(θ∗ )−θ∗ ∥ for small
+δ > 0.
+
+8
+Proposition 16.1 (Entanglement as Non-integrability). The horizontal distribution Hθ is integrable if
+and only if Ω ≡ 0. When Ω ̸= 0, horizontal vector
+elds fail to close under the Lie bracket, so Θ does
+not locally decompose as N × GA and semantic motion necessarily generates vertical displacement.
+Sketch. Frobenius' theorem: a distribution is integrable if and only if it is involutive. The obstruction
+to involutivity for a principal bundle connection is
+exactly the curvature Ω.
+
+Proposition 16.2 (Holonomy and Implementation
+Drift). Let γ be a loop in N based at f . The horizontal lift starting at θ ∈ Φ−1 (f ) returns to γ̃(1) = σγ (θ),
+where σγ ∈ GA is the holonomy element. Even when
+the semantic state returns to its starting point, the
+implementation may not. The ber is dynamically
+active under learning.
+
+Proposition 16.3 (Curvature Obstructs Factorization). If Ω ̸= 0 in a neighborhood of θ∗ , then no coProposition 15.2 (Lossless Compression Exis- ordinate
+system on Θ exists in which Φ decomposes
+tence). A lossless compression of θ∗ into Θ′ exists if
+locally as Φ(θsem , θimpl ) = Φ(θsem ). Any factored
+−1
+∗
+′
+and only if Φ (Φ(θ )) ∩ Θ ̸= ∅.
+approximation incurs semantic error proportional to
+∥Ω∥.
+Proposition 15.3 (Universal Compression Crite′
+rion). Φ factors through Θ (universally lossless com- By the O'Neill formula (Proposition 6.4), ∥Ω∥2 conpression) if and only if the bers of ρ contain the tributes positively to K N : nearby semantic directions
+bers of Φ: ker(ρ∗ ) ⊇ Vθ at every regular point.
+couple under transport and geodesics diverge from
+linear approximations more rapidly in entangled re-
+
+Proposition 15.4 (Information Bottleneck). The gions.
+dierential DΦ(θ) acts as a local information bottleneck: its rank is the eective dimension of informa- Proposition 16.4 (Entanglement Degrades Optition ow, and directions with small singular values mization, Generalization, and Compression). When
+are attenuated. Fibers encode lost information; large ∥Ω∥ is large: horizontal updates induce vertical
+bers correspond to high redundancy and improved ro- drift of order η2 ∥Ω∥; the discrepancy operator bebustness.
+comes ill-conditioned; gradient directions misalign
+with semantic gradients; covering numbers and
+Proposition 15.5 (Fiber Size, Compression, and Rademacher complexity increase via the curvature
+Generalization). The ber dimension n−d simultane- term √κA1/2 /√n; and ber navigation becomes geously upper-bounds the lossless compression gain and ometricallyB costly, preventing compression schemes
+lower-bounds the generalization improvement from from nding optimal ber representatives. Two modworking in N rather than Θ. The geometry of the els with identical parameter counts and similar trainber governs both phenomena through a single object. ing loss can dier dramatically in generalization: the
+dierence is curvature, not size.
+
+16. Entanglement and Curvature
+Overview.
+
+This section examines the condition in
+which the ber is geometrically twisted so that semantic and implementation degrees of freedom cannot be cleanly separated. Entanglement is measured
+by the connection curvature Ω and the second fundamental form II .
+
+Denition 16.5 (Geometric Disentanglement). A
+representation is disentangled in a region if ∥Ω∥ ≈ 0
+
+and ∥II∥ ≈ 0. In this regime bers are at, horizontal motion is path-independent, compression is
+ber-aware and ecient, and optimization aligns with
+semantics. Normalization schemes, residual connections, and prescribed architectural symmetries func-
+
+The Geometry of What Is Learned
+tion as curvature-reduction mechanisms in precisely
+this sense.
+Entanglement is not an abstract property of representations. It is a measurable geometric quantitythe
+curvature of the realization bundlethat determines
+whether redundancy can be exploited, whether learning aligns with meaning, and whether models can be
+simplied without loss.
+
+17. Global Topology and Nontrivial
+Structure of N
+Overview.
+
+9
+of any training objective.
+The semantic manifold N is not a simple smooth
+space. It is stratied, possibly non-Hausdor, and
+carries nontrivial homotopy. Learning is navigation
+on a compressed, curved, and topologically structured space of functions, constrained not only by local geometry but by global invariants. This completes
+the picture: local structure (Sections 312) and gauge
+structure (Section 13) are embedded in a global topology that governs what can be reached at all.
+
+18. Meaning as Invariant
+
+All preceding sections describe local
+properties of Φ. This section studies the global topol- Overview. This section states what all preceding
+ogy induced by Φ, establishing that N is a stratied sections are collectively establishing. The claim is
+space with nontrivial structure that constrains opti- philosophical in form but carries precise mathematical content: meaning is invariant under implementamization at a topological level.
+tion, and the correct unit of analysis is the equivaThe quotient topology on N is the nest topology lence class under Φ.
+making Φ continuous. It may fail to be Hausdor if
+bers intersect nontrivially under limits. The rank The invariance thesis has teeth because it is violated
+stratication
+of Section 3 induces a stratication systematically in current practice. Loss landscapes
+Fd
+N = k=0 Nk where Nk := Φ(Θk ) and each Nk is are analyzed in Θ, not N . Generalization bounds are
+stated in terms of parameter norms. Pruning is pera manifold of dimension k .
+formed by magnitude thresholding. Interpretability
+Proposition 17.1 (Topological Obstruction to Op- research analyzes individual neurons. Each produces
+timization). N may have multiple connected compo- the same error: a coordinate-dependent quantity is
+nents, corresponding to function classes that cannot mistaken for a semantic property.
+be continuously deformed into one another. If f1 and
+f2 lie in dierent components, no continuous opti- Denition 18.1 (Semantic Content). The semantic
+mization path in Θ can transform one into the other content of θ is the point Φ(θ) ∈ N . Two parameters
+without leaving image(Φ). Optimization is therefore have the same semantic content if and only if they lie
+constrained by topology, not only by geometry.
+in the same ber.
+
+Theorem 18.2 (Realization Principle). All quantities invariant under GA factor uniquely through
+Φ and are functions on N . Conversely, any noninvariant quantity cannot be interpreted as a property of the learned function: it is a property of the
+Proposition 17.2 (Holonomy and Homotopy). Par- implementation.
+allel transport of θ along a loop γ in N returns to
+σγ (θ) ∈ Φ−1 (Φ(θ)): loops in N correspond to gauge
+transformations in Θ. Nontrivial homotopy classes Proof. The rst claim is Corollary 8.2. The second is
+in N indicate topological holes or higher-dimensional Proposition 5.4 together with the universal property
+features corresponding to global invariants of function of the coequalizer (Proposition 8.1).
+space.
+Examples of distinct components include classiers
+with dierent decision boundary topology, functions
+with dierent global symmetry properties, and representations with distinct topological invariants.
+
+Proposition 17.3 (Morse-Theoretic Constraints).
+The loss functional L : N → R denes a landscape
+over N . The number and type of critical points are
+constrained by Morse inequalities applied to the topology of N . The topological complexity of N therefore
+imposes lower bounds on the number of critical points
+
+Working in N does not require choosing a canonical ber representative. It requires performing operations whose output is independent of which representative is chosen. Natural gradient descent satises this by construction. Distillation satises this by
+minimizing semantic distance directly. The generalization bound satises this by depending on d and
+
+The Geometry of What Is Learned
+
+10
+
+κ, both dened on N . The indistinguishability theo- metric on model distributions, and connect the serem (Theorem 11.4) gives the observational reading: mantic free energy F to displacement convexity in
+meaning is what remains after exhausting all possible Wasserstein space [8].
+observations, not merely what remains after ignoring
+implementation.
+Open Problem 19.7 (Gauge-theoretic optimization). Formulate natural gradient as a gaugeEverything in the essay compresses into a single covariant gradient ow and determine whether Yangchain:
+Mills equations have a meaningful analogue in the
+optimization of L on N .
+Φ(θ1 ) = Φ(θ2 ) ⇒ [θ1 ] = [θ2 ] ⇒ same meaning ⇒ same generalization, compression, and dynamics.
+(1) Open Problem 19.8 (Global topology of N ). Com-
+
+pute the fundamental group π1 (N ) and higher homotopy groups for specic architectures. Determine
+19. Connections and Open Problems whether non-trivial loops correspond to observable
+Overview. The framework connects to information training phenomena and whether the Morse theory
+geometry, algebraic geometry, the loss landscape lit- of L on N provides a complete account of optimizaerature, equivariant architectures, mechanistic inter- tion landscape topology.
+pretability, optimal transport, and gauge theory.
+Open Problem 19.9 (Eective computation on N ).
+ecient algorithms for optimization, generOpen Problem 19.1 (Information-geometric char- Develop
+alization assessment, compression, and interpretation
+acterization of Ω). Express the connection curvature
+directly on N without computing the full Jacobian
+Ω in terms of the α-connection structure of informaDΦ(θ). This is the primary technical obstacle betion geometry [3] and determine whether entangletween the theoretical framework and its practical apment conditions correspond to known properties of
+plication.
+statistical model classes.
+
+20. Conclusion: The Geometry of
+What Is Learned
+For architectures with polynomial activations, comOpen Problem 19.2 (Algebraic ber structure).
+
+pute the degree and dimension of the bers of Φ as
+algebraic varieties [4] and extend to ReLU networks The parameters of a neural network are not its meaning. From this observation, pursued through diervia semialgebraic geometry.
+ential geometry, probability theory, category theory,
+analysis, gauge theory, and global topolOpen Problem 19.3 (Semantic local minima). De- variational
+ogy, a complete geometric theory has emerged. Evtermine whether every local minimum of ℓ in Θ
+ery result in the preceding sections is a consequence
+projects to a local minimum of L in N , whether spuriof taking the realization map Φ : Θ → N seriously as
+ous local minima correspond to degenerate implemena mathematical object.
+tations, and whether Morse theory on N accounts for
+the topology of sublevel sets of ℓ on Θ [1].
+The bers of Φ are smooth submanifolds of Θ with
+dimension determined by GA . The local normal form
+Open Problem 19.4 (Optimal symmetry group makes bers explicit as coordinate planes, and Sard's
+design). Given target N ∗ and parameter budget n, theorem guarantees they are well-behaved generically.
+= Θ/GA carries the Fisher informacharacterize symmetry groups G achieving N ⊇ N ∗ The quotient N ∼
+tion
+metric,
+characterized
+as the innitesimal form
+while maximizing dim G [7, 9].
+of statistical distinguishability via the pushforward
+Open Problem 19.5 (Invariant feature construc- of the data distribution. The universal property of
+tion). Develop systematic methods for constructing the coequalizer makes the invariance thesis categoriGA -invariant quantities from network weights and de- cally inevitable: semantic invariants are precisely the
+termine when such invariants separate points of N quantities that factor through Φ, and non-invariants
+are provably unobservable.
+[2, 5].
+
+Open Problem 19.6 (Wasserstein structure of N ).
+
+For probabilistic models, determine the relationship
+between the semantic metric g and the Wasserstein-2
+
+Learning is the unique minimum-norm solution to
+a constrained variational problemnatural gradient
+descentderived without appeal to heuristics. Stability is governed by the singular values of DΦ and the
+
+The Geometry of What Is Learned
+
+11
+
+curvature of N , with vertical directions ltering noise
+J. Kernion, L. Lovitt, K. Ndousse, D. Amodei,
+and curvature causing geodesic deviation. The symT. Brown, J. Clark, J. Kaplan, S. McCanmetry group GA generates the vertical directions as
+dlish, and C. Olah. A mathematical framework
+innitesimal gauge transformations, and the connecfor transformer circuits. Transformer Circuits
+tion denes a gauge-xed dynamics. Generalization
+Thread, 2021.
+depends on d = dim N and the connection curva[3] S. ichi Amari. Natural gradient works eciently
+ture κ; compression is lossless i it preserves bers;
+in learning. Neural Computation, 10(2):251276,
+entanglementmeasured by Ωdegrades all three si1998.
+multaneously. The semantic manifold carries a global
+topology that constrains what can be reached by any [4] J. Kileel, M. Trager, and J. Bruna. On the exprescontinuous optimization.
+sive power of deep polynomial neural networks. In
+
+Advances in Neural Information Processing Sys-
+
+The framework implies three things for practice.
+tems, volume 32, 2019.
+The relevant dimension is d = n − dim GA , not
+n. The symmetry group GA is a design parame- [5] C. Olah, N. Cammarata, L. Schubert, G. Goh,
+M. Petrov, and S. Carter. Zoom in: An introter: larger symmetry groups produce larger bers,
+duction to circuits. Distill, 2020. doi: 10.23915/
+smaller d, and better generalization per paramedistill.00024.001.
+ter. Training procedures that reduce curvature
+normalization, equivariant architectures, residual
+[6] B. O'Neill. The fundamental equations of a subconnectionsimprove not just optimization stability
+mersion. Michigan Mathematical Journal, 13(4):
+but compression capacity and generalization simulta459469, 1966.
+neously, because all three are governed by the same
+[7] N. Thomas, T. Smidt, S. Kearnes, L. Yang, L. Li,
+geometric object.
+K. Kohlho, and P. Riley. Tensor eld networks:
+The central open problem is computational: the JaRotation- and translation-equivariant neural netcobian DΦ(θ) has dimensions |N | × n and is proworks for 3D point clouds. In arXiv preprint
+hibitively large for modern architectures. Ecient
+arXiv:1802.08219, 2018.
+approximations remain the primary obstacle between
+[8] C. Villani. Optimal Transport: Old and New.
+this theoretical framework and practice.
+Springer, 2009.
+What the framework provides is a correct starting
+point: a precise identication of the objects that mat- [9] M. Zaheer, S. Kottur, S. Ravanbakhsh, B. Póczos,
+R. Salakhutdinov, and A. Smola. Deep sets. In
+ter and a rigorous account of why they matter. The
+Advances in Neural Information Processing Sysgeometry of what a neural network learns is the getems, volume 30, 2017.
+ometry of the semantic manifold N , not the geometry of the parameter space Θ. The realization map
+Φ : Θ → N is the structure connecting the two.
+
+Parameters are coordinates in a gauge space.
+Models are points in the quotient. Every question
+about learning, generalization, compression, and
+interpretation that is asked in Θ should be asked
+instead in N . Meaning is invariant under
+implementation.
+
+References
+[1] S. Bhojanapalli, B. Neyshabur, and N. Srebro.
+Global optimality of local search for low rank matrix recovery. In Advances in Neural Information
+Processing Systems, volume 29, 2016.
+[2] N. Elhage, N. Nanda, C. Olsson, T. Henighan,
+N. Joseph, B. Mann, A. Askell, Y. Bai, A. Chen,
+T. Conerly, N. DasSarma, D. Drain, D. Ganguli, Z. Hateld-Dodds, D. Hernandez, A. Jones,

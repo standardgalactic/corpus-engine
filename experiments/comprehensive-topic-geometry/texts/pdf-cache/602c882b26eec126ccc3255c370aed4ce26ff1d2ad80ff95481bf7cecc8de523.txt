@@ -1,0 +1,732 @@
+Diagnostic Coordinates and the Time of Repair:
+A Correction to the Anti-Alignment Theorem
+Flyxion
+July 2026
+Abstract
+History Before Function’s Anti-Alignment Theorem shows that the most efficient
+compression of a history into an operator generically maximizes repair entropy,
+discarding the diagnostic surplus needed to repair the operator later. This note
+argues that the theorem, as stated, carries an unexamined assumption: that the trace
+evaluated at compression time and the trace available at repair time coincide. Four
+cases separate origin from availability. A folk recipe compressed from decades of
+trial and error never retains the coordinates at all. A theory-first legacy codebase
+retains them at design time and loses them passively through transmission. An
+error-correcting decoder retains coordinates sufficient for an assumed fault space
+and silently misapplies them, with full confidence, to faults outside that scope. A
+DRAM cell would lose its coordinates on a fixed physical schedule but does not,
+because a scheduled, active process continually regenerates them. Together these
+cases motivate diagnostic coordinate availability D(O, t; E), evaluated at the time
+of repair and relative to a stated fault space, as the operative variable, with historyfirst compression, transmission decay, scope mismatch, and absence of maintenance
+standing as four distinct mechanisms by which D can fail rather than four different
+phenomena requiring separate theories. A further distinction, drawn from the
+difference between working within an accepted framework and adopting a new one,
+separates vertical repair, which recovers or extends coordinates already representable
+in an operator’s diagnostic vocabulary, from horizontal repair, which requires a
+coordinate type that vocabulary never contained; the altitude recipe’s eventual
+resolution is shown to be horizontal rather than a case of restored availability. The
+central claims are stated as conjectures, and a stripped-documentation test case
+designed to isolate origin from availability directly is proposed and left unrun.
+
+1
+
+1
+
+The Theorem and Its Hidden Assumption
+
+History Before Function proves an Anti-Alignment Theorem for its compression map C :
+H → F , where a history H is compressed into an operator F governing future behavior.
+The theorem states, informally, that the most minimal retention of H consistent with
+F ’s observed behavior weakly maximizes repair entropy, the log-count of fault locations
+consistent with a given symptom, and does so strictly whenever the discarded material
+would have excluded some fault hypothesis. Efficient compression, in other words, is
+generically the worst choice for later repairability, because execution and diagnosis are
+different objectives and compression is optimized for the former.
+The theorem is stated against a single trace, evaluated once, at the moment of compression. That is an assumption, not a neutral simplification, and it is worth stating
+plainly: the theorem implicitly identifies the trace available for repair with the trace that
+was compressed in the first place. Call this the synchrony assumption. Under synchrony,
+an operator’s repairability is fixed at birth by how it was compressed, and the natural
+corollary is a two-class picture: history-first operators, recipes, common-law traditions,
+biological adaptations, arise through unrecorded trial and error and are compressedand-therefore-repair-poor from the start; theory-first operators, engineered systems with
+explicit derivations, retain their diagnostic coordinates because the derivation was never
+discarded to begin with.
+The synchrony assumption is false in general, and two cases show why in complementary ways.
+
+2
+
+Two Cases That Separate Origin from Availability
+
+2.1
+
+The Altitude Recipe: History-First, Compressed at Birth
+
+A recipe refined over generations at sea level absorbs observations such as dough rising
+too quickly, crust drying before the interior cooks, and proofing time varying with humidity into a handful of timings and ratios. The compression is optimal for execution: the
+recipe succeeds reliably within its original regime. It is pathological for diagnosis: moved
+to altitude, where boiling point and evaporation rate shift, the recipe fails, and nothing
+in the compressed operator distinguishes this failure from any other. The discarded
+distinctions were never retained: this is synchrony holding as stated, diagnostic poverty
+present from the moment of compression because the trace never contained the relevant
+coordinates.
+
+2.2
+
+The Legacy Codebase: Theory-First, Decayed by Transmission
+
+A codebase built from an explicit design, with derivations, performance analyses, and
+documented rationale for every load-bearing constant, is theory-first in exactly the sense
+the two-class picture requires. Yet after years of refactoring, personnel turnover, and
+undocumented patches, the same codebase can present a repair situation indistinguishable from the recipe’s: a magic constant nobody can currently explain, functionally
+2
+
+load-bearing, whose original justification existed but did not survive transmission. The
+operator itself, the running code, is unchanged. What changed is D(O, t), the diagnostic
+coordinates available at the time repair is attempted, which decayed after the operator
+was built rather than being absent from it at birth.
+This is the case the synchrony assumption cannot accommodate. Origin alone does
+not predict outcome: a theory-first operator can end up exactly as repair-poor as a historyfirst one, not because of how it was compressed, but because of what happened to its
+coordinates afterward.
+
+3
+
+Diagnostic Coordinates
+
+Definition 3.1 (Diagnostic Coordinate). Given an operator O and a space of admissible fault
+hypotheses for O’s observed symptoms, a diagnostic coordinate is a retained distinction, in the
+sense already established by the Ecology of Distinctions’ Axiom of Distinction, between two
+otherwise indistinguishable candidate histories that would have produced different present failures.
+Formally, if H1 and H2 are two histories compatible with O’s current behavior but would diverge
+under some future perturbation, a diagnostic coordinate is any retained information sufficient to
+separate H1 from H2 before that perturbation is observed.
+On this reading, a diagnostic coordinate is not a new primitive requiring its own
+theory. It is a distinction, in the corpus’s existing sense, evaluated specifically over the
+space of candidate generating histories rather than over states in general. The recipe’s
+altitude failure is precisely the case where no such distinction was ever retained between
+the histories consistent with sea-level success. The codebase’s magic constant is the case
+where such a distinction existed and was subsequently lost.
+Definition 3.2 (Diagnostic Coordinate Availability). D(O, t) is the number of diagnostic
+coordinates, in the sense above, retained and accessible for operator O at time t.
+
+4
+
+First Correction: Temporal Availability
+
+Repair entropy can be written explicitly as a function of which trace is consulted. Let T
+denote a retained trace, s an observed symptom, H the space of candidate generating
+histories, and h ∼T O the relation that h remains compatible with trace T and present
+operator O. Then
+R(s | T ) = log |{h ∈ H : h ∼T O, h
+s}| .
+The Anti-Alignment Theorem, in this notation, is a claim about R(s | Tc ), repair entropy
+evaluated against the trace Tc retained at compression time. The synchrony assumption
+is the substitution Tr = Tc , identifying the trace available at repair time with the trace
+retained at compression. Under that substitution the theorem’s conclusion is exact; once
+the substitution is dropped, the theorem gives R(s | Tc ) while the quantity a repair
+process actually faces is R(s | Tr ).
+
+3
+
+Proposition 4.1 (Synchrony Reduction). If Tr = Tc , the corrected diagnostic-coordinate
+formulation reduces to the original Anti-Alignment Theorem.
+Proof. If Tr = Tc , every coordinate available at repair time is exactly one retained by the
+compression process, and no later degradation or regeneration changes the candidatehistory partition. The repair entropy computed from Tr therefore equals the repair
+entropy computed from Tc , and the corrected formulation collapses to the compressiontime theorem.
+This proposition is worth stating precisely because it fixes the corrected claim’s
+relationship to the original: not a rival result, but a strict generalization that recovers the
+original theorem exactly in the special case, repair immediately following compression,
+where the original theorem’s implicit assumption happens to hold.
+Proposition 4.2 (Compression Increases Repair Entropy). Let T 0 be obtained from T by
+deleting a diagnostic coordinate that separates two candidate histories compatible with symptom s.
+Then R(s | T 0 ) ≥ R(s | T ), with strict inequality whenever the deleted coordinate excluded at
+least one candidate history.
+Proof. Deleting a coordinate cannot remove any candidate history from the set compatible
+with the observed symptom; it can only merge previously distinguished histories. The
+set counted by R(s | T 0 ) therefore contains the set counted by R(s | T ), and taking
+logarithms preserves the inequality. If the deleted coordinate had excluded at least one
+candidate history, the containment is strict, so the entropy strictly increases.
+Conjecture 4.1. Repair difficulty for an operator O at time t is governed by D(O, t), diagnostic
+coordinate availability at the time repair is attempted, and not by whether O’s origin was historyfirst or theory-first. Formally,
+repair difficulty(O, t) ∝
+
+1
+,
+D(O, t)
+
+with history-first compression standing as one mechanism, among others, by which D can be low,
+rather than as the defining condition for low repairability.
+Under this reading, the Anti-Alignment Theorem is not wrong; it is a special case of a
+more general claim, correct precisely when D(O, tcompression ) = D(O, trepair ), which holds
+automatically for operators repaired shortly after compression but is not guaranteed
+by the compression process itself. The theorem’s real content, on this reading, was
+never about history-first origin per se. It was an early, correct observation about one
+specific mechanism, execution-optimized compression, that reliably produces low D
+at the moment of compression, stated in a form that did not yet distinguish it from
+availability at arbitrary later times.
+A passive-decay model makes the codebase case concrete. Let D(O, t) = D(O, t0 )e−λ(t−t0 ) ,
+where λ aggregates personnel turnover, documentation loss, refactoring drift, and institutional forgetting.
+
+4
+
+Proposition 4.3 (No Fixed Advantage Survives Unbounded Decay). For any history-first
+operator Oh with low initial diagnostic availability D(Oh , t0 ), and any theory-first operator Of
+with high initial diagnostic availability D(Of , t0 ) and decay rate λ > 0, there exists a finite later
+time t∗ such that D(Of , t∗ ) ≤ D(Oh , t0 ).
+Proof. Since λ > 0, D(Of , t0 )e−λ(t−t0 ) → 0 as t → ∞, so for any fixed positive threshold
+D(Oh , t0 ) there exists a finite t∗ at which D(Of , t∗ ) ≤ D(Oh , t0 ).
+This proposition is deliberately modest, and it is worth being explicit about the scope
+of what it shows: it is a generic fact about exponential decay toward zero, true of any
+positive quantity decaying at any rate λ > 0, and it does not by itself distinguish anything
+specific to theory-first operators beyond the presence of decay. What it establishes,
+precisely because it needs so little, is that no fixed initial advantage in D is protective
+against unbounded neglect; origin sets D(O, t0 ), but nothing about origin bounds λ.
+
+5
+
+A Test Case
+
+The clearest way to separate origin from availability empirically is a case where they are
+pulled apart by construction rather than by accident. Consider a theory-first operator, an
+engineered component with a complete design derivation, whose documentation is then
+deliberately removed after the fact: comments stripped for intellectual-property reasons,
+the derivation withheld from the shipped artifact, the operator itself left completely
+unchanged. This differs from the codebase case in an important way: transmission decay
+there is gradual and unintentional, confounded with genuine forgetting across personnel
+and time. Deliberate stripping isolates the variable directly, theory-first origin held fixed,
+D(O, t) manipulated directly and independently of any historical compression process.
+Open Question 5.1. If repairability of such a component drops to match the recipe’s failure profile
+once its documentation is stripped, that is strong evidence that D(O, t) is the operative variable and
+origin is not independently protective. If repairability instead remains higher than the recipe case
+despite the stripping, something about theory-first origin is doing work the diagnostic-coordinate
+reframing has not yet captured, and the correction proposed here is incomplete.
+This question is left open, and it names one failure mode, silent absence, where repair
+simply cannot proceed because D(O, t) has dropped too low to distinguish any fault
+hypothesis at all. There is a second, sharper failure mode that the recipe and codebase
+cases do not by themselves reveal, and it deserves separate treatment because it is not a
+matter of degree along the same axis.
+
+6
+
+Second Correction: Fault-Space Dependence
+
+Two distinct things can go wrong when a coordinate set meets a dynamics it is asked to
+support, and the paper so far has vocabulary for only one of them.
+
+5
+
+Definition 6.1 (Operational Sufficiency). A coordinate set T is operationally sufficient for
+a dynamics F if F can be evaluated using only information contained in T . T is operationally
+insufficient for F when evaluating F requires distinctions absent from T .
+Wilson’s discussion of levels supplies a case of the first kind, refusal rather than silent
+error. A macroscopic description, a chair, characterized without its constituent particles’
+spin and position, cannot be evaluated by the equations of quantum mechanics at all:
+those laws require degrees of freedom the description does not carry, and no output is
+produced, correct or otherwise, until the missing information is supplied [4]. This is
+operational insufficiency in the strict sense of the definition above: F does not run.
+The Hamming decoder is a different failure entirely. Its coordinates are operationally
+sufficient for computing a syndrome from any received word, single-bit fault or not; the
+syndrome function evaluates without complaint on inputs its designers never anticipated.
+What is insufficient is not the ability to run F , but the ability of F ’s output to discriminate
+the actual fault from a merely consistent one. The decoder does not refuse; it answers
+confidently and wrongly. Distinguishing these two modes, a dynamics that cannot be
+evaluated at all against one that evaluates but misidentifies its input, matters because they
+call for different remedies: the first is fixed by supplying the missing information before
+evaluation is attempted, the second only by adding coordinates capable of separating
+cases that current ones conflate, which is exactly the scope-failure problem this section
+develops next.
+Definition 6.2 (Scoped Diagnostic Sufficiency). An operator’s diagnostic coordinates at time
+t are scoped-sufficient for a fault space E if they discriminate every pair of fault hypotheses within
+E, and merely scoped if E is a strict subset of the space of faults the operator will actually encounter.
+The Hamming case shows that D is not adequately described by a single count of
+retained coordinates. Let Edesign be the fault space a repair operator’s coordinates were
+built to resolve, and Eactual the fault space actually encountered. Diagnostic sufficiency
+requires an injective syndrome map σ : E → Σ, where Σ is the set of observable diagnostic
+syndromes; the availability quantity is more properly written D(O, t; E), indexed by fault
+space rather than treated as a bare count. It is useful to make this indexing precise as a
+subset relation rather than only as a scalar.
+Definition 6.3 (Diagnostic Profile). Let P (E) denote the set of fault distinctions available in
+fault space E. The diagnostic profile of operator O at time t is ΠD (O, t) ⊆ P (E). The operator
+is diagnostically complete for E if ΠD (O, t) = P (E), and diagnostically partial relative to E if
+ΠD (O, t) ( P (E).
+The Hamming decoder’s profile is then ΠD (O, t) = P (Esingle ) ( P (Eactual ), complete
+for single-bit faults and partial for the actual fault space once double-bit faults are possible,
+which states the scope-failure result of this section as a subset relation rather than only
+as an informal comparison. The term diagnostically emergent suggested itself here by
+analogy to Wilson’s weak emergence, but is deliberately not adopted: Wilson’s propersubset account earns autonomy through a specific further argument, that the higher-level
+entity’s distinct powers make it non-identical to its base by Leibniz’s Law, and nothing in
+6
+
+a decoder’s coordinate profile does comparable work. Diagnostically partial claims only
+what the definition above establishes.
+Proposition 6.1 (Scope Failure). If there exist e1 ∈ Edesign and e2 ∈ Eactual \ Edesign such that
+σ(e1 ) = σ(e2 ), then no deterministic repair procedure using only σ can distinguish e1 from e2 .
+Proof. A deterministic repair procedure using only σ receives the same input for e1 and
+e2 and must therefore return the same output for both. If the correct repairs for e1 and e2
+differ, the procedure misrepairs at least one of them.
+Remark 6.1. The deterministic case is what the circuit example needs, since a syndrome decoder is
+a deterministic function of the syndrome. A randomized procedure with access to a prior over fault
+likelihoods could in principle do better than chance even without deterministic distinguishability;
+the proposition above does not rule this out; the claim proved here is only that no repair choice can
+be certified by σ alone, not that no procedure whatsoever can outperform pure guessing.
+Error-correcting memory gives a clean, checkable instance of this scope failure. A
+Hamming(7,4) code retains exactly three syndrome bits, sufficient to distinguish any
+single-bit-error hypothesis, Edesign , from the transmitted codeword. D(O, t; Edesign ) is
+high: the coordinates needed to diagnose the design-assumed fault space are present,
+retained, and mechanically checkable on every read [3].
+For a single-bit fault ei , the syndrome points to position i and correction restores the
+transmitted codeword. For a double-bit fault, the syndrome computed from the same
+coordinates is generally nonzero and coincides with the syndrome of some single-bit
+fault ek ; the decoder corrects position k with full confidence, and the resulting word
+generally differs from the original by a three-position deviation rather than a correction.
+Because the result satisfies every parity check the retained coordinates are capable of
+running, it is admissible by every test available to the repair operator, and it is not the
+object that was actually transmitted.
+Proposition 6.2 (Confident Error). If an out-of-scope fault shares a syndrome with an in-scope
+fault, and the repair operator always corrects in-scope syndromes, the operator will report success
+on at least some out-of-scope faults.
+Proof. Let eo be an out-of-scope fault and ei an in-scope fault with σ(eo ) = σ(ei ). By
+assumption the operator interprets this syndrome as evidence for ei and applies the
+corresponding correction. Since every check available to the operator is a function of
+the same syndrome, and the corrected object is evaluated only against those checks, the
+operator has no internal basis for refusing the repair, and reports success even though
+the actual fault was not the one repaired.
+This sharpens the first correction rather than replacing it: an operator can have
+D(O, t; Edesign ) high while having no diagnostic capacity whatsoever relative to Eactual \
+Edesign , with no signal internal to the operator marking the boundary between the two.
+The practical circuit response is to add redundancy beyond the original design distance,
+an overall parity bit converting single-error-correction into single-error-correction-withdouble-error-detection, which still cannot repair the larger fault but can at least refuse to
+7
+
+certify a wrong repair as successful [3]. That is a third possible state for an operator to be
+in, beyond simply high or low D: diagnostically silent about its own scope, confidently
+wrong, or honestly reporting the limits of what it can currently distinguish. Which
+of these three an operator occupies is not visible from repairability alone, since silent
+miscorrection and successful repair look identical from outside until the wrong repair’s
+consequences surface later.
+The scoped-sufficiency result also corrects an assumption that has been running
+informally underneath the codebase case since it was first introduced: that more retained
+coordinates is simply better. That was never quite the claim, and it is worth stating the
+correct version explicitly.
+Proposition 6.3 (Diagnostic Autonomy). An operator need not retain every distinction
+present in its generating history to remain repairable. It need only retain those distinctions that
+discriminate faults within the relevant fault space Eactual ; additional retained distinctions may
+increase descriptive fidelity to that history without increasing repairability.
+This is stated as a proposition rather than proved from anything already established,
+and its justification is a motivated analogy rather than a derivation: Wilson’s weakemergence account of ordinary objects treats a higher-level entity’s autonomy as arising
+from retaining a proper subset of its physical base’s causal powers, not the full set,
+with additional lower-level powers contributing to descriptive completeness without
+contributing to the higher-level entity’s own causal profile [4]. The parallel suggested
+here is that repairability, like Wilson’s causal autonomy, tracks selective sufficiency rather
+than maximal retention, but the two claims rest on different grounds, hers on Leibniz’s
+Law applied to distinct power profiles, this one on the definition of scoped diagnostic
+sufficiency above, and the analogy should be read as motivating the proposition rather
+than establishing it.
+
+7
+
+Repair Warrant and the Null Intervention
+
+Diagnostic sufficiency is not yet repair warrant. An operator may possess enough coordinates to identify a fault while lacking sufficient evidence that any available intervention
+will improve the state. This distinction is especially important when repair is itself capable of destroying structure that the incumbent still preserves. The Hamming example
+already exhibits the limiting case: an operator can diagnose according to every distinction
+available to it, apply the corresponding correction, and produce a state that passes its
+own verification procedure while being farther from the transmitted object than the state
+it replaced. Diagnosis therefore supplies a reason to consider intervention, not a license
+to intervene.
+
+7.1
+
+The reference class
+
+To state this distinction formally, let h denote the trajectory available at repair time. Two
+distinct objects are needed, answering two different questions.
+
+8
+
+The first, F(h), is descriptive and history-relative:
+F(h) = { f | h ⊕ f remains admissible },
+the set of continuations still reachable given what has actually happened to h. This is the
+object used for admissibility equivalence,
+h1 ∼adm h2
+
+⇐⇒
+
+F(h1 ) ∼
+= F(h2 ),
+
+under whatever equivalence of continuation structures the surrounding framework
+adopts.
+The second object is normative and repair-relative, and must not be generated from
+F(h). If h has already destroyed some admissible futures, those losses are facts about
+F(h); they must not automatically become the standard against which repair of h is
+judged, or a sufficiently damaged trajectory would make its own diminished future set
+the norm for its own repair.
+Instead, introduce a governing constraint structure Γh and repair-time boundary data
+B(h) — the facts the intervention is not entitled to rewrite — and define
+
+RΓ (h) = ExtΓh B(h) = { r | r extends B(h) and r |= Γh }.
+Γh requires its own provenance: the repair operator must not be permitted to infer
+Γh solely from the damaged trajectory it is supposed to repair. It must come from an
+independently retained specification, invariant, contract, interface obligation, or other
+diagnostic coordinate. This is the same requirement the framework already places on
+diagnostic coordinates generally: repair requires retained information external to the
+damaged object, not derived from it.
+The discrepancy between F(h) and RΓ (h) can itself be read as lost admissible reachability due to damage. Repair, under this reading, is not an attempt to make the past
+resemble some canonical past; it is an attempt, where possible, to restore continuation
+possibilities licensed by Γh without falsifying irreversible boundary facts.
+
+7.2
+
+Structural diagnostics and marginal effect
+
+A structural diagnostic is defined relative to RΓ (h) rather than to a single canonical
+history. Let
+
+δdep h, RΓ (h)
+denote a structure-sensitive distance from h to the admissible reference class, aggregated
+over multiple admissible references by a soft minimum. Schematically, if ddep (h, r) is a
+dependency-sensitive trajectory distance and β > 0 controls concentration,
+X
+
+
+
+1
+δdep h, RΓ (h) = − log
+wr exp −β ddep (h, r) ,
+β
+r∈RΓ (h)
+
+with nonnegative weights wr summing to one. A distance to a single distinguished history
+would measure fidelity to that history rather than departure from the admissible class,
+9
+
+conflating structural resemblance with admissibility; the reference class is essential for
+exactly this reason. The structural diagnostic is consequently subordinate to admissibility,
+not a definition of admissibility equivalence itself.
+What matters for repair choice is not the incumbent value of this diagnostic but the
+marginal structural effect of a proposed intervention.
+Definition 7.1 (Marginal Dependency Effect). For a candidate intervention a, define
+
+
+
+∆dep a | h, RΓ (h) = δdep h ⊕ a, RΓ (h) − δdep h, RΓ (h) ,
+where h ⊕ a is the trajectory obtained by appending intervention a to h.
+Thus ∆dep < 0 indicates that the intervention moves the trajectory toward the admissible reference class, ∆dep = 0 indicates no measured structural improvement, and
+∆dep > 0 indicates that the proposed repair increases structural violation. This prevents a
+fault already present in h from being charged indiscriminately to every candidate repair.
+
+7.3
+
+The repair objective and the null intervention
+
+Let E(a | h) denote the direct expected cost of intervention, let R(a | h) denote its irreversible or repair-induced risk, and let M (a | h) denote the evidential margin supporting
+the claim that a improves upon the incumbent. For positive coefficients λ, µ, ν, define
+the repair objective
+
+J(a | h) = E(a | h) + λR(a | h) + µ ∆dep a | h, RΓ (h) − νM (a | h).
+The available action set is required to contain the null intervention ∅, representing
+refusal to alter the incumbent. Define
+
+E(∅ | h) = R(∅ | h) = ∆dep ∅ | h, RΓ (h) = M (∅ | h) = 0.
+It follows immediately that J(∅ | h) = 0.
+Proposition 7.1 (Repair-Warrant Criterion). Suppose ∅ belongs to the available action set
+A(h). An intervention is warranted by the repair objective only if there exists some a ∈ A(h)
+such that J(a | h) < 0. If J(a | h) ≥ 0 for every non-null available intervention, the null
+intervention weakly minimizes J and refusal is warranted.
+Proof. By definition J(∅ | h) = 0. If every non-null a satisfies J(a | h) ≥ 0, then
+J(∅ | h) ≤ J(a | h) for every available action. Conversely, if some intervention satisfies
+J(a | h) < 0, then it strictly improves upon the null intervention according to the
+objective.
+Equivalently, refusal is warranted whenever every available non-null intervention
+satisfies
+
+µ ∆dep a | h, RΓ (h) − νM (a | h) ≥ −E(a | h) − λR(a | h).
+Detected error and warranted correction are formally distinct. A trajectory may be
+known to violate a constraint while every presently available correction remains worse, in
+expectation, than leaving the incumbent untouched. Refusal is therefore not the absence
+of a repair policy; it is an explicit member of the repair policy’s action space.
+10
+
+7.4
+
+Three independent gaps
+
+Three recent results clarify why these distinctions cannot be collapsed into one another.
+Proposition 7.2 (Constraint Satisfaction Does Not Imply Semantic Admissibility). Formal
+satisfaction of an explicit constraint system does not in general imply that the representations
+satisfying those constraints possess the intended semantic grounding.
+Differentiable neurosymbolic systems provide a concrete instance: a learner may
+satisfy the imposed logical constraints by exploiting a cognition shortcut in which neural
+outputs acquire semantically incorrect mappings to logical atoms. The resulting state
+is formally acceptable under the constraint language while failing the semantic interpretation for which those constraints were introduced. Constraint closure and semantic
+closure are therefore distinct requirements.
+Proposition 7.3 (Structural Fidelity and Admissibility Equivalence Are Distinct). Structural trajectory fidelity neither implies nor is implied by admissibility equivalence.
+A dependency-sensitive trajectory metric may assign zero distance only when two
+attributed dependency graphs are related by an appropriate structure-preserving isomorphism, even while remaining invariant under alternative topological serializations of the
+same dependency graph. Admissibility equivalence is coarser. Distinct internal histories
+may preserve the same admissible continuation structure without being dependencyisomorphic. Conversely, close or even exact structural fidelity to an exemplar does not by
+itself establish equality of admissible future sets. Hence
+δdep = 0 6⇒ h1 ∼adm h2 ,
+
+h1 ∼adm h2 6⇒ δdep = 0.
+
+The role of δdep in the repair objective is therefore diagnostic: it measures one class of
+structural violation without defining the equivalence relation over admissible histories.
+Proposition 7.4 (Verification Does Not Imply Repair Warrant). Acceptance of a repaired
+state by a fallible verifier does not in general imply that performing the repair had positive value
+relative to retaining the incumbent.
+Noisy verify–repair loops provide the direct counterexample. When verification and
+repair are both imperfect, repeated correction can degrade an initially correct state even
+while the verifier continues to accept the resulting candidates. The relevant comparison
+is therefore not whether a candidate passes verification in isolation but whether the
+evidence discriminating candidate from incumbent is sufficient to overcome the expected
+costs and risks of intervention. In the present notation, verification acceptance need not
+entail J(a | h) < J(∅ | h) = 0.
+Together these failures establish three independent gaps:
+constraint satisfaction 6⇒ semantic admissibility,
+structural trajectory fidelity 6⇔ admissibility equivalence,
+11
+
+verification acceptance 6⇒ repair warrant.
+They concern different stages of the repair problem. The first concerns whether the
+diagnostic and constraint vocabulary denotes what it is intended to denote. The second
+concerns whether structural resemblance supplies the correct equivalence relation over
+histories. The third concerns whether evidence of improvement is strong enough to
+justify an irreversible intervention. None can substitute for the others.
+The diagnostic-coordinate framework can therefore be sharpened once more. Diagnostic coordinates determine which faults can presently be distinguished. Structural
+diagnostics estimate whether a candidate intervention improves one relevant aspect of
+the trajectory. Evidential margin determines how confidently that improvement can
+be distinguished from verifier noise. Repair cost records what may be lost merely by
+intervening. Only their comparison against the null intervention produces repair warrant.
+
+7.5
+
+When no reference class exists
+
+One boundary case deserves explicit treatment rather than silent assumption. It is possible
+that
+
+ExtΓh B(h) = ∅,
+that no continuation is simultaneously compatible with the boundary data B(h) already
+retained at h and with
+ the governing constraint structure Γh itself. In that case RΓ (h) is
+empty, δdep h, RΓ (h) is undefined, and no available action has a well-defined
+J.
+
+This establishes only that vertical repair under the pair B(h), Γh is undefined — it
+does not by itself establish that Γh is what must change. There are at least two conceptually
+different possibilities: the representational scheme encoded by Γh is inadequate, or
+some member of B(h) has been incorrectly classified as an irreversible boundary fact
+when it was in fact a revisable diagnostic commitment. Treating ExtΓh (B(h)) = ∅ as
+automatically licensing revision of Γh would grant B(h) an epistemic infallibility the rest
+of this framework does not assume.
+Diagnostic sufficiency and repair warrant were both defined relative to a fixed pair
+(B(h), Γh ); their machinery presupposes that this pair admits some continuation against
+which intervention can be evaluated. When it does not, repair must first determine
+whether the obstruction lies in Γh , in the vocabulary through which Γh is expressed, or in
+the classification of some retained condition as an irreversible boundary fact. If the facts
+in B(h) are independently established as irreversible, then revision must occur on the Γh
+side. In either case, repair has ceased to be movement within the fixed representational
+scheme. It has become horizontal.
+This yields three distinct reasons for refusal or escalation, rather than one overloaded
+failure condition:
+• J(a | h) ≥ 0 for every non-null a: an admissible reference class exists, but no
+intervention presently beats refusal;
+• RΓ (h) = ∅: the present repair frame supplies no admissible comparison class at
+all;
+12
+
+• inability to determine whether the obstruction belongs to B(h) or to Γh : itself a
+diagnostic-coordinate deficiency, distinct from either component actually being at
+fault.
+Everything so far, including the objective above, permits interventions within an
+already-fixed representational scheme. Some failures, however, cannot be repaired using
+any coordinate type the operator currently possesses. This motivates a further distinction
+between vertical and horizontal repair.
+
+8
+
+Third Correction: Horizontal Repair
+
+Everything so far treats repair as movement within an already-fixed representational
+scheme: coordinates are present or absent, sufficient or scoped, but in every case they are
+drawn from a vocabulary, ratios and timings for the recipe, syndrome bits for the decoder,
+that was fixed at the moment the operator was compressed. A different part of Wilson’s
+talk, its opening discussion of progress in metaphysics and physics rather than the weakemergence material used above, distinguishes vertical progress in a discipline, working
+out the internal consistency and consequences of accepted framework assumptions,
+from horizontal progress, jumping to an entirely different set of framework assumptions
+[4]. That distinction is Wilson’s own, stated about theoretical inquiry, not about repair;
+what follows transposes it, treating it as a motivated parallel for a first-order distinction
+about operators rather than as an application of anything Wilson herself argues about
+engineering. Repair admits the analogous split, and the two cases already on the table
+divide along it in a way worth making explicit.
+Definition 8.1 (Vertical and Horizontal Repair). A repair is vertical when diagnosis proceeds
+by recovering or extending coordinates within an operator’s existing representational scheme:
+the same type of syndrome, the same kind of distinction, applied more completely or restored
+after decay. A repair is horizontal when successful diagnosis requires a coordinate of a kind not
+previously represented in the operator’s diagnostic vocabulary at all, so that the fault space itself
+must be redescribed rather than merely covered more fully by existing means.
+The SECDED extension of the earlier Hamming case is vertical by this definition.
+Adding an overall parity bit to convert single-error-correction into single-error-correctionwith-double-error-detection stays entirely within the existing representational scheme:
+one more syndrome bit of the same kind as the three already present, extending Edesign
+without introducing any new type of coordinate. The scheme gets more of what it already
+had.
+The altitude recipe’s eventual resolution is horizontal, and it is worth being precise
+about why recovery is not the right description of what happens. Nothing about the
+original compression ever separated sea-level histories from altitude histories; there was
+no coordinate to lose, decay, or fail to recover, in contrast to the codebase case, where
+the original derivation existed and could in principle be reconstructed from old records
+or a former engineer’s memory. When a baker eventually diagnoses the altitude failure,
+what gets introduced, boiling point, atmospheric pressure, evaporation rate, is not a
+13
+
+restored fragment of the original compression. It is a coordinate of a kind the recipe’s
+representational vocabulary, ratios and timings, never contained and could not have
+expressed. The repair does not recover D(O, t; E) toward some earlier value; it enlarges
+the space of representable coordinates itself.
+Proposition 8.1 (Horizontal Repair Is Not Availability Restoration). Let C(O, t) denote the
+set of coordinate types representable in operator O’s diagnostic vocabulary at time t. Vertical repair
+operates entirely within a fixed C(O, t), increasing D(O, t; E) for E expressible using coordinates
+already in C(O, t). Horizontal repair requires C(O, t0 ) ) C(O, t) for some later t0 : a coordinate
+type not representable in C(O, t) becomes representable, and only then can the corresponding
+fault space be diagnosed at all.
+Proof. If a fault hypothesis distinguishing e1 from e2 requires a coordinate type absent
+from C(O, t), no syndrome map σ constructible from C(O, t) can separate e1 from e2 , by
+the same argument as the Scope Failure proposition above, since σ’s domain is fixed by
+the representable coordinate types available to construct it. Distinguishing e1 from e2
+therefore requires a coordinate type outside C(O, t), which is exactly C(O, t0 ) ) C(O, t)
+for the t0 at which that type becomes available.
+This proposition is the least settled claim in the paper, and it is worth flagging why:
+everything else here sharpens or corrects a single existing theorem within one representational scheme, and the diagnostic-coordinate vocabulary was deliberately built to avoid
+new ontology, grounding itself in the Ecology of Distinctions’ existing apparatus rather
+than introducing a fresh primitive. C(O, t), the set of representable coordinate types, is
+not obviously reducible to that apparatus in the same way; whether horizontal repair
+can be given the same treatment as the rest of this note, as a special case of an existing
+recoverability or distinction-theoretic result, or whether it genuinely requires new formal
+machinery this corpus does not yet have, is left open rather than resolved here.
+
+9
+
+Active Regeneration as a Fourth Case
+
+The codebase case showed D(O, t) decaying passively after compression, coordinates
+present at design time and lost through ordinary transmission. Dynamic memory circuits
+show the opposite discipline is possible: a DRAM cell’s stored charge decays according
+to V (t) = V0 e−(t−tlast )/τ , and the cell remains admissible only while t − tlast stays below
+a threshold set by τ and the minimum distinguishable voltage [3]. Left alone, such a
+cell would follow the codebase’s trajectory exactly, diagnostic and even representational
+capacity draining away on a fixed physical timescale. What prevents this is not a more
+efficient initial compression but a scheduled, active process, refresh, that rewrites the cell
+before decay crosses the threshold, resetting tlast and regenerating the condition for the
+cell’s own future readability.
+This gives the corrected claim a fourth case to sit alongside the recipe, the codebase,
+and the miscorrecting decoder: an operator whose D(O, t; E) would decay like the codebase’s but is instead held constant by continuous, deliberate reinvestment, rather than by
+a one-time compression choice at any point in its history.
+14
+
+Proposition 9.1 (Refresh as Coordinate Regeneration). If a memory cell is refreshed at
+intervals ∆t < τ log(V0 /Vmin ), its readability condition is maintained indefinitely under the
+exponential-decay model.
+Proof. After each refresh the voltage is restored to V0 . The minimum voltage before the
+next refresh is V0 e−∆t/τ , and ∆t < τ log(V0 /Vmin ) gives V0 e−∆t/τ > Vmin , so the cell never
+falls below threshold. The same argument applies after every subsequent refresh.
+Repairability, on this reading, is not fixed by an operator’s origin, nor is it simply
+a quantity that decays; for at least one real physical system, it is actively maintained
+against a known decay process by treating diagnostic availability as something requiring
+ongoing work rather than a property to be gotten right once.
+
+10
+
+Conclusion
+
+The correction proposed in this note now rests on four cases, distinguished formally by
+writing diagnostic availability as D(O, t; E) rather than as a bare count. The recipe has
+low D(O, tc ; Eactual ) because the relevant distinctions were never retained. The codebase
+has high D(O, tc ; Eactual ) at compression but declining D(O, tr ; Eactual ) at repair, through
+passive transmission decay. The Hamming decoder has high D(O, t; Edesign ) but effectively zero D(O, t; Eactual \ Edesign ), a scope failure rather than an absence. The DRAM
+cell has a naturally decaying coordinate condition prevented from mattering by active
+regeneration.
+What began as a single temporal correction, that repair time and compression time
+need not coincide, is now four distinct claims rather than one: that the two times must be
+separated; that diagnostic coordinates are only meaningful relative to a stated fault space,
+not as a bare count; that availability can be produced, lost, or restored over time rather
+than simply decaying monotonically from a value fixed at origin; and that some repairs
+cannot be described as availability restoration at all, because they require a coordinate
+type the operator’s representational scheme never contained. Origin explains none of the
+four cases’ outcomes on its own. The altitude recipe, introduced early as an instance of
+coordinates simply never retained, turns out on closer inspection to motivate the fourth
+claim rather than only the first: its failure is a matter of absent D, but its eventual repair,
+if it comes, is horizontal rather than a recovery of anything that was ever there to recover.
+A further question these claims raise, and one this note does not attempt to answer, is
+how D(O, t; E) depends jointly on the three quantities this note has now distinguished:
+representable vocabulary C(O, t), temporal availability, and fault space. The DRAM and
+Hamming cases both hold vocabulary fixed while varying time or scope respectively; the
+altitude recipe is the only case among the four where vocabulary itself is what changes,
+and that asymmetry is worth taking seriously rather than treating as incidental. It is
+tempting to write D(O, t; E) = A(O, t) · S(O, E) and ask when such a factorization holds,
+but committing to a multiplicative form this early would assume more structure than the
+four cases actually establish. The more honest open question is simply
+
+D(O, t; E) = f C(O, t), A(O, t), E
+15
+
+for some dependency f not yet characterized, together with the narrower question of
+whether C(O, t) functions as a bound on the other two arguments, as the discussion of
+scope in Section 6 suggested, or as a fully independent third factor. Both remain open, and
+settling either is left for a paper this note has not yet become. The stripped-documentation
+test proposed above remains the cleanest way to isolate origin from availability directly,
+and it is still unrun.
+
+A Diagnostic Coordinates as Partitions of Candidate-History
+Space
+The repair-entropy argument in Section 3 is already, implicitly, an argument about partition coarsening; this appendix states it as one explicitly, since doing so shows precisely
+why scope failure and coordinate loss are instances of a single underlying phenomenon
+rather than two unrelated failure modes.
+Definition A.1 (Induced Partition). For a retained trace T , let P(T ) be the partition of the
+candidate-history space H in which h, h0 ∈ H lie in the same block if and only if T cannot
+distinguish them, h ∼T O ⇔ h0 ∼T O for the operator O in question.
+Definition A.2 (Coarsening). P(T 0 )  P(T ) when P(T 0 ) is coarser than P(T ), that is,
+every block of P(T ) is contained in some block of P(T 0 ). If T 0 is obtained from T by deleting
+a diagnostic coordinate, P(T 0 )  P(T ), since deleting a coordinate can only merge previously
+separated blocks.
+Proposition A.1. Compression Increases Repair Entropy (Section 3) is a corollary of coarsening:
+R(s | T ) is the logarithm of the size of the block of P(T ) containing the histories compatible with
+symptom s, and coarsening a partition cannot decrease, and generically increases, the size of the
+block containing any fixed element.
+The scope-failure result of Section 6 admits the same reading at one remove: a fault
+space E supplies a second partition, this one on fault hypotheses rather than histories, and
+scoped sufficiency is exactly the requirement that the partition induced by an operator’s
+coordinates refine the partition an adequate diagnosis of E would require.
+Definition A.3 (Diagnostic Profile Lattice). Order diagnostic profiles by inclusion, Π1 ≤
+Π2 ⇐⇒ Π1 ⊆ Π2 . The Hamming(7,4) decoder occupies the node ΠD (O, t) = P (Esingle );
+the SECDED extension occupies a strictly larger node, adding double-error detection without
+full double-error correction; complete diagnosis relative to Eactual is the top element of the lattice
+restricted to profiles achievable without enlarging C(O, t).
+This lattice gives Section 6’s informal comparison, ”high relative to Edesign , absent
+relative to Eactual \ Edesign ,” a precise ordering rather than only a verbal one. It is deliberately not extended further here. A natural next step would be to posit an operator Φ
+mapping C(O, t) to the diagnostic profiles it makes achievable, ΠD (O, t) = Φ(C(O, t)),
+but Φ introduced this way would carry no stated properties, no domain or codomain
+structure beyond the bare claim that it exists, and defining it would give the appearance
+16
+
+of formalizing the relationship between vocabulary and profile without actually constraining it. The honest statement of that relationship is the open question closing the
+main text, that ΠD (O, t) is bounded by C(O, t) in some manner not yet characterized,
+and this appendix stops at the point where further notation would outrun what has
+actually been established.
+
+17
+
+References
+[1] Flyxion. History Before Function: Compression as the Origin of Operators. Admissibility Program, 2026. https://standardgalactic.github.io/alphabet/example/
+history-before-function.pdf
+[2] Flyxion. The Ecology of Distinctions. Admissibility Program. https:
+//standardgalactic.github.io/spherepop/textbook/The_Ecology_of_
+Distinctions.pdf
+[3] Flyxion. The Continuation Geometry of Circuits. Independent Researcher, 2026.
+https://standardgalactic.github.io/robotics/continuation_geometry_of_
+circuits.pdf
+[4] Wilson, J. The Emergence of Ordinary Objects. Talk presented at Metaphysics Within
+and Without Physics, Western University, London, ON, June 7–8, 2014. Supported by
+the Social Sciences and Humanities Research Council (SSHRC), the Rotman Institute
+of Philosophy, the Department of Philosophy, the Faculty of Arts and Humanities,
+and Research Western. https://youtu.be/SNnb7wWOwoQ
+
+18

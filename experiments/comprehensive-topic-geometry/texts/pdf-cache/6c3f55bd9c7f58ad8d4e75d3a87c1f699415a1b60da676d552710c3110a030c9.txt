@@ -1,0 +1,568 @@
+Building Forth from Spherepop Primitives:
+Stacks, Continuations, and Recursive Control
+Flyxion
+August 2026
+Abstract
+This essay demonstrates that a small Forth compiler can be derived from a compact
+Spherepop machine rather than implemented as an unrelated collection of parsing and
+runtime tricks. Starting from only a few structural operations—introduce a value,
+remove a value, duplicate a reachable value, exchange adjacent positions, compose
+transformations, and preserve a continuation for later return—the familiar Forth data
+stack, return stack, dictionary, reverse Polish notation, colon definitions, conditionals,
+and nested loops emerge as progressively richer organizations of the same primitive
+state transitions. The central claim is that Forth exposes precisely the machinery
+Spherepop is designed to make explicit: values are not merely stored but moved through
+a structured field of stack positions, words are local transformations of that field, and
+control flow is constructed from continuation, repetition, and return rather than hidden
+inside a conventional syntax tree.
+
+1 Forth as a Language of Explicit State Transformation
+Forth is unusually compatible with Spherepop because it already operates at the level of
+explicit state transformations. In an ordinary expression language, the source text
+(2 + 3) ∗ 4
+contains a syntax tree whose evaluation order must be recovered by the compiler. In Forth,
+the equivalent expression
+23 + 4∗
+already specifies a sequence of transformations on a stack:
+[] −→ [2] −→ [2, 3] −→ [5] −→ [5, 4] −→ [20].
+A Forth word can therefore be represented by a stack effect
+w : Σ → Σ,
+1
+
+where Σ is the machine state. More precisely, once multiple stacks are introduced,
+Σ = (D, R, C, M ),
+with D the data stack, R the return stack, C a control or continuation stack, and M the
+dictionary or memory environment.
+The Spherepop interpretation is that a word does not primarily denote a value. It denotes
+an admissible reconfiguration of reachable positions.
+
+2 The Minimal Spherepop Machine
+The Forth stack effects introduced above are not primitive in Spherepop. They are surface notation for compositions of the four primitives the specification treats as final and
+irreducible:
+P = {Pop, Refuse, Bind, Collapse}.
+Pop commits to a specific option, foreclosing the branches where a different continuation
+was taken. Refuse documents that an option is no longer admissible without erasing the
+historical record of it. Bind couples two elements as dependent without identifying them.
+Collapse observes the accumulated history under a chosen rule, projecting it onto that rule’s
+quotient space. Every other construct in the calculus, and every Forth stack word below, is
+a fixed composition of these four.
+A terminological collision has to be named before it causes confusion: Forth’s stack pop
+(remove the top cell and return it) and Spherepop’s primitive Pop (commit to one branch
+of possibility) denote unrelated operations that happen to share a name. Throughout, the
+capitalized Pop is the Spherepop primitive; lowercase push/pop are the Forth-level effects
+they compile down to.
+
+Push as commitment
+Pushing x onto the data stack is a commitment. Before the push, many continuations of D
+remain possible; the push forecloses all but one:
+
+push(x, D) := Pop D · x .
+
+Stack pop as refusal, not deletion
+Because Spherepop’s history is append-only, x cannot literally be erased when the Forth
+machine ”pops” it. Consumption is a Refuse: x is marked inadmissible for further reference
+while the historical fact of its having been pushed remains in H. What the running machine
+sees is a Collapse of the push/consume log under the rule ”cancel each push against its next
+Refuse and expose only what remains”:
+
+pop(D · x) := Collapsecancel Refuse(x) = (D, x).
+2
+
+The visible data stack at any instant is therefore a quotient view onto an uncollapsed
+push/refuse log, the same relation the specification gives between an ordinary Merge and
+the Bind underneath it.
+
+Duplication as coupling
+dup introduces a second position whose value is dependent on the first rather than independently constructed:
+
+
+dup(D · x) := Pop D · x · Bind(x, x0 ) = D · x · x0 .
+x0 is bound to x, not identified with it, which is why an implementation with structural
+sharing can let the two cells share storage while the calculus still treats them as distinct
+positions.
+
+Swap as collapse under a permutation rule
+swap needs no primitive of its own. It is a Collapse of a Bound pair under the rule that
+exchanges their order:
+
+swap(D · x · y) := Collapseπ Bind(x, y) = D · y · x,
+with π the transposition rule. over, rot, and nip, taken up in the next section, are Collapse
+under other index permutations of the same Bound prefix.
+
+Sequencing as monotone growth
+Composition needs no primitive either; it is the append-only growth of the history itself:
+(f ; g)(Σ) = g(f (Σ))
+
+⇐⇒
+
+H 7→ H · ef · eg .
+
+Where two independently constructed word bodies are stitched together rather than run in
+sequence on a single machine, that stitching is Meld, the monoidal composition of histories,
+rather than ordinary sequencing.
+
+Call and return as Bind and Collapse
+call couples the current instruction pointer to a return address without identifying them,
+then commits to entering the callee:
+
+
+call(a, Σ) = Pop Bind(ip, a) = Σ[R 7→ R · ip, ip 7→ a].
+return resolves that dependency by collapsing the Bound pair under the substitution rule
+that recovers the caller’s instruction pointer:
+
+
+return Σ[R = R0 · a] = Collapsecsubst Bind(ip, a) = Σ[R 7→ R0 , ip 7→ a].
+3
+
+This is exactly the specification’s canonical encoding of application, Application := Collapsecsubst (Bind(u, x))
+a Forth call/return pair is that same Bind/Collapse schema applied to control rather than
+data.
+This establishes the essay’s basic reduction: a Forth virtual machine is a Spherepop
+transition system built from exactly four primitives, whose stacks encode distinct forms
+of reachability, and whose familiar vocabulary (push, pop, dup, swap, call, return) names
+derived compositions rather than independent operations.
+
+3 Reverse Polish Notation as Linear Composition
+This section goes beyond a standard explanation of postfix notation. The interesting Spherepop point is that reverse Polish notation converts a tree-shaped dependency structure into
+a linearized sequence of admissible stack transitions.
+For an operator f of arity two,
+f : A × B → C,
+its stack interpretation is
+fb : D · a · b −→ D · f (a, b).
+Thus the token sequence
+abf
+is not merely an alternative syntax for f (a, b). It is a serialized proof that the operands
+become available before the consuming operation occurs.
+This lets us characterize stack underflow as a failed admissibility condition. For example,
++ : D · n1 · n2 → D · (n1 + n2 )
+is defined only when the data stack contains two compatible numerical values. A compiler
+can therefore associate each word with a symbolic stack signature:
++
+dup
+swap
+drop
+over
+
+( n1 n2 – n3 )
+(x–xx)
+(xy–yx)
+(x–)
+(xy–xyx)
+
+These signatures function as local proofs of stack-shape preservation.
+
+4 Implementing the Data Stack
+Several concrete stack representations can be compared.
+
+4
+
+4.1 Fixed Contiguous Stack
+A fixed contiguous stack uses an array and stack pointer:
+s t r u c t DataStack –
+c e l l s : Vec ¡ C e l l ¿ ,
+3
+sp : u s i z e ,
+4 ˝
+1
+2
+
+Conceptually,
+D = (A, sp),
+with push and pop defined by
+A[sp] ← x,
+
+sp ← sp + 1,
+
+sp ← sp − 1,
+
+x ← A[sp].
+
+and
+
+4.2 Linked Stack
+A linked stack represents every pushed value as a node:
+D = x0 → x1 → · · · → xn .
+It makes persistence and structural sharing easier, but introduces allocation and pointer
+overhead.
+
+4.3 Persistent Stack
+A persistent stack is particularly relevant to Spherepop:
+push(x, D) = Node(x, D).
+Older states remain reachable, so a branch can preserve a prior stack without copying its
+entire contents. This makes speculative execution, rollback, debugging, and transactional
+words easier to describe. It is also the most literal implementation of the ontology’s point
+about consumption from §2: a Forth pop was never a deletion, only a Refuse layered over an
+intact push, so a persistent representation simply stores that fact directly instead of hiding
+it behind reused memory.
+
+4.4 Segmented Stack
+A segmented stack combines contiguous speed with controlled growth. Each segment is a
+bounded region, and segment boundaries become explicit continuation or allocation points.
+The essay should not merely compare performance. It should explain that each representation instantiates a different geometry of reachability.
+5
+
+5 The Return Stack and Control Stack
+Forth traditionally separates the data stack from the return stack. Spherepop gives a principled explanation for the distinction.
+The data stack contains values available to the current computation:
+D = [d0 , . . . , dn ].
+The return stack contains suspended execution contexts:
+R = [r0 , . . . , rm ].
+A call transfers the current instruction pointer into R, then enters the callee:
+(ip, R) 7→ (a, R · ip).
+A return reverses that transfer:
+(ip, R · r) 7→ (r, R).
+We may also introduce a third logical stack for structured loops and exception-like control:
+C = [c0 , . . . , ck ].
+Although a practical implementation might store loop frames on the return stack, separating them analytically is useful. A call frame and a loop frame have different admissibility
+rules even when they share physical storage.
+A call frame might be
+CallFrame(ip),
+whereas a counted-loop frame could be
+LoopFrame(i, `, e),
+with current index i, limit `, and exit address e.
+
+6 Dictionary Structure and Word Compilation
+A Forth dictionary entry can be modeled as
+W = (n, τ, a, κ),
+where n is the name, τ is the stack-effect signature, a is the code or threaded address, and
+κ identifies whether the word executes immediately or is compiled.
+The dictionary becomes a mapping
+Γ : Name * W.
+6
+
+During interpretation, a token is processed by the rule
+
+
+push(number(t), Σ), t is a literal,
+eval(t, Σ) = execute(Γ(t), Σ),
+t ∈ dom(Γ),
+
+
+error,
+otherwise.
+During compilation, ordinary words are appended to the current definition rather than
+immediately executed:
+B ← B · xt(Γ(t)),
+where B is the body under construction and xt is the execution token.
+A colon definition such as
+1
+
+: s q u a r e dup * ;
+
+can be compiled into
+CALL dup
+CALL *
+3 RETURN
+1
+2
+
+or into a threaded representation:
+[xt(dup), xt(*), xt(exit)].
+The Spherepop interpretation is that a new word packages a sequence of primitive pops
+and pushes into a reusable higher-order transition.
+
+7 Stack Words as Derived Spherepop Operations
+This section derives the standard Forth stack vocabulary rather than simply listing it.
+For example:
+drop = pop,
+nip(D · x · y) = D · y,
+over(D · x · y) = D · x · y · x,
+rot(D · x · y · z) = D · y · z · x.
+These can be treated as permutations and contractions over a finite stack prefix. A
+general stack shuffle can be described by an index map
+π : {0, . . . , m − 1} → {0, . . . , n − 1},
+so that
+[x0 , . . . , xn−1 ] 7→ [xπ(0) , . . . , xπ(m−1) ].
+Unlike a pure permutation, π may repeat indices, corresponding to duplication, or omit
+indices, corresponding to deletion. Standard stack words then become a small algebra of
+finite positional transformations.
+7
+
+8 Conditionals as Deferred Continuations
+A conditional can be compiled as a branch over two possible continuations.
+For
+flag IF true − part ELSE false − part THEN
+the runtime behavior is
+
+(
+kt , b 6= 0,
+branch(b, kt , kf ) =
+kf , b = 0.
+
+Compilation emits unresolved branch targets and repairs them once their destinations
+become known. This is an especially natural place to use Spherepop’s repair language.
+The branch itself is an instance of the specification’s Choice encoding, Choice := Pop(A) k
+Refuse(B). Taking the true branch commits, via Pop, to kt , while kf is Refused rather than
+erased, which is why the untaken branch’s code and its unresolved-jump placeholder remain
+fully recoverable from the history even after compilation moves on.
+When IF is encountered, the compiler emits a placeholder:
+1
+
+JUMP˙IF˙FALSE ?
+
+and pushes its address onto the control-flow stack:
+C ← C · pif .
+At ELSE, it emits a second unresolved jump, repairs the first placeholder to point to the
+false branch, and replaces the control-stack entry:
+C · pif 7→ C · pelse .
+At THEN, the remaining placeholder is repaired to the current code address.
+Thus control-flow compilation is not simply code emission. It is monotonic construction
+followed by local address repair.
+
+9 Loops as Recursive Continuation Frames
+The essay’s most distinctive section treats loops as explicit recursive continuation structures.
+A simple indefinite loop
+BEGIN
+body
+3 AGAIN
+1
+2
+
+compiles to
+L : body; jump(L).
+Its denotation is the recursive equation
+K = body; K.
+A conditional loop
+8
+
+BEGIN
+body
+3 UNTIL
+1
+2
+
+has the denotation
+
+(
+return, flag true,
+K = body; popflag;
+K,
+flag false.
+
+A counted loop such as
+10 0 DO
+I .
+3 LOOP
+1
+2
+
+creates a loop frame
+F = (i, `, k),
+where i is the current index, ` the limit, and k the continuation at the loop body.
+Each iteration performs
+(
+(i + 1, `, k), i + 1 < `,
+(i, `, k) 7→
+exit(F ),
+i + 1 ≥ `.
+The loop is recursive because its continuation refers back to the same body entry point.
+It is safe because the evolving index and limit are stored in an explicit frame rather than
+hidden in the host-language call stack.
+In Spherepop terms the loop frame is a Bind of the body’s continuation to itself: each
+iteration is not a fresh commitment but the same coupling observed again under an advancing
+index. This is the concrete case behind the specification’s claim that ordinary concurrency
+and repetition are already expressible through Bind alone, with no separate looping primitive
+and no need for Meld.
+
+10 Nested Recursive Loops
+Nested loops can be represented as a stack of loop frames:
+C = [. . . , Fouter , Finner ].
+The word I reads the index from the topmost frame:
+I(C · Fi ) = i.
+The word J reads the next enclosing frame:
+J(C · Fj · Fi ) = j.
+A nested program such as
+9
+
+3 0 DO
+4 0 DO
+3
+J I . .
+4
+LOOP
+5 LOOP
+1
+2
+
+should be traced. The crucial point is that inner-loop termination pops only the inner frame:
+C · Fouter · Finner −→ C · Fouter .
+Execution then resumes at the continuation stored by the outer frame.
+We can go further and define a recursive combinator:
+(
+k,
+¬p(Σ),
+loop(p, b, k) =
+b; loop(p, b, k), p(Σ).
+Nested loops are then nested fixed points:
+loop(po , bo ; loop(pi , bi , ki ), ko ).
+This connects practical Forth compilation with the more formal account of recursive
+reachability in Spherepop.
+
+11 Direct, Indirect, and Subroutine Threading
+The compiler section compares the principal Forth execution models.
+With indirect threading, a word body contains addresses of execution tokens, and each
+execution token points to code:
+ip → xt → code.
+With direct threading, the word body points directly to code fields:
+ip → code.
+With subroutine threading, the body is emitted as native calls:
+c a l l dup
+c a l l multiply
+3 ret
+1
+2
+
+Spherepop can describe each as a different number of reachability transitions between
+the current instruction and the executable transformation. Indirect threading adds one
+additional pop-like dereference. Direct threading contracts that layer. Subroutine threading
+delegates continuation management to the processor’s call stack.
+
+10
+
+12 Static Stack-Effect Checking
+The essay becomes much stronger if it includes a lightweight compile-time checker.
+Suppose every word has a type
+w : α · I −→ α · O,
+where α is an unknown stack prefix, I is the required input suffix, and O is the produced
+output suffix.
+For example,
+dup : α · x → α · x · x,
++ : α · n · n → α · n.
+Composition is permitted when the output suffix of one word unifies with the input suffix
+of the next. Therefore,
+1
+
+dup *
+
+has the derived effect
+
+dup
+
+*
+
+α · n −−→ α · n · n −
+→ α · n.
+Consequently,
+1
+
+: s q u a r e dup * ;
+
+receives the signature
+square : (n − − n).
+A malformed definition such as
+1
+
+: bad drop + ;
+
+fails because after drop, the compiler cannot prove that two numerical operands remain
+available.
+This makes the Spherepop compiler not merely an executor but an admissibility checker
+for stack trajectories.
+
+13 A Small Compiler Architecture
+The implementation can be divided into four transformations, and Spherepop gives them
+their natural description as stages of one growing history rather than as four unrelated
+compiler passes:
+collapse
+lex
+bind
+H0 −−→ H1 −−−→ H2 −−−−−→ H3 .
+Lexing performs H0 → H1 by committing, via Pop, to a symbolic token for each lexeme
+in the source (the tokenizer itself need only distinguish names, numbers, and delimiters);
+nothing about a token’s meaning is decided yet, only that this token exists at this position.
+Dictionary lookup performs H1 → H2 by Binding each name token to the continuation
+11
+
+its dictionary entry denotes, coupling the two without yet resolving what executing that
+continuation will do. Code generation performs H2 → H3 by Collapsing only as much of the
+Bound history as is needed to obtain concrete threaded code: an immediate word Collapses
+at once, while a forward reference such as an unresolved IF/ELSE placeholder stays Bound
+until the surrounding structure is complete, at which point its repair is itself a further, later
+Collapse under the address-resolution rule. Execution is not a fifth stage; it is the ordinary
+replay of H3 .
+The interpreter/compiler mode
+m ∈ {Interpret, Compile}
+selects which Collapse rule is active at H2 → H3 : under Interpret, each Bound token is
+Collapsed immediately into an executed effect; under Compile, the Collapse is deferred and
+the token’s execution token is instead appended to the body under construction, itself a
+further Bind rather than a Collapse.
+A minimal machine state could be expressed as:
+s t r u c t Machine –
+data : Vec ¡ C e l l ¿ ,
+3
+r e t u r n s : Vec ¡ ReturnFrame ¿ ,
+4
+c o n t r o l : Vec ¡ ControlFrame ¿ ,
+5
+dictionary : Dictionary ,
+6
+code : Vec ¡ I n s t r u c t i o n ¿ ,
+7
+ip : usize ,
+8
+mode : Mode ,
+9 ˝
+1
+2
+
+The instruction set could remain very small:
+enum I n s t r u c t i o n –
+Push ( C e l l ) ,
+3
+Primitive ( Primitive ) ,
+4
+Call ( usize ) ,
+5
+Jump( u s i z e ) ,
+6
+JumpIfZero ( u s i z e ) ,
+7
+Return ,
+8 ˝
+1
+2
+
+Nested recursion does not require a special recursive instruction. It follows from Call,
+Return, and the ability to place a word’s own execution token in its body.
+For example:
+: countdown
+dup .
+3
+1 4
+dup 0 ¿
+5
+IF countdown
+6
+ELSE drop
+7
+THEN
+8 ;
+1
+2
+
+12
+
+is compiled as an ordinary self-reference. At runtime, each recursive call pushes a continuation onto the return stack. The recursion is therefore a dynamically growing path of
+suspended resumptions.
+
+14 The Broader Spherepop Interpretation
+The conclusion argues that Forth clarifies several general Spherepop ideas.
+A value exists operationally when it occupies a reachable stack position. A word is
+an admissible transformation of those positions. A stack effect is a local contract over
+reachability. A call suspends one continuation and activates another. A return pops a
+preserved future. A loop is a continuation repaired so that it points backward. A nested
+loop is a stack of recursively maintained futures. Compilation is the progressive construction
+of a reachable code graph, including temporary holes whose targets are repaired once the
+surrounding structure becomes known.
+The recurring picture beneath all of these translations is that nothing Forth calls removal
+is actually erasure. A dropped value, a taken branch, an exited loop: each survives in the
+history as a Refused option rather than a subtracted one, and the running machine’s view
+of what remains is a Collapse of that history, not the history itself.
+This gives us a clean final formulation:
+Forth compilation is the construction of executable reachability.
+The machine does not begin with expressions and reduce them into stack operations. It
+begins with stack transformations, and expressions emerge as stable compositions of those
+transformations. Spherepop supplies the primitive geometry; Forth supplies the executable
+language.
+
+13

@@ -1,0 +1,464 @@
+Averaging and Correcting:
+Explicit Transformations in Mathematical Problem Solving
+Flyxion
+
+Independent Researcher
+
+October 2026
+Abstract
+Mental multiplication of two numbers that sit symmetrically about a round value is usually
+taught as a single trick: replace 48 × 52 by 502 − 22 . The trick bundles two decisions that
+behave differently. Choosing a reference value is a decision about representation, and its
+correctness is guaranteed for every choice by an elementary identity, 𝑎𝑏 = 𝑚2 +𝑚(𝑢+𝑣)+𝑢𝑣
+with 𝑎 = 𝑚 + 𝑢 and 𝑏 = 𝑚 + 𝑣. Whether a particular choice is useful depends on which
+quantities the person doing the arithmetic can evaluate comfortably, and that is a fact about
+the person and not about the numbers. This essay states the identity and its midpoint
+specialization, separates validity from serviceability relative to a stated repertoire, and
+describes a small tool that verifies each equality in exact arithmetic, refuses a proposed
+transformation that fails, and reports the residual together with a short list of slips that
+would produce it. It then outlines an experiment on how people choose references. No
+educational benefit is claimed, and the experiment is presented as a set of questions.
+
+1
+
+Two decisions
+
+A learner who multiplies 48 by 52 by writing 502 − 22 has done two things that instruction
+tends to present as one. The first is to notice that 48 and 52 lie at equal distances from 50,
+and to introduce 50 as a reference value. The second is to keep the bookkeeping that makes
+the result exact: the departures −2 and +2 from the reference are not discarded but carried
+forward, and their effect on the product is accounted for in the term −22 . The first act is a
+choice among representations of the same problem. The second is a verification that the chosen
+representation still describes the original problem. Because the two are bundled in a single
+memorized pattern, a learner who has the pattern can fail in two different ways: by applying it
+where it is not useful, and by applying it where it is not valid, for instance to a pair that is not
+symmetric, so that a correction term which happened to vanish before is silently dropped.
+The aim here is to pull the two decisions apart in a form that can be stated precisely,
+checked mechanically, and examined experimentally. The mathematical content is elementary
+and is not offered as new. What is offered is a way of describing the choice of reference so
+that its correctness and its usefulness are separate questions, a record format, called a trace, in
+which the obligations incurred by a transformation stay attached to it, and a tool that enforces
+those obligations without repairing a learner’s mistakes on their behalf. The essay makes no
+claim that learners who work this way do better on any outcome. That is a question for the
+experiment sketched in Section 6.
+1
+
+2
+
+The identity
+
+Let 𝑎, 𝑏 and 𝑚 be elements of a commutative ring, for instance integers or rational numbers,
+and write 𝑢 = 𝑎 − 𝑚 and 𝑣 = 𝑏 − 𝑚.
+Proposition 1. 𝑎𝑏 = 𝑚2 + 𝑚(𝑢 + 𝑣) + 𝑢𝑣.
+Proof. Since 𝑎 = 𝑚+𝑢 and 𝑏 = 𝑚+𝑣, distributivity gives (𝑚+𝑢)(𝑚+𝑣) = 𝑚⋅𝑚+𝑚𝑣+𝑢𝑚+𝑢𝑣 =
+𝑚2 + 𝑚(𝑢 + 𝑣) + 𝑢𝑣.
+Nothing in the argument uses integrality or positivity, so the reference 𝑚 may be any
+number at all, including a half-integer or a negative number. This matters for the symmetric
+case, where the natural reference is often not an integer.
+Corollary 1. If 𝑚 = 12 (𝑎 + 𝑏) and 𝑑 = 12 (𝑎 − 𝑏), then 𝑢 = 𝑑, 𝑣 = −𝑑, and 𝑎𝑏 = 𝑚2 − 𝑑2 .
+Proof. Here 𝑢 = 𝑎 − 12 (𝑎 + 𝑏) = 12 (𝑎 − 𝑏) = 𝑑 and 𝑣 = 𝑏 − 12 (𝑎 + 𝑏) = −𝑑, so 𝑢 + 𝑣 = 0 and
+𝑢𝑣 = −𝑑2 . Proposition 1 gives 𝑎𝑏 = 𝑚2 − 𝑑2 .
+The linear term is 𝑚(𝑢 + 𝑣) = 𝑚(𝑎 + 𝑏 − 2𝑚). Over the rationals a product vanishes only
+when a factor does, so the linear term is zero exactly when 𝑚 = 0 or 𝑚 = 12 (𝑎 + 𝑏). The first
+case is the trivial decomposition 𝑢 = 𝑎, 𝑣 = 𝑏, in which nothing has been simplified. The
+midpoint is therefore the unique nontrivial reference that eliminates the linear correction, which
+is the sense in which it is special. It is not the sense in which it is always the best choice, as
+Section 3 shows.
+When 𝑎 + 𝑏 is odd the midpoint is a half-integer, and the two integer references nearest to
+it leave a linear term that is not eliminated but is easy to state.
+Proposition 2. Let 𝑎 + 𝑏 = 2𝑚 + 1 and 𝑘 = 𝑚 − 𝑎. Then 𝑎 = 𝑚 − 𝑘, 𝑏 = 𝑚 + 𝑘 + 1, and
+𝑎𝑏 = 𝑚2 + 𝑚 − 𝑘(𝑘 + 1). For the reference 𝑚 + 1 in place of 𝑚 the same product equals
+(𝑚 + 1)2 − (𝑚 + 1) − 𝑘(𝑘 + 1).
+Proof. From 𝑎 + 𝑏 = 2𝑚 + 1 and 𝑎 = 𝑚 − 𝑘 we get 𝑏 = 𝑚 + 𝑘 + 1, so 𝑢 = −𝑘, 𝑣 = 𝑘 + 1,
+𝑢 + 𝑣 = 1 and 𝑢𝑣 = −𝑘(𝑘 + 1), and Proposition 1 gives the first formula. For the reference
+𝑚′ = 𝑚 + 1 we have 𝑢′ = −𝑘 − 1 and 𝑣′ = 𝑘, so 𝑢′ + 𝑣′ = −1 and 𝑢′ 𝑣′ = −𝑘(𝑘 + 1), which
+gives the second.
+For 47 × 58 we have 𝑎 + 𝑏 = 105, so 𝑚 = 52 and 𝑘 = 5, and the first formula gives
+2704 + 52 − 30 = 2726. The tool described below confirms this decomposition, and also the
+one with reference 53, whose terms are 2809, −53 and −30.
+
+3
+
+Validity and serviceability
+
+Call a proposed expression 𝐸 for a target quantity 𝑇 valid when 𝐸 = 𝑇. By Proposition 1,
+a reference decomposition of 𝑎𝑏 is valid for every choice of 𝑚, provided the three terms are
+evaluated and added correctly. The choice of reference therefore cannot make the decomposition
+wrong. Errors enter through the evaluation of the terms and through the omission or alteration
+of one of them, which is why a method that teaches the reference choice without the retained
+correction is incomplete in a way that is easy to miss: for the midpoint the linear term is zero,
+so omitting it costs nothing, and the habit of omitting it survives into cases where it is not zero.
+2
+
+Product
+
+𝑚
+
+𝑢
+
+𝑣
+
+𝑚2
+
+𝑚(𝑢 + 𝑣)
+
+𝑢𝑣
+
+𝑎𝑏
+
+Serviceable
+
+48 × 52
+
+50
+
+−2
+
+2
+
+2500
+
+0
+
+−4
+
+2496
+
+yes
+
+47 × 58
+47 × 58
+47 × 58
+
+50
+60
+52.5
+
+−3
+8
+−13 −2
+−5.5 5.5
+
+2500
+3600
+2756.25
+
+250
+−900
+0
+
+−24 2726
+26 2726
+−30.25 2726
+
+yes
+no
+no
+
+48 × 53
+
+50
+
+−2
+
+3
+
+2500
+
+50
+
+−6
+
+2544
+
+yes
+
+98 × 97
+
+100
+
+−2
+
+−3
+
+10000
+
+−500
+
+6
+
+9506
+
+yes
+
+13 × 17
+13 × 17
+13 × 17
+
+15
+10
+20
+
+−2
+3
+−7
+
+2
+7
+−3
+
+225
+100
+400
+
+0
+100
+−200
+
+−4
+21
+21
+
+221
+221
+221
+
+no
+yes
+yes
+
+Table 1: Reference decompositions and their serviceability under the default repertoire (zero,
+or a digit times a power of ten). The product column was computed independently of the
+decomposition.
+Usefulness is a different matter and depends on who is calculating. To make that dependence
+explicit without pretending to measure it, we introduce a repertoire.
+Definition 1. A repertoire is a set ℛ of pairs of numbers (𝑥, 𝑦) whose product the person can
+produce directly, without further decomposition. A reference 𝑚 is serviceable for the pair (𝑎, 𝑏)
+relative to ℛ when the three pairs (𝑚, 𝑚), (𝑚, 𝑢 + 𝑣) and (𝑢, 𝑣) all lie in ℛ.
+The repertoire is an input and not a finding. The tool uses a deliberately crude default: a
+pair belongs to ℛ when each factor is zero or has the form 𝑑 ⋅ 10𝑘 with 𝑑 a single digit, so that
+its product follows from the multiplication table by shifting place value, and the person may
+add numbers they know separately. Serviceability is a yes-or-no property relative to a stated
+repertoire. We do not rank serviceable references, and we do not count steps, because the
+length of a trace depends on how finely its steps are written and because comfort is a property
+of a person.
+Table 1 lists decompositions for five products, with every value produced by the tool. The
+last column applies the default repertoire.
+Several features of the table are worth stating plainly. For 48 × 52, searching integer
+references from 38 to 62 finds exactly one serviceable reference, 50, and it is also the midpoint.
+For 47 × 58 the midpoint 52.5 is valid and, under this repertoire, not serviceable, since both
+52.52 and 5.52 fall outside it. The reference 50 is serviceable at the price of a retained linear
+term, 250, and the reference 60 is valid but not serviceable because 𝑢 = −13 is outside the
+repertoire. For 13 × 17 the midpoint 15 is not serviceable, yet both 10 and 20 are, and enlarging
+the repertoire by a single number, 15, makes all three serviceable. The pair 98 × 97 is served by
+100 with a linear term of −500, and 48 × 53 is served by 50 with a linear term of 50, a case in
+which the midpoint recipe applied to the nearby round number would be wrong by exactly that
+term. None of this supports the advice to use the midpoint. It supports the narrower advice to
+ask which reference the available repertoire supports and to retain every correction that the
+choice creates.
+
+3
+
+4
+
+Traces as records of obligations
+
+A trace is an ordered list of equalities, each paired with a statement of why it holds. For a
+reference decomposition the equalities are 𝑎 = 𝑚+𝑢, 𝑏 = 𝑚+𝑣, the expansion (𝑚+𝑢)(𝑚+𝑣) =
+𝑚2 + 𝑚(𝑢 + 𝑣) + 𝑢𝑣, and the equality of the total with 𝑎𝑏. In the midpoint case two more
+are added: that the linear term vanishes, and that 𝑎𝑏 = 𝑚2 − 𝑑2 . A trace is verified when
+every equality holds exactly. The tool evaluates each side in exact rational arithmetic, so that
+a half-integer reference introduces no rounding, and it computes 𝑎𝑏 from the numerators and
+denominators of 𝑎 and 𝑏 directly, not from the decomposition, so that the final check is not
+circular. Appendix B reproduces the output for two traces.
+The tool also accepts a proposed expression for the product and compares it with the exact
+value. If the two differ, the tool refuses the proposal and reports the residual, the claimed value
+minus the actual one. It does not correct the proposal. A silent repair would remove the very
+information a learner most needs, which is the size and sign of the discrepancy. The residual is
+then compared with a small catalogue of slips, each defined by the effect it has on the total. If
+a subset 𝑆 of the three terms is omitted, the residual is − ∑ 𝑆. If the signs of the terms in 𝑆
+are reversed, it is −2 ∑ 𝑆. If the product 𝑢𝑣 is replaced by a single factor 𝑓 ∈ {𝑢, 𝑣, −𝑢, −𝑣},
+as when a correction is written down but not squared or multiplied, it is 𝑓 − 𝑢𝑣. Terms equal
+to zero are excluded from the candidates, since omitting or reversing a zero changes nothing.
+Three refusals illustrate the catalogue. For 48 × 52 the claim 502 − 2 evaluates to 2498
+against the exact 2496, a residual of 2, and the tool reports that this matches replacing 𝑢𝑣 = −4
+by the single factor −2, which is both 𝑢 and −𝑣. This is the familiar slip of writing the
+correction but not squaring it. For 48 × 53 with reference 50, the claim 502 − 2 ⋅ 3 evaluates
+to 2494 against 2544, a residual of −50, which is minus the linear term 𝑚(𝑢 + 𝑣) = 50, so the
+linear term was omitted. For 98 × 97 with reference 100, the claim 1002 − 500 − 6 evaluates to
+9494 against 9506, a residual of −12, which is −2 ⋅ 6, so the sign of 𝑢𝑣 was reversed. Appendix B
+gives the full output.
+The catalogue produces hypotheses and not diagnoses. A residual is a single number, and
+distinct slips can produce the same one. For 5 × 6 with reference 10, the claim 10 against the
+exact 30 leaves a residual of −20, which the tool matches both to omitting 𝑢𝑣 = 20 and to
+reversing the signs of 𝑚2 + 𝑚(𝑢 + 𝑣) = 10. The output says so explicitly. A slip outside the
+catalogue, such as an arithmetic error inside 𝑚2 , is reported as unexplained, and the catalogue
+says nothing about why a slip was made.
+Each check can be appended to a log as a line of structured text holding the numbers, the
+reference, the proposed expression, the justification the person gave in words, the claimed and
+actual values, the residual, the verdict and the matched hypotheses. Keeping the justification
+beside the proposal is what allows the two decisions of Section 1 to be examined separately
+later.
+
+5
+
+Relation to the circle calculus
+
+The tool realizes one piece of what a trace-based reading of the circle calculus would provide:
+each rewrite is a step whose obligation stays attached to the step, so that the path from the
+exploratory choice to the exact result is inspectable. It does not implement the calculus, and
+the correspondence with its operators is not worked out here.
+A narrower connection concerns duplication. Before expansion, the product (𝑚 + 𝑢)(𝑚 + 𝑣)
+4
+
+uses 𝑚 twice and each of 𝑢 and 𝑣 once. After expansion, across the three terms 𝑚 is used three
+times, 𝑢 twice and 𝑣 twice. Distributivity has copied operands, and in a setting where copying
+is an explicit event, as with the duplicating rule of the 𝑆 combinator in the companion essay,
+that multiplicity is what the expansion costs. Whether such a count bears on how hard the
+arithmetic is for a person is a separate empirical question, and we take no position on it.
+
+6
+
+An experiment on strategy choice
+
+The tool supports a small study of how people choose references, organized around questions
+and not around predicted effects. A participant is shown a product and asked to propose
+a reference, then to fill in 𝑢, 𝑣 and the three terms, and finally to state the total. Every
+proposal is checked, every refusal is shown with its residual, and the participant may revise.
+The participant is also asked, before the task, which products of the relevant size they can
+state without working, so that a repertoire can be estimated from the same person and not
+assumed. The items include symmetric pairs, near-symmetric pairs, pairs whose midpoint is a
+half-integer, and pairs near a power of ten.
+The recorded variables are the chosen reference, whether it is serviceable relative to that
+participant’s own repertoire, whether the midpoint was chosen when it was serviceable and
+when it was not, the class of any slip according to the catalogue, whether a refusal was followed
+by a corrected proposal, and the justification text. The questions are: whether participants
+choose serviceable references more often than non-serviceable ones when both are available;
+whether the linear term is dropped more often for asymmetric pairs; whether showing the
+residual leads to a corrected proposal more often than showing only that the answer is wrong,
+which requires a condition in which the residual is withheld; and how much of the observed
+slips the catalogue covers, which can only be estimated by coding the justification text by hand.
+Trace length is logged as a description and is not interpreted as difficulty. The principal
+threats are that eliciting a repertoire may change what participants do, that asking for
+justifications may change how they think, that the default round-number repertoire is a proxy
+for something harder to observe, and that any study of this size will be small. No effect sizes
+are specified in advance and none are assumed.
+
+7
+
+What is not claimed
+
+The identity is classical, and its midpoint form is the one behind quarter-square multiplication;
+it is not presented as a discovery. The essay does not claim that the midpoint recipe is the
+best method, that reference decompositions are easier than other mental strategies, or that
+learners who keep explicit traces learn faster. The tool verifies arithmetic and does not assess
+understanding: a learner can supply a correct proposal for poor reasons, and the justification
+field records what was said, not what was meant. The repertoire is a modelling choice. The
+hypothesis catalogue is short and was chosen because its members are easy to state, not because
+it is known to cover the slips people make.
+
+5
+
+8
+
+Conclusion
+
+Choosing a reference and verifying that its corrections preserve the problem are separate
+decisions. The second is guaranteed by an identity for every reference, and it fails only through
+bookkeeping; the first is justified relative to what a particular person can compute comfortably.
+Keeping the two apart makes it possible to say what a method requires of a learner, to check
+mechanically that the requirement was met, and to ask empirically which references people
+choose and why. The tool and its tests accompany this essay, and the questions in Section 6
+remain open.
+
+A
+
+Running the tool
+
+The tool is a single Python file with no dependencies outside the standard library, accompanied
+by a test suite. The commands are:
+python3 averaging.py trace 48 52
+python3 averaging.py trace 47 58 --ref 50
+python3 averaging.py check 48 53 --ref 50 --claim "50^2 - 2*3" \
+--justification "50 is the nearest round number" --log session.jsonl
+python3 averaging.py explore 13 17 --extra-known 15
+python3 -m unittest
+In expressions the caret denotes exponentiation, and only numbers, the four arithmetic operations, exponentiation with an integer exponent of modest size, and parentheses are accepted.
+The exploration command lists, in increasing order, the references in a stated range for which
+all three terms lie inside the repertoire, and it prints the repertoire it used.
+
+B
+
+Selected output
+
+Trace for 48 × 52 (midpoint reference).
+Product 48 x 52 with reference m = 50 (the midpoint)
+u = a - m = -2
+v = b - m = 2
+m^2 = 2500
+m(u+v) = 0
+uv = -4
+[ok ] a = m + u: 50 + (-2)
+(48 = 48)
+[ok ] b = m + v: 50 + 2
+(52 = 52)
+[ok ] (m+u)(m+v) = m^2 + m(u+v) + uv
+(2496 = 2496)
+[ok ] m^2 + m(u+v) + uv = a*b, a*b computed directly
+(2496 = 2496)
+[ok ] u + v = 0, so the linear term m(u+v) vanishes
+(0 = 0)
+[ok ] a*b = m^2 - d^2 with d = (a-b)/2
+(2496 = 2496)
+all equalities verified
+
+6
+
+Trace for 47 × 58 with reference 50.
+Product 47 x 58 with reference m = 50
+u = a - m = -3
+v = b - m = 8
+m^2 = 2500
+m(u+v) = 250
+uv = -24
+[ok ] a = m + u: 50 + (-3)
+(47 = 47)
+[ok ] b = m + v: 50 + 8
+(58 = 58)
+[ok ] (m+u)(m+v) = m^2 + m(u+v) + uv
+(2726 = 2726)
+[ok ] m^2 + m(u+v) + uv = a*b, a*b computed directly
+all equalities verified
+
+(2726 = 2726)
+
+Refused claim for 48 × 52.
+Claim '50^2 - 2' evaluates to 2498, but 48 x 52 = 2496.
+Refused. Residual (claimed minus actual) = 2.
+Residual matches, relative to reference m = 50:
+- uv replaced by a single factor (u or -v, = -2): correction not multiplied or squared
+These are hypotheses about the slip. Other slips can produce the same residual.
+
+Refused claim for 48 × 53 with reference 50.
+Claim '50^2 - 2*3' evaluates to 2494, but 48 x 53 = 2544.
+Refused. Residual (claimed minus actual) = -50.
+Residual matches, relative to reference m = 50:
+- omitted: m(u+v) (= 50)
+These are hypotheses about the slip. Other slips can produce the same residual.
+
+Refused claim for 98 × 97 with reference 100.
+Claim '100^2 - 500 - 6' evaluates to 9494, but 98 x 97 = 9506.
+Refused. Residual (claimed minus actual) = -12.
+Residual matches, relative to reference m = 100:
+- sign flipped on: uv (= 6)
+These are hypotheses about the slip. Other slips can produce the same residual.
+
+A residual with two competing explanations.
+Claim '10' evaluates to 10, but 5 x 6 = 30.
+Refused. Residual (claimed minus actual) = -20.
+Residual matches, relative to reference m = 10:
+- omitted: uv (= 20)
+- sign flipped on: m^2 + m(u+v) (= 10)
+These are hypotheses about the slip. Other slips can produce the same residual.
+
+7

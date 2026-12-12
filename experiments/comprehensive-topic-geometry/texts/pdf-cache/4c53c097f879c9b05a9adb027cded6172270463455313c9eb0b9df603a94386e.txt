@@ -1,0 +1,1318 @@
+Intelligence as Distinction Repair
+How Seeing, Misunderstanding, and Surviving Are the Same Problem
+Flyxion
+June 2026
+Abstract
+This essay argues that seeing, disagreeing, and being intelligent are three views of a single
+underlying activity: repairing distinctions that have started to fail. A distinction is not a
+thing but an ongoing maintenance burden — a wager that some boundary will keep doing
+useful work, sustained only by continued repair. Objects, categories, and selves persist
+not because they were perceived correctly once, but because they have survived repeated
+repair. Two systems can agree on every present observation and still disagree, because they
+have compressed different repair histories into the same current state: misunderstanding is
+path-dependent distinction divergence. Intelligence is the capacity to keep repairing — not
+to predict, compress, or optimize — and is sharper than the usual competence/intelligence
+split once execution, competence, and intelligence are separated as three distinct tiers. Good
+repair is repair that preserves a system’s future capacity to repair, which connects this
+account to admissibility and explains technical debt, bureaucratic sclerosis, and overfitting
+as a single phenomenon: successful local repair producing global loss of repairability. The
+account is then extended in three steps. Projections can fail independently of the labels built
+on top of them, and no amount of repair confined to those labels can fix a projection that
+has collapsed cases the world requires to be kept apart (CLIO). A repair can look successful
+at the current instant while the trajectory it belongs to drifts away from every admissible
+future, making the failure a delayed collapse rather than an absence of one (TARTAN).
+And large systems distribute repair across many agents, whose locally admissible repairs
+can interfere with one another, which forces a further level at which the repair process itself
+— not just the distinctions it acts on — must be revised (HYDRA). These three extensions
+nest inside a single recursive objective, of which the earlier repair-capacity and admissibility
+measures are special cases. The essay then turns the recursion in two further directions.
+Run forward under an economics of specialization, it predicts that recurring failure classes
+crystallize into dedicated repair subsystems, giving a derivation — rather than a mere
+analogy — of de Gyurky’s eight-faculty architecture for autonomous minds as a candidate
+instance of a more general Faculty Emergence Theorem. Run sideways into category
+theory, the same recursion identifies projection failure with the loss of functorial faithfulness,
+admissibility with a subcategory condition, meta-repair with a 2-categorical structure, and
+misunderstanding with a genuine cohomological obstruction to gluing local sections of a sheaf
+— sharpening the earlier, informal account of path-dependent disagreement into a claim
+that some disagreements cannot be dissolved by any amount of further pairwise comparison.
+Finally, the essay asks why repair-capable systems exist at all, and offers an answer that
+does not require an inferring agent: such systems exist because the alternative does not
+persist. This reframing shifts the explanatory primitive from inference to persistence, which
+is a genuine conceptual gain over standard free-energy language rather than a relabeling of
+it.
+
+1
+
+Notation.
+
+1
+
+X
+
+space of events, cases, or observations
+
+d:X→C
+
+a distinction (categorical or distributional)
+
+D
+
+space of possible distinctions
+
+`(d, x)
+
+loss incurred when distinction d meets case x
+
+FT (d)
+
+cumulative failure pressure on d over T cases
+
+R:D×X →D
+
+a repair operator
+
+d∗
+
+a repair-stable (fixed-point) distinction
+
+HA
+
+the repair history of system A
+
+M (A, B; x)
+
+projection mismatch between A and B at x
+
+A(d)
+
+admissible future region under distinction d
+
+Vt = Vol(A(dt ))
+
+reachable volume at time t
+
+I(S), IA (S)
+
+repair capacity / admissibility-weighted intelligence of S
+
+F(q)
+
+free-energy-like failure-pressure functional
+
+πt : X → Yt
+
+projection into model space Yt at time t
+
+ct (x) = dt (πt (x))
+
+induced classification through the projection
+
+Sπt (y)
+
+representational entropy of the fiber over y ∈ Yt
+
+γ, µt = πt ◦ γ
+
+a trajectory and its projected image
+
+LT (π, d, γ)
+
+trajectory loss
+
+Γadm
+
+set of admissible reference trajectories
+
+Di , Dcollective
+
+local and collective distinction systems
+
+C(t)
+
+coordination coherence across agents
+
+Rt = {Ri }
+
+repair operator library at time t
+
+Q(Ri )
+
+score of repair operator Ri
+
+M : Rt → Rt+1
+
+meta-repair operator
+
+H
+
+full system-update recursion
+
+J
+
+integrated repair objective
+
+F, RF , ΣF
+
+a failure class, its specialized repair, its crystallized faculty
+
+CF , Cgen , CFbuild
+
+per-occurrence and build/maintenance cost of specialized vs.
+generic repair
+
+nF = E[#Ft ] · T
+
+expected class-F occurrences in a window of length T
+
+θF
+
+critical occurrence-rate threshold for specialization
+
+Distinctions Fail
+
+Every cognitive act presupposes a distinction. Figure against ground. This against not-this.
+Object against non-object. Before you can recognize a chair, disagree about fairness, or solve a
+2
+
+problem, something has already drawn a line.
+The line is not given by the world. It is imposed on the world, and then it has to hold up
+under contact with the world. A friendship is a distinction — this relationship counts as one,
+that one does not — and it has to survive years of ambiguous behavior to remain a friendship.
+A species is a distinction that has to survive hybridization, gradual variation, and disagreement
+among taxonomists. A legal entity is a distinction that has to survive mergers, bankruptcies,
+and litigation. A word’s meaning is a distinction that has to survive being used in situations
+nobody anticipated when the word was coined.
+None of these distinctions are facts in the sense of being simply true. They are bets. A
+distinction is a wager that some boundary will keep doing useful work as new cases arrive. But
+this understates the matter. The stronger and more accurate claim is:
+A distinction is not a thing. It is an ongoing maintenance burden.
+This single sentence is doing real work. It explains why distinctions fail by default rather
+than as an exception, why repair has to exist as a standing activity rather than an occasional
+correction, and why intelligence — once it is introduced in Section 4 — turns out to be exactly
+the capacity to carry that burden.
+We can make the failure precise. Let X be a space of events, cases, or observations. A
+distinction is a map
+d : X → {0, 1},
+
+or more generally
+
+d : X → C,
+
+where C is a finite or structured category space. New cases x1 , x2 , . . . are encountered over
+time, and each one incurs a loss `(d, xt ) measuring how badly the current distinction handles
+that case. The cumulative pressure on a distinction after T cases is
+FT (d) =
+
+T
+X
+
+`(d, xt ).
+
+t=1
+
+Definition 1.1 (Instability). A distinction d is unstable at tolerance θ if FT (d) > θ for some
+finite T .
+Proposition 1.2 (Persistence Requires Tolerable Failure). A distinction d continues to be used
+without revision only while FT (d) ≤ θ for the tolerance θ of the system maintaining it.
+Proof. By definition, once FT (d) > θ the distinction is classified as unstable, which is precisely
+the condition under which a maintaining system is forced to either revise d or abandon it.
+Hence continued unrevised use is equivalent to remaining below threshold.
+This is close to definitional, but it is worth stating formally because it fixes the vocabulary
+for everything that follows: distinctions are not binary (working / broken) but accumulate
+pressure, and what counts as “broken” is a threshold set by whatever is relying on the distinction,
+not a property of the distinction alone.
+
+3
+
+2
+
+Seeing Is Repair
+
+The usual story about perception runs in one direction: reality → perception → representation.
+The world is out there, fully formed; perception samples it; representation records the sample.
+On this story, a chair is seen because a chair is there, and seeing is basically a transcription
+problem.
+The alternative offered here runs differently: disturbance → repair → stabilized distinction.
+You do not perceive a chair as a single static category that the world simply confirms. You
+perceive a chair because, across thousands of encounters — a stool, a stump someone is sitting
+on, a broken chair with one leg missing, a beanbag, a church pew — the category has been
+quietly patched, narrowed, stretched, and re-stabilized so that it keeps doing useful work. Every
+near-violation that did not actually break the category is a small successful repair, almost
+always invisible, almost never noticed as an event.
+Formally, let D be the space of possible distinctions. A repair operation is a map
+R : D × X → D,
+
+dt+1 = R(dt , xt ),
+
+so that encountering a difficult case xt updates the distinction rather than merely applying it.
+Seeing an object is not simply evaluating d(x); it is the stabilized limit of repeated repair,
+x
+
+x
+
+x
+
+1
+2
+3
+d0 −−→
+d1 −−→
+d2 −−→
+···
+
+Definition 2.1 (Repair-Stable Distinction). A distinction d∗ ∈ D is repair-stable if R(d∗ , x) ≈ d∗
+for ordinary perturbations x — that is, d∗ is (approximately) a fixed point of the repair operator
+under the perturbations the system actually encounters.
+Proposition 2.2 (Objecthood as Fixed Point). Object-categories are repair-stable distinctions:
+dt → d∗ , or more weakly `(dt , xt ) <  for most subsequent cases, exactly when the distinction
+has reached (or entered a small neighborhood of) a fixed point of R.
+Proof. If dt → d∗ then for all δ > 0 there exists T such that for t > T , dt lies within δ of d∗
+under whatever metric D carries, and by continuity of R in its first argument, R(dt , xt ) ≈
+R(d∗ , xt ) ≈ d∗ , so `(dt , xt ) approaches the loss of an actual fixed point, which is small by
+definition of repair-stability. The weak form follows by taking  in place of δ directly on the
+loss rather than on D itself.
+An object is therefore not primitive. It is a repair-stable distinction — the residue of a
+repair process that has, for now, stopped finding anything to fix. A distinction that no longer
+receives repair does not disappear; it freezes, becoming a noun preserved by habit rather than
+by the activity that originally stabilized it, which is exactly what makes frozen distinctions the
+ones most likely to fail silently.
+Remark 2.3 (Path-Dependence of Stable Distinctions). Fixed points of R need not be unique,
+and D need not be a space with a single global attractor. Two repair trajectories starting
+from the same d0 but exposed to different sequences of cases can converge to different fixed
+points d∗A 6= d∗B , each individually repair-stable in the sense above. This single observation is
+the hinge on which the rest of the essay turns: a stabilized distinction encodes not just its
+current behavior but the particular history of repairs that produced it, and that history is in
+general not recoverable from the present state alone. Two systems can therefore agree on every
+4
+
+observation available to them today and still disagree, because what each of them is looking at
+is the compressed residue of a different trajectory through the space of possible repairs — not a
+different map of the same territory, but a different path through map-space.
+
+3
+
+Misunderstanding Is Repair Failure
+
+Remark 2.3 has an immediate consequence. If every stabilized distinction is the residue of a
+private history of repairs, then two systems — two people, two institutions, two disciplines —
+that have undergone different repair histories will carve the same situation differently, even
+when they are looking at identical raw material right now.
+Formally, let two agents or systems A and B have repair histories
+A
+HA = (xA
+1 , . . . , xm ),
+
+B
+HB = (xB
+1 , . . . , xn ),
+
+and let their present distinctions be dA = RHA (d0 ) and dB = RHB (d0 ), where RH denotes the
+composition of R along the history H. Even confronted with the same new case x, they may
+classify it differently: dA (x) 6= dB (x). Define the projection mismatch between A and B at x as
+M (A, B; x) = 1[ dA (x) 6= dB (x) ],
+or, when distinctions output distributions dA (x), dB (x) ∈ ∆(C) rather than hard labels,
+
+M (A, B; x) = DKL dA (x) k dB (x) .
+Proposition 3.1 (Path-Dependent Disagreement). If R is not globally contractive to a single
+fixed point — i.e. if D admits more than one repair-stable distinction reachable from d0 — then
+there exist histories HA 6= HB and a case x such that dA (x) 6= dB (x), even though A and B
+are responding to the same x.
+Proof. By hypothesis there exist two distinct repair-stable points d∗A 6= d∗B , each attracting
+some open set of histories. Choose HA in the basin of d∗A and HB in the basin of d∗B ; such
+histories exist by openness of the basins. Then dA = d∗A 6= d∗B = dB as distinctions, so by
+definition of distinctness as maps there is some x ∈ X with dA (x) 6= dB (x).
+Remark 3.2. The hypothesis matters. If R were globally contractive — a single basin, a single
+fixed point reachable from any history — then path-dependent disagreement of this kind
+could not arise, and all disagreement would reduce to incomplete information about a shared,
+eventually-converging distinction. Proposition 3.1 should therefore be read as identifying when
+misunderstanding is structural rather than informational: precisely when the repair dynamics
+admit multiple stable basins, which is the generic case for any sufficiently expressive D.
+It is worth naming the two species of disagreement this produces separately, since they
+call for different responses. The first is disagreement inside a shared distinction system: both
+sides use the same d, and differ only in which x’s they have observed. This is resolvable, in
+principle, by more information. The second is disagreement between distinction systems —
+projection mismatch in the sense of M (A, B; x) above. No amount of fact-sharing closes this
+gap, because the facts are being filtered through carves that do not align. What is needed
+instead is something closer to translation, or negotiation over the distinction itself, or joint
+repair work on the boundary actually in dispute.
+5
+
+A political argument about “fairness” is often the second kind: both sides can agree on the
+empirical record and still disagree, because “fair” has been repaired along different historical
+paths for each of them. A disagreement between a manager and a worker about “productivity”
+is rarely about the numbers on a dashboard; it is about which distinction the numbers are even
+supposed to track. Most protracted disagreements that more research or more facts repeatedly
+fail to resolve are, on inspection, disagreements of the second kind dressed up as the first.
+This raises an obvious next question. If repair is what produces stable distinctions, and
+divergent repair histories are what produce misunderstanding, then which systems are good at
+this kind of work in the first place — and what does it mean for one system to be better at it
+than another?
+
+4
+
+Intelligence Is Repair Capacity
+
+The standard candidates for defining intelligence all fail in the same way. Prediction cannot be
+the answer, because a calculator predicts the result of an arithmetic operation with perfect
+reliability and nobody calls a calculator intelligent. Compression cannot be the answer, because
+a lossy compressor discards exactly the information that does not matter for reconstruction,
+with no understanding of anything. Optimization cannot be the answer, because a thermostat
+optimizes a single variable continuously and tirelessly, and remains a thermostat.
+What is missing in each case is the same thing: none of these systems can notice that the
+distinction it depends on has stopped fitting events, and none of them can revise that distinction
+while preserving what still works. This calls for separating three tiers rather than two.
+Definition 4.1 (Execution, Competence, Intelligence). Let a system S possess a set of
+distinctions DS = {d1 , . . . , dk } and a repair operator family RS .
+(i) Execution is bare application of a fixed distinction: x 7→ d(x), with no claim about
+quality.
+(ii) Competence is execution with low expected loss under ordinary cases: Ex [`(d, x)]  1
+for x drawn from the distribution S normally encounters.
+(iii) Intelligence is the capacity to revise d itself when competence breaks: dt+1 = R(dt , xt )
+for R ∈ RS , in response to cases that competence alone cannot handle.
+This separates a calculator (execution without revision), a domain expert operating well
+inside a stable field (competence), and an innovator who notices the field’s categories have
+stopped fitting and reworks them (intelligence) — three different properties routinely collapsed
+into a single word.
+Definition 4.2 (Repair Capacity). The repair capacity of S is
+
+
+
+I(S) = Ext max `(dt , xt ) − `(R(dt , xt ), xt ) ,
+R∈RS
+
+the expected reduction in distinction failure achievable by the best available repair under
+disturbance.
+
+6
+
+On this definition, intelligence is not a possession but a rate — something a system is
+currently doing, or has recently stopped doing — rather than a fixed quantity it has. A
+person, an institution, or a species can lose intelligence in this sense without losing any existing
+knowledge, simply by losing the capacity to notice when that knowledge has stopped fitting. A
+system that hallucinates confidently when its training distinctions stop matching the situation
+in front of it is exhibiting competence without intelligence: fluent operation inside a frame,
+with no loop that checks whether the frame still applies.
+
+5
+
+Admissibility and Reachability
+
+Repair capacity, as defined in Section 4, says nothing about which repairs are good. This
+matters, because not all repairs are equally good, and the difference is not about how well a
+repair fixes the immediate problem but about what it does to the system’s future.
+Let A(dt ) denote the admissible future region available under the current distinction system
+at time t, with reachable volume Vt = Vol(A(dt )).
+Definition 5.1 (Local vs. Global Repair Success). A repair dt → dt+1 is locally successful if
+`(dt+1 , xt ) < `(dt , xt ).
+It is globally good if it is locally successful and preserves future repairability:
+
+
+Vol A(dt+1 ) ≥ Vol A(dt ) − .
+A repair is bad if it is locally successful but
+
+
+Vol A(dt+1 )  Vol A(dt ) .
+A special case bolted onto a piece of code makes today’s bug disappear while making the
+code harder to repair tomorrow: locally successful, globally bad. A refactor that removes an
+underlying ambiguity makes the next bug easier to find: locally successful and globally good.
+The distinction is not about how clean the fix looks in the moment; it is about whether the
+repair leaves the system more or less able to repair itself again.
+This motivates strengthening the definition of intelligence itself. The bare repair-capacity
+measure I(S) from Section 4 rewards any locally successful repair, including bad ones. The
+admissibility-weighted measure does not:
+h
+i
+IA (S) = E − ∆` + λ ∆ log Vol A
+(1)
+where −∆` = `(dt , xt ) − `(dt+1 , xt ) is the immediate gain and ∆ log V = log Vt+1 − log Vt is the
+change in log-reachable-volume, with λ > 0 trading off the two. Equation (1) is a discrete-time,
+finite-difference statement of a more compact continuous-time claim:
+Intelligence ≈
+
+
+d
+Future Repair Capacity
+dt
+
+(2)
+
+Equation (2) is the stronger and more original statement of the two. It says that what should
+be tracked is not how much a system repairs, nor even how well, but whether its capacity to
+repair in the future is growing or shrinking as a result of what it just did. A repair that solves
+today’s problem while reducing tomorrow’s flexibility has negative intelligence by this measure,
+however well it scores by I(S) alone.
+7
+
+Proposition 5.2 (Anti-Intelligent Repair). There exist repairs that strictly increase I(S) while
+strictly decreasing IA (S).
+Proof. Construct R so that `(dt+1 , xt ) < `(dt , xt ) (positive contribution to I(S)) by adding a
+special case to dt that handles xt exactly, while that special case removes a previously-available
+branch point from A(dt ), so that Vol(A(dt+1 )) < Vol(A(dt )). Such R exist whenever D permits
+case-specific patches that are not also structural generalizations — which is the generic situation
+for any distinction system rich enough to support both kinds of repair. Then −∆` > 0 while
+∆ log V < 0, so for λ large enough, IA (S) < 0 even though the local term alone would register
+as a gain.
+This single proposition gives a unifying account of technical debt, bureaucratic sclerosis,
+institutional collapse, dogmatism, and overfitted AI systems: all of them are cases of successful
+local repair producing a global loss of repairability, recognizable as such only once intelligence
+is measured by Equation (2) rather than by raw repair frequency.
+
+6
+
+Projection Repair and CLIO
+
+Sections 1 through 5 treated X as the direct domain of a distinction d : X → C. This was a
+simplification. A system practically never has direct access to X; it has access only through
+some representation it has built. The full picture replaces a single distinction with a pair: a
+projection and a distinction defined on the projection’s image.
+Definition 6.1 (Projection and Induced Distinction). A projection at time t is a map πt :
+X → Yt into a model space Yt . A distinction at time t is a map dt : Yt → C defined on the
+projection’s image rather than on X directly. The induced classification of an event x ∈ X is
+ct (x) = dt (πt (x)).
+Remark 6.2. This recovers Sections 1–5 as the special case πt = idX , Yt = X. Everything
+proved there about dt continues to hold with dt ◦ πt in place of dt ; what is new is that the
+projection itself can now fail independently of the distinction defined on top of it.
+A projection fails when it collapses cases that the ground truth requires to be kept apart.
+Definition 6.3 (Projection Fiber and Representational Entropy). The fiber of πt over y ∈ Yt
+is πt−1 (y) = {x ∈ X : πt (x) = y}. The representational entropy of πt at y is
+
+Sπt (y) = log Vol πt−1 (y) .
+Definition 6.4 (CLIO Failure). πt suffers a CLIO failure at x1 , x2 ∈ X if
+πt (x1 ) = πt (x2 )
+
+but
+
+c∗ (x1 ) 6= c∗ (x2 ),
+
+where c∗ is the ground-truth classification the system is answerable to. A CLIO failure is a
+case where two realities have been treated as one thing.
+CLIO failures matter because no amount of repair confined to dt can fix them.
+
+8
+
+Theorem 6.5 (Projection Floor). Fix πt . For any choice of dt : Yt → C,
+
+
+
+
+Ex `(dt (πt (x)), c∗ (x)) ≥ Ey∼πt∗ P `min (y) ,
+
+
+where `min (y) = minc∈C Ex|πt (x)=y `(c, c∗ (x)) is the irreducible loss of the best constant label
+on the fiber over y, and πt∗ P is the pushforward of the data distribution under πt .
+Proof. Since dt depends on x only through πt (x), the value dt (πt (x)) is constant on each fiber
+πt−1 (y); call this constant value dt (y). For each fixed y, Ex|πt (x)=y [`(dt (y), c∗ (x))] ≥ `min (y)
+by definition of `min (y) as the minimum over constant labels. Taking the expectation over
+y ∼ πt∗ P and applying the law of total expectation over fibers gives the stated bound, with
+equality iff dt (y) attains the minimizing label on every fiber.
+Corollary 6.6. If c∗ is non-constant on some fiber of positive measure, then `min (y) > 0 on
+that fiber, and the bound in Theorem 6.5 is strictly positive. No revision of dt alone can drive
+expected loss to zero; only revising πt can.
+This is the formal content behind the informal claim that the deepest repairs alter the
+projection rather than the labels built on top of it. A repaired projection should trade off fitting
+the current data against collapsing too much of X into each fiber:
+h
+i
+
+πt+1 = arg min Ex∼Pt ` dt (π(x)), c∗ (x) + α Sπ (π(x)) ,
+(3)
+π
+
+the entropy term penalizing projections that achieve low loss only by being too coarse to ever
+be tested against the cases that would break them.
+Projection Repair Principle
+A system becomes intelligent at the CLIO level when it can repair not only the distinctions
+drawn within a projection, but the projection generating those distinctions. Repair
+confined to dt is bounded below by the Projection Floor; repair of πt is not.
+
+7
+
+Trajectory Repair and TARTAN
+
+The Projection Floor shows that repairing labels is not enough when the representation itself is
+too coarse. A second, independent limitation appears even when the projection and the labels
+are both adequate at every instant: a system that is only ever evaluated state-by-state can be
+failing along its trajectory without this ever showing up at any single state.
+Definition 7.1 (Trajectory and Trajectory-Level Distinction). A trajectory is a map γ :
+[0, T ] → X. Its projected trajectory is µt = πt ◦ γ. A state-level distinction classifies dt (πt (x))
+for a single x; a trajectory-level distinction Dt classifies the whole path, Dt (πt ◦ γ).
+Definition 7.2 (Trajectory Loss). Let Γadm denote the set of admissible reference trajectories
+and D(·, Γadm ) a distance from a trajectory to that set. The trajectory loss of (π, d) along γ is
+Z T
+LT (π, d, γ) =
+
+
+
+` d(π(γ(s))), c∗ (γ(s)) ds + β D π ◦ γ, Γadm .
+
+0
+
+9
+
+Proposition 7.3 (Invisible Trajectory Failure). There exist (π, d, γ) such that the instantaneous
+loss at the current time t is arbitrarily small, `(d(π(γ(t))), c∗ (γ(t))) < , while D(π ◦ γ, Γadm )
+is strictly increasing at t and the trajectory loss LT (π, d, γ) is bounded away from zero.
+Proof. Construct γ so that π ◦ γ tracks Γadm closely enough at every instant up to t for d to
+classify it correctly pointwise, giving small instantaneous loss throughout [0, t] by direct choice
+d
+of γ near the admissible set. Independently, set the rate of departure ds
+D(π ◦ γ, Γadm ) s=t > 0
+by choosing γ to drift along a direction orthogonal to the level sets of `(d(π(·)), c∗ (·)) but not to
+those of D(·, Γadm ); such a direction exists whenever the two level-set families are not identical,
+which holds generically. Integrating the increasing distance term over [0, T ] then yields LT
+bounded away from zero despite small pointwise loss throughout [0, t].
+Proposition 7.3 is the formal statement of an observation made informally in Section 5: a
+company can look healthy on every quarterly report while following a trajectory that is, in
+aggregate, unrecoverable; a person can score well on every instantaneous measure of functioning
+while moving steadily toward burnout. State-level repair is blind to exactly this.
+Theorem 7.4 (Trajectory Repair). Let a repair act on the present state, dt → dt+1 , with
+`(dt+1 (πt (xt )), c∗ (xt )) < `(dt (πt (xt )), c∗ (xt )), while leaving the trajectory’s distance to Γadm
+d
+non-decreasing, dt
+D(µt , Γadm ) ≥ 0. Then the repair is locally successful in the sense of Section
+5 but fails the trajectory-level admissibility condition of this section.
+Proof. The first clause restates Section 5’s definition of local success, evaluated at xt through
+the projection. The second clause is the trajectory-level analogue of Section 5’s global-goodness
+condition Vol(A(dt+1 )) ≥ Vol(A(dt )) −  failing once admissibility is measured along γ rather
+than at a point: non-decreasing distance to Γadm means the repair has not preserved, and may
+have shrunk, the trajectory’s standing relative to the admissible set. A repair satisfying the
+first clause while violating the second therefore meets Section 5’s own criterion for a bad repair,
+restated at the trajectory level.
+Trajectory Repair Theorem
+A repair that improves the present state while moving the trajectory away from the
+admissible set is not a repair. It is a delayed collapse, made invisible by measuring
+success only at single instants.
+This motivates folding projection and trajectory failure into one repair objective:
+h
+i
+(πt+1 , dt+1 ) = arg min LT (π, d, γ) + αSπ − λ log Vol(A(π, d)) ,
+π,d
+
+which sharpens the admissibility-weighted intelligence measure of Equation (1) by replacing its
+point-wise reachable-volume term with a trajectory-wide admissibility distance.
+
+8
+
+Coordination and Meta-Repair: HYDRA
+
+8.1
+
+Distributed Repair
+
+A single repair operator is already an idealization. Most systems of interest — organizations,
+scientific disciplines, multi-agent software systems — distribute repair across many local agents,
+each maintaining its own distinction system.
+10
+
+Definition 8.1 (Collective Distinction System). Let A1 , . . . , An be agents, each maintaining
+S
+a local distinction system Di . The collective distinction system is Dcollective = i Di . The
+coordination coherence at time t is
+1 X
+C(t) = 2
+Sim(Di , Dj ),
+n
+i,j
+
+for some similarity measure Sim on distinction systems.
+Proposition 8.2 (Repair Interference). If C(t) < Ccrit for some critical threshold Ccrit , there
+exist repairs Ri at agent Ai and Rj at agent Aj , each admissible for Di and Dj in isolation,
+whose joint application is not admissible for Dcollective .
+Proof. Low similarity Sim(Di , Dj ) means Di and Dj partition shared cases differently, so a
+boundary exists on which they disagree. Choose Ri that locally improves fit by redrawing
+that boundary; this increases Vol(A(Di )) by hypothesis of local admissibility. Because Dj
+relies on the same boundary being placed elsewhere, the same redrawing can simultaneously
+decrease Vol(A(Dj )), and by the union structure of Dcollective this can produce a net decrease in
+Vol(A(Dcollective )) even though Ri and Rj were each admissible against their own local A(Di ),
+A(Dj ). The threshold Ccrit marks the similarity level below which such conflicting boundary
+choices become available.
+Coordination Repair Principle
+The repairability of a collective depends not only on the repair capacity of its parts but
+on repair compatibility across them. One department can repair a problem by creating
+another; one discipline can resolve a puzzle by exporting confusion to an adjacent one.
+Local admissibility does not compose into global admissibility without coherence.
+
+8.2
+
+Meta-Repair
+
+Everything so far — Sections 4 through 7 — has described a system selecting among, or applying,
+a fixed repertoire of repair operators. A further level is available: revising the repertoire itself.
+Definition 8.3 (Repair Library and Its Score). Let Rt = {R1 , . . . , Rn } be the repair operators
+available to a system at time t. The score of Ri is
+Q(Ri ) = −∆`i − α ∆Sπ,i + λ ∆ log Vi − η Ci ,
+where Ci is the cost or complexity of applying Ri . Ordinary adaptive repair selects R∗ =
+arg maxRi ∈Rt Q(Ri ).
+Definition 8.4 (Meta-Repair Operator). A meta-repair operator is a map
+M : Rt → Rt+1 ,
+
+Rt+1 = M(Rt , Ht ),
+
+where Ht is the history of failures, repairs, and outcomes available to the system. M does not
+ask which distinction should be repaired, nor which operator should be applied; it asks which
+repair process should exist.
+11
+
+This produces a strict hierarchy of repair:
+d → R(d) → M(R).
+A scientific revolution, on this account, is not usually a repaired theory; it is a repaired way of
+repairing theories. A constitutional reform is not a repaired law; it is a repaired process for
+repairing laws.
+HYDRA Principle
+Intelligence at the highest level available to a system is not the repair of distinctions,
+nor the repair of projections, nor even the repair of trajectories. It is the repair of the
+process that performs all three.
+
+8.3
+
+The Full Recursion
+
+Collecting Sections 6–8 into a single update rule, a system’s state is the triple (πt , dt , Rt ), and
+its evolution under an observation xt and history Ht is
+(4)
+
+(πt+1 , dt+1 , Rt+1 ) = H(πt , dt , Rt , xt , Ht ),
+
+where H composes ordinary repair (Section 5), projection repair (Section 6), trajectory repair
+(Section 7), and meta-repair (this section) according to the score Q and the meta-repair operator
+M. The corresponding integrated objective is
+J =
+
+LT
+|{z}
+
++
+
+trajectory failure
+
+−
+
+αSπ
+|{z}
+
+projection collapse
+
+λ log V
+| {z }
+
+admissible futures
+
++ η CR +
+| {z }
+repair cost
+
+ρ CM
+| {z }
+
+,
+
+(5)
+
+meta-repair cost
+
+and intelligence, generalizing Equation (1), becomes
+I(S) = −∆J .
+
+(6)
+
+Remark 8.5. Equation (6) subsumes the rest of the essay. Section 4’s bare repair capacity
+is recovered by setting α = λ = η = ρ = 0 and collapsing the trajectory integral to a point.
+Section 5’s admissibility-weighted IA (S) is recovered by setting α = η = ρ = 0. Each additional
+term in J corresponds to one further way a repair can be locally successful while doing global
+damage: to fit (Section 4), to reachability (Section 5), to representation (Section 6), to trajectory
+(Section 7), or to the repair process itself (this section).
+This compresses to three slogans and one principle:
+CLIO: repair the projection.
+
+TARTAN: repair the trajectory.
+
+HYDRA: repair the repair process.
+Recursive Admissibility
+Intelligence is recursive admissibility-preserving repair under projection and trajectory
+failure.
+12
+
+9
+
+Free Energy Without Agents
+
+This leaves one question unaddressed. Why do repair-capable, admissibility-preserving systems
+exist at all? Why is the world furnished with things that do this kind of work, rather than only
+with things that do not?
+One well-known answer comes from the free energy principle: systems persist by minimizing a quantity that behaves like surprise, which is mathematically equivalent to performing
+approximate inference about the hidden causes of their sensory states. Define
+F(q) = Eq [− log p(x)] + DKL (q k p),
+where p is the distribution of states compatible with continued persistence and q is the
+distribution currently induced by the system’s distinction structure. The standard reading says
+the system minimizes F by inference — it persists because it infers, and infers well.
+A caution is available here, borrowed from a parallel debate about statistical boundaries.
+The mathematics of a Markov blanket is a genuinely useful tool for picking out which variables
+belong to a system and which belong to its environment. What does not follow automatically
+is the further claim that this statistical boundary is the metaphysical boundary of an agent —
+that the blanket is not just a useful device for analysis but the real edge of a self that infers
+things across it. The formalism is solid; the agent-talk riding on top of it is an additional,
+optional commitment.
+The same move is worth making here. Repair reduces F:
+dt+1 = R(dt , xt )
+
+such that F(dt+1 ) < F(dt ),
+
+and the mathematics describing a system that maintains a stable distinction under perturbation
+may well resemble free-energy-minimization dynamics. But no agentive inference is required to
+make this true.
+Proposition 9.1 (Selection Reading of F). Persistence selects systems satisfying F(dt ) < Θ
+over time; systems for which F(dt ) → ∞ cease to persist as that system. This statement requires
+no claim that any system computes, represents, or infers the hidden causes of x.
+Proof. By construction F measures failure pressure on the distinction structure, and FT (d) > θ
+was already shown (Proposition 1.2) to be the condition under which a distinction is abandoned
+or revised. Identifying F(dt ) with an instance of this failure pressure, a system whose F(dt )
+diverges has, by the same argument, exceeded tolerance on every available repair, and so no
+longer satisfies the definition of a system maintaining dt . Nothing in this chain of implication
+invokes inference, belief, or a model of hidden causes; it invokes only the failure-and-repair
+dynamics already established. 
+Remark 9.2 (What This Buys, Beyond Relabeling). A natural objection is that this is simply
+free-energy language wearing a different vocabulary. The objection misses a genuine conceptual
+gain. Standard free-energy language begins with beliefs, generative models, and hidden causes,
+and treats persistence as a consequence of successful inference. The repair framing begins with
+distinction failure and treats inference as one possible repair mechanism among others — a
+powerful one for systems equipped to do it, but not a precondition for the framework to apply.
+This is a strictly weaker ontological commitment, and weaker commitments generalize further:
+13
+
+the repair account applies without modification to organisms, institutions, ecosystems, legal
+systems, software repositories, and scientific theories, none of which need be credited with
+literally inferring hidden causes for the account to describe why some of them are still here and
+others are not. Inference becomes a special case of repair, available to systems with the right
+machinery, rather than the foundation the whole account is built on.
+If this is right, then intelligence and admissibility — Sections 4 and 5 — are not achievements
+of an inner epistemic subject working to stay alive. They are descriptions of why a system is
+still around to be examined at all. The system did not necessarily infer its way to persistence.
+It is one of the configurations that did not fail to repair what needed repairing, while the
+configurations that failed are no longer here to compare notes with.
+Remark 9.3 (F as a Special Case of J ). The functional F used above is the simplest member
+of the family introduced in Section 8: setting the projection, trajectory, and meta-repair terms
+of J (Equation (5)) to zero recovers a bare failure-pressure functional playing the same role
+as F. The selection argument of this section therefore applies unchanged to the full objective:
+persistence selects systems satisfying J (πt , dt , Rt ) < Θ, with no agent required to compute J ,
+infer hidden causes, or evaluate any of CLIO, TARTAN, or HYDRA explicitly. Those names
+pick out levels at which failure pressure can build — on labels, on projections, on trajectories,
+on the repair process itself — not levels at which a subject must be doing something.
+
+10
+
+Faculty Architectures as Crystallized Repair
+
+The repair-theoretic account developed so far is failure-centric: it starts from distinction failure
+and derives structure — repair, admissibility, projection repair, trajectory repair, coordination,
+meta-repair — as successive responses to successive kinds of failure. A large literature in
+cognitive architecture instead starts faculty-centric: it proposes that a mind is built from
+a fixed set of subsystems and asks how they communicate. De Gyurky and Tarbell’s The
+Autonomous System (2013) is an unusually explicit example, decomposing an autonomous mind
+into eight systems — Sensory, Presentation, Understanding, Intellect, Reason, Decision, Will,
+and Thought (Nexus Cogitationis) — each with named subsystems of its own, including a
+Repair subsystem embedded inside Will.
+These two decompositions are not competing answers to the same question. They are
+orthogonal: one asks what a mind contains, the other asks what a mind does when its
+distinctions stop fitting events. Read side by side, a striking correspondence appears.
+
+14
+
+de Gyurky Fac- This Essay
+ulty
+
+Formal Correspondence
+
+Sensory
+
+Observation layer
+
+raw events xt ∈ X, prior to any πt
+or dt
+
+Presentation
+
+CLIO (Section 6)
+
+the construction of πt : X → Yt
+
+Understanding
+
+Distinction forma- the construction of dt : Yt → C
+tion
+
+Intellect
+
+Distinction manipu- operations on existing d’s: compolation
+sition, refinement, abstraction
+
+Reason
+
+Admissibility (Sec- the constraint surface At ; a repair
+tion 5)
+is acceptable only if it keeps dt+1
+inside At
+
+Decision
+
+Preference fields
+
+Will
+
+Reachability preser- max Vol(At )
+vation
+
+Thought (Nexus
+Cogitationis)
+
+HYDRA (Section 8)
+
+movement through a preference
+landscape constrained to At
+
+the meta-repair operator M :
+Rt → Rt+1
+
+Three correspondences are worth dwelling on. De Gyurky’s Presentation system bundles
+viewing, projection, analysis, recall, and contemplation into one faculty, which is close to a direct
+description of the construction of a projection πt — making Presentation ≈ CLIO the strongest
+single-faculty match in the table. De Gyurky’s Will system bundles survival, propagation,
+dominance, mission, and repair — not cognitive operations but persistence operations —
+which is exactly what Section 5’s admissibility program is built to track; Will is reachability
+preservation under another name, arrived at independently. And de Gyurky’s Reason system is
+built from axioms, rules, commandments, and laws: a faculty-level description of a constraint
+surface. Reason is the admissibility manifold At , and an act failing Reason is, in this essay’s
+vocabulary, an inadmissible repair.
+
+10.1
+
+Faculties as Fossilized Repair
+
+The correspondence above is already useful as a translation key. A stronger claim is available:
+that the faculty architecture is not merely analogous to the repair architecture but derivable
+from it, as the outcome of repeated specialization under recurring failure.
+Definition 10.1 (Failure Class and Specialized Repair). A failure class F is a recurring type
+of distinction, projection, trajectory, coordination, or repair-process failure (e.g. “projection
+failure,” “preference conflict,” “reachability collapse”). A repair operator RF is specialized to
+F if it handles failures of class F at lower per-occurrence cost than the system’s generic repair
+operator Rgen : CF < Cgen , where CF , Cgen enter J through the η CR term of Equation (5).
+Theorem 10.2 (Faculty Emergence). Suppose building and maintaining a dedicated repair
+subsystem ΣF implementing RF costs CFbuild , amortized over a window of T time steps, and
+15
+
+suppose the expected number of class-F failures in that window is nF = E[#Ft ] · T . Then
+maintaining ΣF strictly decreases integrated repair cost relative to repeated use of Rgen exactly
+when
+CFbuild
+E[#Ft ] > θF :=
+.
+T (Cgen − CF )
+Proof. The total cost of handling all class-F failures generically over the window is η Cgen nF .
+The total cost of handling them with a dedicated subsystem is η (CF nF + CFbuild ). The
+specialized strategy has lower cost exactly when
+CF nF + CFbuild < Cgen nF
+
+⇐⇒
+
+nF (Cgen − CF ) > CFbuild
+
+⇐⇒
+
+nF >
+
+CFbuild
+,
+Cgen − CF
+
+using CF < Cgen to divide without reversing the inequality. Substituting nF = E[#Ft ] T gives
+the stated threshold.
+Corollary 10.3 (Faculties Are Persistent Repair Specializations). If E[#Ft ] > θF holds
+persistently rather than transiently, the integrated objective J favors maintaining ΣF indefinitely,
+and by the selection argument of Proposition 9.1 a system satisfying this condition while lacking
+ΣF is outperformed by one that has crystallized it. Symbolically,
+F → RF → ΣF .
+Theorem 10.2 gives the correspondence table a second reading. Each row is not merely
+an analogy but a candidate instance of Corollary 10.3: Presentation is what crystallizes once
+projection failures recur often enough to justify a dedicated ΣFπ (Section 6); Understanding
+crystallizes from recurring distinction-boundary failures; Reason crystallizes from recurring
+constraint violations; Will crystallizes from recurring reachability collapse; Thought crystallizes
+from recurring coordination failure across the other faculties (Repair Interference, Proposition 8.2). This is offered as an interpretation of de Gyurky’s architecture, not a proof that
+his particular eight-way decomposition is the unique optimum: Theorem 10.2 establishes that
+specialization is favored above a threshold occurrence rate, not that exactly these eight failure
+classes, and no others, must be the ones that cross it.
+Remark 10.4 (A Weaker Kant). De Gyurky’s architecture is explicitly Kantian: Understanding
+organizes the “form of all appearances”; Reason is built from noumena and phenomena. Kant
+treated the categories of understanding as transcendental — necessary conditions for any
+possible experience, true a priori. Corollary 10.3 suggests a weaker and more falsifiable claim:
+that such categories are not transcendental but evolutionary, in the sense of Proposition 9.1.
+Systems that fail to crystallize repair specializations for their recurring failure classes are
+outcompeted by systems that do, so the same architecture re-appears not because it is the only
+possible architecture for a mind, but because it is a stable attractor of repair-under-selection
+for the particular failure classes a mind-sized system tends to encounter.
+Remark 10.5 (Thought as Architecture Maintenance). Represent de Gyurky’s constellation as a
+graph Gt = (V, Et ) with V = {Will, Reason, Intellect, Presentation, Understanding, Decision}
+and Et the active communication channels among them. On this reading, Thought (Nexus
+Cogitationis) is not a ninth node performing its own cognition; it is the meta-repair operator
+of Section 8 acting on the graph itself, M : Gt → Gt+1 . This matches the coordinating role
+de Gyurky assigns to it more precisely than treating Thought as one faculty among equals:
+Thought is architecture maintenance, not reasoning, representation, or preference.
+16
+
+Faculty Crystallization Principle
+A faculty is a repair specialization that has paid for itself. De Gyurky’s architecture is
+not an alternative to repair theory; under Theorem 10.2 it is a candidate output of it.
+
+11
+
+A Categorical Reformulation
+
+Every construction so far has been about transformations that preserve or fail to preserve
+structure: a repair transforms one distinction into another; a projection transforms reality into
+a model; a meta-repair transforms one repair process into another. This is the native subject
+matter of category theory, and recasting the essay in that language is not decoration: it makes
+precise several claims that were stated informally above, and it exposes one connection — to
+sheaf theory — with no other natural home in this essay. Local notation for this section only:
+D, X, M, C denote categories (the categorified versions of D, X, Yt , C); D denotes a 2-category;
+µ denotes a 2-morphism; F denotes a sheaf.
+
+11.1
+
+Distinctions and Repairs as a Category
+
+Definition 11.1 (The Category of Distinctions). Let D be the free category generated by the
+available repair operators: objects are distinctions d ∈ D, and a morphism R : dA → dB is
+a finite composable sequence of repair operators taking dA to dB , with composition given by
+concatenation and the identity morphism on d given by the empty sequence (no repair).
+Remark 11.2. This makes precise the slogan of Section 2: repair histories are morphism
+compositions. A history H = (R1 , . . . , Rn ) taking d0 to dn is exactly a morphism Rn ◦ · · · ◦ R1 :
+d0 → dn in D.
+Remark 11.3 (Misunderstanding, Categorically). Section 3 showed that two histories HA 6= HB
+from a common d0 can reach distinct objects dA 6= dB whenever D admits more than one
+basin reachable from d0 (Proposition 3.1). Categorically this is the statement that D, as a free
+category on a non-trivial set of generators, need not be commutative: two morphisms out of d0
+need not share a target, and even when further repair brings dA and dB into contact, there
+is no guarantee the resulting square commutes. Persistent disagreement is the absence of a
+commuting square; Section 11.6 below gives the sharper version of this statement.
+
+11.2
+
+CLIO as a Functor
+
+Definition 11.4 (Categorified Projection). Let X be a category whose objects are states
+(taking Section 7’s view, X may be taken to be Path(X) itself), and let M be a category on
+the model space Yt . A projection is a functor Π : X → M extending πt on objects and acting
+on morphisms by f 7→ Π(f ).
+Definition 11.5 (Faithfulness). Π is faithful if for all x1 , x2 and all f, g ∈ HomX (x1 , x2 ),
+Π(f ) = Π(g) =⇒ f = g.
+Proposition 11.6 (CLIO Failure Refines to Unfaithfulness). If Π identifies two objects,
+πt (x1 ) = πt (x2 ) for x1 6= x2 (a CLIO failure, Definition 6.3), then any two distinct morphisms
+f : x0 → x1 and g : x0 → x2 are sent to morphisms Π(f ), Π(g) sharing a codomain. If in
+17
+
+addition Π(f ) = Π(g) — the projection also forgets which of the two histories was followed
+— then Π is not faithful at HomX (x0 , {x1 , x2 }). Object-level collapse is necessary but not
+automatically sufficient for morphism-level unfaithfulness; the two can be checked independently.
+Proof. The first claim follows from functoriality: Π(f ) and Π(g) both have codomain Π(x1 ) =
+Π(x2 ) by hypothesis. The second is then the definition of unfaithfulness applied to this pair.
+Independence holds because Π can collapse x1 , x2 while still distinguishing f, g by retained
+structure (e.g. a tagged origin), or could in principle remain injective on objects while still
+identifying two distinct morphisms between objects it keeps separate.
+This gives the Projection Floor (Theorem 6.5) a categorical reading: Π losing faithfulness is
+the general phenomenon of which object-level fiber collapse is the special, distinction-relevant
+case.
+
+11.3
+
+TARTAN as a Path Category, Admissibility as a Subcategory
+
+Section 7’s shift from states to trajectories is already a shift from a category of objects to a
+path category: Path(X) has states as objects and trajectories γ : xi → xj as morphisms, and a
+trajectory-level distinction is a functor D : Path(X) → C rather than a map out of X alone.
+Definition 11.7 (Admissible Subcategory). Let At ⊆ X be the full subcategory whose objects
+are the states in A(dt ) (Section 5) and whose morphisms are trajectories remaining inside A(dt )
+throughout.
+Remark 11.8 (Admissibility as an Endofunctor Condition). A repair Rt : (πt , dt ) → (πt+1 , dt+1 )
+is globally good in the sense of Section 5 exactly when its action on states restricts to a functor
+At → At+1 that does not shrink the object set by more than  — the categorical shadow of
+Vol(A(dt+1 )) ≥ Vol(A(dt )) − . A bad repair, in these terms, sends admissible objects outside
+At+1 .
+
+11.4
+
+HYDRA as a 2-Category
+
+Definition 11.9 (The 2-Category of Repairs). Let D be the 2-category whose objects are
+distinctions, whose 1-morphisms are repairs R : dA → dB , and whose 2-morphisms are metarepairs µ : R1 ⇒ R2 relating two repairs with common source and target.
+Remark 11.10. A meta-repair operator M : Rt → Rt+1 (Definition 8.4) is precisely a family of
+2-morphisms {µi : Ri ⇒ M(Ri )} in D. HYDRA’s claim that intelligence at the highest level
+is the repair of the repair process is, categorically, the claim that the relevant structure to
+optimize lives one dimension up from ordinary morphisms.
+
+11.5
+
+Will as a Colimit
+
+Definition 11.11 (The Local Repair Diagram). At time t, let {Ri : di → d0i }i∈I be the repair
+morphisms currently active across a system’s agents or subsystems, viewed as a diagram in D.
+Remark 11.12 (Will, Interpreted as a Cocone). A cocone over this diagram is an object dW
+together with compatible maps d0i → dW for every i; the colimit, when it exists, is the universal
+such object. Reading Will as colimi {Ri } proposes that a system’s persistence-directed faculty is,
+18
+
+at any instant, an attempt to find a single distinction into which all currently active local repairs
+can be coherently mapped. This is consistent with Section 5: when the colimit exists, the local
+repairs are jointly compatible, which is the categorical face of high coordination coherence
+C(t) (Section 8); when it fails to exist, that is the categorical face of Repair Interference
+(Proposition 8.2). This reading is offered as an interpretation rather than a theorem, since
+nothing established so far guarantees D has the relevant colimits.
+
+11.6
+
+Sheaves: A Sharper Theory of Misunderstanding
+
+Remark 11.3 located misunderstanding in a failure of commutativity. Sheaf theory gives this a
+sharper and standard formal home.
+Definition 11.13 (Distinction Sheaf). Let X be covered by overlapping regions U ⊆ X
+(domains of competence: a discipline, an institution, a person’s experience). A presheaf F
+assigns to each region U the set F (U ) of distinctions valid on U , together with restriction maps
+F (U ) → F (V ) for V ⊆ U . F is a sheaf if local sections agreeing on overlaps glue: whenever
+sU ∈ F (U ) and sV ∈ F (V ) satisfy sU |U ∩V = sV |U ∩V for every pair in a cover of X, there
+exists a unique s ∈ F (X) restricting to each sU .
+Proposition 11.14 (Gluing Obstruction). A family of pairwise-compatible local sections {sU }
+glues to a global section if and only if a corresponding Čech cohomology class vanishes; in
+general, the obstruction to gluing is measured by H 1 (X, F ), and H 1 (X, F ) 6= 0 permits the
+existence of local sections that agree on every pairwise overlap yet admit no consistent global
+section.
+Sketch. This is the standard relationship between sheaf cohomology and the gluing problem:
+compatible local data defines a Čech 1-cocycle measuring the discrepancy between candidate
+global sections assembled region by region, and this cocycle is a coboundary — so the local
+sections glue — exactly when it vanishes in H 1 . The general theory is not re-derived here; the
+point is its applicability, not its proof.
+Remark 11.15 (Misunderstanding as a Genuine Obstruction). A scientist, an engineer, a
+politician, and a clinician can each hold a distinction system sU that is locally correct —
+well-repaired against everything encountered inside their own region U — and still be unable to
+construct a single s ∈ F (X) agreeing with all of them. Proposition 11.14 says this can happen
+even when every pairwise comparison among them comes back compatible: the obstruction
+is topological, detected only by the global cohomology class, not by any local check. This is
+a stronger and more precise claim than Section 3’s projection-mismatch account: not every
+disagreement is a difference in repair history that more shared history would eventually dissolve.
+Some disagreements are obstructions that persist no matter how much pairwise comparison is
+done, because the obstruction lives in H 1 , not in any single overlap.
+Repair as Gluing
+Repair, at the coordination level of Section 8, is the attempt to revise local sections
+sU , sV — not merely to compare them — until their restrictions agree on U ∩ V for every
+overlap in a cover, i.e. until the obstruction class in H 1 (X, F ) vanishes and a global
+section becomes constructible.
+19
+
+11.7
+
+The Grand Synthesis
+
+Collecting this section:
+Π
+
+d
+
+X −−→ M −→ C
+with CLIO the projection functor Π, the distinction ecology the category D, repair the morphisms
+of D, TARTAN the path category Path(X), admissibility the subcategory At , HYDRA the
+2-category D, Will the colimit of active local repairs (Remark 11.12), and misunderstanding
+the non-vanishing of a gluing obstruction in H 1 (X, F ) (Proposition 11.14).
+Categorical Compression
+Intelligence is the sheaf-theoretic gluing of repaired distinctions across admissible
+categories of trajectories.
+This sentence is a compression, not a new theorem: it names, in one breath, the functor
+that can fail to be faithful (CLIO), the subcategory a repair must stay inside (Admissibility),
+the path structure a repair must respect (TARTAN), the 2-categorical structure available for
+repairing the repair process (HYDRA), and the cohomological obstruction explaining why
+some disagreements are not failures of effort (Sheaves). Section 10’s reading of de Gyurky’s
+architecture and this section’s categorical reading are two different generalizations of the same
+trunk; the final section returns to that trunk directly.
+
+12
+
+The Trunk
+
+The full chain can now be written as
+Distinction → Projection → Failure → Repair → Trajectory Repair
+→ Coordination Repair → Meta-Repair → Intelligence → Admissibility → Persistence,
+or as a single recursion on the triple (πt , dt , Rt ),
+(πt+1 , dt+1 , Rt+1 ) = H(πt , dt , Rt , xt , Ht ),
+subject to the constraint that drives every section of this essay in one form or another: each
+step should reduce immediate failure without reducing Vol(A), Sπ , or trajectory distance to
+Γadm by more than it gains, and should leave R(d∗ , x) ≈ d∗ for ordinary perturbation once a
+distinction has stabilized.
+The first constraint is local repair. The second is admissibility, projection adequacy, and
+trajectory adequacy together. The third is what makes a repaired distinction count, eventually,
+as an object. Everything else in this essay — the path-dependence of disagreement, the three
+tiers of execution, competence, and intelligence, the Projection Floor, the Trajectory Repair
+Theorem, the Coordination Repair Principle, the HYDRA Principle, the Faculty Emergence
+Theorem, the selection reading of free energy, and the categorical reformulation — is what
+happens when this one recursion is examined from different vantage points: at the level of a
+single label, a single projection, a single trajectory, a population of agents, the repair process
+itself, the long-run economics of specialization, or the abstract shape common to all of the
+above.
+20
+
+Two of those vantage points deserve a final word, since they generalize the chain in different
+directions rather than merely restating it. Section 10 ran the chain forward in time: under
+the Faculty Emergence Theorem, a recurring failure class crystallizes into a dedicated repair
+subsystem once its occurrence rate crosses an economic threshold, F → RF → ΣF , and de
+Gyurky’s eight-faculty architecture is offered as a candidate instance rather than a competing
+theory — a faculty is what a repair specialization looks like once it has paid for itself. Section 11
+ran the chain sideways, into a different formal register: the same recursion, expressed in the
+vocabulary of categories, functors, 2-categories, and sheaves, is precise about exactly which
+informal claims made earlier were claims about composition (Section 2), about non-injectivity
+(Section 6), about subcategory membership (Section 5), about one-dimension-up structure
+(Section 8), and about a genuine cohomological obstruction rather than a mere difference of
+opinion (Section 11.6).
+The compressed thesis, in its original form, is
+Intelligence = repair that preserves future repairability.
+
+(7)
+
+Its full operational form, after Sections 6–8, is
+I(S) = −∆J = −∆LT − α ∆Sπ + λ ∆ log V − η ∆CR − ρ ∆CM .
+
+(8)
+
+and its most compressed categorical form, after Section 11, is
+Intelligence is the sheaf-theoretic gluing of repaired distinctions across admissible categories of
+trajectories.
+all three of which compress to a single sentence:
+Intelligence is recursive admissibility-preserving repair under projection and trajectory failure.
+Everything beyond this — the specific formal machinery for measuring reachable futures,
+tracking projections, modeling collapse, coordinating distributed repair, crystallizing faculties,
+or gluing local sections into a global one — can be read as an elaboration of one sentence:
+Systems persist to the extent that they can repair the distinctions upon which their future
+possibilities depend — and repair the means by which they repair them.
+The rest is detail.
+
+A
+
+Faculty–Repair Duality
+
+Corollary 10.3 established one direction of a correspondence between failure and faculty: a
+sufficiently persistent failure class crystallizes into a dedicated repair subsystem, F → RF → ΣF .
+Write Emerge(F ) = ΣF for the faculty produced this way whenever E[#Ft ] > θF . This appendix
+makes the converse direction precise and shows the correspondence is not a strict equivalence
+but a one-sided covering relation, with an informative failure mode of its own.
+Definition A.1 (Domain of a Faculty). For a crystallized faculty Σ implementing repair
+operator RΣ , its domain is
+Domain(Σ) = { F 0 : CRΣ (F 0 ) < Cgen (F 0 ) },
+the set of failure classes on which Σ’s repair operator strictly beats the generic one.
+21
+
+Proposition A.2 (Faculty Coverage). For every F in the domain of Emerge, writing ΣF =
+Emerge(F ),
+F ⊆ Domain(ΣF ).
+Proof. By Definition 10.1, RF is constructed to satisfy CF < Cgen specifically on F ; this is
+exactly the membership condition for F ∈ Domain(ΣF ), so F ⊆ Domain(ΣF ) follows directly
+from the defining property of a specialized repair operator.
+The inclusion in Proposition A.2 need not be an equality, and the gap is informative.
+Remark A.3 (Faculties as Exaptations). When F ( Domain(ΣF ), the faculty crystallized to
+handle F turns out to be cheaper than generic repair for some failures it was never built for.
+This is the repair-theoretic image of exaptation: a structure selected for one function turning
+out to serve another. De Gyurky’s Intellect, crystallized on the reading of Section 10 from
+recurring distinction-manipulation failures, plausibly has a domain reaching well past that
+originating class — abstraction machinery built to repair one kind of conceptual confusion is
+rarely useful for only that kind. A faculty with F = Domain(ΣF ) exactly is tight; most faculties
+worth keeping are not tight.
+Faculty–Repair Duality
+Every persistent failure class has an associated repair process (Corollary 10.3); every
+repair process specialized enough to crystallize has an associated domain of failure classes
+it covers (Proposition A.2); and the two need not match. A faculty is not a label for the
+failure that produced it. It is whatever that failure’s cheapest fix turned out to generalize
+to.
+
+B
+
+The Admissible Repair Fibration
+
+Sections 6 through 11 treat projection, distinction, repair, trajectory, coordination, and admissibility as separate layers, each with its own definitions. This appendix asks whether a single
+object underlies all of them, in the sense that each layer is a particular view of that one object
+rather than a separate construction glued on afterward.
+
+B.1
+
+Regions and Fibers
+
+Definition B.1 (Base Category of Regions). Let U(X) be the category whose objects are
+regions U ⊆ X and whose morphisms are inclusions V ,→ U .
+Definition B.2 (Local Admissible Configuration). For U ∈ U(X), let R(U ) be the category
+whose objects are admissible configurations on U — triples (πU , dU , RU ) consisting of a projection
+πU : U → YU , a distinction dU : YU → C, and a choice of available repair operators, restricted
+so that dU ’s induced classification stays within At ∩ U — and whose morphisms are admissible
+repairs between such configurations in the sense of Section 5.
+Definition B.3 (Restriction Functors). For V ⊆ U , let resU
+V : R(U ) → R(V ) send a configuration to its restriction to V and a repair to its restriction. These satisfy resU
+U = id and
+U
+V
+U
+resW = resW ◦ resV for W ⊆ V ⊆ U .
+22
+
+Definition B.4 (The Admissible Repair Fibration). Let R be the total category with objects
+(U, ξ) for U ∈ U(X) and ξ ∈ R(U ), and morphisms (U, ξ) → (V, ξ 0 ) given by an inclusion
+0
+V ⊆ U together with a morphism resU
+V (ξ) → ξ in R(V ). The forgetful functor $ : R → U(X),
+(U, ξ) 7→ U , exhibits R as a fibered category (Grothendieck fibration) over U(X): every
+morphism V ⊆ U and every object over U admits a Cartesian lift, given by restriction.
+Remark B.5. This is the standard Grothendieck construction applied to the presheaf of categories
+U 7→ R(U ); the general theory — that any pseudofunctor into categories yields a fibration, and
+conversely — is not re-derived here.
+
+B.2
+
+Recovering Each Layer
+
+Proposition B.6 (Unification). The following are recovered from R:
+1. CLIO (Section 6) is the functor R → M forgetting dU and RU and remembering only
+πU .
+2. Distinction Ecology (Sections 1–2) is the analogous forgetful functor remembering only
+dU .
+3. Repair Theory (Section 2) is the morphism structure within each fiber R(U ).
+4. TARTAN (Section 7) is recovered by taking the base category to be U(X)×Interval([0, T ])
+rather than U(X) alone, where Interval([0, T ]) has subintervals of [0, T ] as objects and
+inclusions as morphisms: CLIO’s spatial restriction and TARTAN’s temporal truncation
+become the two factors of one product base.
+5. Admissibility (Section 5) is the full sub-fibration Radm ⊆ R on objects whose configuration
+lies in At throughout.
+6. HYDRA (Section 8) is the fiberwise upgrade of each R(U ) from a category to a 2-category,
+with meta-repairs as 2-morphisms, exactly as in Section 8’s D.
+7. Misunderstanding (Section 11.6) is failure of descent: local objects ξU ∈ R(U ) agreeing
+on overlaps but admitting no single ξ ∈ R(X) restricting to each of them.
+Justification. Each item is a direct reading of the relevant section’s definitions specialized to
+a single U , together with the standard fact that a fibration’s fibers, forgetful functors to the
+base data, sub-fibrations, and descent data recover exactly the presheaf-of-categories structure
+used to build R in the first place. This is not an independent claim about each framework so
+much as a check that none of the constructions in Sections 6–11.6 used anything beyond what
+is already present in R.
+
+B.3
+
+Intelligence as a Global Section
+
+Definition B.7 (Global Admissible Section). A global admissible section of R over X is a
+choice of ξU ∈ Radm (U ) for every U ∈ U(X), compatible under restriction (resU
+V (ξU ) = ξV for
+V ⊆ U ), together with the maintenance of this compatibility under ongoing repair.
+The Unifying Principle
+Intelligence is the existence, and continued repair, of a global admissible section of R.
+23
+
+Remark B.8. When no such section exists — when locally admissible ξU cannot be glued across
+overlaps — this is exactly H 1 (X, F ) 6= 0 from Proposition 11.14, now read as a property of R
+rather than of a separately introduced sheaf F : the obstruction to global intelligence is the
+same obstruction that explains why some disagreements cannot be resolved locally. A system
+can be locally intelligent everywhere — every ξU well-repaired, every fiber non-empty — and
+still fail to be intelligent as a whole, for the reason Section 11.6 gives: the obstruction lives in
+the cohomology of the base, not in any one region.
+This is offered as the compression this essay has been building toward rather than a
+thirteenth independent framework: (π, d, R, A) were never four things glued together after the
+fact. They are four shadows of one fibered category, visible separately only because each section
+of this essay looked at R through a different forgetful functor.
+
+24

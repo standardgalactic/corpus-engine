@@ -1,0 +1,942 @@
+Replay and Anchors
+Flyxion
+Independent Researcher
+30 September 2026
+
+Abstract
+A public record of argued claims is shared among replicas that may receive its records in
+dierent orders, through relays that may delay, reorder, duplicate or withhold them, and
+is governed by acts (granting a capability, restricting a surface) whose validity depends
+on time. We give the protocol core of such a record and argue its security properties
+against an explicitly stated threat model. Evaluation is a function of the set of records
+and a policy, so replicas that hold the same set agree, whatever the order of delivery;
+any disagreement between replicas with a common policy is traceable to records in the
+backward closure of the disputed argument. Time is not a eld of a record: ledger time
+is the index of the rst anchor in a chain whose reference closure contains the record, so
+no contributor supplies it, a record created after an anchor cannot join it, a revocation is
+prospective with a stated tie rule, and eective intervals are half-open so that renewals
+neither overlap nor leave gaps. Governance records live in an authorization plane that is
+never read from the argument plane, so that admission reads no labels and a capability
+confers no standing. A closure certicate against a commitment in an anchor makes
+the completeness of a displayed proof object checkable. Ten anti-capture invariants are
+listed with the kind of guarantee behind each: a proved property, an enforced validation,
+or a design requirement. The guarantees are conditional. The anchoring authority must
+be trusted or audited, certicates are correct only relative to the commitment they check
+against, the formation of independence families is contestable, the quality of a gate is
+institutional, authorship is assumed authenticated by means outside the model, and the
+cost of labeling and of grading is not analyzed. The construction is that of Chapters 9,
+14, 16 and 18 of the monograph Adversaria: A Specication for a Public Claim Graph ;
+the proofs are restated here, with three sharpenings of the monograph's statements
+marked as such.
+
+1 Introduction
+A claim graph that many parties read and extend has three protocol problems that are
+independent of the semantics of argument. The rst is agreement: two replicas that have
+seen the same contributions should show the same thing, without a coordinator. The second
+is time: acts such as a grant of authority, a revocation, or a restriction of a shared surface are
+valid during intervals, and the time against which they are checked must not be something
+a contributor can choose. The third is capture: the mechanisms that decide who may act
+must not become routes by which a conclusion is protected, purchased or inherited.
+
+1
+
+The monograph solves these three problems with a small number of devices: an append-only
+set of records closed under reference; evaluation as a pure function of that set and a policy; a
+chain of anchor records from which time is derived; a separation of governance records from
+argumentative records; and a commitment in each anchor against which the completeness
+of a displayed justication can be checked.
+
+This paper states those devices, proves what
+
+they give, and says against whom. It does not add a mechanism. Where a statement in the
+monograph is sharper or weaker than what the proof supports, the dierence is marked.
+
+Contributions.
+(1) A threat model (Section 2) with ve adversary classes and the assumptions on which
+each result below depends.
+(2) Replay determinism, eventual agreement under adversarial delivery, and localization
+of disagreement and of omission (Section 3).
+(3) Ledger time from an anchor chain, with no-backdating, prex immutability, the treatment of unanchored records and of forks, half-open intervals, and prospective revocation (Section 4).
+(4) The two-plane architecture and its non-circularity (Section 5).
+(5) Proof objects and closure certicates, with the exact condition under which a checker
+can be certain of a label (Section 6).
+(6) The ten anti-capture invariants, classied by the kind of guarantee (Section 7), and a
+summary of attacks and residual risks (Section 8).
+The argumentation semantics is used only through a short list of facts about grounded
+labeling (Section 2).
+
+Related protocols, such as logs with signed time attestations and
+
+append-only veriable structures, are not surveyed in this draft.
+
+2 System model and threat model
+2.1 Objects
+A record has a type, a payload, references to earlier records, an author identier, a sequence
+number, a claimed time, an origin mode and a trace (Chapter 9). Its content hash is the
+hash of the canonical encoding of type, payload and references, and its record identier is
+the hash of the content hash, the author and the sequence number. A ledger is a nite set
+of records, and it is valid if it is closed under reference, records with equal identiers are
+equal, and some linear order places every record after all the records it references (Chapter
+9). Types include claims, evidence, arguments, policies, withdrawals, and the governance
+types: anchors, capabilities, revocations, invalidations, restrictions and clearances.
+A policy is a ledger object xing the admissibility relation, a regional preference on arguments
+(used to decide which rebuttals defeat), the gates, and the root authorities and anchoring
+authority of each surface. A surface is a projection context (a principal dossier, a personal
+or group view) with its own policy.
+
+The disposition of a record under a policy is one
+
+of seven values, only one of which,
+
+ADMITTED, lets a record take part in evaluation;
+2
+
+the admitted argument records form the active set Act(L, p) (Chapter 9). The labeling is
+grounded labeling on the defeat graph of Act(L, p) at each unit, and we use the following
+facts about it (Chapter 7).
+(L1) At each unit, the label of an argument is a function of the defeat graph on the active
+arguments present there and of nothing else.
+(L2) Directionality: the label of a at x is determined by the graph restricted to any set
+of active arguments containing a and closed under taking defeaters at x; the smallest
+such set is the backward closure Bx (a).
+(L3) Given a policy, whether b defeats a depends on the two arguments and the policy, not
+on the rest of the ledger.
+
+2.2 Adversaries
+We consider ve classes. Each may be instantiated by many colluding parties.
+
+C, contributor. Inscribes any well-formed records with any elds, including claimed time
+and references, under any number of identiers, at any moment.
+
+N, network or relay. Between correct replicas, may delay, reorder, duplicate or withhold
+records for any nite time, and may present a replica with any subset of a valid ledger
+that is itself closed (a replica does not accept a record whose references it lacks).
+
+N
+
+cannot forge a record with a given identier, by assumption (H) below.
+
+P, producer of justications. Supplies a proof object, with or without a closure certicate, for a label it wishes displayed.
+
+M, operator of gates. Holds root or delegated capabilities, authors and grades tests, issues grants and restrictions.
+
+X, anchoring authority. Chooses which records each anchor lists and when it is inscribed;
+may delay, omit, or publish two anchors with the same index.
+
+2.3 Assumptions
+(H) The hash is injective on canonical encodings. This is an idealization of collision resistance, used as a modelling assumption and not proved; the monograph uses it in the
+same way.
+(D) Delivery is eventual: every record inscribed is delivered, in some order, to every correct
+replica. No protocol can converge under permanent withholding, so every convergence
+statement below is conditional on (D).
+(T) The anchoring authority and the root authorities named in a policy are trusted, or
+their output is audited by recomputation (Section 6). Nothing below shows that they
+are trustworthy.
+(A) The author eld of a record is authenticated by a mechanism outside the model. The
+monograph's denition of a record does not specify one; without it, capability checks
+bind only to identiers.
+
+3
+
+2.4 Goals and non-goals
+The goals are: (G1) replicas that hold the same records and policy show the same thing; (G2)
+no contributor chooses the time against which an act is judged; (G3) a reader can check that
+a displayed label is complete relative to a committed ledger prex; (G4) holding authority
+over acts confers no standing for conclusions, and no label feeds back into authority; (G5)
+every restriction on a shared surface is nite, explained and contestable. Out of scope are
+condentiality, key management and identity binding, network-level denial of service, the
+cost of labeling at scale, the quality of graders and tests, and the question of which records
+form an independence family.
+
+3 Replay determinism
+Theorem 1 (Replay determinism and convergence). Let L be a valid ledger with an anchor
+chain and p a policy.
+(a) The disposition of every record, the active set Act(L, p), and the labeling depend only
+on the set L and on p, not on the order or the multiplicity with which records arrived.
+(b) Merging valid ledgers with consistent identiers is union, which is commutative, associative and idempotent and preserves validity. Hence, under (D), any two correct
+replicas that have received all records hold the same set and, with the same policy, the
+same projection, whatever the order of exchange.
+Proof. (a) A ledger is a set of records with consistent identiers, so arrival order and multiplicity are not part of it. The disposition of a record r is dened by recursion along the
+reference order, which is acyclic by validity. It reads the elds of r , the dispositions of the
+records r references, the authorization projection (which reads only authorization records,
+the named root authorities and ledger time, Section 5), the policy, and, for the duplicate
+rule, the set of records with the same content hash, with ties broken by record identier or,
+on an anchored surface, by the pair of ledger time and identier. Ledger time is a function of
+the set (Proposition 7(a)). A recursion on a well-founded relation, each step of which reads
+only functions of the set, returns the same value whichever linear extension of the relation
+is used to evaluate it. The labeling is a function of the active set and of the policy by (L1).
+(b) Union of sets has the stated algebraic properties.
+
+It preserves validity:
+
+closure and
+
+identier consistency are inherited; for acyclicity, a reference cycle in the union through a
+record of L1 lies entirely in L1 , because every outgoing edge of a record is determined by
+the record and L1 is closed, contradicting validity of L1 ; any linear extension of the acyclic
+union is the required order. The last sentence combines this with (a) and (D).
+
+Proposition 2 (Adversarial delivery). Let N reorder, duplicate and delay deliveries without
+limit of nite duration. Then each correct replica holds at every moment a valid ledger, and
+once all records have been delivered it holds the same projection as every other correct replica.
+N cannot cause a replica to accept a record with a false content or an inconsistent identier.
+
+4
+
+Proof. A replica accepts a record only when its references are present, so its ledger is always
+closed; duplicates are absorbed by the set; identiers agree with contents because the replica
+recomputes them and (H) makes a mismatch detectable. Acyclicity is preserved by appending (Chapter 9: a record whose references lie in a valid ledger extends it validly). After all
+deliveries the replicas hold the same set and Theorem 1 applies.
+
+Convergence is of records and not of belief. Labels are not monotone in the ledger: a new
+objection can turn an
+
+IN argument UND, and a reply can restore it (Chapter 9). Two replicas
+
+that hold the same records agree because of the set, and not because their statuses have
+moved in a common direction. Replicas with dierent policies can dier on a shared ledger,
+and this is intended (Chapter 18).
+
+Theorem 3 (Divergence is traceable). Let two replicas hold valid ledgers L1 , L2 and a common policy p, and let a be active in both with Lab1 (a, x) ̸= Lab2 (a, x). Then the symmetric
+dierence of the two active sets contains an argument in the backward closure Bx (a) computed in the union of the two defeat graphs at x.
+Proof. By (L3) the defeat relation between two arguments is the same in both replicas, so
+both frameworks are subframeworks of the union framework F and agree on every pair
+
+= Bx (a) in F and suppose U contains no member of the symmetric
+dierence, so U ⊆ Act1 ∩ Act2 . Every defeater in F of a member of U lies in U , hence in
+both frameworks, so U is defeater-closed in each and the two restrictions to U coincide. By
+(L2) the labels of a agree, a contradiction.
+they share.
+
+Put U
+
+Theorem 3 is the formal statement that an adversary who controls only which records
+a replica sees can change a label only by changing records in the neighbourhood of the
+argument. It has a direct consequence for N.
+
+Corollary 4 (Localization of omission). Let L′ ⊆ L be valid ledgers held by a correct replica
+and by a replica served by N, with a common policy. If an argument a active in both has
+dierent labels in them at x, then a record that N withheld or added lies in the backward
+closure of a in the union framework.
+An objection to a is a descendant of a in the reference order, not an ancestor, so a closed
+ledger can omit it: withholding is an eective attack on freshness. What the anchor chain
+adds is a bound on it.
+
+Proposition 5 (A replica that holds an anchor holds its prex). If a valid ledger contains
+anchorn , it contains the prex L≤n , the reference closure of anchorn .
+Proof. Validity requires closure under reference, and the prex is the set of records reachable
+from anchorn by references.
+Consequently N can suppress a record from a replica that has seen anchorn only if the record
+has ledger time greater than n or no ledger time. Staleness is conned to the sux after
+the latest anchor the replica holds, and a display that states its prex index says how large
+
+5
+
+that sux may be. N cannot cause a replica to show a projection for prex n that omits a
+record of that prex.
+
+4 Ledger time from anchors
+Time enters the protocol because capabilities and restrictions are valid during intervals. The
+monograph separates four notions: ledger time (derived, the only time admission consults);
+eective interval (a half-open interval of ledger time carried by governance records); claimed
+time (provenance, never consulted by admission); and unit-space time (the time dimension
+of the space of units, which is a matter of scope). This paper concerns the rst two.
+
+Denition 6 (Anchors and ledger time). A surface names an anchoring authority. An
+anchor record references its predecessor (the rst has none), references a set of records,
+and carries a commitment to the active set of the prex it closes.
+
+Anchors form a chain
+
+anchor1 , anchor2 , . . . . The prex L≤n is the reference closure of anchorn , and the ledger time
+of a record is
+
+ts (r) = min{n : r ∈ L≤n },
+
+ts (r) = ∞ if there is no such n.
+
+Proposition 7 (Properties of ledger time). On a surface whose anchors form a chain:
+(a)
+
+ts is a function of the set of records and of the surface.
+
+(b) If r references q then ts (q) ≤ ts (r).
+(c)
+
+L≤n ⊆ L≤m for n ≤ m, each prex is a xed set, and a record with ts (r) > n is not in
+L≤n .
+
+(d) No eld of r other than its references aects ts (r), and the claimed time in particular
+is not an input. The references can only increase it, through (b).
+Proof. (a) The chain and the closures are functions of the set. (b) The closure of an anchor
+is closed under reference, so a record in it brings its references with it.
+references anchorn , so its closure contains that of anchorn .
+
+(c)
+
+anchorn+1
+
+(d) Ledger time depends only
+
+on which closure rst contains the record; claimed time is not an input to any closure; by
+(b) the choice of references can only force ts (r) to be at least as large as that of a cited
+record.
+
+Remark 8 (Sharpening of the source). The monograph states (d) as the contributor of a
+record cannot change ts of it by any eld of the record. The references eld does aect it,
+in the direction of delay. The statement that matters for security is Proposition 9 below.
+
+Proposition 9 (No backdating). Assume (H). If a record r is created after anchorn is
+created, in the sense that the identier of r was not available to the creator of anchorn , then
+
+ts (r) > n.
+
+6
+
+Proof. The prex L≤n consists of records reachable from anchorn by references. A reference
+names an identier, and under (H) an identier is determined by the record's content, so a
+record cannot be referenced before its content exists. Hence r is not reachable from anchorn ,
+and by Proposition 7(c) not from any earlier anchor; so ts (r) > n.
+
+This is the core of G2.
+
+An act cannot be placed in a prex that was sealed before it
+
+existed, whatever its claimed time, and what a contributor can still control is the moment
+of submission, while the anchoring authority controls when records are listed.
+
+Proposition 10 (Historical projections are immutable). The projection Gn = Proj(L≤n , p)
+is a function of the xed set L≤n and of p, so its answer to what stood at prex n never
+changes. A later projection Gm , m > n, diers from Gn only through records of ledger time
+in (n, m].
+Proof. Proposition 7(c) and Theorem 1(a).
+
+L≤m \ L≤n have ledger time in
+
+Records of
+
+(n, m].
+A later reconstruction may include information that was not available at n, and it says so
+by carrying its own index. It cannot rewrite the earlier answer.
+
+Unanchored records.
+
+A record that no anchor reaches has ledger time ∞. Read literally,
+
+≤ ts (r) < e1 (Denition 11 below), which fails for
+ts (r) = ∞ for every interval, including one with e1 = ∞, since ∞ < ∞ is false. So an
+
+the test for holding a capability is e0
+
+unanchored act holds no capability: it is stored, visible and inert for authorization until an
+anchor reaches it. The anchoring authority can therefore censor a record by never listing it.
+This is a residual risk (Section 8), bounded only by audit.
+
+Forks.
+
+If two distinct anchors follow the same predecessor, the surface is forked beyond
+
+that index. Whether a surface is forked is a property of the set of records, hence the same at
+every replica that holds the two anchors. The monograph gives acts whose rst anchoring is
+ambiguous the disposition GATED with the mechanism
+
+equivocation, and reports the fork
+
+in the divergence report. We claim determinism (Theorem 1) for chain surfaces, for which
+Denition 6 denes ts ; for forked surfaces we claim only that the forked status is a function
+of the set, since the monograph states the treatment of equivocation in prose and not as a
+recursion we can verify.
+
+4.1 Eective intervals and capabilities
+Denition 11 (Capability, revocation, invalidation). A capability record is a tuple κ =
+(u, α, τ, [e0 , e1 ), g): actor u is authorized to perform acts of family α over scope τ during the
+half-open interval [e0 , e1 ) of ledger time, on grounds g . A revocation references a capability.
+An invalidation references a capability and is admitted only if its author holds a capability
+of the audit family. An act r of family α and scope τr ⊆ τ by u holds κ if r references κ, κ
+
+7
+
+is admitted in the authorization projection, e0 ≤ ts (r) < e1 , no admitted revocation ρ of κ
+has ts (ρ) ≤ ts (r), and no admitted invalidation of κ exists.
+
+Proposition 12 (Half-open intervals compose). For e0 < e1 < e2 the intervals [e0 , e1 ) and
+[e1 , e2 ) are disjoint and their union is [e0 , e2 ). Hence a renewal whose interval begins at the
+expiry index of the interval it renews leaves no ledger time uncovered and covers none twice,
+and an act at ledger time exactly e1 falls in the second and not the rst.
+Proof. For an integer t:
+
+e0 ≤ t < e1 and e1 ≤ t < e2 cannot both hold, and e0 ≤ t < e2
+
+holds exactly when one of them does.
+
+The fact is elementary, and is what removes a class of boundary disputes: expiry needs no
+scheduler and no ending event, since a record with ledger time outside the interval is outside
+the authority (Chapter 16).
+
+Proposition 13 (Revocation is prospective). Let ρ be an admitted revocation of κ. Every
+act r that holds κ with ts (r) < ts (ρ) keeps its disposition. An act with ts (r) ≥ ts (ρ), including
+one anchored together with ρ, does not hold κ. Only an invalidation changes the disposition
+of earlier acts, and it does so explicitly, by making them REFUSED with the mechanism
+
+invalidated capability.
+
+Proof. Revocation enters the test of holding only through the inequality ts (ρ) ≤ ts (r), whose
+negation is ts (r) < ts (ρ), and invalidation enters through its existence. Equality of ledger
+times falls under the inequality, which is the tie rule stated in the proposition.
+
+Corollary 14 (Revocation against a late act). Assume (H). An act created after ρ has been
+anchored never holds κ.
+Proof. If ρ has been anchored at index m = ts (ρ) before r is created, then ts (r) > m by
+Proposition 9, so ts (ρ) ≤ ts (r) and r does not hold κ.
+The exposed window is between the inscription of ρ and its anchoring: an act anchored at
+an index below ts (ρ) holds κ. Its length depends on the cadence and the behaviour of the
+anchoring authority, and a surface that distrusts that authority audits the anchors.
+
+Restrictions and the meta surface.
+
+A restriction record names a rule, records showing
+
+the trigger, a surface, a scope, gated act families, a half-open interval with a review point
+before its end, and a reference to a justication argument.
+
+By Proposition 12 and the
+
+niteness of e1 every restriction expires without an event, and a renewal is a new restriction
+record with its own justication (Chapter 16). The justication is an ordinary argument,
+evaluated on a meta surface whose policy contains no restrictions, so that no restriction can
+gate an objection to its own justication; this is a design rule, and its point is the absence of
+circularity, which would arise if the label of the justication were computed on the surface
+that the restriction governs.
+
+8
+
+5 Authorization plane and argument plane
+Denition 15 (Planes). The authorization plane consists of anchor, capability, revocation,
+Its projection C(L, p) is the set of these
+ADMITTED, where the disposition of an authorization record
+
+invalidation, restriction and clearance records.
+records with disposition
+
+reads only its own elds, the authorization records it references, the root authorities named
+by p, and ledger time. The argument plane consists of all other records. The disposition
+of an argument-plane record reads C(L, p) for its gate outcome and the dispositions of the
+argument-plane records it references, and nothing else.
+
+Proposition 16 (Planes).
+
+C(L, p) is a function of the authorization records of L, of
+p and of the ledger-time function ts . It does not depend on the disposition of any
+(a)
+
+argument-plane record or on any label.
+(b)
+
+Act(L, p) is a function of L and p and is the single set on which the defeat semantics
+is evaluated.
+
+(c) No authorization record is a node of the defeat graph.
+Proof. (a) By Denition 15 the recursion for authorization records runs along references
+among authorization records and reads only the listed inputs.
+
+(b) The recursion for
+
+argument-plane records reads C(L, p), xed by (a). (c) The defeat graph is dened on Act,
+which contains argument-plane records only.
+
+Remark 17 (Sharpening of the source). The monograph states (a) without the dependence
+on ts . The ledger time of an authorization record is determined by which anchor closure rst
+reaches it, and a closure can pass through argument-plane records; so as a function of the
+set, C depends on the argument plane through ts . What is true, and what matters, is that
+no disposition and no label of an argument-plane record is an input, and that ts is xed by
+the anchor chain and the reference structure. We therefore state (a) with ts as an explicit
+input.
+
+Theorem 18 (Layered dependence; no feedback from labels). The following dependence
+order is acyclic: the set L determines the anchor chain and ts ; ts , the authorization records
+and p determine C(L, p); L, C(L, p) and p determine Act(L, p); Act(L, p) and p determine
+the labeling. In particular the disposition of every record is independent of every label, and
+the labeling is independent of routing weights, view counts, reputation, controversy ags and
+agreement tallies.
+Proof. The order is that of Proposition 16 together with Proposition 7(a); no step reads a
+later one. Independence of metadata follows because the labeling is a function of Act(L, p)
+and p (L1), and none of the listed quantities is an input to any earlier step.
+
+Labels inuence which capability records communities choose to inscribe, for example by
+granting authority on the basis of surviving contributions, but a capability record, once
+inscribed, is data, and its grounds are checked structurally, as references to the grantee's
+
+9
+
+own acts or to a verication record, never by reading a label (Chapter 16). That is what
+closes what would otherwise be a cycle from standing to authority to standing.
+
+Proposition 19 (Capability confers no standing). Passing a gate makes a record eligible for
+admission. It does not change the label of any argument, does not alter any defeat relation,
+and does not defeat anything. A capable actor's argument is
+
+IN, OUT or UND by the same
+
+rules as any other.
+Proof. A gate's only eect is through the disposition and hence through membership in
+
+Act (Proposition 16(b)). Authorization records are not nodes of the defeat graph (c). An
+admitted argument's label is then a function of Act and p by (L1), and the same function
+applies to every argument.
+
+Proposition 20 (Inscription is never blocked by a gate). Every nite set of records that is
+closed, has consistent identiers and an acyclic reference order is a valid ledger under every
+policy, whatever gates the policy contains.
+Proof. Validity is a condition on the set and mentions no policy; gates enter only through
+dispositions.
+
+The two propositions state the boundary between freedom to inscribe and authority to
+modify a shared projection. An ungated actor can still inscribe, cite, prepare an objection,
+keep a personal projection and fork a dossier; what is gated is contribution to a shared
+surface.
+
+6 Proof objects and closure certicates
+Every label displayed to a reader has a bounded object that justies it, and the object is
+worth as much as what certies its completeness.
+
+Denition 21 (Proof object). For an argument a and a unit x, the proof object of Lab(a, x)
+consists of the argument tree of a, a set B claimed to be the backward closure Bx (a) with, for
+each pair in it, the defeat region and the policy clause that produced it, the policy version,
+the ontology versions and mappings used, and the labels of the members of B . It is complete
+if B = Bx (a) in the framework on the active set of the surface.
+
+Proposition 22 (A complete proof object can be rechecked locally). Given a complete proof
+object for Lab(a, x) = λ, a checker that reads only the proof object and the policy can verify
+that λ is the grounded label of a at x.
+Proof. By (L2) the label is determined by the defeat graph on Bx (a).
+
+The proof object
+
+contains that graph, each defeat with its region and policy clause, from which membership
+of x is checked against the policy. The checker recomputes the operator of grounded labeling
+by iteration, which stabilizes in at most |B| rounds.
+
+10
+
+The proposition is conditional on completeness, and a checker reading only the proof object
+cannot verify completeness. A producer P who omits one standing defeater supplies a graph
+with a dierent label.
+
+Example 23 (Omission changes the label; invented arguments). Let d be an unattacked
+
+IN and a is OUT. A producer who shows the proof
+object B = {a}, omitting d, displays a as IN. If instead a and d defeat each other, both are
+UND, and omission of d again displays a as IN. Both cases were conrmed by computation
+argument that defeats a.
+
+Then d is
+
+(Section 9).
+
+Completeness therefore needs a separate certicate.
+
+Denition 24 (Commitment and closure certicate). An anchor may carry a commitment
+root to the surface's active argument set at its prex and to an index that lists, for each
+active argument b and each unit pattern, all arguments defeating b there under the policy,
+the commitment being a Merkle-style hash of the sorted entries. A closure certicate for
+
+(a, x) consists of the anchor and, for each member b ∈ B , a membership proof of b and a
+membership proof of the index entry listing all defeaters of b at x, each veriable against
+root.
+
+Lemma 25 (Any defeater-closed set suces). If W is a set of active arguments containing
+a and closed under defeaters at x, then the label of a at x computed on W equals its label in
+the full framework.
+Proof. This is the proof of the directionality theorem of Chapter 7, which uses only closure
+under defeaters. By induction on n, the n-th iterate of the grounded operator on the full
+framework, intersected with W , equals that of the restricted framework: for c ∈ W each
+defeater of c lies in W , and so does any argument that defeats that defeater. The least xed
+points and the out-sets then agree on W .
+
+Proposition 26 (Certied labels). Assume (H) and that root commits to the true active set
+and defeat index of its prex. Suppose a proof object comes with a valid closure certicate
+against that root and B is the least set containing a and closed under the listed defeaters.
+Then B = Bx (a), and the recomputation of Proposition 22 yields the grounded label of a
+at x in the committed prex. The same holds for any defeater-closed B containing a, with
+
+B ⊇ Bx (a).
+Proof. Each membership proof ties an index entry to the root, and by (H) the entry is the
+committed one.
+
+Since B is closed under the listed defeaters, no defeater of a member is
+
+omitted, so Bx (a) ⊆ B . Since B is the least such set, every member is reached from a by
+listed defeaters, so B ⊆ Bx (a). For the last sentence use Lemma 25. Proposition 22 then
+applies.
+
+Remark 27 (Sharpening of the source). The monograph's proof of this proposition concludes
+
+B = Bx (a) from closure of B alone. Closure gives only B ⊇ Bx (a); equality needs the minimality of B , which a checker can verify, but for the correctness of the label it is unnecessary
+by Lemma 25. The statement above separates the two.
+
+11
+
+Corollary 28 (A producer cannot omit a defeater undetected). Under the assumptions of
+Proposition 26, if a producer supplies a proof object whose label diers from the grounded
+label in the committed prex, then either the certicate does not verify or B is not closed
+under the listed defeaters. Equivalently, a verifying certicate with a closed B certies the
+label.
+The guarantee is relative. It establishes that the label is that of the committed prex, and
+it says nothing if the commitment is wrong. The index is computable from the active set
+and the policy, so a party that holds the prex can recompute root and audit the anchor;
+a checker that cannot recompute it relies on the anchoring authority, and the specication
+says so. A display states which certicate, if any, accompanies a proof object, so that proof
+object does not come to mean an excerpt that persuades. A query may be given a budget;
+when it is exceeded the display says the object is truncated, and the label is unaected,
+since it is computed on the full active set.
+
+7 The ten anti-capture invariants
+The capability system is the most valuable target of the design, and the monograph lists
+ten invariants with the means of enforcing each. The following table restates them, classies
+each by the kind of guarantee as we read the chapter's account (three hold as propositions
+of the model, four are enforced by validation, three are design requirements), and records
+what each does not give. The classication of rows 2 and 8 is ours.
+
+invariant
+No actor authors, grades
+and approves the same
+test
+
+kind
+validation
+
+2
+
+No viewpoint is required
+unless the capability is
+about representing it
+
+3
+
+Every failure maps to a
+declared competency
+Equivalent competencies
+have alternative
+demonstrations
+Gate creation and renewal
+require public reasons
+
+proved for
+reconstruction
+gates, design
+elsewhere
+validation
+
+1
+
+4
+5
+6
+7
+
+Gate statistics are
+auditable for disparate
+exclusion
+A successful appeal
+repairs precedent
+
+design
+validation
+proved
+(Proposition 29)
+design
+
+12
+
+what it does not give
+Distinct identiers, not
+distinct persons (assumption
+(A); identity binding is
+outside the model)
+Neutrality of graders or of
+the tests chosen (Section 7.2)
+That the declared
+competencies are well chosen
+That the alternatives are in
+fact equivalent
+That the reasons are good;
+they are contestable on the
+meta surface
+Attributes of actors that the
+ledger does not record
+That an institution acts on
+an appeal that stands
+
+8
+9
+10
+
+invariant
+kind
+Administrators are subject construction
+to the gate when acting
+(design)
+Capability cannot
+substitute for evidence
+Capability cannot become
+hereditary through
+endorsement alone
+
+proved
+(Proposition 19)
+validation
+
+what it does not give
+Root authorities named in
+the policy are trusted by
+assumption (T)
+Nothing further is claimed; it
+is exact
+Regress ends at verication
+records and at root
+authorities
+
+7.1 Reasons are determined
+Every non-admission has a reason : the governing rule, the failing requirement, references to
+the records evidencing it, the deciding mechanism and the repair or appeal path.
+
+Proposition 29 (Reasons are determined). The reason of a non-admitted record is a function of L and p. Two replicas holding the same records and policy compute the same reason
+for every record.
+Proof. The disposition is a function of the set and the policy (Theorem 1(a)), and the
+reason records which clause of the denition of the disposition produced the value, with the
+references that clause used, hence is a function of the same inputs.
+
+Gate statistics (who is refused under which rule, and how often) are then computed by replay,
+so that an audit for disparate exclusion needs no privileged data. It needs data about the
+actors that the ledger may not hold, and invariant 6 is silent on that.
+
+7.2 Reconstruction gates
+A gate is position-neutral if, for every actor, act family and scope, it is passed by an act on a
+claim c if and only if it is passed by the corresponding act on the claim c̄ of opposite kernel
+and the same scope. The monograph recommends, for contested subjects, a reconstruction
+
+gate : to modify the default projection of c over τ an actor inscribes a record referencing,
+for each of c and c̄, admitted arguments for claims on the frontier of the status order at
+each unit of τ (checked by computation), a statement of the principal empirical uncertainty,
+of the principal scope distinction, and, for each position, an observation that would count
+against it (graded by graders other than the author).
+
+Proposition 30 (Reconstruction gates are position-neutral). The reconstruction gate is
+position-neutral: an actor who passes it may act on c and on c̄ over τ , and one who fails
+may act on neither.
+Proof. The conditions depend on the pair of kernels {κ, κ̄} and are unchanged when the two
+are exchanged; the frontier computation is the same construction applied to each kernel; the
+
+13
+
+grading criteria are the same on both sides. So the predicate takes the same value on c and
+
+c̄.
+This is a structural guarantee and nothing more. It does not guarantee that the graders are
+unbiased or that the tests are well chosen. The monograph adds blind grading and periodic
+items with reversed polarity, so that bias in either direction becomes visible in the audit of
+Proposition 29; these are design rules, and their eect depends on the institution.
+
+8 Summary of attacks
+class
+C
+
+C
+
+attack
+choose the time of
+an act (false
+claimed time,
+backdating)
+act after revocation
+
+C
+
+ood the ledger
+
+C
+
+gain standing
+through authority
+coordinated ring
+posing as
+independent
+sources
+reorder, duplicate,
+delay
+withhold an
+objection
+omit a defeater
+from a proof object
+self-approved or
+partisan gate
+a restriction that
+protects a
+conclusion
+omit or delay a
+record
+
+C
+
+N
+N
+P
+M
+M
+X
+X
+X
+
+publish two anchors
+at one index
+publish a false
+commitment
+
+what prevents or bounds it
+claimed time is not an input;
+Props. 7, 9
+
+residual
+delay of own submission;
+references can only delay
+
+Prop. 13, Cor. 14
+
+acts anchored before the
+revocation's index
+inscription is open but inert
+storage and labeling cost
+until admitted (Props. 20, 19) (not analyzed)
+Thm. 18, Prop. 19
+none for standing;
+capability still gates acts
+counts are by families, not
+family formation is
+records (Chapter 12)
+contestable; a ring not
+shown dependent counts
+as independent
+Thm. 1, Prop. 2
+none under (D)
+Cor. 4, Prop. 5
+Prop. 26, Cor. 28
+invariants 1 to 10 (Section 7)
+nite, justied, evaluated on
+a meta surface
+unanchored records hold no
+capability
+fork is a property of the set;
+acts gated as equivocation
+recomputation of the root by
+any holder of the prex
+
+14
+
+freshness of the sux after
+the latest held anchor
+correct only relative to the
+commitment
+identity binding; grader
+quality; root authorities
+the quality of the
+justication argument
+censorship remains
+possible; bounded only by
+audit
+determinism on forked
+surfaces is not proved here
+a checker that cannot
+recompute must trust X
+
+9 Computational check
+The statements that admit a nite check were tested by program. Theorem 3 and Corollary 4
+were tested on four thousand random defeat relations over up to nine arguments, with
+two random active subsets each, and every pair of active arguments with diering labels
+(more than four thousand pairs out of roughly twelve thousand compared) had a member
+of the symmetric dierence in its backward closure in the union framework.
+
+Lemma 25
+
+was tested on three thousand random frameworks with random defeater-closed supersets of
+the backward closure, and the labels agreed. The two cases of Example 23 were computed.
+Proposition 12 was checked on two interval triples over a range of integer times, the capability
+test of Denition 11 on a revocation anchored at an index between the start and the end of
+an interval, and the value of the test for ts = ∞ was conrmed. This is a sanity check on the
+statements and is not part of any proof. The hash-dependent statements (Propositions 9
+and 26) rest on assumption (H) and were not computed.
+
+10 What this paper does not claim
+ That the anchoring authority is trustworthy.
+
+It must be trusted or audited.
+
+A corrupt authority can delay, omit (by never anchoring a record), or fork, and can
+publish a false commitment that a checker unable to recompute it cannot detect. The
+results give it no power over the content of records or over labels, and bound what
+delay can do, but they do not make it honest.
+
+ That certicates are correct beyond their commitment. A closure certicate
+establishes that a label is the grounded label of the committed prex, if the commitment is correct. It says nothing about records outside the prex, about a commitment
+that misstates the active set, or about whether the policy itself is warranted.
+
+ That family formation is uncontestable. Counts of independent sources depend
+on the equivalence claims that stand.
+
+A coordinated ring not yet shown to be de-
+
+pendent counts as independent, and the identication of records as one family is a
+contestable claim and never an automatic deduplication.
+
+ That gate quality is anything but institutional. Position-neutrality is proved
+for the reconstruction gate as a structural property. The quality of graders, of tests
+and of declared competencies, the actual equivalence of alternative demonstrations,
+and the willingness of an institution to repair a rule after a successful appeal are not
+established here and cannot be by the model.
+
+ Cost.
+
+The cost of labeling at scale, of computing and storing commitments and
+
+indexes, of generating and grading tests, and of the labor of labeling and review is not
+analyzed.
+
+The monograph states nite computations and proof objects of bounded
+
+size, and does not analyze cost.
+
+ Authentication and identity. The author eld is assumed authenticated by a mechanism outside the model (assumption (A)), and distinct identiers are not assumed to
+be distinct persons. Invariant 1 is only as strong as the identity layer beneath it.
+
+ Condentiality, network-level attacks and key management. These are not
+
+15
+
+addressed.
+
+ Forked surfaces. Determinism is shown for chain surfaces. The treatment of equivocation is as the monograph states it, in prose.
+
+ Well-foundedness of commitments. The monograph has each anchor commit to
+the active set of the prex it closes, a prex that contains the anchor itself. We have
+not veried that the commitment can be computed without reference to the anchor's
+own identier, and treat the existence of a commitment, as the monograph does, as
+given.
+
+ Completeness of the threat model. The ve classes do not exhaust the adversaries
+that a deployment would face.
+
+ Novelty. No claim is made that any of the devices is new. Related work is deliberately
+not surveyed in this draft.
+
+Notes
+Sources in the monograph: Chapter 9 (records, identiers, valid ledgers, dispositions, replay
+determinism and convergence, traceable divergence, evaluation depending on arguments
+only); Chapter 14 (the pipeline, proof objects, closure certicates, certied labels, idempotence of ingestion); Chapter 16 (anchors and ledger time, prex immutability, the two planes,
+capabilities and revocation, gates, clearance, restrictions and the meta surface, reasons, the
+ten anti-capture invariants); Chapter 18 (federation, convergence of records and not of projections, divergence reports, the ten decisions and the limits of the specication); Chapter
+7 (grounded labeling, directionality, policy-relative defeat, used for (L1)(L3)). Results not
+stated in the monograph in this form, and proved here: Propositions 2, 5, 9, 12 and Corollaries 4, 14, 28, and Lemma 25 as a stated lemma. Three points where the monograph's
+statement or proof is amended: the eect of references on ledger time (Proposition 7(d)),
+the dependence of the authorization projection on ledger time (Proposition 16(a)), and the
+minimality condition in the certied-label proposition (Proposition 26).
+
+16

@@ -1,0 +1,76 @@
+PlenumHub: Typed Semantic Calculus (Stage 1)
+Flyxion
+April 21, 2026
+Abstract
+This document formalizes the typed semantic calculus for PlenumHub: spheres, modalities, typed rules, entropy budgets, merge operator and the Media-Quine closure. We provide
+definitions, a small collection of core theorems, and proof sketches suitable for formalization.
+
+1
+
+Definitions
+
+Modalities and Spheres. Let K be a finite set of modality keys (e.g., text, audio, code,
+proof). A type signature is a finite subset T ⊆ K declaring required modalities.
+A semantic sphere is a tuple:
+σ = (I, T, M, E, S)
+where:
+• I is an immutable identifier,
+• T is the type signature,
+• M : K → V ∪ {∅} maps modality keys to values or ∅,
+• E ∈ R≥0 is the semantic entropy,
+• S is provenance (a finite DAG of rule applications).
+r
+Typed rule. A rule r has a signature r : a −→
+b meaning it consumes modality a and produces
+b while incurring at most r entropy increase.
+r
+A rule application σ −
+→ σ 0 must satisfy:
+
+
+
+M (a) 6= ∅,
+
+2
+
+M 0 (b) = r(M (a)),
+
+E(σ 0 ) ≤ E(σ) + r .
+
+Merge operator
+
+Define a partial merge ⊕:
+σa ⊕ σb = σm
+
+iff E(σm ) ≤ max(E(σa ), E(σb )) + merge .
+
+If no such σm exists the merge is undefined (denoted ⊥).
+
+1
+
+3
+
+Core Theorems (informal)
+
+[Merge Idempotence] For any σ, σ ⊕ σ = σ.
+Sketch. Merging identical spheres introduces no new contradictions; choose σm = σ and merge ≥
+0.
+[Merge Coherence] If σa ⊕ σb = σm and σb ⊕ σa = σm0 then d(σm , σm0 ) ≤ 2merge where d is
+the metric combining modality divergences and entropy difference.
+
+4
+
+Entropy invariants and Media-Quine closure
+
+Define the Media-Quine operator Q which synthesizes missing modalities using explicitly permitted modality-transducers. Q is idempotent: Q(Q(σ)) = Q(σ).
+Entropy budgets must be paid for synthesis: closing a sphere may increase E by at most
+the total budget of the transducers used.
+
+5
+
+Next steps for formalization
+
+We recommend porting the definitions to Lean (file provided in ‘src/lean/‘) and proving the theorems using a small-library of tactics. The Python reference implementation contains runtime
+checks mirroring the static invariants.
+
+2

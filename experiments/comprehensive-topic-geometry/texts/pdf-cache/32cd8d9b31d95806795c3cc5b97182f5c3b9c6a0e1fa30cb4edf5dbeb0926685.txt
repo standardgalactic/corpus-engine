@@ -1,0 +1,187 @@
+PlenumHub: A Homotopy–Coherent Substrate for Semantic
+Versioning, Proof-Carrying Merges, and Entropy-Laxed Knowledge
+Evolution
+Flyxion
+November 10, 2025
+Abstract
+We present PlenumHub, a semantic substrate for knowledge versioning in which documents, proofs, code, and multimodal artifacts evolve as objects in a quasicategory P, with
+merges modeled as contractible cocartesian lifts in a history fibration. We formalize a core
+calculus (SpherePOP) with typing, entropy effects, and modality closure, prove uniqueness of
+canonical merges up to coherent homotopy, and develop crystal-valued lax monoidal functors
+to price semantic coherence. We provide operational semantics, complexity bounds, and a
+full categorical construction of semantic transports, merges, and effect tracking, replacing linebased patches and conflict markers with proof-carrying, entropy-controlled transformations.
+The design integrates ideas from higher category theory, type theory, information theory, and
+open-ended representation learning, yielding a formal predecessor to coherence-first knowledge
+collaboration.
+
+Contents
+1 Foundations: Work in Quasi-Categories
+
+2
+
+2 Semantic Objects and History Fibration
+
+2
+
+3 The Merge Theorem (contractibility of canonical merges)
+
+2
+
+4 SpherePOP Calculus (typed and entropy-effectful)
+
+3
+
+5 Entropy-Laxed Monoidal and Crystal Valuation
+
+3
+
+6 Operational Semantics
+
+3
+
+7 Complexity
+
+3
+
+8 Architecture (TikZ)
+
+4
+
+9 Conclusion
+
+4
+
+1
+
+1
+
+Foundations: Work in Quasi-Categories
+
+We work in the model of quasi-categories (simplicial sets with inner horn fillers), denoting by
+Cat∞ the (∞, 1)-category of quasicategories [?]. All universal properties are stated homotopycoherently. Histories and branches are modeled by coCartesian fibrations p : H → B and classified
+by functors F : B → Cat∞ via straightening/unstraightening [?]. When algebraic structure is
+required we operate in symmetric monoidal ∞-categories formulated as ∞-operads [?].
+
+2
+
+Semantic Objects and History Fibration
+
+Definition 2.1 (Semantic Sphere). A sphere is a tuple
+σ = (I, T, M, E, S)
+where:
+• I is an immutable identifier,
+• T is a type signature of required modalities,
+• M : K → V maps modalities to values,
+• E ∈ R≥0 is semantic entropy,
+• S is a provenance chain of rule applications.
+Definition 2.2 (History Fibration). A history fibration is a coCartesian fibration
+p:H→B
+whose fibers classify semantic spheres at each branch state. CoCartesian transport along e : b → b0
+models evolution of content and entropy forward along a branch.
+
+3
+
+The Merge Theorem (contractibility of canonical merges)
+
+Merges are modeled as coCartesian lifts over a span b0 ← b → b1 .
+Theorem 3.1 (Merge Contractibility). Let p : H → B be a history fibration classifying spheres.
+For any merge span b0 ← b → b1 in B, the space of coCartesian lifts realizing canonical merges is
+a contractible Kan complex.
+Proof Sketch. By straightening, p corresponds to a functor F : B → Cat∞ . A merge span induces
+a diagram in Cat∞ whose cone points are the merges. The cocartesian lift condition is equivalent
+to initiality in the appropriate slice (F ◦ D)/ . Initial objects in a slice quasicategory are unique up
+to contractible choice [?], implying the Kan core of the lift space is contractible.
+
+2
+
+4
+
+SpherePOP Calculus (typed and entropy-effectful)
+
+Definition 4.1 (Typed rule). A rule has typing
+
+
+r:a−
+→b
+where  is an entropy budget. Composition is valid iff modalities match.
+Definition 4.2 (Reduction). A rule acts on spheres by
+r
+
+σ−
+→ σ0
+
+iff M (a) 6= ∅ and E(σ 0 ) ≤ E(σ) + .
+
+Definition 4.3 (Merge).
+σ1 ⊕ σ2 = σm
+
+valid iff
+
+E(σm ) ≤ max(E(σ1 ), E(σ2 )) + merge .
+
+Definition 4.4 (Modality Closure (Media–Quine)).
+Q(σ) = σ ⇐⇒ ∀k ∈ T, M (k) 6= ∅,
+
+5
+
+Q(Q(σ)) = Q(σ).
+
+Entropy-Laxed Monoidal and Crystal Valuation
+
+We use a lax monoidal functor assigning crystal values to spheres.
+Definition 5.1 (Crystal economy). TC = Texture Crystal, TiC = Time Crystal. A sphere carries
+value f (σ) = (t, h) in the semiring (R2≥0 , +, ⊗) with
+f (σ1 ⊗ σ2 ) ≤ f (σ1 ) ⊗ f (σ2 ) + δ
+and
+
+6
+
+E(σ 0 ) ≤ E(σ) +  =⇒ f (σ 0 ) ≤ f (σ) ⊗ eκ .
+
+Operational Semantics
+
+Reduction rules (deterministic, entropy-guarded):
+` r : a → b M (a) 6= ∅ E(σ 0 ) ≤ E(σ) + 
+hσ, ri → σ 0
+Merge rule:
+E(σm ) ≤ max(E1 , E2 ) + m
+hσ1 , σ2 i → σm
+
+7
+
+Complexity
+• Pop chain: O(nr )
+• Merge mediation: NP-hard in general, FPT with bounded entropy
+• Closure: O(m · Ctransducer )
+3
+
+8
+
+Architecture (TikZ)
+Sphere Store
+
+Rule Engine
+
+Entropy Ledger
+
+Merge Mediator
+
+Crystal Valuation
+
+Figure 1: Semantic state flow in PlenumHub.
+
+9
+
+Conclusion
+
+We built a homotopy-coherent theory for semantic merges, gave a typed entropy-effectful calculus,
+proved contractibility of merge spaces, introduced crystal-lax valuation, and replaced diff-based
+conflict with categorical merge resolution.
+
+References
+[Lur09] Jacob Lurie. Higher Topos Theory, volume 170 of Annals of Mathematics Studies. Princeton
+University Press, 2009.
+[Lur17] Jacob Lurie. Higher Algebra. 2017. Available at https://www.math.ias.edu/~lurie/
+papers/HA.pdf.
+
+4

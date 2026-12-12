@@ -1,0 +1,672 @@
+Labeling Semantics Compared
+Flyxion
+Independent Researcher
+
+30 September 2026
+
+Abstract
+The monograph Adversaria: A Specification for a Public Claim Graph evaluates a contested claim by applying the grounded labeling to a finite defeat graph at each unit of
+a space of units. Several guarantees are proved for that labeling. This report asks, for
+each guarantee, whether it is a property of the argument graph and its per-unit scoping,
+in which case every labeling semantics inherits it, or a property of the grounded labeling,
+in which case another semantics may lack it. We define preferred and stable semantics
+(by skeptical aggregation of complete labellings) and a simple ranking-style semantics
+explicitly in the per-unit setting, give a two-column table that sorts the properties, and
+give a second table that records, for each property and each semantics, whether it holds.
+Every cell marked as failing is backed by a small counterexample, and every counterexample was checked by computation. Some results transfer verbatim, some transfer only
+after a new proof (for example, withdrawal remains deletion up to labeling under preferred and stable semantics, although out-inertness in general does not), and some fail.
+The report does not claim that any semantics is best, and it states no property of a
+semantics that is not proved here, standard, or checked and labelled as checked.
+
+1
+
+Purpose
+
+A comparison of labeling semantics goes wrong when a guarantee proved in a setting where
+several things are fixed at once (how arguments are built, how scopes restrict them, how
+attacks are derived, which semantics is applied) is credited to the semantics, or withheld
+from another, although it depends only on the first three. The monograph proves that a new
+objection cannot change a label outside its own scope, that contradiction does not create
+arguments, that the label of an argument is determined by its backward closure, and that
+an argument which is OUT can be deleted without disturbing other labels. The first two
+concern the graph. The third concerns the graph and one property of the semantics. The
+fourth concerns the semantics alone, and it fails for two of the semantics considered below.
+The report sorts the properties (Section 3), defines the alternatives in the monograph’s perunit setting (Section 4), and states for each property and semantics whether it holds, with
+a proof or a small counterexample (Sections 5 to 9). A statement is proved when a proof
+is given; standard when it is textbook material stated without proof and marked for the
+1
+
+literature pass; checked when verified by a program over small graphs (Section 10). Checks
+never stand in for a proof where a proof is claimed, and no monograph result is applied to
+another semantics unless proved for it here.
+
+2
+
+Setting
+
+The setting is that of Chapters 7 and 9 of the monograph. A ledger and a policy determine
+a finite set A of active arguments, each with a scope σ(a) in a space Ω of units, and, for each
+ordered pair, a defeat region. At a unit x the arguments present are Ax = {a : x ∈ σ(a)}
+and the defeat relation at x is b Bx a iff x lies in the defeat region of b on a. The pair
+Fx = (Ax , Bx ) is an ordinary finite directed graph, the defeat graph at x. Everything below
+concerns such graphs. Self-defeat is not excluded in the statements; the counterexamples
+do not use it.
+Definition 1 (Semantics). A semantics θ assigns to each finite directed graph F = (A, D)
+either the value ⊥ (undefined) or a function θ(F ) : A → Y . It is a labeling semantics if
+Y = {IN, OUT, UND} and a scoring semantics if Y = (0, 1]. The regional labeling it induces
+is Lθ (a, x) = θ(Fx )(a), and its regions are Inθ (a), Outθ (a), Undθ (a) as in Chapter 7.
+The grounded labeling of Chapter 7 is the labeling semantics θG .
+
+3
+
+Two kinds of property
+
+A property is a graph property if its statement and proof concern only how the graphs Fx
+arise from records and scopes, and hold whatever function θ is applied afterwards. It is a
+semantic property if it is a statement about θ over all finite graphs. Some guarantees of
+the monograph are proved in one piece but consist of one part of each kind; the table splits
+them.
+
+2
+
+Properties of the argument graph and its
+per-unit scoping
+
+Properties of a chosen labeling semantics
+
+G1. Fx depends on x only through its
+membership pattern in the finitely many scopes
+and regions used (Theorem on regions, graph
+part).
+G2. The node set of Fx is the set of admitted
+arguments present at x, independent of the
+defeat relation: a conflict creates no argument
+(Corollary on explosion, second assertion).
+G3. Locality: adding arguments with scopes in
+S leaves Fx identical for x ∈
+/ S (Theorem on
+locality, graph part).
+G4. The backward closure Bx (a) and the
+subgraph on it are unchanged unless a new
+defeat targets a member (Theorem on
+directionality, graph part).
+G5. Heredity: defeaters of a sub-argument at x
+are defeaters of every argument built on it
+(Definition of hereditary attack).
+G6. The graphs are a function of the active set
+and the policy (Propositions on inert records
+and separation).
+G7. A withdrawal is an unattacked node
+attacking the withdrawn argument and,
+hereditarily, those built on it.
+
+S1. Existence: θ(F ) 6= ⊥ for every finite F .
+
+S2. Uniqueness of the extension.
+
+S3. Label closure: IN iff every defeater is OUT.
+S4. OUT-support: OUT iff some defeater is IN.
+
+S5. OUT-inertness: deleting an OUT argument
+changes no other value.
+S6. Directionality: the value of a is determined
+by the subgraph on Bx (a).
+S7. A pure defeat cycle (no other defeats into
+its members) is wholly UND.
+S8. Agreement with grounded IN and OUT
+where grounded decides.
+S9. Heredity of values (Lemma on dependency
+soundness).
+
+G1 and G3 give, for every semantics, that regions are well defined and that objections
+are local (Proposition 5). The monograph’s Theorem on directionality contains the graph
+property G4 and the semantic property S6, and its consequence for labels needs both. Stable
+semantics lacks S6 (Section 7).
+
+4
+
+The semantics compared
+
+4.1
+
+Complete labellings
+
+Definition 2 (Complete labelling). For a finite graph F = (A, D), a complete labelling is
+a partition (I, O, U ) of A such that a ∈ I iff every defeater of a is in O, and a ∈ O iff some
+defeater of a is in I.
+These are conditions (c) and (d) of the Theorem on well-definedness and label consistency
+(Chapter 7). Its part (f) shows that the grounded labeling is the complete labelling with
+the least I: every complete labelling has I containing the grounded I. A complete labelling
+3
+
+is determined by its set I, since O is then the set of arguments defeated by a member of I
+and U is the rest. The notion is standard and is used without citation in this draft.
+
+4.2
+
+Three labeling semantics
+
+Definition 3 (Grounded, preferred, stable). Let L(F ) be the set of complete labellings of
+F . For a nonempty M ⊆ L(F ) its skeptical aggregate sk(M) labels a as IN if a ∈ I for
+every member, as OUT if a ∈ O for every member, and as UND otherwise.
+• θG (F ) is the complete labelling with least I (the grounded labeling of Chapter 7).
+• θP (F ) = sk(P(F )), where P(F ) is the set of complete labellings whose I is ⊆-maximal
+among complete labellings (preferred labellings).
+• θS (F ) = sk(S(F )) if S(F ) 6= ∅, and ⊥ otherwise, where S(F ) is the set of complete
+labellings with U = ∅ (stable labellings).
+The aggregation rule is a choice and matters: another rule, for example one that labels a as
+OUT only when some defeater is IN in the aggregate, would change the results for θP and
+θS . The set of complete labellings of a finite graph is finite and nonempty (it contains the
+grounded labelling), so P(F ) 6= ∅ and θP is always defined.
+
+4.3
+
+A simple ranking-style semantics
+
+Definition 4 (Sum ranking). For a finite graph F = (A, D), a sum scoring is a function
+s : A → (0, 1] with
+1
+P
+s(a) =
+for all a ∈ A.
+1 + bBa s(b)
+The semantics θR (F ) is s, and it induces the preorder a  b iff s(a) ≥ s(b).
+On an acyclic graph the equations determine s uniquely by recursion on depth (unattacked
+arguments have score 1). On an arbitrary finite graph, existence and uniqueness of a solution
+are standard; we use them only where stated and mark them.
+The ranking returns no label, so S3, S4 and S7 are not defined for it; for S5 and S8 the
+natural analogue is stated with the counterexample.
+
+5
+
+Properties that every semantics inherits
+
+Proposition 5 (Graph properties transfer to every semantics). Let θ be any semantics.
+(a) Regions. For each active argument a, the set {x ∈ σ(a) : Lθ (a, x) = y} is a union
+of atoms of the partition of Ω by membership in the finitely many scopes and regions
+used by the ledger and policy, for every y ∈ Y in the labeling case and for every level
+set of the score in the scoring case. The set {x : θ(Fx ) = ⊥} is also such a union.
+4
+
+(b) Locality. If the ledger is extended by arguments whose scopes lie in a scope S, then
+for every x ∈
+/ S and every argument a already present, Lθ (a, x) is unchanged.
+(c) Replica determinism. Lθ is a function of the active set and the policy; equal active
+sets and policies give equal regional labellings.
+Proof. (a) By G1 the graph Fx depends on x only through its pattern, and θ(Fx ) depends
+only on Fx . So Lθ (·, x) is constant on each pattern class, and the classes are atoms. (b) By
+G3 the graph Fx is identical before and after for x ∈
+/ S, so θ(Fx ) is. (c) By G6, the graph
+family is a function of the active set and policy.
+The monograph’s proofs of its Theorems on regions and on locality (Chapter 7), of replay
+determinism and of the proposition on inert records (Chapter 9), use only these graph facts
+and that labels at x are a function of Fx .
+Lemma 6 (Backward closure is stable under additions). Let F = (A, D) and F 0 = (A0 , D0 )
+with A ⊆ A0 and D ⊆ D0 . Let B = BF (a) be the smallest set containing a and every defeater
+of each member. If no pair (u, v) ∈ D0 \ D has v ∈ B, then BF 0 (a) = B and the subgraph
+of F 0 on B equals that of F .
+Proof. The defeaters in F 0 of any v ∈ B are the defeaters in F , since every new pair has its
+target outside B. So B is closed under defeaters in F 0 ; it is the smallest such set containing
+a because F 0 has no fewer defeaters than F . The subgraph on B is unchanged for the same
+reason.
+This is the graph part of the Theorem on directionality.
+
+6
+
+Properties of particular semantics: what holds
+
+6.1
+
+Complete-labelling facts
+
+Lemma 7 (Facts shared by skeptical aggregates). Let M ⊆ L(F ) be nonempty, θ = sk(M)
+with INθ , OUTθ , UNDθ its classes, and let Ig , Og be the classes of the grounded labeling.
+(a) INθ is conflict-free.
+(b) a ∈ INθ iff every defeater of a lies in OUTθ (S3).
+(c) Ig ⊆ INθ and Og ⊆ OUTθ (S8).
+(d) If a0 has defeater set contained in that of a: a ∈ INθ implies a0 ∈ INθ , and a0 ∈ OUTθ
+implies a ∈ OUTθ (S9).
+
+5
+
+Proof. (a) Pick any L ∈ M. INθ ⊆ IL , which is conflict-free (part (b) of the Theorem on
+label consistency, whose proof uses only the two defining conditions). (b) If a ∈ INθ , then
+in every L ∈ M all defeaters of a are in OL , so they lie in OUTθ . Conversely, if every
+defeater lies in OUTθ , then in every L it lies in OL , so a ∈ IL for every L. (c) By part (f)
+of that theorem every complete labelling has IL ⊇ Ig . If a ∈ Og , some s ∈ Ig defeats a, and
+s ∈ IL for all L, so a ∈ OL for all L. (d) Each claim holds in each L by the argument of
+the Lemma on dependency soundness (Chapter 7), which uses only conditions (c) and (d)
+of a complete labelling; it passes to the aggregate because it is stated for membership in all
+members.
+Lemma 7 applies to θP and θS (for the latter when S(F ) 6= ∅).
+Lemma 8 (Deleting an argument that has an unattacked defeater). Let b ∈ A have a
+defeater w 6= b that itself has no defeater. Then restriction to A \ {b} is a bijection from
+L(F ) onto L(F − b) that preserves I and U on A \ {b}, and b ∈ O in every member of L(F ).
+Proof. In any complete labelling of F , w has no defeaters, so it is in I vacuously, and b is in
+O. For v 6= b, the two defining conditions involve the defeaters of v; removing b from that
+set changes neither “all are in O” nor “some is in I”, because b ∈ O. So the restriction is
+complete on F − b. Conversely, given a complete labelling of F − b, w is unattacked in F − b
+as well, hence in I, so extending by b ∈ O satisfies the condition at b, and the conditions
+at all other nodes are unchanged by the same observation. The two maps are mutually
+inverse.
+Corollary 9. For θ ∈ {θG , θP , θS }, the statements of the Theorem on withdrawal (Chapter
+9, withdrawal is deletion up to labeling) and of the Corollary on batch withdrawal (Chapter
+17) hold with θ in place of the grounded labeling.
+Proof. Let wa be the withdrawal node. It has no defeaters (Definition of withdrawal),
+attacks a on σ(a), and by hereditary attack defeats every d with a ∈ Sub(d) at units of
+σ(d) ∩ σ(a). So at x ∈ σ(a) every member of Zx has the unattacked defeater wa and is OUT
+in every complete labelling (Lemma 8), which gives parts (a) and (b). For (c), delete the
+members of Zx one at a time: each has the unattacked defeater wa in the remaining graph,
+so by Lemma 8 complete labellings of the two graphs correspond and the aggregated labels
+of the remaining nodes agree, as does existence (for θS : U is preserved). The batch case
+repeats this with several withdrawal nodes.
+This is a new proof, not a transfer: out-inertness in general fails for θP and θS (Counterexample 4), and what survives is the case of an argument with an unattacked defeater, which
+covers withdrawal.
+
+6.2
+
+Cycles and acyclic graphs
+
+Proposition 10 (Cycles and acyclic graphs). (a) If F has no directed cycle, then L(F )
+has exactly one member, the grounded labelling, which has U = ∅. So θG = θP = θS
+6
+
+on acyclic graphs, and all three give UNDx = ∅.
+(b) Let F be a directed cycle on n ≥ 2 nodes with no other defeats. The grounded and
+preferred semantics label all nodes UND. The stable semantics is undefined when n is
+odd and labels all nodes UND when n is even.
+Proof. (a) The proof of the Proposition on acyclic disagreement (Chapter 7) uses, by induction on depth, only that a labelling satisfies the two defining conditions; hence every
+complete labelling has U = ∅, and is determined by depth, so it is unique. (b) Each node
+has exactly one defeater, its predecessor. In a complete labelling, v ∈ I iff its predecessor
+is in O, and v ∈ O iff its predecessor is in I, so I and O alternate around the cycle, and
+U -membership propagates: v ∈ U iff its predecessor is in U . So either every node is in U ,
+or none is and the cycle alternates between I and O, which is possible iff n is even, in two
+ways. For odd n the only complete labelling is all-U . For even n there are three: all-U
+and the two alternating ones. The preferred ones are the two alternating, and each node
+is I in one and O in the other, so the aggregate labels it UND. The stable labellings are
+these same two, with the same aggregate. For odd n there is no stable labelling, so θS is
+undefined.
+This concerns pure cycles only. The monograph’s Proposition on symmetric defeat allows
+any cycle whose members have no outside defeaters; its proof concerns the grounded labeling,
+and we do not extend it to other semantics beyond pure cycles.
+
+6.3
+
+Directionality
+
+The definition of preferred labellings through maximal I corresponds to maximal admissible
+sets. A set E ⊆ A is admissible if it is conflict-free and every defeater of a member
+is defeated by a member. Standard fact (marked TODO(literature)): the I-sets of
+preferred labellings are exactly the ⊆-maximal admissible sets, and an arbitrary set E is
+the I-set of a complete labelling only if it is admissible.
+Proposition 11 (Preferred semantics is directional). Let U ⊆ A be closed under defeaters
+(if v ∈ U and u B v then u ∈ U ), and let F |U be the subgraph on U . For every a ∈ U ,
+θP (F )(a) = θP (F |U )(a). In particular, taking U = BF (a), θP is directional.
+Proof. Step 1. {E ∩ U : E maximal admissible in F } is the set of maximal admissible sets
+of F |U . Let E be maximal admissible in F . Then E ∩ U is conflict-free; if e ∈ E ∩ U and
+d B e then d ∈ U , and some e0 ∈ E defeats d; since d ∈ U and U is closed, e0 ∈ U . So E ∩ U
+is admissible in F |U . Suppose T ⊇ E ∩ U is admissible in F |U . The set E ∪ T is conflict-free:
+if t ∈ T defeats e ∈ E, some e0 ∈ E defeats t, and e0 ∈ U , so e0 ∈ E ∩ U ⊆ T , contradicting
+conflict-freeness of T ; if e ∈ E defeats t ∈ T , then e ∈ U by closure and e ∈ T , again a
+conflict in T . It is admissible: members of E are defended by E, members of T by T (their
+defeaters lie in U ). By maximality E ∪ T = E, so T ⊆ E ∩ U and E ∩ U is maximal in F |U .
+Conversely let T be maximal admissible in F |U . It is admissible in F (the defeaters of its
+
+7
+
+members lie in U ). Extend it to a maximal admissible E of F (A is finite). Then E ∩ U is
+admissible in F |U and contains T , so equals T .
+Step 2. For a ∈ U : a ∈ INθP iff a ∈ E for every preferred E iff a ∈ E ∩ U for every such
+E iff, by Step 1, a ∈ T for every maximal admissible T of F |U . And a ∈ OUTθP iff for
+every preferred E some member of E defeats a; such a member lies in U by closure, hence
+in E ∩ U ; by Step 1 this is equivalent to the same statement in F |U . So the two labels
+agree.
+For the ranking, given uniqueness of the solution on every finite graph (standard, marked
+above): if U is closed under defeaters then the restriction of the solution on F to U satisfies
+the equations of F |U , since each equation for v ∈ U involves only defeaters, which lie in U ;
+by uniqueness it is the solution of F |U . So θR is directional under that standing assumption.
+Proposition 12 (Hereditary monotonicity of the ranking). If a finite graph has arguments
+a, a0 with every defeater of a0 also a defeater of a, then any sum scoring satisfies s(a) ≤ s(a0 ).
+Proof. The sum in the equation for a is over a superset of the terms in the sum for a0 , all
+terms are positive, and t 7→ 1/(1 + t) is decreasing.
+
+7
+
+Counterexamples
+
+Each example is a small defeat graph, written as a list of defeats b → a (“b defeats a”).
+They are abstract graphs at a single unit. Mutual rebuttal (two arguments that defeat each
+other) is realized by the monograph’s own account of symmetric defeat (Chapter 7). The
+examples with a one-way defeat are realizable by undermining or undercutting objections,
+and realizability of each example as a ledger is not checked here (Section 11). The grounded
+labels and the labels of the other semantics were computed by exhaustive enumeration of
+complete labellings.
+Counterexample 1 (An odd cycle has no stable labelling; S1, S7 for θS ). Defeats a → b,
+b → c, c → a. The only complete labelling is all-UND. Grounded and preferred: all UND.
+Stable: no stable labelling, so θS is undefined.
+Counterexample 2 (Two extensions; S2 for θP and θS ). Defeats a → b, b → a. Complete
+labellings: (a IN, b OUT), (a OUT, b IN), and all-UND. Grounded: the last one, unique.
+Preferred labellings: the first two. Stable labellings: the first two. So neither θP nor θS
+has a unique extension; the skeptical aggregates label both UND, which makes the labeling
+unique by construction but not the extension.
+Counterexample 3 (OUT without an IN defeater; S4 for θP and θS ). Defeats b → c,
+c → b, b → x, c → x. Grounded: all UND. Preferred labellings and stable labellings:
+{b IN, c OUT, x OUT} and {c IN, b OUT, x OUT}. Aggregate: b, c are UND and x is OUT,
+although no defeater of x is IN in the aggregate. The claim of part (d) of the Theorem on
+label consistency (“a is OUT iff some defeater of a is IN”) fails for these semantics, and with
+it the reading of OUT as “defeated by something that stands”.
+8
+
+Counterexample 4 (An OUT argument is not inert; S5 for θP and θS ). Defeats p → r,
+r → p, p → q, q → r. Complete labellings: {p IN, q OUT, r OUT} and all-UND. The first
+is the unique preferred labelling and the unique stable labelling, so θP = θS labels p as IN,
+q and r as OUT. Delete q (which is OUT): the remaining graph is the mutual pair p ↔ r,
+and both semantics now label p and r UND (Counterexample 2). The label of p changed
+from IN to UND. Under grounded semantics all three are UND, so the Lemma on OUT
+arguments (Chapter 7) is not contradicted. The argument q is OUT only because p wins
+its dispute with r, and q in turn helps p win it.
+Counterexample 5 (An unrelated component changes a stable label; S6 for θS ). Let F
+be a single argument b with no defeats, and F 0 its disjoint union with the odd cycle of
+Counterexample 1. The backward closure of b is {b} in both, and no new defeat targets
+it. Grounded, preferred: b is IN in both. Stable: θS (F )(b) = IN and θS (F 0 ) = ⊥. Three
+mutually defeating arguments unrelated to b remove its stable label wherever they are
+present. For the same pair, part (b) of the Theorem on traceable divergence (Chapter 9: a
+label difference between two replicas implies a member of the symmetric difference of the
+active sets inside the backward closure) fails under θS , since two members differing only in
+the odd cycle disagree on b. This is a semantic analogue of explosion: nothing is created,
+but one unsatisfiable region erases a label elsewhere.
+Counterexample 6 (Deletion of an OUT argument changes scores and order; S5 for θR ).
+Defeats u → b, b → x, z1 → v, z2 → v, v → y. The scores are s(u) = s(z1 ) = s(z2 ) = 1,
+s(b) = 1/2, s(v) = 1/3, s(x) = 2/3, s(y) = 3/4, so y  x. The argument b is OUT
+under grounded semantics (defeated by the unattacked u), as is v, and x and y are both
+IN. Delete b: s(x) = 1 and s(y) = 3/4 still, so now x  y. The order of two arguments
+flipped although the deleted argument was OUT and no grounded label of another argument
+changed. Reading u as a withdrawal node of b, a withdrawal is not deletion up to the ranking,
+unlike Corollary 9.
+Counterexample 7 (A ranking can place an OUT argument above an IN one; S8 for θR ).
+Defeats u → b1 , u → b2 , u → b3 , b1 → a, b2 → a, b3 → a, u → d. The scores are s(u) = 1,
+s(bi ) = s(d) = 1/2 and s(a) = 1/(1 + 3/2) = 2/5. Under grounded semantics a is IN (all
+its defeaters are OUT) and d is OUT. Yet s(d) > s(a). The analogue of S8 for a scoring
+semantics, that grounded IN arguments score above grounded OUT arguments, fails.
+
+8
+
+The two tables
+
+Table 1 records, for each semantic property of Section 3, whether it holds for the four
+semantics. “Holds” means proved in this report or in the monograph for the grounded
+labeling; “holds (std)” means standard and marked for the literature pass; “n/a” means the
+property is not defined for a semantics without labels. Every cell marked fails points to a
+counterexample above.
+√
+For S7 under the ranking, a pure cycle of any length has all scores equal to ( 5−1)/2 ≈ 0.618
+(checked by computation). This is not a label, and whether it counts as “open” is a matter
+of how a view reads scores, which the ranking semantics does not settle.
+9
+
+S1
+S2
+S3
+S4
+S5
+S6
+S7
+S8
+S9
+
+property
+
+grounded
+
+preferred
+
+stable
+
+sum ranking
+
+existence
+unique extension
+label closure
+OUT-support
+OUT-inertness
+directionality
+pure cycles wholly UND
+agreement with grounded
+heredity of values
+
+holds
+holds
+holds
+holds
+holds
+holds
+holds
+holds
+holds
+
+holds
+fails (2)
+holds
+fails (3)
+fails (4)
+holds
+holds
+holds
+holds
+
+fails (1)
+fails (2)
+holds
+fails (3)
+fails (4)
+fails (5)
+fails (1)
+holds
+holds
+
+holds (std)
+holds (std)
+n/a
+n/a
+fails (6)
+holds (std)
+n/a
+fails (7)
+holds
+
+Table 1: Semantic properties. Grounded entries are results of Chapter 7 of the monograph;
+preferred and stable entries for S3, S8, S9 are Lemma 7, S6 for preferred is Proposition 11,
+S7 is Proposition 10, S9 for the ranking is Proposition 12. For the ranking, S5 and S8 are
+read as stated in the counterexamples.
+The table can be read against the two-column classification. A property in the graph column
+holds for all four semantics by Proposition 5 and Lemma 6. A property in the semantic
+column varies. Table 2 lists the monograph results that mix the two and shows which ones
+transfer.
+
+9
+
+What transfers
+
+Two entries deserve a comment. The claim that contradiction does not explode has a graph
+part, that a conflict creates no argument (G2), which holds for every semantics, and a
+semantic part, that an argument outside the backward closure of a conflict keeps its label,
+which fails for stable semantics (Counterexample 5). Reporting only the graph part would
+credit stable semantics with a guarantee it does not give. And withdrawal survives under the
+two multi-extension semantics while out-inertness does not: the proof that goes through
+needs the stronger hypothesis that every deleted argument has an unattacked defeater
+(Lemma 8), so “OUT arguments are inert under every reasonable semantics” cannot be
+inferred from the fact that withdrawal works.
+
+10
+
+Computation
+
+Every counterexample was checked by a program that enumerates the complete labellings
+of a graph exhaustively, selects the grounded, preferred and stable ones, aggregates, and
+solves the sum-ranking equations (in exact rational arithmetic for the acyclic examples, by
+iteration from the all-ones vector for cycles). The labels and scores in Section 7 are its
+output.
+The positive entries for preferred and stable semantics were also tested as a safeguard, not
+as a proof, on all graphs with at most three nodes (self-defeat allowed), all loopless graphs
+10
+
+monograph result
+
+P
+
+S
+
+R
+
+basis
+
+Regions are scopes;
+locality of objections
+(Chapter 7); replay and
+inert records (Chapter 9)
+Directionality, hence
+contradiction does not
+explode (Chapter 7)
+Dependency soundness
+(Chapter 7)
+Acyclic disagreement is
+decided; a symmetric pair
+stays open (Chapter 7)
+OUT arguments are inert
+(Chapter 7)
+Withdrawal is deletion up
+to labeling; batch form
+(Chapters 9, 17)
+Divergence is traceable to
+the backward closure
+(Chapters 9, 18)
+No two contradictory
+arguments both IN
+(Chapter 12)
+Labels depend on the
+graph alone, hence
+symmetric under renaming
+kernels (Chapter 17)
+
+yes
+
+yes
+
+yes
+
+Prop. 5
+
+yes
+
+no
+
+yes (std)
+
+Prop. 11, 5
+
+yes
+
+yes
+
+order form
+
+Lem. 7(d), Prop. 12
+
+yes
+
+yes
+
+n/a, tie
+
+Prop. 10
+
+no
+
+no
+
+no
+
+4, 6
+
+yes
+
+yes
+
+no
+
+Cor. 9, 6
+
+yes
+
+no
+
+yes (std)
+
+Prop. 11, 5
+
+yes
+
+yes
+
+n/a
+
+Lem. 7(a)
+
+yes
+
+yes
+
+yes
+
+each is defined from the graph alone
+
+Table 2: Transfer of monograph results. P: skeptical preferred, S: skeptical stable, R: sum
+ranking. “std” marks a dependence on the standard existence and uniqueness result for the
+ranking.
+on four nodes and 4000 random graphs on five nodes (8626 graphs). The tests covered S3,
+conflict-freeness of IN, S8, S9, S6 for every argument, and S5 for every OUT argument. No
+violation of S3, S8, S9, or of S6 for preferred semantics, occurred; the violations of S1, S4,
+S5 and (for stable) S6 that did occur are those catalogued, whose smallest instances are the
+counterexamples printed. Lemma 8 and Corollary 9 were tested on 3245 random graphs
+with no violation. For the ranking, directionality and hereditary monotonicity were tested
+on 400 random graphs with cycles (up to six nodes), with fixed-point residual below 10−15 .
+
+11
+
+What this report does not show
+
+It does not show that grounded labeling is best, or that any other semantics is better or
+worse for a public claim graph. Several properties favour grounded semantics (uniqueness,
+out-inertness, directionality), while preferred semantics can decide the OUT status of an
+11
+
+argument that every resolution of a symmetric dispute defeats (Counterexample 3). Which
+matters is a design question that a table of properties does not settle.
+It does not treat other semantics (complete, semi-stable, ideal, credulous acceptance, other
+aggregation rules, other rankings); the aggregation rule used here is one choice and the
+tables would change under another.
+It does not show that the counterexample graphs are realized by valid ledgers. Mutual
+defeat is realized by the monograph’s own rebuttal (Chapter 7); the one-way defeats are
+realizable in principle by undermining or undercutting arguments, but well-formedness of
+the required arguments was not checked. The positive statements hold for all finite graphs,
+hence on the realizable ones; the failures are failures on abstract graphs.
+It does not analyse how another semantics would feed the status vector. The components
+of Chapter 12 read the set of arguments that are IN and the set that are UND and defeat
+an argument for the claim; replacing the labeling replaces those sets and with them the
+dominance comparisons, and no result about that is stated. A scoring semantics would
+need a declared view to turn scores into such sets, which is the exchange-rate problem of
+Chapter 12 in another form.
+It does not establish the standard results marked for the literature pass: the correspondence
+between preferred labellings and maximal admissible sets, existence and uniqueness of the
+sum-ranking solution on cyclic graphs, and the attribution of any definition. Related work
+is deliberately not surveyed in this draft.
+
+Notes
+Monograph chapters used. Chapter 7 (Objections and Defeat): the defeat graph at a unit,
+the grounded labeling, the Theorems on well-definedness, regions, locality and directionality, the Corollary on explosion, dependency soundness, acyclic and symmetric disagreement,
+policy-relative defeat and the Lemma on OUT arguments. Chapter 9 (The Ledger): activation, replay determinism, withdrawal and traceable divergence. Chapter 12 (The Status
+Vector): the consistency of what stands and the dependence of the vector on the labels. Also
+used: Chapter 17 (batch withdrawal) and Chapter 18 (limits of the specification, which lists
+grounded labeling as the only labeling specified).
+
+12

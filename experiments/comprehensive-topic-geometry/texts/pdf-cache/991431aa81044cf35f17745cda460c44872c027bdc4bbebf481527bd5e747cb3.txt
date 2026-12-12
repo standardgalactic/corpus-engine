@@ -1,0 +1,549 @@
+Signed Identifications and the Obstruction Region
+Flyxion
+Independent Researcher
+
+30 September 2026
+Abstract
+Separately maintained pages that each identify their subject with, or distinguish it from,
+the subject of another page can be pairwise compatible and still impossible to assemble.
+For identifications modelled as signed binary constraints this is classical: a satisfying
+assignment exists exactly when every cycle has an even number of negative edges (Harary’s
+balance theorem). We state that theorem in the form needed when each identification
+holds only over a region of a space of units: the set of units on which the pages cannot be
+assembled is the union, over negative simple cycles, of the intersections of the edge regions,
+and it is itself a region. We separate what is classical from what is new. The criterion is
+not new. Its use to localize the failure of scoped identification claims, the treatment of
+distinctness under identity semantics (where the relevant condition is weak balance, not
+balance), the generalization to parity constraints with arbitrarily many variables, and an
+NP-completeness result for deciding whether the obstruction region is nonempty when
+regions are boxes over many dimensions, are stated with proofs. We then show how the
+ordinary acts of a public claim graph (an objection that stands, a declared distinction
+between senses, or leaving the problem open) act on the region, and we state exactly
+where the cohomological reading is valid and where it is not. The contribution is an
+exact localization layer and its integration with an argumentative repair calculus, and
+not a new graph theorem.
+
+1
+
+Introduction
+
+Reference works are written in modules. A page treats one topic, one tradition or one language
+edition, and its authors check it against the sources they know. When several pages discuss
+a figure under a common name and each says how its figure relates to the figure discussed
+on another, every pair of pages may be compatible while the collection is not. The smallest
+example is three pages: the first identifies its figure with the second’s, the second with the
+third’s, and the third distinguishes its figure from the first’s. No two of these are in conflict,
+and no editor of any one page is placed to notice.
+The mathematics needed to state this exactly is old. Identifications with signs are signed
+graphs, and the condition under which they can all hold is Harary’s balance theorem [1]. Its
+switching formulation is due to Zaslavsky [4]. Over the two-element field it is the special case
+of solvability of a linear system with two variables per equation. The contribution of this
+paper is not in that part.
+1
+
+What the paper adds is a careful treatment of four things that arise when the identifications
+are scoped, that is, each asserted only over a region of a space of units, which is how the
+problem presents itself in a shared record of claims.
+(1) Localization (Section 4). The set of units where the active identifications cannot be
+satisfied together is exactly a union of intersections of edge regions. We state it, with
+its closure properties, and distinguish the exact set from regions merely detected by a
+procedure that examines some cycles.
+(2) Two readings of distinctness (Section 5). A negative edge can mean that a specified
+property differs, or that two entities are not identical. The first gives balance; the
+second gives weak balance in the sense of Davis [3]. The obstruction regions differ and
+the difference matters for applications.
+(3) Parity constraints in general (Section 6) and complexity (Section 7). The localization formula extends to arbitrary systems of parity constraints, and deciding whether
+the obstruction region is empty is NP-complete when regions are boxes over many
+binary dimensions.
+(4) Repair as recorded act (Section 8). The acts available in a public record, namely
+an objection that stands, a declared distinction between senses, or deliberate nonresolution, are acts on the regions of the edges. We state which of them are monotone
+for the obstruction and which depend on a labeling semantics.
+Section 9 states the cohomological reading and its limits. Section 10 places the results in the
+literature as far as we were able to check it, and Section 11 lists what is not claimed.
+Provenance of the setting. The setting is that of the monograph Adversaria: A Specification for a Public Claim Graph, Chapter 8 and the schematic case of Chapter 19, in which
+identifications are conclusions of arguments and have a status at each unit. Sections 2 to 7
+are purely mathematical and can be read without it.
+
+2
+
+Setting
+
+Let Ω be a set of units and let B be a Boolean algebra of subsets of Ω, whose elements we
+call regions. (In the monograph B is the algebra of finite unions of boxes in a product space;
+nothing below needs that structure, except in Section 7.) Let [n] = {1, . . . , n} be a finite set
+of pages.
+Definition 1 (Signed identification). A signed identification is a quadruple e = (i, j, s, R)
+with i 6= j in [n], a sign s ∈ {+1, −1} and a region R ∈ B. A family is a finite multiset
+E of such quadruples. For x ∈ Ω let Gx be the signed multigraph on [n] whose edges are
+those e ∈ E with x ∈ Re . An assignment at x is a map v : [n] → {+1, −1}; it satisfies
+e = (i, j, s, R) if vj = s vi . A solution at x satisfies every edge of Gx . A global assignment is
+a map v : Ω → {+1, −1}n such that v(x) is a solution at x for every x.
+2
+
+Loops are excluded. A negative loop would be unsatisfiable at once and a positive loop is
+vacuous. Parallel edges are allowed, and two parallel edges of opposite sign form a cycle of
+length two.
+Definition 2 (Cycles, balance). A cycle of a signed multigraph is a simple closed path with
+at least two edges. Its sign is the product of the signs of its edges, and it is negative if the
+sign is −1. A signed multigraph is balanced if it has no negative cycle.
+Definition 3 (Obstruction region). Ob(E) = {x ∈ Ω : Gx is not balanced}.
+Remark 4 (On the name). In sheaf-theoretic work on contextuality, an obstruction is a cohomology class attached to a section [10]. Here Ob is a subset of the space of units, defined by
+the pointwise criterion below, and is not a class in any cohomology group. The name is kept
+for continuity with the monograph. Section 9 says what cohomological statement is exact.
+
+3
+
+The pointwise criterion
+
+The first theorem is classical. We give a proof so that the statement about the solution set,
+and later the regional statement, rest on a stated argument.
+Theorem 5 (Pointwise criterion). Let G be a signed multigraph on [n] without loops, and let
+c be the number of its connected components, counting isolated vertices.
+(a) A solution exists if and only if G is balanced.
+(b) If a solution exists, the set of solutions has exactly 2c elements, and any two solutions
+differ by a sign change that is constant on each connected component.
+(c) A solution v exists if and only if the signature s0 (e) = vi s(e) vj is identically +1 for
+some v; that is, G is balanced if and only if it is switching equivalent to the all-positive
+signature.
+Proof. (a) Suppose v is a solution and C = i1 , . . . , im is a cycle with
+Q edges e1 , . . . , em joining
+consecutive vertices and im back to i1 . Going once around, vi1 =
+r s(er ) vi1 , so the sign of
+C is +1. Conversely, suppose G is balanced. In each connected component choose a spanning
+tree and a root, and put vroot = +1. For a vertex u let vu be the product of the signs on
+the tree path from the root to u. Tree edges are satisfied by construction. A non-tree edge e
+joining u and w closes, with the tree paths, a cycle whose sign is s(e) vu vw (the shared part
+of the two paths contributes twice). This cycle is positive, so vw = s(e)vu and e is satisfied.
+(b) Let v be a solution and w any other assignment, and put uk = vk wk . For an edge
+e = (i, j, s) we have wj = s wi if and only if uj = vj wj = (s vi )(s wi ) = ui . So w is a solution
+exactly when u is constant along every edge, that is, constant on every connected component.
+There are 2c such u.
+(c) For v ∈ {±1}n and an edge e = (i, j, s), the equation vj = s vi holds if and only if
+vi s vj = +1, since vi vj = ±1. Hence v is a solution if and only if the switched signature is
+all positive.
+3
+
+Remark 6. Part (b) is the precise content of “unique up to componentwise switching”. A
+balanced family does not determine the assignment. It determines it up to one free sign per
+connected component, and for a component that contains no edge at the unit, the sign is
+wholly free. Nothing in this paper depends on uniqueness.
+
+4
+
+Localization to a region
+
+Units are independent in Definition 1: a global assignment is a choice of a solution at each unit,
+with no coupling between units. Under that modelling assumption, the regional statement
+follows from the pointwise one.
+Theorem 7 (Localization). Let E be a finite family of signed identifications, and let C − be
+the set of negative cycles of the multigraph H formed by all edges of E, ignoring regions.
+(a) Ob(E) =
+
+[
+
+\
+
+C∈C −
+
+e∈C
+
+Re . In particular Ob(E) ∈ B.
+
+(b) A global assignment exists if and only if Ob(E) = ∅. More precisely, Ob(E) is exactly
+the set of units at which no solution exists.
+(c) ( Monotonicity.) If E 0 arises from E by replacing some regions Re with subregions, or
+by deleting edges, then Ob(E 0 ) ⊆ Ob(E).
+(d) ( Restriction.) For S ∈ B, let E|S replace each Re by Re ∩S. Then Ob(E|S ) = Ob(E)∩S.
+(e) ( Superadditivity.) Ob(E ∪ E 0 ) ⊇ Ob(E) ∪ Ob(E 0 ).
+Proof. (a) By Theorem 5(a), x ∈ Ob(E) if and only if Gx has a negative cycle. A cycle of H
+is a cycle of Gx exactly when x ∈ Re for every edge e of the cycle. There are finitely many
+cycles, so Ob is a finite union of finite intersections of regions, hence a region. (b) The first
+statement is the second, combined with the independence of units. For the second, x ∈ Ob
+iff Gx is unbalanced iff no solution exists at x. (c) and (d) are read off from (a), since each
+set in the union is monotone in the regions, and intersecting every region with S intersects
+each term with S. (e) Every negative cycle of one family is a negative cycle of the union.
+−
+Definition 8 (Detected
+S
+T region, covering set). For a set C ⊆ C of negative cycles, the region
+detected by C is C∈C e∈C Re . A set C is covering if its detected region equals Ob(E).
+
+The exact obstruction region is thus the detected region of the set of all negative cycles. A
+procedure that examines only some cycles, for example only triangles, returns a subset of
+Ob(E) and may miss units. Inclusion-minimal covering sets exist because C − is finite. They
+are not unique, and the paper does not study smallest covering sets.
+Remark 9 (Exact, minimal, and certifying). Three things are easily confused. The set Ob(E)
+is the exact failure set: it is neither an over- nor an under-approximation, and no smaller
+region has the property that solutions exist outside it. A certificate for a unit x ∈ Ob
+is a negative cycle all of whose edge regions contain x. The region of a certificate is the
+4
+
+intersection of its edge regions, which may be strictly smaller than Ob. So a report of the
+form “here is a cycle and the region on which it is active” explains part of Ob, and the whole
+of Ob is the union of such explanations.
+Example 10 (Three pages). Let Ω = A × S with A = {a1 , . . . , a4 } and S = {s1 , s2 }. Take
+e12 = (1, 2, +, {a1 , a2 , a3 } × S), e23 = (2, 3, +, {a2 , a3 , a4 } × S) and e31 = (3, 1, −, {a3 , a4 } × S).
+There is one cycle, the triangle, with sign −1. So
+Ob = {a1 , a2 , a3 } × S ∩ {a2 , a3 , a4 } × S ∩ {a3 , a4 } × S = {a3 } × S.
+At a1 only e12 is active, at a2 the edges e12 , e23 , at a4 the edges e23 , e31 . Each is a path, so
+balanced.
+
+5
+
+Two readings of distinctness
+
+The signed model says vj = s vi for binary variables. A positive edge says two pages agree on
+a binary property, and a negative edge says they disagree on it. That is a statement about a
+property. It is not the same as saying that two entities are distinct. Under identity semantics,
+with entities drawn from an unrestricted set of labels, a distinctness claim says only that the
+labels differ.
+Definition 11 (Identity reading). In the identity reading an assignment at x is a map
+f : [n] → L into a set L with |L| ≥ n. A positive edge (i, j, +, R) with x ∈ R requires
+f (i) = f (j), and a negative edge requires f (i) 6= f (j). A solution at x is such an f satisfying
+all edges of Gx .
+Definition 12 (Weak balance). A signed multigraph is weakly balanced if it has no cycle
+with exactly one negative edge.
+Proposition 13 (Identity reading). (a) A solution in the identity reading exists at x if and
+only if Gx is weakly balanced, if and only if no negative edge of Gx joins two vertices
+that are connected by positive edges of Gx .
+(b) Let Obid (E) be the set of units at which no identity-reading solution exists. Then
+
+[
+[
+\
+Obid (E) =
+Re ∩
+Re0 ,
+e negative
+
+P
+
+e0 ∈P
+
+where P ranges over the positive simple paths of H joining the endpoints of e without
+using e. In particular Obid ∈ B.
+(c) Obid (E) ⊆ Ob(E), and the inclusion can be strict. If |L| = 2 the two readings coincide.
+Proof. (a) If a negative edge joins u, w and a positive path joins them, then f (u) = f (w)
+along the path and f (u) 6= f (w) by the edge, a contradiction. Conversely, if no negative
+edge lies inside a component of the positive subgraph, label each vertex by the identifier of
+its positive component; since |L| ≥ n there are enough labels. Positive edges are satisfied,
+and every negative edge joins two components. The equivalence with the absence of cycles
+5
+
+having exactly one negative edge is immediate: such a cycle is a negative edge together with
+a positive path between its endpoints. This is Davis’s characterization of weak balance [3].
+(b) By (a), x ∈ Obid if and only if some negative edge e active at x has endpoints joined by
+a positive path in Gx , and a simple path suffices. The path is active at x exactly when x lies
+in the intersection of its edge regions.
+(c) A cycle with exactly one negative edge has sign −1, so it is a negative cycle,
+which gives the inclusion. Strictness is shown by three pairwise-distinct pages: edges
+(1, 2, −), (2, 3, −), (3, 1, −) on a common nonempty region form a negative cycle (product
+−1), so the region lies in Ob, but no cycle has exactly one negative edge and three distinct
+entities exist, so the region misses Obid . If |L| = 2 the condition f (i) 6= f (j) is vj = −vi
+under the identification of L with {±1}, and the readings coincide.
+Remark 14. The triangle of Example 10 has exactly one negative edge. So Obid = Ob =
+{a3 } × S there, and the example stands under either reading. The general statement of
+balance, however, should not be applied to entity distinctness without saying which reading
+is meant. Any application to pages about “the same” entity must decide whether a negative
+edge asserts that a property differs, in which case balance is the right condition, or merely
+that the entities are not identical, in which case weak balance is.
+
+6
+
+Parity constraints with any number of variables
+
+The localization formula does not depend on edges having two endpoints. Write v = (−1)z
+with z ∈ (Z/2)N , so that a signed identification (i, j, s) becomes the equation zi +zj = b, with
+b = 0 if s = +1 and b = 1 if s = −1. More generally let a1 , . . . , am ∈ (Z/2)N , b1 , . . . , bm ∈ Z/2,
+and let R1 , . . . , Rm ∈ B. Call the triple (ak , bk , Rk ) a scoped parity constraint. At x the active
+system consists of the equations ak · z = bk with x ∈ Rk .
+Proposition 15 (Dependencies).
+The active system
+at x is unsolvable if and only if there is
+P
+P
+a set Y of active rows with k∈Y ak = 0 and k∈Y bk = 1. Consequently, with Y the set of
+such Y ⊆ {1, . . . , m} over all rows,
+[ \
+Ob =
+Rk ,
+Y ∈Y k∈Y
+
+and it suffices to take the inclusion-minimal members of Y.
+Proof. The active system is Az = b over the field Z/2 with A the matrix of active rows.
+It is solvable if and only if b is orthogonal to every vector y with y > A = 0 (the Fredholm
+alternative P
+for finite-dimensional linear algebra). Such a y is thePindicator of a set Y of active
+rows with Y ak = 0, and orthogonality
+fails if and only if Y bk =T1. A setTY ∈ Y is
+T
+active at x if and only if x ∈ k∈Y Rk . If Y 0 ⊆ Y are both in Y, then Y Rk ⊆ Y 0 Rk , so
+non-minimal sets add nothing.
+For a signed graph the row of an edge (i, j, s) is ei + ej . A set of rows sums to zero if and
+only if every vertex has even degree in the corresponding subgraph, that is, the subgraph
+6
+
+is a disjoint union of cycles, and the b-sum is the number of negative edges modulo 2. An
+Eulerian subgraph with an odd number of negative edges contains a negative cycle, because
+it decomposes into edge-disjoint cycles and the product of their signs is −1. So the minimal
+members of Y are exactly the negative simple cycles, and Theorem 7(a) is recovered.
+Remark 16. This is the general setting of the parity arguments in the contextuality literature,
+where a proof that no global assignment exists is an inconsistent linear system over Z/2 (see
+[10] for the treatment of such “all-versus-nothing” arguments). The regional version adds
+only that each row has a region, and the formula follows by the same intersection argument.
+
+7
+
+Complexity
+
+The pointwise test is linear. The regional question is harder, because the space of units can
+be exponentially large in the number of dimensions, and because the number of cycles can
+be exponential in the number of pages.
+Proposition 17 (Membership and emptiness). (a) Given x ∈ Ω, deciding x ∈ Ob(E)
+takes time linear in |E|, when membership in each region can be tested in constant time.
+Q
+(b) Suppose Ω = d∈D Ud with |D| part of the input and each region a box. Deciding
+whether Ob(E) 6= ∅ is NP-complete, already when every Ud = {0, 1}.
+(c) If the set of units is given explicitly, or if the number of pages n is bounded by a constant,
+emptiness is decidable in polynomial time.
+Proof. (a) Build Gx and test 2-colourability with parities by depth-first search. (b) The
+problem is in NP: guess x and test by (a). For hardness, reduce from CNF-SAT. Given
+clauses K1 , . . . , Km over variables y1 , . . . , yq , let D = {1, . . . , q}, Ud = {0, 1}, and take the
+vertex set {0, 1, . . . , m}. For each clause Kt and each literal ` of Kt , add a positive edge
+between t − 1 and t whose region is the box {x : xd = 1} if ` = yd and {x : xd = 0} if ` = ¬yd ,
+leaving other coordinates free. Add one negative edge between m and 0 with region Ω. A
+negative cycle in Gx must use the negative edge, since every other edge is positive, and then
+it consists of a path from 0 to m through positive edges. Such a path exists at x if and only
+if, for each t, some literal edge between t − 1 and t is active, that is, some literal of Kt is
+true at x. So x ∈ Ob if and only if x satisfies the formula, and Ob 6= ∅ if and only if the
+formula is satisfiable. The construction is polynomial. (c) Explicit Ω: apply (a) to each unit.
+Bounded n: the number of simple cycles of a multigraph on n vertices with m edges is at
+most mn , and each intersection of boxes is tested in polynomial time.
+Remark 18. The hardness is in the product structure of the space of units and does not lie in
+the signed-graph criterion. The reduction uses many edges in parallel, which correspond to
+a realistic case in which many pages each assert an identification over different parts of the
+space. We do not claim the result is unknown. It is a short reduction and may be folklore,
+and we have not found it in the literature we were able to consult.
+
+7
+
+8
+
+From claims to edges: repair as recorded acts
+
+In a public claim graph an identification is the conclusion of an argument, and an argument
+has, at each unit, a status: standing (IN), defeated (OUT) or unresolved (UND). The regions
+in which each status holds are regions (Chapter 7 of the monograph). Let In(e) ⊆ Re be the
+region where the argument for e is IN and Und(e) ⊆ Re where it is UND.
+Definition 19 (Standing and potential obstruction). Let EIN be the family obtained by
+replacing each Re by In(e), and EIN∪UND the family with In(e) ∪ Und(e). The standing
+obstruction is Ob(EIN ) and the potential obstruction is Ob(EIN∪UND ) \ Ob(EIN ).
+By Theorem 7(c), Ob(EIN ) ⊆ Ob(EIN∪UND ). The potential obstruction is the set of units at
+which the identifications that stand are consistent but would not be if the unresolved ones
+were to stand. It is a region.
+Three acts.
+(i) An objection that stands. A contributor files an undercutter against the warrant behind
+an identification e. If it has no defeater at a unit, it stands there and the argument
+for e is defeated there. In the simplest configuration, where the argument for e was
+unattacked and the undercutter stands on a region Ru , In(e) becomes Re \ Ru and the
+edge is removed at the units of Ru . If the undercutter itself is unresolved at a unit, the
+edge moves from IN to UND there, and any obstruction resting on it becomes potential.
+(ii) A declared distinction. A pooling declaration confines identifications to sense slices,
+replacing Re by Re ∩ Ωsense . This replaces regions with subregions.
+(iii) Nothing done. The regions, and hence Ob, are unchanged. This is a recorded state, not
+an absence.
+Proposition 20 (What the repair acts can do). (a) An act that only replaces regions by
+subregions or removes edges cannot enlarge the obstruction region (Theorem 7(c)). In
+particular a distinction between senses can dissolve
+an obstruction and cannot create
+T
+one. Specifically, if a negative cycle C has e∈C Re0 = ∅ after the confinement, it
+contributes nothing.
+(b) An act that adds edges, or enlarges regions, can create an obstruction.
+(c) Whether a given record shrinks In(e) depends on the labeling semantics, which in general
+is not monotone in the set of records: a new record can restore a previously defeated
+argument by defeating its defeater. The effect of an objection on Ob(EIN ) is therefore
+determined by recomputing the regions In(e), and is not guaranteed to be a reduction
+unless the configuration is of the simple kind described in (i).
+Proof. (a) and (b) are Theorem 7(c) and the formula (a) of that theorem; (b) adds to the
+union of intersections. For (c), grounded labeling is not monotone in the set of arguments:
+if u defeats b and b defeats a, adding u changes a from defeated to standing. The region
+8
+
+In(e) of an identification argument can therefore grow when a record that attacks one of its
+attackers is added.
+Remark 21 (The obstruction attacks nothing). In the model the labeling of the identification
+arguments does not depend on Ob. Nothing in the record is defeated because the collection
+is inconsistent. A rule that made an obstruction an attack on its edges would be a policy
+choice with consequences, such as privileging the earliest or the most cited page, and would
+have to be stated and justified as such. It is not a consequence of the mathematics. The
+design reports the obstruction as a region and lists the negative cycles that explain it.
+Example 22 (Repairs on the three pages). Return to Example 10. (i) An undercutter
+that stands, with region {a3 , a4 } × S, removes e31 at a3 and a4 , and Ob(EIN ) = ∅. If it is
+merely unresolved at a3 , then Ob(EIN ) = ∅ and the potential obstruction is {a3 } × S. (ii) A
+distinction confines e12 and e23 to S1 = {s1 } and e31 to S2 = {s2 }. The three regions have
+empty intersection, so Ob = ∅ with no edge deleted. (iii) With nothing done, Ob = {a3 } × S,
+stated in the record.
+
+9
+
+The cohomological reading and its limits
+
+Fix a unit x and regard Gx as a one-dimensional cell complex with no 2-cells. Identify ±1
+with Z/2 by s = (−1)s̄ . The signature is a 1-cochain s̄ : E(Gx ) → Z/2 and an assignment is
+a 0-cochain v̄ : [n] → Z/2 with coboundary (δv̄)(e) = v̄i + v̄j . The equations hold if and only
+if s̄ = δv̄. Since there are no 2-cells every 1-cochain is a cocycle, so H 1 (Gx ; Z/2) = C 1 /δC 0 .
+Proposition 23 (Cohomological form at a unit). Gx is balanced if and only if the class
+[s̄] ∈ H 1 (Gx ; Z/2) vanishes.
+This is exact for the signed binary model and for that model only. Several qualifications are
+part of the statement.
+• The coefficient group is Z/2 and the complex is the graph Gx at one unit. The regional
+set Ob is a union over units of the loci where this class is nonzero. It is not claimed to
+be the support of a class in any cohomology of Ω, which would require a topology or
+cover on Ω and is not constructed here.
+• For general sheaves, vanishing of an obstruction class does not by itself guarantee that
+local sections glue, and false positives, meaning compatible families that are not global
+sections, can arise. In the treatment of contextuality by Abramsky, Barbosa, Kishida,
+Lal and Mansfield [10] the obstruction class is sound in one direction, and complete for
+parity (all-versus-nothing) arguments, but not in general.
+• The identity reading of Section 5 is not a Z/2-cohomological condition. Weak balance
+does not come from a 1-cochain equation, and the ordinary H 1 class does not capture
+it.
+• For non-abelian groups, for example identifications that are bijections between attribute
+sets, the relevant notion is holonomy around cycles and is not a class in H 1 with abelian
+coefficients. Zaslavsky’s gain and voltage graphs [4] are the natural setting; we do not
+develop it.
+9
+
+In this paper, then, H 1 appears only after the coefficient group and the complex have been
+specified, and only as an interpretation of Theorem 5. It carries no content that Theorem 5
+does not.
+
+10
+
+Related work
+
+Balance and switching. Harary’s balance theorem [1] is the criterion of Theorem 5(a).
+Zaslavsky [4] gives the switching formulation (a signed graph is balanced if and only if it
+is switching equivalent to an all-positive graph, Corollary 3.3 there) and introduces voltage
+graphs over arbitrary groups. The notion extends to gain and biased graphs [5]. Davis
+[3] characterizes weak balance, which we use for the identity reading. The comprehensive
+reference for this area is Zaslavsky’s bibliography [6].
+Parity constraints. Systems of equations over Z/2 are standard linear algebra. The case
+with two variables per equation reduces to the parity of cycles, and arbitrary systems are
+solved by elimination. Proposition 15 is the regional form of the same fact.
+Sheaves, contextuality, databases. That pairwise consistency of local data need not
+imply global consistency is classical in database theory, where acyclicity of the scheme is the
+condition under which it does [7]. Abramsky and Brandenburger [8] present contextuality
+as the obstruction to global sections, and Abramsky, Barbosa, Kishida, Lal and Mansfield
+[10] treat the cohomology of such obstructions, including its limits. Abramsky [9] shows
+that, for relational databases, the gluing condition for local tables is exactly the existence of
+a universal relation, reports that deciding it is NP-complete (citing Honeyman, Ladner and
+Yannakakis, 1980), and exhibits parity arguments (the GHZ models, and counting arguments
+of Kochen–Specker type) as obstructions of the same kind as ours. The general gluing problem
+is therefore hard, and the signed binary case studied here is a tractable special case at each
+unit; the hardness in Proposition 17(b) is of a different origin, namely the product structure
+of the space of units. For cellular sheaves on graphs, H 0 is the space of global sections and H 1
+is the cokernel of the coboundary [11]. The paper’s use of these ideas is deliberately limited
+to the signed binary case.
+Identity management. The identity-management literature for linked data treats
+owl:sameAs as an equivalence and notes that owl:differentFrom statements are very rare
+in practice; detection of erroneous identity links proceeds by network metrics and community
+structure and by constraint violations, and the survey of Raad et al. [12] does not, in the
+parts we read, state a global cycle criterion. See also [13, 14, 15]. We did not read [15] and
+do not characterize it beyond its title.
+Ontology alignment and revision. Repair of mappings between ontologies and revision
+in networks of aligned ontologies are treated by Meilicke et al. [16] and by Euzenat [17], the
+latter as belief revision in which inconsistency is local to an ontology or alignment, or global
+10
+
+between them. These address deletion or revision of links. The repairs considered here are
+non-destructive records acting on regions.
+Clustering and synchronization. Correlation clustering [18] partitions vertices given
+similarity and dissimilarity labels; the relation between perfect clusterings and weak balance
+is as in Proposition 13(a). Cycle consistency of pairwise permutations is the non-abelian
+analogue of the same condition [19].
+Dynamic signed networks. Balance has been studied in signed networks that change
+over time (for example [20, 21]). We have not read these and make no claim about whether
+they define the set of times at which a graph is unbalanced. The localization of Section 4
+may overlap with that work.
+
+11
+
+What is and is not claimed
+
+Established mathematics. Theorem 5 is Harary’s theorem with Zaslavsky’s switching
+formulation and a count of solutions. Proposition 15 is the Fredholm alternative over Z/2.
+The weak-balance criterion of Proposition 13(a) is Davis’s.
+New, or at least not found. The application of the criterion to scoped identification
+claims in a shared record. The regional formulas of Theorem 7, Proposition 13(b) and
+Proposition 15, with the restriction identity and the distinction between the exact region, a
+detected region and a certificate. Proposition 17(b). The account of repair acts in Section 8,
+where the non-monotonicity of labeling is stated as a limit on what can be guaranteed. These
+are small results, and some may be folklore.
+Not claimed.
+• That the criterion is new, or that H 1 gives a general gluing criterion.
+• That the localization is a deep graph theorem. It follows at once from the pointwise
+criterion.
+• That a real family of pages has an obstruction. Whether it does depends on what its
+pages assert, and requires research into sources before any graph is built.
+• That real prose can be turned into signed edges without interpretation. Doing so is an
+act open to challenge.
+• That the repair calculus is complete, that every obstruction has a repair, or that the
+record should choose a repair.
+• A smallest covering set of cycles, a minimum repair (the frustration index of a signed
+graph is a separate and hard problem), or any analysis of scaling beyond Proposition 17.
+Open problems. (1) The status of the localization against the literature on time-varying
+signed networks. (2) A sheaf-theoretic construction over Ω whose support recovers Ob, if one
+11
+
+exists. (3) Regional obstruction for non-abelian identification structures (for example partial
+bijections between attributes). (4) A treatment of repair acts under labeling semantics other
+than grounded. (5) Smallest covering sets and minimum repairs.
+Verification. Each formula in Theorems 5 and 7 and Propositions 13, 15 and 17 was
+checked against exhaustive unit-by-unit computation on several hundred random small instances, and the reduction of Proposition 17(b) against brute-force satisfiability on four hundred random formulas. This is a sanity check on the statements and is not part of any
+proof.
+
+References
+[1] F. Harary, On the notion of balance of a signed graph, Michigan Math. J. 2 (1953/54),
+143–146.
+[2] D. Cartwright and F. Harary, Structural balance: a generalization of Heider’s theory,
+Psychological Review 63 (1956).
+[3] J. A. Davis, Clustering and structural balance in graphs, Human Relations 20(2) (1967),
+181–187.
+[4] T. Zaslavsky, Signed graphs, Discrete Applied Mathematics 4 (1982), 47–74.
+[5] T. Zaslavsky, Biased graphs. I. Bias, balance, and gains, J. Combin. Theory Ser. B 47
+(1989), 32–52.
+[6] T. Zaslavsky, A mathematical bibliography of signed and gain graphs and allied areas,
+Electronic J. Combinatorics, Dynamic Survey DS8.
+[7] C. Beeri, R. Fagin, D. Maier and M. Yannakakis, On the desirability of acyclic database
+schemes, J. ACM 30(3) (1983), 479–513.
+[8] S. Abramsky and A. Brandenburger, The sheaf-theoretic structure of non-locality and
+contextuality, New J. Phys. 13 (2011), 113036.
+[9] S. Abramsky, Relational databases and Bell’s theorem, arXiv:1208.6416 (2013); also in
+LNCS 8000 (2013).
+[10] S. Abramsky, R. S. Barbosa, K. Kishida, R. Lal and S. Mansfield, Contextuality, cohomology and paradox, in CSL 2015, LIPIcs.
+[11] J. Hansen and R. Ghrist, Toward a spectral theory of cellular sheaves, J. Appl. Comput.
+Topol. 3 (2019), 315–358.
+[12] J. Raad, N. Pernelle, F. Saïs, W. Beek and F. van Harmelen, The sameAs problem: a
+survey on identity management in the Web of Data, Semantic Web (IOS Press).
+[13] H. Halpin, P. Hayes et al., When owl:sameAs isn’t the same: an analysis of identity in
+linked data, ISWC 2010.
+12
+
+[14] J. Raad et al., Detecting erroneous identity links on the web using network metrics,
+ISWC 2018.
+[15] L. Papaleo, N. Pernelle, F. Saïs and C. Dumont, Logical detection of invalid sameAs
+statements in RDF data, EKAW 2014.
+[16] C. Meilicke, H. Stuckenschmidt and A. Tamilin, Repairing ontology mappings, AAAI
+2007.
+[17] J. Euzenat, Revision in networks of ontologies, Artificial Intelligence 228 (2015), 195–216.
+[18] N. Bansal, A. Blum and S. Chawla, Correlation clustering, Machine Learning 56 (2004),
+89–113.
+[19] D. Pachauri, R. Kondor and V. Singh, Solving the multi-way matching problem by
+permutation synchronization, NIPS 2013.
+[20] The evolution of structural balance in time-varying signed networks, Future Generation
+Computer Systems (details to be confirmed).
+[21] Inference for balance in dynamic signed networks, arXiv:2606.08786.
+
+13

@@ -1,0 +1,1243 @@
+The Compression Fallacy
+Why Shorter Is Not the Same as Better Understood
+Flyxion
+August 2026
+Abstract
+A widely held assumption, rarely stated but frequently acted on, treats the shortest
+description of a pattern as the correct measure of how well that pattern is understood: a
+good model is a compressed model, and compression is the currency of understanding.
+This paper argues that the assumption outruns what has actually been established
+about the relationship between description length and understanding, and proves a
+non-identification result stating exactly how far: for a fixed object, its description length
+under one ontology and its distinguishing capacity are independently realizable to any
+target values, and no ordering of description lengths across two ontologies constrains
+the ordering of their distinguishing capacities. Description length, in other words,
+does not identify distinguishing capacity, without further assumptions supplied from
+outside the comparison. A previously proposed result, the Deficit Proxy Theorem, is
+examined as a candidate additional-assumption case: it claims that under a faithfulencoding condition, perfect compression guarantees perfect distinguishing capacity,
+which would pin down one point on the otherwise unidentified surface—but closer
+inspection shows that even this special case is not fully secured by the argument given
+for it, since it treats generating an object cheaply and distinguishing that object within
+a specified domain as though they were the same achievement, and closing the gap
+between them would need a further bridge condition the source result does not supply.
+The Forth programming language supplies a worked case in which description length
+and distinguishing capacity come apart cleanly: Forth code is short not because it
+approaches the Kolmogorov-optimal description of the task it solves, but because it is
+reachable, at low cost, from an already-accumulated library of admissible operations—a
+distinct and prior achievement the brevity of the resulting code does not, by itself,
+report, and the paper’s separation of a representation’s stored magnitude from the
+machinery it presupposes generalizes this observation past Forth to trained models
+and to structure-preserving cryptographic constructions alike. The paper closes by
+proposing that a representation’s distinguishing capacity, tested directly and, where
+possible, under deliberate intervention on the domain, is the quantity that should be
+measured wherever it and description length can be pulled apart.
+
+1
+
+Contents
+1 An Old Definition, Asked of a New Case
+
+2
+
+2
+
+Coding Length and Distinguishing Capacity
+
+3
+
+3
+
+Lossless Compression Does Not Imply Ontological Economy
+
+4
+
+4
+
+Compression Relative to What?
+
+5
+
+5 Where Did the Complexity Go?
+
+6
+
+6
+
+Description-Length Non-Identification
+
+6
+
+7 The Proxy Theorem as a Conditional Result
+
+8
+
+8
+
+9
+
+Forth and Reachable Complexity
+
+9 The Same Move in Machine-Learned Representations
+
+10
+
+10 Preserving Structure Rather Than Recovering It
+
+11
+
+11 Overcompression and Catastrophic Identification
+
+13
+
+12 Curricula Must Widen
+
+14
+
+13 Understanding Under Intervention
+
+15
+
+14 What Should Be Measured Instead
+
+16
+
+A Formal Definitions
+
+18
+
+B The Deficit Proxy Theorem
+
+18
+
+C Reachable Complexity, Formalized
+
+19
+
+D Where the Two Deficits Diverge
+
+19
+
+E Consequences of Non-Identification
+
+20
+
+References
+
+23
+
+1
+
+An Old Definition, Asked of a New Case
+
+The computer scientist Daniel Hillis once offered a definition of the information content of
+a pattern: the amount of information in a pattern of bits equals the length of the smallest
+computer program capable of generating those bits. The definition is, in substance, Kolmogorov complexity restated for a general audience, and Hillis’s own statement of it claims
+nothing beyond that restatement. What this paper is concerned with is a further claim the
+definition has often been taken, by others, to support, though it is not one Hillis himself is
+on record as drawing: that a system which produces a shorter description of something has
+thereby understood that thing better than a system producing a longer one. The claim is
+2
+
+rarely defended directly. It is simply assumed, in the background of arguments about which
+model of a phenomenon is the better model, which representation of a domain is the more
+insightful representation, and—increasingly, in discussions of large trained models—which
+network has learned the most genuine structure rather than having merely memorized
+surface statistics.
+Forth, an unusually terse programming language whose devotees have long pointed
+to Hillis’s definition as evidence of the language’s virtue, supplies an unusually clean
+test case for the assumption, because Forth’s brevity is well documented, uncontroversial,
+and produced by a mechanism that is easy to state precisely: word-factored Forth code
+is short because a Forth programmer builds a library of named operations—words—and
+subsequent code invokes them rather than re-deriving them (Ziembik 2025). A task solved
+in Forth after such a library exists can be several times shorter, in raw character count, than
+the same task solved in a general-purpose language without access to an equivalent library.
+The question this paper asks is not whether Forth code is short; that is not in dispute. The
+question is what that shortness is evidence of, and whether it is evidence of the thing Hillis’s
+definition, read the way it is usually read, would have it be evidence of.
+This paper argues that it is not, and that the same gap separating Forth’s brevity from
+Kolmogorov-optimal description separates, more consequentially, model compactness from
+model understanding wherever the comparison is drawn. Section 2 introduces the formal
+apparatus needed to state the gap precisely, developed independently of any concern with
+Forth or with machine learning. Sections 3–5 clear three preliminary confusions the apparatus invites—lossless compression’s relationship to distinguishing capacity, the reference
+machinery any description length is measured against, and where complexity goes when
+a description shrinks without that machinery being counted. Section 6 then proves this
+paper’s mathematical center, a non-identification result stating that description length
+does not determine distinguishing capacity anywhere except at one identifiable point, and
+Section 7 recovers the previously available Deficit Proxy Theorem as exactly that point,
+purchased by an additional assumption rather than assumed as the paper’s foundation.
+Section 8 works through the Forth case as a concrete instance of the gap. Section 9 turns to
+the contemporary target: the informal but pervasive assumption, in discussions of trained
+models, that shorter or sparser representations are better understood ones. Section 10
+takes up a converse case from cryptography, in which a field explicitly preserves an algebra
+of operations rather than raw representation size. Section 11 names the point at which
+compression becomes irreversible identification, and its relationship to sufficiency relative
+to a specific question. Section 12 argues that engineered, deliberately simplified learning environments and productive detours through greater complexity during problem-solving are
+further evidence against treating compression progress as monotonic with understanding.
+Section 13 proposes testing distinguishing capacity under deliberate intervention rather
+than only at rest. Section 14 proposes what should be measured instead, where the two
+quantities can be pulled apart and are not.
+
+2
+
+Coding Length and Distinguishing Capacity
+
+A general framework for measuring representational capacity (Flyxion 2026)1 takes as its
+basic object not a set of items to be described, nor a description language considered on its
+own, but the pairing of the two together with a notion of when two items count as the same
+1
+
+This paper departs from the practice, followed elsewhere in this series, of not citing the author’s own prior
+work, for the same reason given in a companion paper: the argument here depends on a specific prior formal
+result, and describing that result without attribution would make it impossible to check against its source.
+
+3
+
+for the purposes at hand. Formally, an ontological triple (X, ∼, T ) consists of a set X, an
+equivalence relation ∼ on X specifying which elements of X are treated as observationally
+indistinguishable, and an ontology T : a description language, or template hierarchy, determining which descriptions of elements of X are actually reachable, as opposed to merely
+existing in principle. The distinction between what a description language can express
+in principle and what it can reach in practice, given the templates and operations it has
+already accumulated, is the hinge the rest of this paper turns on.
+Two deficits are defined over this structure, and they measure different things. The
+coding deficit of an object x, written δT (x), is the excess length of the shortest description
+of x reachable within T over the Kolmogorov-optimal description length of x—the length
+of the absolute shortest program capable of generating x, considered independently of
+any particular ontology. The distinguishability deficit of x, written ∆T (x), is a different
+quantity entirely, built from two further pieces of notation worth naming on their own:
+let DT (x) denote the distinguishing capacity of T at x, the number of other objects that can
+be separated from x by descriptions reachable in T , and let D∗ (x) denote the maximum
+such capacity attainable by any ontology whatsoever. The distinguishability deficit is then
+∆T (x) = D∗ (x) − DT (x): the gap between what T actually distinguishes at x and what the
+best possible ontology could. The coding deficit asks how much longer a description is
+than it needs to be. The distinguishability deficit asks how much distinguishing power has
+been lost. Nothing in the definitions forces these two quantities to move together, and the
+relationship between them, rather than being assumed, is the object a further theorem is
+required to establish.
+Two further pieces of structure need to be made explicit before proceeding, since the
+constructions below depend on keeping them visibly separate. First, because ∼ already
+specifies which elements of X count as observationally equivalent for the purposes of the
+problem, it is useful to pass to the semantic quotient Q = X/ ∼ and treat an ontology’s
+encoder as acting on classes q ∈ Q rather than on arbitrary representatives of X. An
+ontology T decomposes as a triple T = (ET , MT , OT ): an encoder ET : Q → {0, 1}∗ giving
+each semantic class its reachable description; background machinery MT , the accumulated
+templates, interpreter, or structure constants required to produce or use those descriptions in
+the first place; and an operational repertoire OT , the set of operations or relations computable
+directly over the encoded representations {ET (q) : q ∈ Q} without first decoding back to Q.
+Nothing in this decomposition is new relative to the definition already given; it only names
+three pieces of it separately, and OT in particular will not receive a full formal theory in
+what follows—it is introduced because Section 10 needs it named, not because this paper
+builds machinery for it beyond that use. LT (q) = |ET (q)| recovers the length notion already
+introduced. A second length, L(T ), measures the cost of MT itself in some fixed reference
+language, and the total Ltotal (q) = L(T ) + LT (q) will matter once Section 4 asks what LT (q)
+is being measured relative to.
+The encoder also induces a second equivalence relation, this one on Q rather than on X:
+q ∼T r ⇐⇒ ET (q) = ET (r), recording which semantically distinct classes the ontology
+nevertheless collapses. Write PT = Q/ ∼T for the resulting partition, and [q]∼T for q’s
+block within it. The pointwise distinguishing capacity, restated against this notation, is
+DT (q) = |Q| − |[q]∼T |: the number of semantic classes T actually separates q from. Keeping
+∼ and ∼T visibly distinct matters throughout what follows: ∼ specifies which distinctions
+matter, prior to any ontology; ∼T records which of those distinctions a particular ontology’s
+encoder actually preserves.
+It is worth collecting the three quantities an ontology now carries into a single definition,
+since the rest of the paper is organized around keeping them separate rather than letting
+any one substitute for another.
+4
+
+Definition 1 (Three coordinates of a representation). For an ontology T = (ET , MT , OT ),
+distinguish three properties: the description magnitude LT (q) = |ET (q)|; the distinguishing
+structure PT = Q/ ∼T ; and the operational repertoire OT , the operations reachable using
+MT directly over encoded representations. These measure different properties of T . Equality or
+improvement in one does not, without an additional coupling assumption supplied from outside the
+definitions, imply equality or improvement in either of the others: writing 6⇒ for “does not imply,”
+LT 6⇒ PT ,
+
+LT 6⇒ OT ,
+
+PT 6⇒ OT ,
+
+stated as three separate non-implications rather than a chain, since a chained arrow would suggest
+only adjacent pairs are being denied.
+Proposition 2, proved in Section 6, is the formal content behind the first of these three:
+for any `1 < `2 , none of
+DT1 (q) > DT2 (q),
+
+DT1 (q) = DT2 (q),
+
+DT1 (q) < DT2 (q)
+
+is ruled out by LT1 (q) < LT2 (q) alone. Section 10 supplies the case for the third, where Silva’s
+construction and ordinary CKKS can agree completely on LT and DT while disagreeing on
+OT .
+
+3
+
+Lossless Compression Does Not Imply Ontological Economy
+
+Before turning to the machine-learning case, it is worth addressing the objection this
+apparatus invites immediately: doesn’t lossless compression preserve all the information in
+a representation, so that a shorter lossless encoding must preserve every distinction the
+longer one did? At the level of static distinguishability this case is in fact straightforward,
+and it is worth being precise about why rather than reaching for a different notion of
+capacity to explain the intuition the objection is trying to express. A ZIP archive can
+become dramatically shorter than the file it compresses while remaining perfectly invertible:
+its encoder is injective on Q, so ∼T collapses nothing, every block of PT is a singleton,
+and DT (q) = |Q| − 1 for every q—maximal, by the definitions already given. Lossless
+compression is accordingly not a counterexample to static distinguishability preservation,
+and nothing in Proposition 2 claims otherwise.
+What the ZIP case exposes instead is a third quantity this paper has not yet needed: OT ,
+the operational repertoire introduced in Section 2. That two encoded objects remain distinct,
+in the static sense DT measures, does not imply that every relation of interest between
+their uncompressed contents remains directly computable over the encoded representations
+themselves. Two compressed files can be told apart trivially—their bitstrings differ—without
+any geometric or relational property of what they contain being available for comparison
+until both are decompressed; if decompression is not itself among the operations OT
+makes native, then those relations sit outside OT even though DT is already maximal. The
+relevant separation is accordingly three-way rather than two-way: description magnitude
+(LT ), distinguishing structure (PT , or DT pointwise), and operational repertoire (OT ) are
+logically independent properties of an ontology, and a lossless archive is the case in which
+the first two are already exemplary while the third remains, until an inverse transform is
+paid for, essentially empty.
+The converse case rules out the opposite inference and returns to familiar territory. An
+extremely verbose database—one that stores every field of every record with no compression
+whatsoever, in a schema an order of magnitude larger than the information it strictly
+requires—can distinguish every member of its domain perfectly despite being terribly
+5
+
+compressed: δT (x) large, ∆T (x) = 0. Nobody encountering such a database concludes that
+its size is evidence against its usefulness, because nobody was using size as a proxy for
+distinguishing power in the first place; the intuition that a bloated schema is not thereby
+a poorly understood one is already the intuition this paper is asking to be extended to
+the cases—sparse latent codes, monosemantic feature dictionaries—where the opposite
+inference, size taken as evidence of understanding, is currently made routinely. Section 6
+states, in full generality, why neither inference is licensed by description length alone.
+
+4
+
+Compression Relative to What?
+
+A further assumption is buried in any claim that a representation is “short”: short relative
+to what reference machinery. Kolmogorov complexity has its invariance theorem, which
+guarantees that the choice of universal machine affects L∗ (x) by at most an additive constant
+independent of x—but that guarantee is asymptotic, and practical comparisons between
+representational systems are made nowhere near the regime in which an additive constant
+can be safely ignored. Writing Lvisible (q) = LT (q) for the quantity ordinarily reported and
+Lsystem (q) = L(MT ) + LT (q) for the full cost, the point is that a comparison of the first
+carries no guarantee about the second:
+LT2 (q) < LT1 (q)
+
+6⇒
+
+L(MT2 ) + LT2 (q) < L(MT1 ) + LT1 (q).
+
+Forth already makes the point vivid without needing to be reformulated: the token FOO
+is three characters, but the definition of FOO together with the words it depends on can
+represent thousands of characters of accumulated machinery. Reporting Lvisible (q)—the
+three characters—without reporting L(MT )—the cost of the machinery FOO presupposes—
+is not measuring a smaller quantity than Lsystem (q); it is measuring a different, incomplete
+one, and the difference between the two is exactly the accumulated word library Section 8
+examines directly. The same separation generalizes past Forth without alteration: a short
+latent code in a trained autoencoder can depend on a decoder with billions of parameters,
+and reporting the latent code’s length while omitting the decoder’s is the identical move
+under a different name.
+
+5
+
+Where Did the Complexity Go?
+
+The pattern in Section 4 generalizes to a lemma worth stating on its own, because it clarifies
+what a short LT (x) is actually evidence of.
+Proposition 1 (Machinery Displacement). Let Q = X/ ∼ be finite. There exists an ontology
+T2 = (E2 , M2 ) in which every q ∈ Q has a fixed-width description of length dlog2 |Q|e, while the
+machinery required to interpret those descriptions contains the corresponding lookup structure. Consequently, reducing the per-object description length does not by itself establish that representational
+complexity has been eliminated rather than displaced into background machinery.
+Proof. Enumerate Q = {q0 , . . . , qn−1 }, n = |Q|, and define E2 (qi ) = bindlog2 ne (i). Let M2
+contain the correspondence between these indices and the classes they denote. Every
+encoded object then has the same description length dlog2 ne, while interpreting those
+descriptions presupposes the correspondence stored in M2 . The cost visible in LT2 (q) can
+thus be reduced by moving representational work into M2 , with no conservation law for total
+description length required for the conclusion: different coding schemes and interpreters
+can change Ltotal in either direction, and nothing here claims otherwise.
+6
+
+Compression magnitude measured without L(T ), in other words, cannot by itself distinguish whether structure has been eliminated from a description or merely relocated
+into machinery that is not being counted; LT (q) alone cannot tell which happened. The
+question worth asking of any short description is accordingly not how short is d(x)? but
+what machinery must already exist for d(x) to recover x? A shell command invokes an entire
+operating system. A Forth word invokes its dictionary. A latent vector invokes a decoder.
+A theorem invokes its definitions and lemmas. An encrypted Clifford geometric product,
+taken up in Section 10, invokes a pre-established table of structure constants. In every
+one of these cases, a description length reported in isolation, without the machinery it
+presupposes, is not a smaller number than the full cost; it is the wrong number, with the
+missing part relocated rather than eliminated.
+
+6
+
+Description-Length Non-Identification
+
+The preceding three sections motivate, without yet formally establishing, the claim this
+section proves: that description length alone, considered apart from the machinery and
+partition structure that produced it, does not determine distinguishing capacity, in either
+direction and at no point short of the single extreme the Deficit Proxy Theorem addresses.
+What follows is a genuine non-identification result, not a counterexample to one proposed
+correspondence: it establishes that fixing LT (q) leaves DT (q) completely free, and that
+no ordering of description lengths across two ontologies constrains the ordering of their
+distinguishing capacities.
+Proposition 2 (Description-Length Non-Identification). Let Q = X/ ∼ be finite with |Q| ≥ 3,
+and let q ∈ Q. Then:
+(i) For every pair (`, k) with ` ≥ 1 and 0 ≤ k ≤ |Q| − 1, there exists an ontology T with
+LT (q) = ` and DT (q) = k.
+(ii) For each relation R ∈ {<, =, >}, there exist T1 , T2 with LT1 (q) < LT2 (q) and DT1 (q) R DT2 (q).
+Proof. Let n = |Q|. For (i), choose a subset C ⊆ Q containing q with |C| = n − k. Define
+the encoder so that every element of C receives the same description s of length `. Assign
+every element of Q \ C a description distinct from s and from every other such description;
+these descriptions may have arbitrary lengths. Since {0, 1}∗ is infinite, such an assignment
+always exists. The encoder-induced class of q is therefore exactly C, so DT (q) = |Q| − |C| =
+n − (n − k) = k, and |ET (q)| = `, so T realizes the requested pair (`, k). Statement (ii)
+follows by applying (i) twice, with `1 < `2 and k1 , k2 chosen so that k1 R k2 .
+A fully worked instance makes the construction checkable without appeal to the general
+argument, and, per Proposition 2, is stated pointwise throughout: fix Q = {a, b, c} and
+compare LT (a) against DT (a) across five encoders.
+Encoder
+F1
+F2
+F3
+F4
+F5
+
+E(a)
+000
+0
+00
+00
+0000
+
+E(b)
+000
+1
+00
+01
+0001
+
+E(c)
+000
+1
+01
+10
+0010
+
+(LT (a), DT (a))
+(3, 0) total collapse
+(1, 2) a alone
+(2, 1) a grouped with b
+(2, 2) injective
+(4, 2) injective, padded
+
+Each row fixes q = a and varies only which classes a is grouped with, exactly as the
+proof’s construction does. F3 against F4 : equal length (` = 2), unequal capacity (k = 1 vs.
+7
+
+k = 2). F2 against F1 : ` = 1 < 3 with k = 2 > 0, shorter length and strictly higher capacity.
+F3 against F5 : ` = 2 < 4 with k = 1 < 2, the case ordinary usage means by “compression
+loses information,” present here as one populated cell among several rather than the only
+possibility. F4 against F5 : ` = 2 < 4 with k = 2 = 2, a shorter injective encoding against
+a longer injective one, identical capacity. Every cell of the ordering table is realized by an
+explicit construction at the same fixed point a; none is left as an existence claim or drawn
+from a shifting statistic.
+Proposition 2 says exactly that LT (q), the compression magnitude, and PT = Q/ ∼T , the
+compression topology, are independent coordinates of T :
+compression magnitude does not determine compression topology
+fixing one leaves the other free to take any admissible value. Setting k = |Q| − 1 (so
+∆T (q) = 0) and letting ` → ∞ recovers Appendix D’s padding example as a single point
+on a now fully characterized surface, rather than an isolated existence claim standing on its
+own.
+The one thing doing real work in the proof is that T is unconstrained: no cost links
+a class’s description length to its size. This is not an assumption smuggled in for the
+purpose of the proof; it is precisely the freedom already granted by Section 2’s definition
+of an ontology, and precisely what real systems exhibit—padding, hash truncation, and
+a bloated-but-short-on-average library all occupy different corners of the (`, k) plane this
+proposition describes. Faithful encoding, the assumption the source Deficit Proxy Theorem
+adds, removes exactly one corner of that freedom: it rules out ` at its minimum, L∗ (q),
+coexisting with k below its maximum—an optimal-length code that still fails to distinguish
+much, the representational analogue of a hash collision. That is the sense in which δT (q) = 0
+would force ∆T (q) = 0 under that assumption, examined more carefully, and found wanting
+even at that single point, in Section 7. What matters here is only that faithful encoding,
+whatever it secures, secures nothing about any ` > L∗ (q), which is the entire range in
+which real representational systems, including every example this paper discusses, actually
+operate. Proposition 2 holds everywhere, unconditionally, with no dependence on faithful
+encoding or on any other assumption about how T encodes.
+A further consequence follows immediately once a sequence of ontologies, rather than a
+single one, is in view—the formal target the discussion of compression progress in Section 12
+needs.
+Proposition 3 (Compression Progress Non-Identification). Let (Tt )m
+t=0 be a sequence of
+ontologies over a fixed finite Q, and q ∈ Q. Write ∆Lt = LTt+1 (q) − LTt (q) and ∆Dt =
+DTt+1 (q) − DTt (q). Without additional constraints linking description length to encoder-induced
+partitions,
+sgn(∆Lt ) 6⇒ sgn(∆Dt ).
+In particular, ∆Lt < 0 is compatible with each of ∆Dt < 0, ∆Dt = 0, and ∆Dt > 0.
+Proof. Apply Proposition 2 independently at times t and t + 1, choosing `t+1 < `t while
+choosing kt , kt+1 via part (i) to realize any desired ordering between them.
+Differentiating an unidentified relationship with respect to time does not identify it. A
+compression-progress account that reads ∆Lt < 0 as evidence of improving understanding,
+or a temporary ∆Lt > 0 as evidence of regress, is committing Proposition 2’s error once per
+time step, not avoiding it by moving to a derivative; Section 12 uses exactly this consequence
+against the strongest version of that account.
+8
+
+7
+
+The Proxy Theorem as a Conditional Result
+
+A previously proposed result, the Deficit Proxy Theorem, is worth examining here as
+a candidate additional-assumption case of Proposition 2—the kind of result that pins
+down one point on an otherwise unidentified surface by adding a specific, checkable
+assumption. Stated in its source, it says that under an assumption of faithful encoding—that
+every distinction a description language can express costs at least one bit to express—the
+distinguishability deficit is bounded above by a constant multiple of the coding deficit:
+∆T (x) ≤ C δT (x), with the special case δT (x) = 0 =⇒ ∆T (x) = 0 claimed as a direct
+consequence: an ontology achieving the Kolmogorov-optimal description of an object would
+thereby also achieve the maximum possible distinguishing capacity for it.
+Closer inspection, carried out in full in Appendix B, shows that even this special case is not
+secured by the argument given for it. The step from Kolmogorov-optimality to the claimed
+conclusion treats generating x cheaply and distinguishing x from an ambient domain as
+though they were the same achievement; they are not, and closing the gap between them
+would require an additional condition tying L∗ (x) to a maximally distinguishing encoding
+specifically, a condition the source result does not supply and this paper does not attempt
+to supply either. The theorem is presented here, accordingly, as a previously proposed
+conditional result under examination rather than as an established point this paper’s own
+argument depends on: even its zero-deficit implication requires a further bridge condition
+connecting Kolmogorov-optimal generation of an object to maximal distinction of that object
+within a specified domain, and that bridge has not, on the evidence available, been built.
+The converse—that a distinguishability deficit of zero forces a coding deficit of zero, or
+more generally that reducing an already-small coding deficit further continues to track
+improvements in distinguishing capacity—fares no better; the source theorem states it
+only as a conjecture, resting on the further assumption that optimal coding uses every
+distinction available to it, with no independent argument offered for that assumption and
+no obvious reason to expect it holds for representational systems built by processes other
+than deliberate, distinction-preserving design. Proposition 2 shows why no version of this
+tracking should be expected in general: description length and distinguishing capacity
+vary independently across their entire joint range, and nothing examined in this section
+identifies even one point on that range without a gap of its own.
+The asymmetry matters because the popular reading of Hillis’s definition uses the coding
+deficit as a graded, continuous stand-in for the distinguishability deficit across its whole
+range, treating even the strongest available version of the Deficit Proxy Theorem as though it
+licensed that continuous use. It would not license it even if its own special case were secure:
+an inference from perfect compression to perfect distinguishing capacity is not an inference
+that a further reduction in an already-imperfect coding deficit constitutes evidence of a
+further reduction in distinguishing capacity, still less that the amount of the one measures
+the amount of the other. Section 8 argues that the unconstrained region Proposition 2
+describes is, in fact, close to the ordinary condition of a mature, well-factored code library.
+
+8
+
+Forth and Reachable Complexity
+
+The source framework’s own introduction, developed independently of this paper’s concerns, names but does not develop a third notion relevant here: reachable complexity, the
+shortest description of an object expressible from a description language’s current template
+hierarchy, which may be strictly longer than the Kolmogorov-optimal description—longer,
+that is, than the true value of L∗ (x) against which the coding deficit is measured. Forth
+
+9
+
+supplies reachable complexity’s first concrete instance. A Forth programmer accumulates,
+over the life of a project, a library of named words: short, composable operations built
+from more primitive ones, each capturing an operational distinction the programmer has
+found useful to keep separately addressable. Code written after such a library exists is short
+because it is reachable, cheaply, from that library—not because it approaches L∗ (x), the
+description length that would be achieved by an ontology with no library at all, starting
+from nothing, optimizing purely for brevity against the raw task.
+This is not a minor qualification. It inverts the naive reading of Hillis’s definition as
+applied to Forth. The naive reading takes Forth’s brevity as evidence that Forth programs
+approach the information-theoretic floor of the tasks they solve, and hence as evidence that
+Forth, among languages, comes closest to expressing the true content of a computation.
+The reachable-complexity reading takes the same brevity as evidence of something else:
+that a well-factored library of admissible operations was available to be reused. Two
+Forth programmers solving the same task with different accumulated word libraries will
+produce differently short code for it, and the difference in length reports which library
+was available, not which programmer better understood the task. A companion result,
+developed independently of any concern with Forth, states the point in general form: no
+valid compression mapping can be constructed without prior identification of the invariant
+structure of the space being compressed, and that identification is itself achieved only
+through a prior process of expansion—exploration, iteration, and the discovery of which
+structure is invariant in the first place (Flyxion 2026b). Forth’s terseness is compression in
+exactly this downstream sense: it presupposes the expansion that built the word library,
+and reports that expansion’s prior existence rather than reporting anything about the
+Kolmogorov-optimal floor of the task the short code happens to solve.
+None of this counts against Forth, and it is worth being explicit that it does not, since
+the point of this section is not to relitigate a decades-old argument about programminglanguage design. A large, well-factored word library achieving low δT (x) relative to itself,
+while L∗ (x) remains a separate and largely inaccessible quantity, is exactly what a mature,
+high-distinguishing-capacity representational system should look like. The coding deficit
+measured relative to the library is doing real work in this case; what it cannot do, without
+the further, unproved direction of the Proxy Theorem, is stand in for a claim about how
+close the resulting code sits to the absolute informational floor of the problem, or, more
+importantly for what follows, for a claim about how much of the task’s true distinguishing
+structure the library actually preserves.
+
+9
+
+The Same Move in Machine-Learned Representations
+
+The informal assumption this paper has been arguing against is not confined to programminglanguage advocacy; it is closer to background theory in contemporary discussions of trained
+models, where a shorter, sparser, or more compressed internal representation is routinely
+treated as evidence of deeper or more genuine understanding, and description-length
+reduction has been a recognized modeling virtue since well before large neural networks
+existed, formalized in the minimum-description-length principle (Rissanen 1978). The
+assumption’s most explicit and most influential statement extends compression progress
+well past a technical modeling virtue and treats it as the underlying currency of understanding itself: a unifying account of curiosity, creativity, and aesthetic interest across
+infants, mathematicians, artists, and artificial systems alike, in which subjective beauty
+and interestingness are identified with the rate at which an observer’s compression of its
+data is currently improving (Schmidhuber 2008). On this account, the drive to compress
+10
+
+better is not merely a useful modeling heuristic but the mechanism generating science,
+art, music, and humor alike, which makes it the clearest available target for the argument
+of this paper: if the relationship between coding deficit and distinguishability deficit is
+only proven in one direction and only at the extreme, then a theory that identifies the felt
+sense of understanding, or beauty, or interest with compression progress at every point
+along the curve, rather than only at the point where compression is complete, is claiming a
+great deal more than the formal relationship between the two quantities actually licenses.
+Sparse-coding and disentanglement objectives are frequently motivated by an appeal to
+compression as a proxy for the discovery of a domain’s true generative factors, and post-hoc
+interpretability work often treats the discovery of a smaller, cleaner set of directions or
+features within a model’s activations as evidence that those features constitute the model’s
+genuine ontology, on grounds close to Hillis’s, and close to Schmidhuber’s: the shorter
+description is taken to be the truer one, and the steeper the recent gain in shortness, the more
+interesting or better understood the underlying structure is taken to be. Two examples make
+the pattern concrete rather than merely characterized. The beta-VAE architecture increases
+a single compression pressure—a weighting term on the model’s latent-code cost, pushed
+higher than in an ordinary variational autoencoder—specifically in order to produce latent
+representations described as more interpretable and as more faithfully capturing a domain’s
+independent underlying factors of variation, with the increase in compression pressure
+offered as the mechanism by which the improvement in interpretability is obtained (Higgins
+et al. 2017). Sparse-autoencoder interpretability work on language models motivates the
+move to sparse, low-dimensional dictionaries of features in comparable terms: individual
+neurons are described as polysemantic and therefore poorly understood, while the sparse,
+more compressed feature directions recovered by the autoencoder are described as monosemantic and correspondingly more interpretable, with the compression step treated as what
+makes the improved interpretability available rather than as an independent, separately
+justified engineering choice (Bricken et al. 2023). In neither case is the inference from
+compression to understanding stated as an unproven assumption requiring a caveat; in
+both, it is the stated motivation for the method.
+The apparatus of Sections 2 and 7 applies to this case without modification, and the case
+exposes a further difficulty the Forth case does not. It is worth being precise about what
+is being targeted before applying it. Many researchers working on sparse representations,
+mechanistic interpretability, and minimum-description-length methods already treat compression as a useful heuristic rather than as a theorem about understanding, and nothing
+in this paper is addressed to a practitioner who already holds the distinction Section 7
+makes formal. The target is narrower and more common than any claim about what a field
+collectively believes: compression, or a reduction in a representation’s apparent size, is
+routinely offered as evidence for deeper or more genuine understanding, in papers, talks,
+and informal argument alike, without the caveat that only one direction of the relevant
+relationship, and only its extreme case, has actually been established. It is the inference,
+not the community, that this paper is aimed at, and the inference survives even where
+individual practitioners would, if asked directly, decline to endorse it.
+The Deficit Proxy Theorem’s special case, examined in Section 7 and Appendix B, depends
+on a faithful-encoding assumption: that every distinction a representation expresses costs
+at least one unit of the representation’s capacity to express. Distributed and superposed
+representations, of the kind large trained networks are now widely understood to use—in
+which a single direction in activation space participates in encoding more than one feature,
+and a single feature is encoded across more than one direction—are precisely representations
+for which faithful encoding, in the sense the assumption requires, need not hold. Where it
+fails, even the weakened, already-incompletely-established special case no longer applies,
+11
+
+and a reduction in a representation’s measured or apparent description length carries
+no guaranteed relationship to its distinguishing capacity at all, in either direction. The
+inference from compression to understanding is, in this setting, not merely unsupported
+past some extreme; it is not obviously licensed anywhere along the range where trained
+models actually operate. The same displacement occurs in text summarization systems
+whose short introductory sentences function as pointers into a larger source: the visible
+sentence carries little of the recoverable content itself, while the machinery that selects the
+supplementary material carries the mapping from the pointer to what it makes reachable.
+None of this is an argument that compression is irrelevant to understanding, and the
+paper does not make that argument. A system with a smaller coding deficit is, all else equal,
+a more efficient one, and efficiency is its own legitimate goal. The argument is narrower
+and, for that reason, more defensible: that the graded, continuous use of description
+length as a running proxy for understanding, throughout the actual working range of real
+representational systems, is not supported by the result usually cited in its favor—and,
+per Section 7, is not securely supported even at the single extreme that result is usually
+taken to establish—and in the specific case of distributed neural representations may not be
+supported by any comparable result at all.
+
+10
+
+Preserving Structure Rather Than Recovering It
+
+The examples above show fields treating compression as evidence of understanding. A
+recent proposal in homomorphic encryption offers a different kind of case: not a field
+measuring the same quantity this paper has been discussing, but a field independently
+discovering that a representation’s stored values do not by themselves determine what
+can be done with it—which turns out to be a sharper instance of this paper’s thesis than a
+simple compression-versus-size contrast would be.
+Silva’s Clifford fully homomorphic encryption (Clifford FHE) targets a familiar practice
+in applied cryptography: geometric data—vectors, orientations, rotations, volumes—is
+ordinarily flattened into independent scalar components before encryption, since standard
+homomorphic schemes operate on scalars (Silva 2026). It is tempting to read this as a direct
+instance of δT -reduction, with the reported 250,000× expansion between a 64-byte plaintext
+multivector and its roughly 16-megabyte encrypted form standing in for the coding-deficit
+gap this paper’s apparatus measures. That reading does not hold up. The expansion Silva
+reports is ciphertext expansion: redundancy that ring-learning-with-errors encryption
+introduces for cryptographic security, not a comparison of description lengths in the sense
+δT (x) = LT (x) − L∗ (x) is defined here. A large ciphertext is not evidence of a large coding
+deficit, and the size figures should not be read as one.
+The more interesting distinction survives this correction, but it is not one this paper’s
+static apparatus, LT and DT , was built to measure—it is an instance of the third coordinate
+introduced in Section 2, OT . Silva’s construction still encrypts each of a multivector’s eight
+components separately—eight CKKS ciphertexts, exactly as an ordinary flattened encoding
+would produce, and by the definitions given here DT is unaffected by this choice either
+way: the component values are equally present, equally distinct, under both schemes.
+What differs is OT : a fixed table of structure constants specifying how the eight encrypted
+components combine under the geometric product, so that rotation, projection, and the
+wedge and inner products are native operations over the ciphertexts, computable directly
+rather than only after decryption. Two encodings can hold identical component values, and
+identical static distinguishing capacity, and still differ entirely in whether a consumer of
+those values can compute the geometric relations between them without first decrypting.
+12
+
+“Discards” overstates what ordinary flattened CKKS does to those relations: nothing about
+scalar CKKS makes a rotation or an orientation mathematically unrecoverable from the
+eight ciphertexts, since the component values are all still there and could in principle be
+recombined by hand using scalar homomorphic operations. What ordinary CKKS lacks is
+the Clifford structure as a native, first-class part of OT : recovering a rotation from flattened
+ciphertexts requires re-deriving, term by term, an algebra that Clifford FHE simply supplies
+as an available operation. Silva’s own framing matches this reading directly: the paper states
+that associativity, distributivity, and rotor conjugation remain available over ciphertexts
+specifically because the geometric product is implemented as a homomorphism, not because
+the underlying values were otherwise unreachable.
+This is a sharper case than the toy counterexample of Appendix D makes on its own,
+and it motivates rather than merely illustrates OT ’s presence in this paper’s apparatus: two
+ontologies can agree completely on LT and on DT —identical stored components, identical
+static distinguishing capacity—while disagreeing entirely on what can be computed over
+those components without an inverse transform. ET1 (q) ≈ ET2 (q) at the level of stored
+values is compatible with OT1 6= OT2 , and it is the second disagreement, not the first,
+that Silva’s construction is actually about. Silva’s structure constants are, in this paper’s
+vocabulary, part of OT : they are what make the geometric product native to the encrypted
+representation, and their absence from ordinary CKKS is what makes recovering rotation
+and orientation there a matter of re-derivation rather than direct computation, even though
+the same eight numbers are, in principle, sitting in the ciphertexts either way.
+The connection to Section 8’s treatment of Forth is direct rather than merely analogical. Forth’s terseness was traced there to an accumulated word library determining what
+computations are cheaply reachable from the interpreter’s current vocabulary, not to any
+special proximity to the informational floor of the task. Silva’s structure constants play
+the same role for geometric operations on encrypted data: what a representation can be
+made to do is set by OT , the operational apparatus carried alongside it, and a comparison
+of stored sizes or even static distinguishing capacity alone, in either case, misses the part of
+the representation that actually does the work.
+Two qualifications keep the case appropriately narrow. First, the baseline comparison
+Silva reports—a classical multilayer perceptron on three mean-coordinate features reaching
+35% accuracy and failing under rotation, against 99% for the Clifford encoding—is not a
+controlled ablation of flattening alone. The two systems receive different input features:
+the MLP baseline sees only a centroid, while the multivector encoding is built from richer
+handcrafted statistics, including average radial distance, principal orientation planes, and
+a volume measure. The comparison is suggestive of what an operationally impoverished
+representation costs, but it does not isolate the effect of discarding the geometric algebra
+from the effect of discarding the additional summary statistics, and should not be cited
+as a controlled measurement of either alone. Second, the reported 99% encrypted-versus100%-plaintext result uses handcrafted weights on a three-class toy problem, a limitation
+the paper states outright, with full gradient-based training left as future work. What the
+case supports is the structural claim—that reachable distinctions depend on preserved
+operations, not merely preserved values—not the specific accuracy figures generalizing
+beyond this proof of concept.
+
+11
+
+Overcompression and Catastrophic Identification
+
+The apparatus so far has treated ∆T (x) and δT (x) as quantities that can diverge without
+either being pathological on its own. It is worth naming directly what happens at the point
+13
+
+where divergence becomes irreversible. Suppose x1 6= x2 but an encoding maps both to the
+same representation, E(x1 ) = E(x2 ). Compression has crossed an epistemic boundary at
+that pair: unless information external to E remains available, the distinction between x1
+and x2 cannot subsequently be reconstructed from the encoding alone. This is precisely
+the equivalence relation already in use, x ∼E y ⇐⇒ E(x) = E(y), examined at the
+level of what it asserts rather than merely what it computes. Every compression scheme
+implicitly asserts that the distinctions collapsed within its induced equivalence classes do
+not matter, whether or not that assertion was made deliberately. The question worth asking
+of any compressed representation is accordingly not how much was compressed but which
+differences the compression declared equivalent—a question about PT , the compression topology
+of Section 6, not about LT (x), its magnitude.
+This reframing has an immediate, useful qualification, worth stating as its own definition
+rather than left as a caveat: a collapsed distinction is not automatically a discarded one, if
+the collapse was made relative to a specific question rather than to the domain as a whole.
+Definition 2 (Task-relative equivalence). For a task τ : X → Y —a function returning whatever
+answer the task actually requires—define x ∼τ y ⇐⇒ τ (x) = τ (y). An encoding E preserves
+the distinctions τ requires when E(x) = E(y) =⇒ x ∼τ y, equivalently ∼E ⊆ ∼τ .
+Definition 3 (Overcompression relative to a task). E overcompresses relative to τ if there
+exist x, y ∈ X with E(x) = E(y) but τ (x) 6= τ (y): equivalently, ∼E 6⊆ ∼τ .
+This is sharper than calling every collision “catastrophic identification,” since it makes
+plain that some collisions are exactly what a task requires and others are not, and that
+the difference is not visible from E alone—it depends on τ . A statistic S(X) can throw
+away enormous quantities of raw information while retaining everything necessary for
+inference about a specified parameter θ; if S is sufficient for θ, then ∼S ⊆ ∼θ by definition,
+so S does not overcompress relative to θ, however much it overcompresses relative to X
+itself. Compression, on this reading, is not opposed to understanding; it is meaningful only
+relative to a prior decision about which distinctions must survive. The equivalence classes
+∼S induced by a sufficient statistic are not evidence of poor understanding of θ—they are
+exactly what good understanding of θ, and nothing else, looks like. The failure this section
+is naming is not compression itself but overcompression relative to some further task the
+representation is silently expected to also serve: a representation with ∼E ⊆∼θ mistaken for
+one with ∼E ⊆∼X .
+
+12
+
+Curricula Must Widen
+
+A further difficulty for any theory that identifies understanding, or interest, or progress with
+monotonic compression is that the environments in which learning actually occurs are not
+found in a state of nature; they are built, and built deliberately simple, for reasons that have
+nothing to do with the learner’s understanding having reached some genuine informational
+floor. Each scaffold described in this section temporarily sacrifices environmental richness
+in order to preserve the distinctions a learner can currently acquire: not every distinction
+the environment could in principle present, but the subset a learner at the current stage can
+actually absorb, with the remainder deliberately withheld rather than lost. Children are not
+raised inside the full chaos of an unfiltered natural environment, in which every relevant
+variable changes at once and at every timescale simultaneously; they are raised inside
+environments deliberately constrained to present regularities slowly, one or a few at a time,
+precisely because a learner who cannot yet compress much of anything will fail to learn
+from an environment offering nothing but unstructured, simultaneous complexity. The
+14
+
+same engineering shows up outside pedagogy proper, for reasons that are frankly economic
+rather than developmental. Standardized building materials—dimensional lumber cut to a
+small number of fixed sizes, sheet goods produced in uniform panels—constrain the built
+environment to a narrow vocabulary of regular shapes because mass production rewards
+uniformity, and the resulting simplicity of built spaces is a byproduct of manufacturing
+economics, not evidence that simple, rectilinear spaces are closer to the true shape of
+anything. Roads are built straight and their surfaces held deliberately unchanging across
+long distances in part because the vehicles traveling them have limited suspension travel
+and no capacity to adapt their gait to terrain the way a walking animal does; the road’s low
+geometric entropy compensates for the vehicle’s narrow tolerance, and says nothing about
+the terrain the road happens to cross.
+In each case, the low entropy of the environment is a scaffold fitted to the current,
+limited distinguishing capacity of whatever is operating within it, not a report on the true
+complexity of the domain the environment sits inside. This matters for the compressionprogress account directly, because a scaffold is only useful for as long as the learner has
+not yet outgrown it. Once a learner is no longer acquiring anything new from a fixed
+training environment, whether that learner is a child who has mastered a curriculum or
+a system whose compression of its current data has plateaued, further progress requires
+increasing the entropy of what is presented—widening DT (x) toward the distinctions the
+scaffold had been withholding—not continuing to compress what is already compressed
+as far as it usefully can be. A curriculum that only ever simplifies, and never widens, is
+a curriculum that terminates in a plateau rather than in understanding. This is difficult
+to reconcile with a theory that identifies the drive toward understanding with the drive
+toward compression progress at every point along the learner’s trajectory, since the trajectory
+that theory describes is one of steadily increasing compression, while the trajectory that
+actually produces continued learning is one of alternating compression and deliberately
+reintroduced complexity. Proposition 3 gives this tension a formal target rather than leaving
+it as an observation about trajectories: a compression-progress account reads ∆Lt < 0 as
+evidence of improving understanding and a temporary ∆Lt > 0 as evidence of regress, but
+neither inference is licensed once sgn(∆Lt ) 6⇒ sgn(∆Dt ) at every single time step—and the
+productive-detour phenomenon this section describes is exactly a case realizing ∆Lt > 0
+with ∆Dt > 0, a temporary expansion accompanying rather than undermining improved
+distinguishing capacity.
+A related and sharper difficulty appears within problem-solving itself, on timescales far
+shorter than a curriculum. Solving a problem often requires making it more complicated
+for a while before it can be made simple: introducing an auxiliary variable that has no
+simplifying role on its own but opens a path to one, embedding a problem in a higherdimensional space where a solution becomes visible before projecting the result back down,
+or otherwise moving, temporarily and deliberately, into what might be called a higherdimensional logic relative to the problem’s original statement. A compression-progress
+account, tracking description length as it evolves along the solver’s trajectory, would register
+this intermediate expansion as a local reversal—a temporary loss of interestingness or
+beauty, on that account’s own terms—precisely at the point where the solver is doing the
+genuine work that will shortly produce the solution. A theory of understanding that cannot
+distinguish a productive detour through greater complexity from a genuine loss of progress
+has mismeasured the trajectory it is trying to describe.
+The curriculum-widening argument is not merely anecdotal; it has an independently
+developed empirical literature behind it that was arrived at for unrelated reasons. Developmental research on the explore–exploit trade-off argues that the distinctive length of
+human childhood is itself an evolved solution to a tension between exploring broadly and
+15
+
+exploiting what is already known, with early cognition characterized by wide, high-entropy
+hypothesis search that is progressively narrowed only as the demands of goal-directed
+exploitation increase, and with young learners repeatedly found to explore more broadly
+than older learners and adults precisely where broad exploration is advantageous (Gopnik
+2020). On this account childhood is not an inefficient, not-yet-compressed version of adult
+cognition working its way toward an adult’s compression; it is a distinct cognitive strategy,
+favoring the preservation of distinctions a purely exploitative learner would discard, for
+exactly as long as the developmental trade-off favors exploration over efficiency. A learner
+whose only objective were continuous compression progress would converge on a narrow,
+exploited hypothesis space too early, at the first local efficiency gain available, and would
+never acquire the broader distinguishing capacity that later skilled performance depends
+on. Human development instead allocates an extended period in which exploration is
+favored over immediate efficiency, which is a second, independent line of evidence for the
+same structural claim Section 12’s engineered examples make: that widening a curriculum,
+not narrowing it further, is what continued distinguishing capacity requires at exactly the
+point where a monotonic compression-progress account would expect further narrowing.
+
+13
+
+Understanding Under Intervention
+
+The recommendation this paper has been building toward—measure distinguishing capacity
+directly rather than inferring it from description length—is still, as stated, a claim about
+a static quantity, DT (x), computed once against a fixed domain. A stronger and more
+operational version is available: rather than asking how many distinctions a representation
+preserves at rest, ask which distinctions survive when the domain is deliberately perturbed.
+Write DT (x | I) for the distinguishing capacity of T at x after an intervention I—a rotation,
+a change to an otherwise irrelevant coordinate, a novel composition of familiar primitives,
+an out-of-distribution combination the representation was not directly trained or built
+against—and define the intervention robustness
+RT (x, I) = DT (x | I) − DT (x),
+the change in distinguishing capacity the intervention induces. Two representations with
+identical LT (x), or even identical DT (x) measured before any intervention, can behave
+completely differently under I: formally,
+LT1 (x) = LT2 (x)
+
+and DT1 (x) = DT2 (x)
+
+6⇒
+
+DT1 (x | I) = DT2 (x | I).
+
+One representation preserves the same relations after the perturbation, the other does not,
+and the difference is invisible to any measurement taken only at rest—agreement on the
+first two coordinates of Definition 1 says nothing about behavior under I, which is a further,
+independent fact about T .
+Silva’s construction supplies a motivating case that is unusually clean because the claim
+being tested is architectural rather than statistical. Rotational equivariance in the geometric
+neural network is not an empirical regularity discovered by training on many rotated
+examples; it follows from the algebraic construction itself, since W ⊗ (Rv R̃) = R(W ⊗ v)R̃
+holds as an identity of the geometric product, independent of any particular weights—in
+the notation just introduced, RT (x, I) = 0 for I a rotation is a claim provable from T ’s
+algebra rather than measured empirically. A representation whose distinguishing capacity
+is claimed to be preserved under rotation can accordingly be tested directly, by rotating the
+input and checking whether the relations the representation is supposed to preserve still
+16
+
+hold, rather than inferred from the size of the representation or the accuracy of a single
+held-out test set. This is a sharper standard than the static DT (x) this paper has otherwise
+used, and the sharper standard is the useful one: a representation’s distinguishing capacity
+is revealed by which distinctions survive admissible transformations of the domain, not
+merely by how many bits are required to encode the domain’s resting state.
+
+14
+
+What Should Be Measured Instead
+
+Proposition 2 establishes that coding length and distinguishing capacity can come apart
+across their entire joint range except at one identified point; the Forth and machine-learning
+cases in Sections 8 and 9 show the gap is not merely possible but ordinary. A practice that
+measures the first while reporting conclusions about the second is accordingly measuring
+the wrong quantity almost everywhere it is applied. The correction this paper proposes is
+not a rejection of compression as a modeling virtue—a system with a smaller coding deficit
+is, all else equal, a more efficient one, and efficiency is its own legitimate goal—but a separation of that virtue from claims about understanding, which should be evaluated against
+the distinguishability deficit directly wherever the two quantities can be independently
+assessed: does the representation actually preserve the ability to separate the objects, cases,
+or outcomes that matter for the task, rather than merely occupying fewer bits while doing
+so.
+A useful example of this distinction already appears in evaluation practice for text
+summarization. Systems designed to produce very short summaries confront the obvious
+fact that brevity can preserve a coarse overview while eliminating distinctions present in
+the source. Some summarization work therefore supplements automatic overlap measures
+such as ROUGE with separate human judgments of properties such as completeness and
+cohesion, rather than treating the automatic score as a sufficient measurement of summary
+quality (Sotudeh and Goharian 2022).2 Structurally, this is the measurement discipline
+advocated here, and it is worth being precise about what kind of example it is: ROUGE is
+not a compression metric, and nothing about it measures description length. It is a readily
+computable proxy observable, cheap where the property of actual interest is not, and the
+paper’s own practice of measuring it separately from human judgments of completeness is
+an instance of a broader principle this essay’s apparatus is one case of: P (T ) 6⇒ Q(T ) for a
+cheap proxy P and a target property Q, absent some independently established relation
+between them. Whether the source is length or lexical overlap, the discipline is the same—
+evaluate the property of interest directly wherever it can be pulled apart from what is
+convenient to compute.
+The same system’s central mechanism supplies a second, more literal instance of this
+paper’s specific apparatus. Sotudeh and Goharian’s summarizer selects short introductory
+sentences and uses them as pointers into the rest of the source document, with a trained
+selection network M mapping each pointer to the supplementary sentences it is taken
+to indicate. Writing Reach(s; M ) = {x ∈ X : x is selectable from s using M } for the set
+a pointer sentence s makes reachable under that machinery, the relationship between a
+pointer’s own length and its reach is exactly the relationship Proposition 2 describes:
+|s1 | < |s2 |
+
+6⇒
+
+|Reach(s1 ; M1 )| ≶ |Reach(s2 ; M2 )|.
+
+A short pointer sentence can have a large reach given a sufficiently capable M ; a longer
+one can have almost none. The visible sentence is LT ; the trained selector is MT ; what the
+2
+The system’s own name for its introductory-sentence pointers is apt enough to borrow without much
+alteration: “follow the torches left in the introductory passages, and mine the depths with renewed clarity.”
+
+17
+
+system is actually engineered to get right is Reach, which the sentence’s own length does
+not report.
+This is a harder quantity to measure than description length, which is precisely why
+description length has been used as its substitute. The Forth case suggests one route past
+the difficulty: ask not how short a representation is, but what library of prior, admissible
+distinctions its shortness is reachable from, and whether that library, examined on its
+own terms, actually covers the distinctions the task requires. The machine-learning case
+suggests a second: ask whether a representation’s apparent compactness survives an audit
+for superposition and faithful encoding before treating that compactness as evidence of
+anything beyond itself. Section 13 suggests a third, more demanding than either: perturb
+the domain and ask which distinctions survive the perturbation, rather than trusting a
+static count taken at rest. None of the three is as convenient as reading a bit count off
+a trained model or a line count off a Forth program. Convenience is exactly what the
+coding deficit offers, and exactly what Proposition 2 shows is not available almost anywhere
+it is currently taken to be. Appendices A through D restate the formal apparatus this
+recommendation rests on, so that the case for measuring distinguishing capacity directly
+can be checked against exactly what has, and has not, been proved about its relationship
+to coding length, rather than taken on the paper’s word; Appendix E draws out what
+the non-identification result implies for representation comparison more generally, once
+description magnitude, distinguishing structure, and operational repertoire are recognized
+as independently variable rather than aspects of a single underlying quality.
+
+18
+
+A
+
+Formal Definitions
+
+For reference, the definitions used throughout the paper, restated together and without
+surrounding argument.
+An ontological triple is (X, ∼, T ), where X is a set of objects, ∼ is an equivalence relation
+on X specifying observational indistinguishability, and T is an ontology: a description
+language or template hierarchy determining which descriptions of elements of X are actually
+reachable, as distinct from which descriptions merely exist in principle.
+A description of x ∈ X is reachable within T if it can be constructed using only the
+templates, operations, or primitives T makes available. The reachable length LT (x) is the
+length of the shortest description of x reachable within T . The Kolmogorov-optimal length
+L∗ (x) = K(x) is the length of the absolute shortest program capable of generating x, with
+no restriction to any particular ontology.
+The coding deficit is δT (x) = LT (x)−L∗ (x), always non-negative since L∗ (x) is a minimum
+over all ontologies.
+The distinguishing capacity DT (x) is the number of other objects separable from x by
+descriptions reachable in T . The maximum distinguishing capacity D∗ (x) is the largest such
+capacity attainable by any ontology. The distinguishability deficit is ∆T (x) = D∗ (x) − DT (x),
+likewise always non-negative.
+Faithful encoding is the assumption that every distinction a description language can
+express costs at least one bit of description length to express: no distinction is expressible
+for free.
+Since ∼ already specifies which elements of X are treated as identical, it is convenient
+to work on the semantic quotient Q = X/ ∼ directly. An ontology decomposes as a triple
+T = (ET , MT , OT ): an encoder ET : Q → {0, 1}∗ , background machinery MT , and an
+operational repertoire OT , the operations computable directly over {ET (q) : q ∈ Q} without
+decoding back to Q. The encoder induces q ∼T r ⇐⇒ ET (q) = ET (r), with PT = Q/ ∼T
+the resulting partition and DT (q) = |Q| − |[q]∼T | restated pointwise against it.
+
+B
+
+The Deficit Proxy Theorem
+
+Theorem 1 (Deficit Proxy, restated). Under faithful encoding, ∆T (x) ≤ C δT (x) for a systemdependent constant C > 0. In particular, δT (x) = 0 =⇒ ∆T (x) = 0.
+Proof sketch, as given in the source result. Under faithful encoding, each distinction inaccessible to T at x—each of the ∆T (x) separations T fails to make that some ontology achieving
+D∗ (x) would make—would require at least one additional bit in T ’s description of x to flag,
+were T to be extended to express it. The number of such extensions needed is bounded by
+∆T (x), so the excess length δT (x) needed to close the gap is bounded below by ∆T (x) up to
+the constant C scaling the maximum per-distinction cost, giving ∆T (x) ≤ C δT (x).
+For the special case: if δT (x) = 0, then T already achieves the Kolmogorov-optimal
+description length for x. Under faithful encoding, every distinction that would cost a bit to
+express is therefore already expressible in T —an ontology paying the minimum possible
+length has no unspent length with which additional, unexpressed distinctions could be
+hiding—so no distinction is inaccessible: ∆T (x) = 0.
+A caveat on the special case, worth stating rather than passing over. The step from Kolmogorovoptimality to “no unspent length for hidden distinctions” is not, as written, a direct consequence of L∗ (x)’s definition. Generating x and distinguishing x from the rest of a specified
+domain are different tasks: a shortest program for x is not thereby guaranteed to encode
+19
+
+every relation between x and every other element of X, and L∗ (x) = K(x) says nothing
+by itself about D∗ (x). Closing this gap rigorously would need an additional condition
+tying L∗ (x) specifically to a maximally distinguishing encoding, rather than to Kolmogorovoptimality alone—a condition the source result does not supply. This paper does not attempt
+to supply it either, and now, with Proposition 2 established independently in Section 6, does
+not need to: the Deficit Proxy Theorem is presented here as an external result, worth stating
+because it is the identified point the wider non-identification result is compatible with, not
+as a result this paper’s own argument depends on.
+Conjecture 1 (Full Deficit Correspondence, not established). Under faithful encoding, ∆T (x) =
+0 ⇐⇒ δT (x) = 0.
+The forward direction is Theorem 1 above, subject to the caveat already noted. The
+reverse direction — that a distinguishability deficit of zero forces a coding deficit of zero —
+requires the further assumption that optimal coding uses every distinction available to it:
+that an ontology achieving maximum distinguishing capacity does so via a description that
+is also length-optimal, rather than via a longer description that happens to preserve every
+distinction without compressing them efficiently. No argument for this further assumption
+is offered in the source theorem, and this paper does not supply one either. The direction
+informal practice actually relies on runs the other way, from δT (x) ≈ 0 to ∆T (x) ≈ 0:
+low coding deficit is what is directly observed, in a bit count or a line count, and good
+distinguishing capacity is what is being inferred from it. That is exactly the direction the
+caveat above already shows is unsecured even at the theorem’s own claimed special case,
+without yet invoking the reverse direction’s further, separately unsupported assumption at
+all.
+
+C
+
+Reachable Complexity, Formalized
+
+The reachable length introduced in Appendix A is precisely the formal object informally
+called reachable complexity in Section 8:
+LT (x) = min{ |d| : d ∈ T, d 7→ x },
+the length of the shortest description d, drawn from the templates and operations available
+in T , that generates x. By definition of L∗ (x) as a minimum over all possible ontologies,
+LT (x) ≥ L∗ (x) = K(x),
+with equality only when T happens to contain a description of x that is itself Kolmogorovoptimal — a reachability condition on T , not a general property of well-factored ontologies.
+A mature library can drive LT (x) very close to L∗ (x) for the objects it was built around,
+without this implying anything about LT 0 (x) for a differently-built library T 0 , or about how
+close either library sits to L∗ (x) for objects outside the range its accumulated templates
+were shaped by. Forth’s brevity, restated in this notation, is a claim about LT (x) for T equal
+to a specific, accumulated word library, not a claim about L∗ (x).
+
+D
+
+Where the Two Deficits Diverge
+
+The Deficit Proxy Theorem’s asymmetry is not merely an absence of proof; the converse
+direction can fail outright. The following toy construction gives an ontology with a large
+coding deficit and a near-zero distinguishability deficit, showing the case Section 7 argues
+is left open is also, at least sometimes, actual.
+20
+
+Example 1 (High coding deficit, low distinguishability deficit). Let X = {x1 , . . . , xn } and
+let the true generating structure separate every pair: D∗ (xi ) = n − 1 for each i. Let T describe each
+xi by a fixed-width codeword of length dlog2 ne + m for some large padding constant m > 0 —
+inefficient relative to L∗ (xi ), which needs only dlog2 ne bits to distinguish n equally likely objects,
+so δT (xi ) ≥ m for every i, growing without bound as m grows. But the codewords remain pairwise
+distinct for every value of m: padding a codeword does not merge it with any other, so T still separates
+every xi from every xj , giving DT (xi ) = n − 1 = D∗ (xi ) and therefore ∆T (xi ) = 0 regardless of
+how large m, and hence δT (xi ), is made.
+The construction is deliberately trivial — padding is not a realistic model of why real
+representations carry excess length — but its triviality is the point: nothing in the definitions
+of the two deficits rules out this combination, so no additional theorem is needed to show
+the combination is possible, only an example showing it actually occurs. A more realistic
+version of the same divergence is the ordinary condition of a verbose but complete encoding:
+any description language that never merges distinct objects, however wastefully it encodes
+them, has ∆T (x) = 0 by construction, whatever δT (x) happens to be. Section 8’s Forth
+library and Section 9’s superposed neural representations are offered as the substantive, nontoy versions of this same structural possibility; this appendix’s role is now to confirm that
+the possibility is real rather than merely unproven-against, with Proposition 2 in Section 6
+superseding it as the general result: this example is the single point k = |X/ ∼ | − 1, ` → ∞
+on the surface that proposition characterizes in full.
+
+E
+
+Consequences of Non-Identification
+
+The results of this paper admit several consequences stronger than the claim that compression is an unreliable heuristic for understanding. They concern the possibility of scalar
+theories of representation as such, and they follow from Proposition 2 with no further
+assumptions beyond those already in use.
+Proposition 4 (No Universal Compression Ordering). There is no nonconstant function
+F : N → R of description length alone such that, for all ontologies T1 , T2 and all q ∈ Q, F (LT1 (q)) >
+F (LT2 (q)) implies DT1 (q) > DT2 (q).
+Proof. Suppose such an F exists. Since F is nonconstant, choose `1 , `2 with F (`1 ) > F (`2 ).
+By Proposition 2(i), construct T1 with LT1 (q) = `1 , DT1 (q) = 0, and T2 with LT2 (q) =
+`2 , DT2 (q) = |Q| − 1; this choice of (`, k) pairs is available regardless of the numerical
+relationship between `1 and `2 , since part (i) fixes ` and k independently. Then F (LT1 (q)) >
+F (LT2 (q)) holds by construction, while DT1 (q) = 0 < |Q| − 1 = DT2 (q) contradicts the
+assumed implication.
+No rescaling or nonlinear transform of description length repairs the proxy; the failure is
+not a bad choice of F , since Proposition 4 rules out every nonconstant F at once.
+Corollary 1 (No Scalar Recovery from Description Length). There is no function f : N → N
+such that DT (q) = f (LT (q)) for every ontology T and every q ∈ Q.
+Proof. By Proposition 2(i), fix ` and choose T1 , T2 with LT1 (q) = LT2 (q) = ` but DT1 (q) 6=
+DT2 (q)—available since |Q| ≥ 3 gives at least two distinct achievable values of k at any fixed
+`. If DT (q) = f (LT (q)) held universally, f (`) could not take two different values at once, a
+contradiction.
+
+21
+
+The next result treats the three coordinates of Definition 1 together rather than LT and
+DT alone. Each coordinate carries its own natural order: LT (q) ∈ N under ≤; PT under
+partition refinement, PT1  PT2 meaning every block of PT1 is a subset of some block of
+PT2 , so that PT1  PT2 says T1 ’s partition is at least as fine; and OT under set inclusion ⊆.
+Each of these is a standard partial order on its own, and their product is a partial order on
+the triple.
+Definition 4 (Representational Dominance). For ontologies T1 , T2 over the same Q, write
+T1  T2 when LT1 (q) ≤ LT2 (q), PT1  PT2 , and OT1 ⊇ OT2 , with at least one inequality strict
+for strict dominance T1  T2 .
+Proposition 5 (Incomparability of Representations). Representational dominance is not a total
+order: there exist T1 , T2 with neither T1  T2 nor T2  T1 .
+Proof. Take T1 , T2 to be the ontologies of encoders F3 and F5 from Section 6’s worked
+example, both with OT1 = OT2 = ∅, so the operational coordinate is tied and the comparison
+reduces to LT and PT . Over Q = {a, b, c}, F3 induces PF3 = {{a, b}, {c}} and F5 induces
+PF5 = {{a}, {b}, {c}}, the discrete partition. PF5  PF3 : every singleton block of PF5 is
+trivially a subset of some block of PF3 . But PF3 6 PF5 : the block {a, b} of PF3 is not a subset
+of any single block of the discrete PF5 . Now check both directions of dominance. F5  F3
+requires LF5 (a) ≤ LF3 (a), i.e. 4 ≤ 2, which is false. F3  F5 requires LF3 (a) ≤ LF5 (a) (true,
+2 ≤ 4) and PF3  PF5 , which was just shown false. Neither direction holds.
+F3 wins on description economy; F5 wins on distinguishing structure; the comparison
+does not resolve without a further judgment about how the two are to be traded against
+each other. Better representations, in the sense this paper’s apparatus measures, need not
+form a ranking.
+Definition 5 (Representational Pareto Frontier). The representational Pareto frontier is F =
+{T : @ T 0 with T 0  T }. Members of F cannot be ranked against one another without a preference
+specifying how description economy, distinguishing structure, and operational repertoire are to be
+weighed against one another; Proposition 5 shows F is not generally a singleton or a chain.
+Proposition 6 (Impossibility of Compression-Only Understanding Metrics). Suppose a
+functional U (T, q) is required to satisfy DT1 (q) > DT2 (q) =⇒ U (T1 , q) > U (T2 , q) for all
+T1 , T2 , q. Then no function g : N → R satisfies U (T, q) = g(LT (q)) for every ontology T .
+Proof. By Proposition 2(i), fix ` and choose T1 , T2 with LT1 (q) = LT2 (q) = ` and DT1 (q) >
+DT2 (q). If U (T, q) = g(LT (q)) held, then U (T1 , q) = g(`) = U (T2 , q), contradicting the
+required U (T1 , q) > U (T2 , q).
+This result does not depend on any particular definition of understanding; it says only
+that if a notion of understanding is required to be sensitive to distinguishing capacity at all,
+no version of it can be recovered as a function of description length alone. The temporal
+analogue—that compression progress does not identify distinguishing progress, and so
+cannot identify progress in any U sensitive to DT in this sense—is Proposition 3, already
+established in Section 6; it is not re-derived here.
+Scalarization requires an external objective. Once LT , PT , and OT are recognized as independently variable, any scalar ranking of representations takes the form U (T ) = F (LT , PT , OT ; λ)
+for some weighting λ specifying how the three coordinates trade against one another. Nothing in LT , PT , or OT themselves determines λ; it is supplied from outside the representation,
+by whichever task, loss, or value judgment the comparison is actually being made for. This
+is an observation about what any scalarization must import, not a theorem with a proof of its
+22
+
+own, and it is worth stating plainly for that reason: the mathematical content of this paper
+is that compression cannot supply a universal ordering of representations without such
+an import, not that compression is irrelevant to any particular one, chosen for a particular
+purpose. Representations, in the sense R = L × P × O collects them—economy ordered oppositely to cost, partitions ordered by refinement, operations ordered by inclusion—occupy
+a product space, not a line, and the natural comparison relation on a product space is a
+product partial order, not a scalar one. In the unconstrained case, representation quality is
+not a scalar,
+
+T 7→ LT , PT , OT ,
+and comparison between representations is naturally partial rather than total. The pair F3 , F5
+constructed in Proposition 5 is not a hypothetical illustration of this fact but a finite witness
+to it, drawn from the paper’s own apparatus: incomparability is not merely consistent with
+the definitions, it actually occurs inside the smallest example the paper builds.
+The obstruction this appendix identifies is accordingly not that the correct scalar measure
+of representational quality has yet to be discovered. Under the assumptions of this paper,
+the representational space is not intrinsically scalar in the first place. Any map U : R → R
+that totally orders otherwise incomparable representations necessarily adds a comparison
+rule not supplied by description length, partition refinement, or operational inclusion alone.
+This does not make such maps illegitimate: accuracy, minimum-description-length scores,
+computational cost, interpretability metrics, and task loss are all defensible scalar objectives
+for a given purpose. What changes is their status. Each is a projection of R chosen for a
+reason external to R itself, not a discovery of the one-dimensional quantity “representational
+quality” that description length was, on the assumption this paper has been examining,
+presumed to already be measuring.
+measurement requires projection; projection does not imply identification
+“Shorter” is one coordinate of R. This paper has not shown that “better understood” is
+another; it has shown that no argument considered here, or ordinarily offered elsewhere,
+establishes that the two coordinates coincide.
+
+23
+
+References
+
+[1] Flyxion.
+2026.
+Distinguishability Geometry: Projection, Embedding, Revision, and Transport. https://standardgalactic.github.io/playfloor/working/
+distinguishability_geometry.pdf.
+[2] Flyxion. 2026b. Compression After Expansion: On Skill, Misattribution, and the
+Geometry of Work. https://standardgalactic.github.io/alphabet/screenplay/
+compression_after_expansion.pdf.
+[3] Ziembik, Krzysztof A. 2025. “Forth: The Best Programming Language for the End of
+the World? A Case Study on A.D. 2044 (1991).” Proceedings of the 36th ACM Conference
+on Hypertext and Social Media.
+[4] Rissanen, Jorma. 1978. “Modeling by Shortest Data Description.” Automatica 14(5):
+465–471.
+[5] Schmidhuber, Jürgen. 2008. “Driven by Compression Progress: A Simple Principle
+Explains Essential Aspects of Subjective Beauty, Novelty, Surprise, Interestingness, Attention, Curiosity, Creativity, Art, Science, Music, Jokes.” arXiv preprint arXiv:0812.4360.
+Short version published as “Simple Algorithmic Theory of Subjective Beauty, Novelty,
+Surprise, Interestingness, Attention, Curiosity, Creativity, Art, Science, Music, Jokes,”
+Journal of SICE 48(1): 21–32, 2009.
+[6] Higgins, Irina, Loïc Matthey, Arka Pal, Christopher Burgess, Xavier Glorot, Matthew
+Botvinick, Shakir Mohamed, and Alexander Lerchner. 2017. “beta-VAE: Learning Basic
+Visual Concepts with a Constrained Variational Framework.” International Conference
+on Learning Representations (ICLR).
+[7] Bricken, Trenton, Adly Templeton, Joshua Batson, Brian Chen, Adam Jermyn, Tom
+Conerly, Nicholas L. Turner, et al. 2023. “Towards Monosemanticity: Decomposing
+Language Models with Dictionary Learning.” Transformer Circuits Thread.
+[8] Gopnik, Alison. 2020. “Childhood as a Solution to Explore–Exploit Tensions.” Philosophical Transactions of the Royal Society B: Biological Sciences 375(1803): 20190502.
+[9] Silva, David William. 2026. “Merits of Geometric Algebra Applied to Cryptography
+and Machine Learning.” Philosophical Transactions of the Royal Society A 384: 20250107.
+https://doi.org/10.1098/rsta.2025.0107.
+[10] Sotudeh, Sajad, and Nazli Goharian. 2022. “TSTR: Too Short to Represent, Summarize with Details! Intro-Guided Extended Summary Generation.” arXiv preprint
+arXiv:2206.00847.
+[11] Anonymous. c. 2000. “The Forth’s Dilemma, When Great Firms Cause New Technologies to Fail.” Archived at the Internet Archive Wayback Machine, capture of
+http://www.msmisp.com/futuretest/Forth's_Dilemma.htm.
+
+24

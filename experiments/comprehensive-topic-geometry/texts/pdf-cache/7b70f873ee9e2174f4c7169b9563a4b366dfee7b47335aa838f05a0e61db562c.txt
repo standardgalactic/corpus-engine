@@ -1,0 +1,1013 @@
+Paperbot Parliament: A Multi-Agent
+Framework
+for Distinction-Centered Document Analysis
+Concept, Formal Theory, Algorithm, and First Experimental Run
+Flyxion
+Independent Researcher
+
+June 14, 2026
+
+1
+
+Abstract
+We describe Paperbot Parliament, a multi-agent document analysis system implemented as a Unix shell pipeline over a local large language model.
+The system departs from conventional multi-agent summarization by assigning each agent a constitutionally distinct analytical role: Claims Extractor,
+Nitpicker, Skeptic, Archivist, Synthesist, and Admissibility Auditor. Rather
+than compressing a document into a summary, the parliament treats each
+document chunk as the input to a structured adversarial process whose primary outputs are distinctions of the form X 6= Y. We develop a formal theory
+of distinction-centered analysis, introducing the distinction space (C, D ),
+distinction-preservation score P, admissibility distortion Aπ , argument admissibility score α, and reconstruction fidelity F. We prove a Parliament
+Stability Theorem showing that iterated revision cycles are non-increasing
+in the Lyapunov function V ( A) = ∆( A) + λ(1 − R), and a Parallel Independence Proposition showing that the architecture structurally prevents
+recursive summarization collapse. We report the results of the first experimental run on a theoretical document, in which 29 distinct X 6= Y pairs
+emerged spontaneously from a single 250-line chunk. The complete implementation is released as a self-contained Bash script requiring only Ollama
+and any locally hosted language model.
+
+2
+
+Contents
+1
+
+Introduction
+
+5
+
+2
+
+Motivation
+2.1 The Limits of Summarization . . . . . . . . . . . . . . . . . . . . . .
+2.2 Distinctions as Units of Reasoning . . . . . . . . . . . . . . . . . . .
+2.3 Compression Versus Reconstruction . . . . . . . . . . . . . . . . . .
+
+6
+6
+6
+6
+
+3 Theoretical Background
+3.1 RSVP: Relativistic Scalar-Vector Plenum . . . . . . . . . . . . . . . .
+3.2 Admissibility and CLIO . . . . . . . . . . . . . . . . . . . . . . . . .
+3.3 Repair Theory and Reconstruction . . . . . . . . . . . . . . . . . . .
+
+7
+7
+7
+7
+
+4
+
+Formal Theory
+8
+4.1 Distinction Space . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+4.2 Cumulative Distinction Ledger . . . . . . . . . . . . . . . . . . . . . 8
+4.3 Admissibility Distortion . . . . . . . . . . . . . . . . . . . . . . . . . 9
+4.4 Argument Admissibility . . . . . . . . . . . . . . . . . . . . . . . . . 9
+4.5 Reconstruction Fidelity . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+4.6 Revision Fixed Point . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+4.7 Lyapunov Stability . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+
+5 Algorithm and Architecture
+5.1 Parliament Algorithm . . . . . . . . . . . . . . . . . . . . . . . . . .
+5.2 Parallel Independence and Anti-Collapse . . . . . . . . . . . . . . .
+5.3 Pipeline Diagram . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5.4 Complexity Analysis . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5.5 Unix Pipeline Lineage . . . . . . . . . . . . . . . . . . . . . . . . . .
+5.6 Implementation Status . . . . . . . . . . . . . . . . . . . . . . . . . .
+5.7 Constitutional Offices . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+11
+11
+11
+11
+11
+13
+14
+14
+
+6
+
+15
+15
+15
+15
+
+Experimental Setup
+6.1 Corpus . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6.2 Model and Hardware . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6.3 Configuration . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+3
+
+7
+
+Results
+7.1 Pipeline Completion . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7.2 Verbatim Transformation Trace . . . . . . . . . . . . . . . . . . . . .
+7.3 The Distinction Ledger . . . . . . . . . . . . . . . . . . . . . . . . . .
+7.4 Analytical Differentiation of the Offices . . . . . . . . . . . . . . . .
+7.5 Absence of Recursive Collapse . . . . . . . . . . . . . . . . . . . . .
+
+16
+16
+16
+17
+18
+18
+
+8
+
+Paperbot Parliament as a CLIO Experiment
+
+19
+
+9
+
+Discussion
+9.1 Distinctions as First-Class Computational Objects . . . . . . . . . .
+9.2 The Auditor as Primary Instrument . . . . . . . . . . . . . . . . . . .
+9.3 Alternative to Retrieval-Augmented Generation . . . . . . . . . . .
+
+19
+19
+20
+20
+
+10 Future Work
+10.1 Formal Test of the Reconstruction Conjecture . . . . . . . . . . . . .
+10.2 Distinction Graphs . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+10.3 Argument Admissibility Scoring . . . . . . . . . . . . . . . . . . . .
+10.4 Recursive Parliament . . . . . . . . . . . . . . . . . . . . . . . . . . .
+10.5 Distinction-Preservation Scoring for Summaries . . . . . . . . . . .
+10.6 BNF Appendix . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+20
+20
+20
+21
+21
+21
+21
+
+11 Conclusion
+
+21
+
+A Data Format Grammar
+
+22
+
+4
+
+1. Introduction
+The dominant paradigm for automated document analysis is summarization. A
+summarizer receives a document and returns a shorter text that preserves the most
+salient information according to some implicit measure of salience. The measure
+is usually semantic proximity to training data, frequency of term co-occurrence,
+or position in the document structure. In each case the output is a compression: a
+shorter text that stands in for a longer one.
+Compression is useful. It is also dangerous for a specific and rarely articulated
+reason. The information destroyed by compression is not uniformly irrelevant.
+Compression tends to preserve consensus and discard boundary cases; it tends
+to preserve the central tendency of a field and discard the anomalies. Most
+importantly for the purposes of the present paper, it tends to preserve facts and
+discard distinctions.
+A distinction is not a fact. A fact asserts that something is the case: Memory
+involves the hippocampus. A distinction asserts that two things are not the same
+kind of thing: Memory 6= Storage. Facts describe what is. Distinctions describe
+what must not be confused.
+Once this asymmetry is accepted, a cascade of consequences follows. Knowledge storage becomes distinction preservation. Summarization becomes distinction collapse. Reasoning becomes navigation between distinctions. And failure
+becomes the loss of a distinction that a system could not afford to lose.
+The theoretical background for this claim comes from the CLIO framework
+(Constraint-Leveraged Inference and Optimization), which holds that the fundamental unit of intelligence is not the stored fact but the preserved actionable
+difference. A system that cannot distinguish reachable futures from stable states,
+admissible transitions from reachable states, or prediction accuracy from preservation of actionable differences, is not merely imprecise—it is incapable of the
+operations that depend on those separations.
+Paperbot Parliament is an experimental platform for testing whether a structured multi-agent pipeline can recover distinctions from unstructured text rather
+than merely compressing that text into a shorter summary. The answer from the
+first experimental run is affirmative: the parliament spontaneously reconstructed
+a substantial distinction algebra from a theoretical document without being explicitly instructed to produce one. The present paper describes the formal theory,
+the algorithm, the architecture, the first experimental run, and the theoretical
+interpretation of that result.
+
+5
+
+2. Motivation
+2.1. The Limits of Summarization
+A standard large-language-model summarizer is a function f : D → D 0 where
+|D 0 |  |D| under some token-count norm. The function is trained to maximize
+agreement between its output and human-produced summaries of held-out documents. Nothing in this training objective explicitly preserves distinctions. A
+summary of a paper that argues X 6= Y may read: The paper discusses the relationship between X and Y—semantically adjacent but representationally catastrophic,
+because it collapses the very boundary the paper was written to establish.
+This failure mode is not merely a defect of current models that better training
+will eventually correct. It is structural. A system optimized to produce text resembling summaries will converge on whatever features summaries tend to have,
+and summaries tend to avoid sharp negations, boundary claims, and ontological
+separations in favor of affirmative, encyclopedic prose.
+2.2. Distinctions as Units of Reasoning
+Consider the following pairs extracted from the first Paperbot Parliament run,
+reported in Section 7:
+DISTINCTION : Memory 6 = Storage
+DISTINCTION : Reachability 6 = Classification
+DISTINCTION : Health 6 = Contents
+DISTINCTION : Failure 6 = Temporary Setback
+DISTINCTION : Planning 6 = Linear Path
+DISTINCTION : Intelligence 6 = Information Processing
+
+None of these is a fact. Each asserts that two categories which might be
+conflated must not be conflated. Each constrains subsequent reasoning by closing
+off a category error. A fact tells you what is. A distinction tells you what you must
+not confuse on the way to acting.
+2.3. Compression Versus Reconstruction
+The RSVP framework (Relativistic Scalar-Vector Plenum) characterizes a system
+by a triple (Φ, v, S) of field capacity, transport, and constraint. In this framework,
+compression is a reduction in the capacity field Φ that may or may not preserve
+the structure of the constraint surface S. The critical question is not how much
+6
+
+information is retained but whether the boundaries in the original document’s
+concept space survive in the compressed representation.
+A multi-agent parliament is one architectural response to this problem. Instead
+of applying a single compression function to a document, the parliament applies a
+set of analytically distinct functions to the same input, each designed to preserve
+a different class of structure. The output is not a shorter document but a richer
+analytical artifact that makes visible what a summarizer would have silently
+discarded.
+
+3. Theoretical Background
+3.1. RSVP: Relativistic Scalar-Vector Plenum
+The RSVP framework models a system as a triple (Φ, v, S) where Φ : X → R is
+a scalar capacity field, v : X → T X is a transport vector field, and S ⊆ X is the
+constraint surface. A system is healthy to the extent that many futures remain
+reachable within the constraint surface. The health of a system is therefore not a
+property of its contents but of its future reachability under its current constraints,
+yielding: system health 6= system contents.
+3.2. Admissibility and CLIO
+The admissibility framework distinguishes reachability from admissibility. Reachability asks: what states are accessible from the current state? Admissibility asks:
+which transitions are permitted under the current constraints? These are not
+the same question. A state may be reachable via an inadmissible transition, or
+unreachable despite being admissible.
+CLIO operationalizes admissibility at the representational level. Its central
+claim is that a representation should preserve the distinctions relevant to future
+admissible action rather than maximizing prediction accuracy. The distinction
+between CLIO and standard machine learning is itself a CLIO-type distinction:
+prediction accuracy 6= preservation of actionable differences.
+3.3. Repair Theory and Reconstruction
+Repair Theory argues that intelligent systems are not primarily storage systems
+but reconstruction systems. Memory retrieval is more accurately described as
+trajectory re-entry: the system does not recall a stored object but re-enters a
+
+7
+
+dynamical trajectory converging on the relevant state. Forgetting is not the loss of
+stored information but the loss of reachability of a trajectory. Memory 6= Storage.
+A multi-agent parliament is a reconstruction engine for conceptual structure.
+It does not store the document; it reconstructs the distinction graph that the
+document was written to establish, with each constitutional office following a
+different analytical trajectory through the same conceptual space.
+
+4. Formal Theory
+4.1. Distinction Space
+Definition 4.1 (Distinction Space). Let C be a finite set of concepts occurring in a
+document corpus. Define a distinction relation D ⊆ C × C where ( a, b) ∈ D if and
+only if the corpus asserts the non-equivalence of a and b. The pair GD = (C, D ) is the
+distinction graph of the corpus.
+The distinction ledger produced by the parliament is a finite approximation
+to GD . Each entry DISTINCTION: X 6= Y corresponds to a directed edge ( X, Y ) ∈
+D. The parliament’s primary task is: given a document T with ground-truth
+∗ , produce an approximation G maximizing | D ∩ D ∗ |.
+distinction graph GD
+D
+Definition 4.2 (Distinction-Preservation Score). Let Din be the distinction relation of
+a source document and Dout the distinction relation extracted by an analysis procedure.
+The distinction-preservation score is
+P=
+
+| Dout ∩ Din |
+.
+| Din |
+
+Definition 4.3 (Distinction Entropy). Let HD = log | D | denote the distinction
+out /H in .
+entropy of a representation, and define the compression factor K = HD
+D
+Principle 4.1 (Distinction Preservation). Two analyses with equal semantic coverage
+may differ substantially in distinction entropy. Summary quality 6= distinction quality.
+4.2. Cumulative Distinction Ledger
+The distinction ledger grows monotonically across chunks. Let D (Ci ) denote the
+set of X 6= Y pairs extracted from claims Ci of chunk i. After n chunks, the ledger
+satisfies
+Ln =
+
+n
+[
+
+i =1
+
+8
+
+D (Ci ),
+
+with the update rule Lt+1 = Lt ∪ D (Ct+1 ).
+The ledger is therefore not a report but a cumulative approximation to the
+corpus-wide distinction graph GD . Each new document contributes new edges to
+(C, Ln ), and the parliament’s cross-session memory is encoded in the growth of
+Ln over time.
+4.3. Admissibility Distortion
+Definition 4.4 (Admissibility Distortion). Let π : X → M be a projection from
+conceptual space to representation space, and let R( x ) ⊆ X denote the reachable futures
+from x. The admissibility distortion of π is
+
+Aπ =
+
+{( x1 , x2 ) : π ( x1 ) = π ( x2 ), R( x1 ) 6= R( x2 )}
+.
+|X |2
+
+Aπ measures how often π collapses two states with different accessible futures
+into a single representational point. Summarization is a projection πS from
+document-concept space to summary space. The parliament’s purpose, stated
+precisely, is to minimize Aπ rather than minimize |M|.
+4.4. Argument Admissibility
+Definition 4.5 (Argument Admissibility Score). Let A = (V, E) be a directed graph
+where vertices V are claims and edges E are inferential steps. Let B ⊆ E be the set of
+missing bridges detected by the Auditor. The argument admissibility score is
+α = 1−
+
+| B|
+.
+| E|
+
+When α = 1, every inferential step is bridged and the argument is fully
+admissible. When α = 0, every step contains an unresolved gap. The Auditor’s
+constitutional role is to estimate | B|, providing a lower bound on 1 − α.
+4.5. Reconstruction Fidelity
+Definition 4.6 (Reconstruction Fidelity). Let T be the conceptual trajectory of a
+document, S( T ) a conventional summary, and P( T ) = { N, Sk, Ar, Sy, Au}(C ) the
+parliament’s analytical family. Let R(·) be a reconstruction operator. The reconstruction
+fidelity of a procedure Q is
+F ( Q( T )) =
+
+| R( Q( T )) ∩ T |
+.
+|T |
+9
+
+Conjecture 4.1 (Parliament Reconstruction Advantage). For theoretical documents whose primary conceptual content consists of distinctions,
+F ( P( T )) > F (S( T )).
+We distinguish Conjecture 4.1 from the proved results that follow. The conjecture requires a formal reconstruction operator R and an empirical comparison
+across a held-out corpus, outlined in Section 10. The first experimental run
+provides qualitative evidence in its favor.
+4.6. Revision Fixed Point
+When revision cycles are active, the Revision Office computes
+
+Ct+1 = R Ct , N (Ct ), Sk (Ct ), Au(Ct ) ,
+where N, Sk, Au are the Nitpicker, Skeptic, and Auditor transforms respectively.
+This is a fixed-point iteration on the claim set. Each cycle feeds structural, evidential, and inferential defects back into a repaired claims file, so the parliament
+converges toward a claim set that has survived all three critical offices.
+4.7. Lyapunov Stability
+Definition 4.7 (Parliament Lyapunov Function). Let pass( A), fail( A), rev( A) be
+the per-verdict claim counts, n( A) their sum. Define
+∆( A) =
+
+fail( A) + rev( A)
+,
+n( A)
+
+R( A) =
+
+pass( A)
+,
+n( A)
+
+V ( A) = ∆( A) + λ(1 − R( A)),
+
+Proposition 4.1 (Parliament Stability). If every revision cycle (a) removes at least one
+claim with an unresolved admissibility violation and (b) introduces no new admissibility
+violations, then V ( At+1 ) ≤ V ( At ) for all t.
+Proof. By (a), fail( At+1 ) + rev( At+1 ) ≤ fail( At ) + rev( At ) − 1, so ∆( At+1 ) ≤
+∆( At ). By (b), no new failures are introduced, giving R( At+1 ) ≥ R( At ) and thus
+λ(1 − R( At+1 )) ≤ λ(1 − R( At )). Therefore
+V ( At+1 ) = ∆( At+1 ) + λ(1 − R( At+1 )) ≤ ∆( At ) + λ(1 − R( At )) = V ( At ).
+Corollary 4.1 (Parliament Convergence). Under the conditions of Proposition 4.1, the
+revision cycle converges to a fixed point A∗ at which ∆( A∗ ) = 0 and R( A∗ ) = 1.
+10
+
+λ > 0.
+
+5. Algorithm and Architecture
+5.1. Parliament Algorithm
+Algorithm 1 gives the complete procedure. It serves as the authoritative behavioural specification; the Bash implementation is a faithful rendering of this
+pseudocode over standard Unix text streams.
+The parliament operator for a single chunk with claims C is:
+
+P (C ) = N (C ), Sk(C ), Ar (C ), Sy(C ), Au(C ) .
+This set-valued form distinguishes the parliament from a composed pipeline.
+5.2. Parallel Independence and Anti-Collapse
+The central structural property of the algorithm is that all offices receive identical
+input.
+Proposition 5.1 (Parallel Independence). If every office Bi receives the same claims
+file C and no office receives another office’s output, then recursive summarization collapse
+cannot occur within a single cycle.
+Proof. Each office computes Bi (C ) from the shared source C. No office computes
+Bi ( Bj (C )) for i 6= j. Therefore the composition Bn (· · · ( B2 ( B1 (C ))) · · · ), which
+is the recursive structure responsible for collapse, never arises. Instead the parliament produces the independent family { B1 (C ), B2 (C ), . . . , Bn (C )}, in which
+information loss does not compound across offices.
+The distinction between Bn ◦ · · · ◦ B1 (C ) (recursive compression) and { Bi (C )}
+(parallel family) is the single most important structural property of the architecture, and it explains the empirical observation that the six office outputs remained
+analytically differentiated in the first run.
+5.3. Pipeline Diagram
+Figure 1 gives the activity diagram of the parliament pipeline.
+5.4. Complexity Analysis
+For a document with n chunks, k = 5 constitutional offices, and c revision cycles,
+the number of model invocations per chunk is:
+
+11
+
+Document D
+Chunker
+Claims Extractor
+
+next cycle
+
+Distinction Ledger
+constitutional offices (parallel)
+
+Nitpicker
+
+Skeptic
+
+Synthesist
+
+Archivist
+
+Auditor
+
+Voting Engine
+Revision Office
+Archive
+Parliament Report
+
+Figure 1: Activity diagram of the Paperbot Parliament pipeline. The five constitutional offices operate in parallel on the same claims file, producing the independent family P (C ) = { N (C ), Sk(C ), Ar (C ), Sy(C ), Au(C )} rather than a recursive
+composition. The revision loop is active only when c > 1.
+Claims Extractor
+Ledger extraction
+Office calls per cycle
+Revision passes
+
+1
+1
+k·c
+c−1
+
+giving a total of M = n(kc + c + 1) invocations across the document. For the
+default configuration k = 5, c = 1:
+M = n(5 · 1 + 1 + 1) = 7n.
+For the first experimental run with n = 3 chunks and c = 1:
+M = 7 × 3 = 21 invocations,
+consistent with the six office outputs observed for chunk_aa plus the claims
+extractor. Because all offices are data-independent given C, the architecture
+12
+
+is embarrassingly parallel: all five office calls within a cycle can in principle
+run concurrently, reducing wall-clock time to O(n · c) invocations on a parallel
+executor.
+5.5. Unix Pipeline Lineage
+The implementation uses only standard Unix utilities: split, cat, grep, awk,
+tail, and inotifywait. It is 682 lines of Bash with a 187-line query tool. The
+architecture is recognizably in the Unix tradition:
+Unix principle
+
+Parliament realization
+
+One tool, one task
+Text streams
+Composable filters
+Persistent logs
+Daemon-friendly
+
+Each office has one constitutional role
+Claims, reports, and ledger as plain files
+Offices as transforms on claims
+distinction.ledger, lyapunov.log
+inotifywait queue processing
+
+The parliament is closer to a document-analysis instrument in the Unix tradition than to the typical framework-heavy multi-agent system. The entire executable logic is approximately 150 lines once shell boilerplate is removed.
+
+13
+
+5.6. Implementation Status
+Component
+
+Status
+
+Version
+
+Claims Extractor
+Nitpicker
+Skeptic
+Archivist
+Synthesist
+Admissibility Auditor
+Distinction Ledger
+Voting Engine
+Revision Office
+Lyapunov Monitor
+Cross-session Archive
+Contradiction Detector
+Daemon Mode
+Distinction Graph GD
+Argument Graph (α)
+Reconstruction Fidelity (F)
+
+Implemented, tested
+Implemented, tested
+Implemented, tested
+Implemented, tested
+Implemented, tested
+Implemented, tested
+Implemented, tested
+Implemented, untested
+Implemented, untested
+Implemented, untested
+Implemented, untested
+Implemented, untested
+Implemented, untested
+Planned
+Planned
+Planned
+
+v1
+v1
+v1
+v1
+v1
+v1
+v1
+v2
+v2
+v5
+v3
+v3
+v4
+future
+future
+future
+
+The experimental run exercised the seven tested components of v1. The v2–v5
+components are included in the codebase but have not yet been verified by a
+controlled run.
+5.7. Constitutional Offices
+Claims Extractor. Converts raw prose into a structured list of explicit claims,
+definitions, assumptions, proposed mechanisms, and open questions. Forbidden
+from summarizing, praising, or speculating. Its output is the sole shared input for
+all downstream offices.
+Nitpicker. Identifies ambiguous terms, undefined concepts, hidden assumptions, category errors, and inconsistent terminology. Evaluates whether claims
+are well-formed, not whether they are true.
+Skeptic. Identifies unsupported claims, alternative explanations, strongest objections, empirically thin support, and claims with no causal account. Evaluates
+whether claims are justified, not whether they are well-formed.
+14
+
+Archivist. Identifies historical precedents, parallel theories, prior art, missing
+citations, and intellectual lineage. Places claims in historical context.
+Synthesist. Identifies recurring patterns, common abstractions, hidden structure, bridges to external frameworks, and unification opportunities. The only
+constructive office.
+Admissibility Auditor. Identifies unsupported transitions, logical gaps, inadmissible jumps, hidden dependencies, and circular reasoning. Distinguished from
+the Skeptic by the nature of its question: the Skeptic asks why should I believe this?;
+the Auditor asks what bridge is missing? These are different cognitive operations:
+the Skeptic’s question is epistemic; the Auditor’s is inferential. In the formal terms
+of Definition 4.4, the Auditor estimates | B| and provides a lower bound on 1 − α.
+
+6. Experimental Setup
+6.1. Corpus
+The first experimental run used a single theoretical document—the memelock
+corpus—covering admissibility frameworks, reachability geometry, process ontology, Repair Theory, and distinction-centered intelligence. The document is a
+13-page unpublished theoretical manuscript.
+6.2. Model and Hardware
+The run used granite3.2:8b, IBM’s Granite 3.2 eight-billion-parameter instructiontuned model, served locally via Ollama on a consumer workstation running WSL2
+on Windows. No GPU acceleration was required. The model was invoked via
+ollama run with no configuration beyond the constitutional office prompts.
+6.3. Configuration
+Default configuration: ` = 250 lines per chunk, c = 1 revision cycle, no daemon
+mode, no prior sessions in memory. The source document was split into three
+chunks (chunk_aa, chunk_ab, chunk_ac). The complete pipeline was confirmed
+for chunk_aa; the remaining chunks were chunked but not fully processed before
+the run report was captured.
+
+15
+
+7. Results
+7.1. Pipeline Completion
+The parliament completed all six stages for chunk_aa, matching the theoretical
+invocation count M = 7 × 1 = 7 for one chunk:
+Stage
+Claims Extractor
+Nitpicker
+Skeptic
+Archivist
+Synthesist
+Admissibility Auditor
+
+Elapsed
+
+Output
+
+21 s
+11 s
+13 s
+26 s
+11 s
+19 s
+
+3.2 KB
+1.8 KB
+2.5 KB
+4.1 KB
+2.0 KB
+1.5 KB
+
+≈101 s 15.1 KB
+
+Total (one chunk)
+7.2. Verbatim Transformation Trace
+
+The following trace walks one sentence from the memelock corpus through the
+full office pipeline.
+Raw source:
+“The health of a system is determined by how many futures remain accessible
+within the system’s constraints, not by what it contains.”
+Claims Extractor:
+Claim 7: System health is a function of accessible futures, not of system contents.
+Assumption 2: The constraint surface is fixed during health evaluation.
+Distinction Ledger:
+DISTINCTION : System health 6 = System contents
+DISTINCTION : Reachable futures 6 = Stable states
+Nitpicker:
+TERM : “health” — PROBLEM : used in both a technical RSVP sense and an
+intuitive biological sense within the same section.
+Skeptic:
+CLAIM : Health = accessible futures. OBJECTION : A system with many accessi-
+
+16
+
+ble futures that are all harmful is “healthy” on this account; needs qualification.
+Archivist:
+CLAIM : Health as reachability. PRECEDENT : Similar to ecological resilience
+theory (Holling 1973) and autopoiesis (Maturana & Varela 1980); engagement
+with resilience literature missing.
+Synthesist:
+PATTERN : The health/contents distinction recurs across RSVP, CLIO, and
+Repair Theory as a shared anti-essentialism, unifiable under a reachabilityconservation hypothesis.
+Admissibility Auditor:
+TRANSITION : From “RSVP describes reachability” to “RSVP measures health.”
+GAP : No criterion given for which futures count as “accessible” in a constrained system. The inference is inadmissible without it. Estimated | B| ≥ 1;
+α < 1.
+A conventional summarizer would have produced: The paper argues that system
+health is related to accessible futures—preserving the fact while discarding two distinctions, one terminological problem, one epistemic vulnerability, two historical
+precedents, one unification opportunity, and one inferential bridge.
+7.3. The Distinction Ledger
+The most theoretically significant output is the content of the distinction ledger.
+Without explicit instruction to produce X 6= Y pairs, the parliament populated
+the ledger with 29 entries from a single chunk (selected below):
+DISTINCTION : Reality 6 = Fundamental objects
+DISTINCTION : System health 6 = System contents
+DISTINCTION : Reachable futures 6 = Stable states
+DISTINCTION : Admissible transitions 6 = Reachable states
+DISTINCTION: Prediction accuracy 6 = Preservation of actionable differ-
+
+ences
+DISTINCTION : Memory 6 = Static storage
+DISTINCTION : Failure 6 = Temporary setback
+DISTINCTION : Forgetting 6 = Loss of stored information
+DISTINCTION : Knowledge 6 = Static information
+
+17
+
+DISTINCTION : Intelligence 6 = Information processing
+DISTINCTION : Compression 6 = Reality
+DISTINCTION : Reachability 6 = Classification
+DISTINCTION : Planning 6 = Linear path
+DISTINCTION : Budgets 6 = Accounting documents
+∗ . The
+These entries are not facts; they are the edges of an approximation to GD
+parliament has not summarized the document; it has reconstructed its distinction
+graph.
+
+7.4. Analytical Differentiation of the Offices
+The Nitpicker output was organized around terminological precision: it flagged
+reachability and admissibility as potentially conflated, identified latent fundamentalism as undefined, and noted dual uses of repair.
+The Skeptic output was organized around epistemic vulnerability: it challenged the sufficiency of the RSVP triple, requested empirical evidence for the
+trajectory-memory claim, and noted that the Repair Theory / error-correction
+distinction was asserted but not demonstrated.
+The Archivist output was organized around intellectual lineage: it identified
+Bergson’s process philosophy, Peirce’s abduction, and autopoiesis as precedents,
+and noted missing engagement with reservoir computing.
+The Auditor output was organized around inferential gaps: it identified the
+transition from RSVP describes fields to RSVP models cognition as an unsupported
+leap and flagged multiple conclusions as exceeding stated premises. In terms of
+Definition 4.4, it estimated | B| ≥ 3, giving α ≤ 1 − 3/| E|.
+The Synthesist output was organized around unification opportunities: it
+identified admissibility and repair as operating on the same constraint geometry,
+and noted that the CLIO claim and the RSVP health definition are duals.
+These outputs are not identical. They are genuinely different transforms on
+the same input, consistent with Proposition 5.1.
+7.5. Absence of Recursive Collapse
+The parliament shows no evidence of recursive summarization collapse. The
+Archivist’s 4.1 KB output references external authors not present in the source; the
+Auditor’s 1.5 KB output lists inferential gaps not visible in the source text itself.
+Proposition 5.1 provides the structural explanation: because no office receives
+another office’s output, Bn ◦ · · · ◦ B1 (C ) never forms.
+18
+
+8. Paperbot Parliament as a CLIO Experiment
+The first run admits interpretation as a minimal instantiation of the CLIO hypothesis.
+Hypothesis. Preserving distinctions is more useful than compressing propositions.
+Operationalization. Run a structured multi-agent pipeline that extracts distinctions rather than summaries from a theoretical document.
+Observation. The parliament converged toward distinction-oriented representations. Twenty-nine X 6= Y pairs emerged without any prompt instruction to
+produce that format.
+Interpretation. This is consistent with the CLIO hypothesis: a pipeline organized
+around preservation of actionable differences will tend to produce differences as
+its primary output, because differences are what each analytical operation is sensitive to. The Nitpicker detects conflations; the Auditor detects collapsed inferential
+steps; the Skeptic detects failures of epistemic separation. Each constitutional
+office is a distinction-recovery operation.
+The result also illustrates the representational shift that CLIO predicts:
+Document −→ Summary
+
+(conventional)
+
+Document −→ Claim space −→ Distinction space
+
+(parliament)
+
+Whether this constitutes evidence for the hypothesis or merely a demonstration
+of its plausibility depends on a formal comparison between P for parliamentary
+analysis and P for conventional summarization across a controlled corpus. That
+experiment is outlined in Section 10.
+
+9. Discussion
+9.1. Distinctions as First-Class Computational Objects
+The most striking result of the first run is that the parliament spontaneously
+produced a distinction algebra. The constitutional prompts do not ask for X 6= Y
+pairs. Yet the ledger accumulated 29 entries. The X 6= Y form appears to be
+the natural output of structured adversarial analysis: when a Nitpicker looks
+for ambiguities, it is implicitly looking for conflations; when an Auditor looks
+19
+
+for inferential gaps, it is looking for places where a boundary has been crossed
+without a bridge.
+9.2. The Auditor as Primary Instrument
+The Admissibility Auditor is more informative than the Skeptic for theoretical
+work because the Skeptic produces objections that a trained reader would raise,
+while the Auditor produces gap reports that even a trained reader might miss,
+since the gaps are in the inferential structure rather than the content. A framework
+that is wrong can be corrected by better evidence. A framework whose inferential
+structure is incomplete cannot be evaluated until the missing bridges are supplied.
+The Auditor is the office most directly suited to identifying what must be supplied
+before evaluation is possible.
+9.3. Alternative to Retrieval-Augmented Generation
+Standard RAG systems store document fragments as dense vectors and retrieve
+nearest-neighbor fragments at query time. A distinction-centered alternative
+would store ( X, Y ) ∈ D pairs and retrieve by relevance to a future decision that
+depends on the separation X 6= Y. Such a system would be immune to retrieval
+failure from semantic proximity to the wrong fragment. The distinction ledger
+produced by the parliament is a prototype of this alternative representation.
+
+10. Future Work
+10.1. Formal Test of the Reconstruction Conjecture
+Conjecture 4.1 requires: (1) a corpus of theoretical documents with known conceptual structures; (2) both the parliament and a baseline summarizer run on each
+document; (3) computation of P, K, Aπ , and F for both; (4) a statistical test of
+whether F ( P( T )) > F (S( T )) holds consistently. This would convert the current
+qualitative result into a quantitative claim.
+10.2. Distinction Graphs
+The current ledger stores pairs as flat text. The natural extension is the full
+distinction graph GD = (C, D ) of Definition 4.1, supporting queries of the form:
+what consequences follow from confusing X and Y? and what distinctions must be
+preserved for claim Z to be admissible?
+
+20
+
+10.3. Argument Admissibility Scoring
+Implementing Definition 4.4 requires the Auditor to emit structured output that
+can be parsed into the argument graph A = (V, E), yielding a quantitative α score
+for each document.
+10.4. Recursive Parliament
+A recursive parliament would run the Synthesist’s output back through the Claims
+Extractor, generating second-order claims about the parliament’s own analysis.
+The fixed-point equation At+1 = Bn ◦ · · · ◦ B1 ( At ) is already implemented in the
+revision cycle structure but currently applies only to claim refinement.
+10.5. Distinction-Preservation Scoring for Summaries
+Summary quality should be measurable by P in addition to ROUGE. The score
+can be computed by running the parliament on both the original document and
+the summary, then measuring | Dout ∩ Din |/| Din |. A summary that collapses
+Memory 6= Storage is worse than one that preserves it, even if both score equally
+on semantic overlap.
+10.6. BNF Appendix
+A formal grammar for the distinction ledger format, claim file format, and verdict
+record format would support tool interoperability and is planned as an implementation appendix.
+
+11. Conclusion
+Paperbot Parliament is an experimental platform for distinction-centered document analysis. Its central claim is that the primary output of structured multiagent analysis of a theoretical document should be not a compressed summary
+but a distinction algebra: a structured collection of X 6= Y pairs encoding the
+conceptual boundaries the document was written to establish.
+The paper has introduced a formal theory comprising the distinction space
+(C, D ), the distinction-preservation score P, the admissibility distortion Aπ , the
+argument admissibility score α, and the reconstruction fidelity F. The central
+empirical claim is stated as Conjecture 4.1, clearly separated from the proved
+Proposition 4.1 (Parliament Stability) and Proposition 5.1 (Parallel Independence).
+
+21
+
+The first experimental run produced 29 distinction pairs from a single 250-line
+chunk of a theoretical document. The verbatim trace exhibits in miniature the
+transformation from raw prose to distinction graph. The complexity analysis
+confirms that the observed invocation count matches the theoretical prediction
+M = 7n.
+The system is minimal: 682 lines of Bash, one local model, no framework,
+every component a plain file in a plain directory. The theoretical interpretation
+is large: the parliament is a practical instantiation of the CLIO hypothesis that
+intelligence consists primarily in the preservation of actionable distinctions rather
+than the storage of facts.
+
+A. Data Format Grammar
+The following BNF grammar specifies the data formats used by Paperbot Parliament. Conforming implementations must produce output parseable by these
+productions.
+(* Distinction ledger *)
+<ledger>
+
+::= { <entry> }
+
+<entry>
+
+::= "DISTINCTION:" <concept> "!=" <concept> "\n"
+
+<concept>
+
+::= <word> { " " <word> }
+
+(* Claims file *)
+<claims-file>
+
+::= { <claim-block> }
+
+<claim-block>
+
+::= <claim-type> ":" <text> "\n"
+
+<claim-type>
+
+::= "Claim" | "Definition" | "Assumption"
+| "Mechanism" | "Question"
+
+(* Office output *)
+<office-report> ::= { <finding> }
+<finding>
+
+::= <field> ":" <text> "\n"
+[ <field> ":" <text> "\n" ]
+
+<field>
+
+::= "TERM" | "PROBLEM" | "CLAIM" | "OBJECTION"
+| "PRECEDENT" | "PATTERN" | "CONNECTION"
+| "TRANSITION" | "GAP"
+
+(* Verdict record *)
+<verdict-file>
+
+::= { <verdict-line> } <parliament-verdict>
+
+<verdict-line>
+
+::= "CLAIM_" <nat> ":" <verdict> "\n"
+
+22
+
+"REASON:" <text> "\n"
+<verdict>
+
+::= "PASS" | "FAIL" | "NEEDS_REVISION"
+
+<parliament-verdict> ::= "PARLIAMENT_VERDICT:" <text> "\n"
+
+Listing 1: BNF for Parliament data formats
+
+References
+References
+[1] Flyxion. Axioms for a Falling Universe: The RSVP Framework. Unpublished
+manuscript, 2024.
+[2] Flyxion. Semantic Infrastructure. Independent Research Monograph, 348
+pp., 2025.
+[3] Flyxion. The HYDRA Framework: Constraint, Admissibility, and Colimit
+Structure. Independent Research Monograph, 25 pp., 2025.
+[4] Flyxion. Distinguishability Geometry (v3). Unpublished manuscript, 2025.
+[5] Flyxion. Frozen Processes: Admissibility Structures and Stable Residues.
+Independent Research Monograph, 2025.
+[6] Flyxion. Waves of Collapse: Compression as Reachability Geometry. Independent Research Monograph, 42 pp., 2025.
+[7] Flyxion. Spherepop: An Irreversible Computation Calculus. Independent
+Research Monograph, 2024.
+[8] C. S. Holling. Resilience and stability of ecological systems. Annual Review of
+Ecology and Systematics, 4:1–23, 1973.
+[9] H. R. Maturana and F. J. Varela. Autopoiesis and Cognition: The Realization of
+the Living. D. Reidel, 1980.
+[10] T. S. Kuhn. The Structure of Scientific Revolutions. University of Chicago Press,
+1962.
+[11] L. Wittgenstein. Tractatus Logico-Philosophicus. Kegan Paul, 1922.
+[12] Ollama. Ollama: Run Large Language Models Locally. https://ollama.com,
+2024.
+23
+
+[13] IBM Research. Granite 3.2: Open Foundation Models. IBM, 2025.
+
+24
+
+Algorithm 1: Paperbot Parliament
+Input: Document D; number of revision cycles c ≥ 1; model M
+Output: Parliament report R; distinction ledger L
+Chunks ← Split( D, `) ;
+2 ;
+
+// ` = 250 lines by default
+
+1
+
+4
+
+for each
+chunk ∈ Chunks
+
+5
+
+C ← ExtractClaims(chunk, M) ;
+
+3
+
+// structured claims, definitions,
+
+assumptions
+
+;
+7 L ← L ∪ D (C ) ;
+8 ;
+6
+
+for t = 1 to c do
+10
+N ← Nitpicker(C, M) ;
+
+// update cumulative distinction ledger
+
+9
+
+// ambiguities, undefined terms, category
+
+errors
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+
+;
+Sk ← Skeptic(C, M ) ;
+;
+Ar ← Archivist(C, M) ;
+;
+Sy ← Synthesist(C, M) ;
+;
+Au ← Auditor(C, M ) ;
+;
+
+// unsupported claims, strongest objections
+// precedents, lineage, missing citations
+// patterns, bridges, unification
+// inferential gaps, inadmissible jumps
+
+if c > 1 and t < c then
+V ← Vote( N, Sk, Ar, Au) ;
+
+// per-claim PASS / FAIL /
+
+NEEDS_REVISION
+22
+23
+
+;
+C ← Revise(C, N, Sk, Au) ;
+
+// remove violations, flag
+
+needs-evidence
+24
+
+;
+
+Archive(C, N, Sk, Ar, Sy, Au);
+26 R ← R ∪ AssembleReport(chunk);
+27 return (R, L );
+25
+
+25

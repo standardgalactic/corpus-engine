@@ -1,0 +1,788 @@
+Synthetic Grounding in Virtual Domains
+
+1
+
+Synthetic Grounding in Virtual Domains:
+Constraint, Collapse, and the End of Input
+
+Flyxion
+
+Independent Researcher
+March 2026
+
+Abstract
+Modern generative systems are routinely described
+as grounded: they interpret inputs and produce outputs
+causally anchored in those inputs. This description is increasingly dicult to sustain. Across diusion
+models, large language models, and multimodal systems, coherent and accurate outputs arise in the absence
+of the inputs they are presumed to depend on. We term this phenomenon synthetic grounding within
+virtual domains : the production of outputs satisfying the structural expectations of grounded reasoning
+while deriving entirely from internal priors over a learned representational space. We develop a unied
+theoretical account formalizing a generative operator T (ω) over a prior-dened energy landscape E (x; ω) =
+F(x) + λC(x; ω). In the weak-constraint regime (λ → 0), outputs converge to prior-determined attractors
+and become asymptotically invariant to inputthe Prior-Dominant Attractor Theorem. We identify a
+critical threshold λ separating grounded from synthetically grounded behavior, classify four failure modes
+of synthetic grounding, and propose the Grounding Coecient G as a model-agnostic diagnostic for input
+dependence. The analysis implies that correctness does not certify grounding, that reasoning traces carry no
+additional evidential weight under synthetic grounding, and that scaling alone cannot resolve the structural
+coupling failure identied here.
+λ
+
+λ
+
+eff
+
+c
+
+1. Synthetic Grounding
+
+a perturbation.
+
+Modern generative systems are widely described as Denition 1.2 (Synthetic Grounding). A system exgrounded: they interpret inputsimages, prompts, hibits synthetic grounding at ω if
+multimodal signalsand produce outputs causally
+anchored in those inputs. This description is inR(ω, δ)
+→ 0 as ∥δ∥ → 0,
+creasingly dicult to maintain. Diusion models renm(ω, ω + δ)
+der structured images without prompts [9, 13]. Language models provide richly articulated descriptions where m is semantic perturbation magnitude. It is
+of scenes that were never presented [4]. Multimodal globally synthetically grounded if Eδ [R(ω, δ)] ≤ ε.
+systems answer visual questions correctly even when
+the visual modality is absent [1]. These are not isolated failures. They are stable, repeatable behaviors.
+
+2. System Model
+
+What is revealed is not merely hallucination. Hallucination presupposes a valid epistemic frame within
+which incorrect details are inserted. Here, the frame
+itself is constructed. The system behaves as though
+it has access to an external referent, generates a response consistent with that imagined referent, and
+produces a reasoning trace explaining itall without
+causal dependence on actual input.
+We refer to this as synthetic grounding within virtual
+domains : a mode of operation in which a system produces outputs satisfying the structural expectations
+of grounded reasoning while deriving entirely from
+internal priors over a learned representational space.
+
+Denition 1.1 (Input-Response Operator). The
+input-response operator is
+
+R(ω, δ) := d x∗ (ω), x∗ (ω + δ) ,
+where d is a task-appropriate distance on X and δ is
+
+Overview.
+
+This section collects all primitive objects into a single formal tuple, establishes the stationary distribution governing collapse, and introduces the notation used throughout. Table 1 summarizes principal symbols.
+
+Denition 2.1 (Generative System). A generative
+system is a tuple (X , Ω, F, C, T ) where X is the conguration space (smooth manifold or closed subset
+of Rn ); Ω is the input space ; F : X → R is the
+prior energy, F(x) = − log P (x); C : X × Ω → R
+is the constraint functional ; and Tλ (ω) is the generative operator, the law of trajectories (xt ) evolving
+under Eλ (x; ω) = F(x) + λC(x; ω). The output is
+x∗ (ω) = limt→∞ xt under Tλ (ω).
+This denition unies diusion models, autoregressive language models, and eld-theoretic generative
+systems as instances of the same object, dierentiated only by the topology of X and the form of T .
+
+Synthetic Grounding in Virtual Domains
+
+2
+
+Principal notation.
+Symbol Meaning
+X
+Conguration space
+Ω
+Input space
+F(x)
+Prior energy, − log P (x)
+C(x; ω)
+Constraint functional
+E (x; ω) Eective energy, F + λC
+λ
+Constraint weight
+λ (ω)
+Eective constraint strength
+λ
+Critical threshold
+x (ω)
+Generated output
+x
+Prior minimizer
+V
+Virtual domain, supp(P )
+A
+Attractor set, {∇F = 0}
+S(ω)
+Input sensitivity
+R(ω, δ)
+Input-response operator
+G(ω)
+Grounding Coecient
+
+The rst-order condition ∇F(x∗ ) + λ∇x C(x∗ ; ω) = 0
+yields the perturbative expansion around the prior
+minimizer x0 :
+
+Table 1.
+
+x∗λ (ω) = x0 − λ(∇2 F(x0 ))−1 ∇x C(x0 ; ω) + o(λ). (2)
+The input ω appears only at order λ. As λ → 0, the
+correction vanishes and x∗ → x0 independent of ω .
+
+λ
+
+eff
+
+Denition
+3.1
+
+
+(Input
+Sensitivity). S(ω)
+=
+
+Eδ d(x∗ (ω), x∗ (ω + δ)) .
+The system is in the
+weak-constraint regime at ω when S(ω) ≤ ε.
+
+c
+∗
+0
+
+Proposition 3.2. Under Denition 2.2, S(ω) =
+O(λ) as λ → 0. In particular S(ω) → 0 uniformly
+as λeff (ω) → 0.
+
+Denition 2.2 (Eective Constraint Strength). At
+a minimizer x∗ of Eλ ( · ; ω), the eective constraint
+strength is
+∗
+
+λeff (ω) :=
+
+The rst-order optimality condition ∇F(x∗ ) +
+λ∇x C(x∗ ; ω) = 0 gives λeff ≈ λ at equilibrium.
+
+Denition 2.3 (Virtual Domain and Attractors).
+The virtual domain V := supp(P ) ⊆ X , equipped
+with the metric gij (x) = ∂i ∂j F(x), is the Riemannian manifold induced by the learned prior [11]. The
+attractor set is A := {x ∈ V | ∇F(x) = 0}.
+The stationary distribution of collapse under Eλ is
+(1)
+
+As λ → 0, pλ (x | ω) → P (x): unconditional sampling from the prior, the formal denition of synthetic
+grounding as a thermodynamic limit.
+
+3. Constraint
+Overview.
+
+4. Collapse
+Overview.
+
+∥∇x C(x ; ω)∥
+.
+∥∇F(x∗ )∥
+
+pλ (x | ω) ∝ exp(−Eλ (x; ω)).
+
+This links the observable S(ω) to the internal parameter λeff (ω) and is the bridge to Theorem A.1.
+
+This section describes the dynamical
+process by which a generative system moves from
+an unconstrained distribution to a stabilized output, unies continuous and discrete dynamics under a
+common SDE form, and derives the key consequence
+that reasoning traces carry no additional evidential
+weight.
+
+Continuous dynamics.
+14]:
+
+For diusion models [9,
+
+dxt = −∇Eλ (xt ; ω) dt + σ dWt .
+
+(3)
+
+The stationary distribution of (3) is pλ (x | ω) from
+(1).
+
+Discrete dynamics.
+16]:
+
+For autoregressive models [4,
+
+xt+1 ∼ pλ (xt+1 | x≤t , ω).
+
+(4)
+
+Proposition 4.1 (Unied Collapse Dynamics). Both
+(3) and (4) are instances of stochastic relaxation toward pλ (x | ω) ∝ exp(−Eλ (x; ω)), diering only in
+the topology of X and the representation of noise. Attractors are identical in both cases.
+
+This section formalizes the role of input
+as a variational boundary condition over the priordened energy landscape, derives the perturbative
+expansion governing output in the weak-constraint
+regime, and denes input sensitivity as the key obAn empirical consequence follows directly [1]: models
+servable.
+prompted without images but not explicitly told so
+Inputs do not generate outputsthey constrain perform near peak accuracy, because the system unthem. The minimization problem is
+dergoes projection collapse into a phantom frame a
+coherent, unanchored perceptual context correspondx∗λ (ω) ∈ arg min[F(x) + λ C(x; ω)].
+ing to a low-energy basin of F consistent with the
+x∈X
+
+Synthetic Grounding in Virtual Domains
+task signature. Explicit instruction modies C , raising energy for congurations presupposing visual access and disrupting the natural attractor, which is
+why performance falls in guess-mode.
+
+3
+regimes dened by λeff , proves the existence of a critical threshold λc , and provides the gures visualizing
+the energy landscape and sensitivity prole.
+
+Denition 6.1 (Constraint Regimes). Strong:
+Proposition 4.2 (Trace Irrelevance). Under syn- λeff ≫ 1; S(ω) large; output anchored to input.
+Weak: λeff ≪ 1; S(ω) ≤ ε; prior-dominated. Inthetic grounding,
+termediate: λeff ≈ λc ; mixed, with correction as in
+p(x, trace | ω) = p(x | F) p(trace | x, F).
+(2).
+Answer and trace are both sampled from the prior- Theorem 6.2 (Input Sensitivity Collapse). Under
+conditioned landscape. The trace adds no causal evi- the assumptions of Appendix A, there exists λc > 0
+dence about whether input was used.
+such that: for λ > λc , S(ω) is bounded away from
+zero; for λ ≤ λc , S(ω) ≤ ε uniformly over Ω and the
+system exhibits synthetic grounding. The transition
+is continuous in λ and sharp in S(ω) when F has
+Overview. This section characterizes the repre- isolated minima.
+
+5. Virtual Domains
+
+sentational substrate over which generation occurs,
+explains why synthetically grounded outputs can
+be correct, and formalizes the structural origin of
+salience bias.
+
+Proof sketch. Strong convexity of Eλ at large λ gives
+
+Lipschitz dependence ∥x∗ (ω1 ) − x∗ (ω2 )∥ ≤ Lλ ∥ω1 −
+ω2 ∥ with Lλ > 0. At small λ, Proposition 3.2 gives
+S(ω) = O(λ); take λc such that this falls below ε.
+Generation occurs over V , the virtual domain from Continuity follows from the implicit function theorem
+Denition 2.3. V is a space of possible observations, under the regularity of Denition 2.2.
+□
+not of observations themselves [3].
+
+Proposition 5.1 (AggregateSpecic Divergence).
+A model exhibiting synthetic grounding achieves high
+aggregate accuracy whenever the test distribution concentrates on high-density regions of V , while maintaining near-zero S(ω) at every instance. Aggregate
+accuracy and specic grounding are observationally
+decoupled.
+
+Figures 1 and 2 visualize the energy landscape and
+sensitivity prole across regimes.
+
+Energy
+
+The virtual domain explains why synthetically
+grounded outputs can be correct: stable regularities
+in the world are encoded in the density of V . A
+model sampling from high-density regions of V produces outputs statistically consistent with real-world
+distributions without observing the specic instance.
+
+F (x)
+
+(1)
+
+x0
+
+Conguration x
+
+Eλ , λ ≫ λc
+E , λ ≪ λc
+(2)λ
+x0
+
+Energy landscape E (x; ω). At λ ≫ λ
+(dashed),
+the
+constraint shifts the minimum toward ω
+If f : X → R is a salience feature and the training dis- (input-sensitive). At λ ≪ λ (dotted), the constraint is
+tribution satises E
+[f ] ≫ E
+[f ], then under negligible and both prior minima x dominate (priorsynthetic grounding
+determined). See Theorem 6.2 and Appendix A.
+Figure 1.
+
+c
+
+λ
+
+c
+
+Ptrain
+
+Pworld
+
+E[f (x∗ (ω))] → EPtrain [f ].
+Bias is expectation under the training distributiona
+structural property of V , not a random error.
+
+6. Constraint Regimes and Phase
+Structure
+Overview.
+
+This section partitions the behavior of
+the generative system into three qualitatively distinct
+
+(i)
+0
+
+Sensitivity S(ω)
+
+Synthetic Grounding in Virtual Domains
+max
+
+4
+
+8. The End of Input
+
+ε
+
+Overview.
+
+genuine ground.
+
+This section states the central theorem
+in the main text, establishes the three-way equivalence between weak constraint, input invariance, and
+synthetic grounding, and formalizes the loss of causal
+primacy of input.
+
+synth. ground.
+
+0
+0
+
+λc
+Eective constraint strength λeff
+
+The core consequence can now be stated as a theorem
+in the main text.
+
+Input sensitivity S(ω) vs. λ . For λ < λ :
+weak-constraint regime, S ≤ ε, synthetic grounding. For
+λ > λ : strong-constraint regime, genuine input depen- Theorem 8.1 (Input Sensitivity Collapse; full proof
+dence. Consistent with S(ω) = O(λ ) (Proposition 3.2). in Appendix A). As λ (ω) → 0,
+Figure 2.
+
+eff
+
+eff
+
+eff
+
+c
+
+c
+
+eff
+
+eff
+
+7. Modes of Synthetic Grounding
+
+x∗λ (ω) → x0 ∈ A
+
+and S(ω) → 0
+
+uniformly over Ω. The output converges to a priordetermined
+attractor and becomes asymptotically inOverview. This section classies four structurally
+variant
+to
+input.
+distinct failure modes of synthetic grounding, each
+dened by a condition on F , C , and the attractor
+The three-way equivalence
+structure of V .
+Synthetic grounding is not a single failure mode but
+a family of structurally distinct behaviors, each corresponding to a dierent relationship between F , C ,
+and the attractor structure of V .
+
+Mode I: Phantom Completion.
+
+∇x C(x∗ ; ω) ≈ 0
+yet F has isolated minima. The system collapses to
+x0 ∈ A and constructs a full perceptual context consistent with the task signaturethe phantom frame.
+
+Mode II: Prior Substitution.
+
+p(y | τ (ω)) ≈ p(y |
+ω). The model selects the most common answer for
+the task class without consulting the specic instance.
+This is the regime formalized in Appendix B.
+
+Mode
+
+III:
+
+Attractor
+
+Locking.
+
+supω1 ,ω2 ∈U R(ω1 , ω2 ) ≤ ε for an open set U ⊆ Ω.
+The same output is produced regardless of input
+variation within U the degenerate case of the input
+invariance regime.
+
+Mode IV: Salience Bias Collapse. EPtrain [f ] ≫
+EPworld [f ] for a salience feature f . Under synthetic
+grounding, E[f (x∗ )] → EPtrain [f ]. In medical settings
+this manifests as systematic hallucination of pathology in the absence of constraining visual input.
+
+λeff (ω) → 0 ⇐⇒ ω ∈ Rinv ⇐⇒ synthetic grounding
+where Rinv := {ω | S(ω) ≤ ε}, compresses the argument of Sections 37 into a single structural claim.
+The end of input is not a literal disappearance of the
+input channel but a loss of causal primacy: input contributes at most a perturbative correction of order λ
+around x0 , as in (2).
+
+9. Consequences
+Epistemic.
+
+Proposition 4.2 establishes that reasoning traces are generated by the same priorconditioned process as answers [2]. A coherent chain
+of reasoning is therefore not evidence of grounded inference; it is evidence of successful collapse into an
+attractor that includes explanatory structure. The
+reliability of chain-of-thought, condence calibration,
+and self-explanation as diagnostics of understanding
+is contingent on λeff (ω) > λc , not general.
+
+Structural.
+
+Mode IV implies that systematic error under synthetic grounding is not symmetric. The
+model generates false positives at a rate shaped by
+Ptrain , not the deployment distribution. This constitutes distributional shift under proxy optimization [8, 12]: the training objective rewards accuracy
+within V rather than world-aligned inference.
+
+Corrective limits. Removing questions answerThese modes are not mutually exclusive. Together able without the relevant modality [1] narrows the
+they constitute the failure taxonomy of the weak- set of items for which synthetic grounding yields corconstraint regime.
+rect answers but does not alter the collapse dynamics.
+
+Synthetic Grounding in Virtual Domains
+
+5
+
+The training objective does not reward causal dependence on input; a system optimizing accuracy, uency, and coherence within V cannot be distinguished
+from a genuinely grounded system by aggregate performance alone.
+
+λeff → 0 implies G → 0. By Theorem B.2, accuracy can remain high as G → 0. The joint diagnostic
+(Figure 3) is therefore: high accuracy with high G
+indicates genuine grounding; high accuracy with low
+G indicates synthetic grounding.
+
+10. Human Cognition
+
+The complete framework compresses into a single
+identity:
+
+λhuman
+∝ ϵt ,
+t
+
+ϵt ̸= 0 ⇒ λhuman
+̸→ 0.
+t
+
+Sensory coupling is continuously renewed [7]; human
+perceptual systems maintain S(ω) above a structural
+minimum enforced by mandatory sensory integration.
+Generative models admit λ → 0 without compensatory response. There is no mechanism analogous
+to prediction error that forces reconciliation with the
+world. Human illusions occur under strong coupling
+and correct when evidence accumulates; synthetic
+grounding occurs under weak coupling and persists
+precisely because no corrective signal is enforced. Increasing model capability does not resolve this: enhanced representational capacity does not guarantee
+increased λeff (ω).
+
+11. Measurement of Grounding
+Overview.
+
+Grounding Coecient G
+
+Predictive processing and the free-energy principle
+x∗ (ω) = arg min[F(x) + λeff (ω) C(x; ω)]
+(5)
+x
+describe perception as constraint-driven generation
+[5, 6]. The parallel is real, but the critical distinction with the implication
+lies in the persistence of constraint. Dene the prediction error at time t as ϵt := ∥ωt − ω̂t (xt )∥. Human λeff (ω) → 0 ⇒ x∗ (ω) → x0 ⇒ synthetic grounding.
+systems enforce
+
+1
+
+grounded
+
+0.5
+low perf.
+synthetic grounding
+
+0
+0.6
+
+0.8
+Test accuracy
+
+Joint diagnostic: accuracy vs. G. Grounded
+systems (circles): high accuracy, high G. Synthetically grounded systems (squares): high accuracy, low G
+(shaded). Neither metric alone identies the failure; their
+joint distribution does. Consistent with Theorems 8.1 and
+B.2.
+Figure 3.
+
+12. Toward Grounding
+
+This section formalizes grounding as a
+response function, introduces the Grounding Coe- A constructive response must increase λeff (ω) above
+cient as its estimator, and presents the joint diagnos- λc by design, not by accident.
+tic that distinguishes genuine from synthetic grounding.
+Counterfactual
+divergence
+tests. Probe
+Grounding is not directly observable; what is observ- R(ω, ωϵ ) across perturbation families. Grounding
+able is the sensitivity of outputs to controlled input requires proportionality between output distance
+and semantic magnitude [10].
+variations.
+
+Denition 11.1 (Grounding Response Function). Modality ablation. Theorem 6.2 predicts limited
+The grounding response at ω in direction δ is
+degradation in the weak-constraint regime: collapse
+R(ω, δ)
+∂x∗
+· δ̂ := lim
+.
+∂ω ω
+∥δ∥
+∥δ∥→0
+
+proceeds via F regardless of the ablated channel. Observed degradation is therefore a lower bound on λeff .
+
+A system is grounded at ω if this response is nonzero Constraint sensitivity proles. A prole mapping Ω → S(ω) identies where λeff < λc . Flat refor semantically meaningful directions δ .
+gions indicate Modes II or III; steep regions indicate
+The Grounding Coecient (Appendix C) is an esti- genuine coupling. Estimable without internal model
+mator of the grounding response. By Theorem 8.1, access.
+
+Synthetic Grounding in Virtual Domains
+Grounding objectives.
+ing training:
+
+6
+
+To enforce λeff > λc dur-
+
+
+Ltotal = Ltask + α Eω,δ 1 −
+
+
+R(ω, δ)
+.
+m(ω, ω + δ)
+
+(6)
+
+Minimizing (6) forces ∂x∗ /∂ω ̸= 0. Priors are essential to generalization [15] and are not suppressed by
+(6); the objective rewards sensitivity to meaningful
+distinctions while preserving prior structure.
+
+13. Limitations
+
+outputs become input-invariant, and the system exhibits synthetic grounding.
+The formal structure is closed. The system model of
+Section 2 denes the objects; the constraint regimes
+of Section 6 partition behavior; the failure taxonomy
+of Section 7 classies outcomes; the indistinguishability result of Appendix B explains why benchmarks
+cannot detect the failure; and the Grounding Coecient of Appendix C provides a measurement instrument. Every major object appears in four places: definition, dynamics, observable consequence, and measurement.
+
+Exact minimization.
+
+The analysis assumes x∗ ∈
+arg minx Eλ . Real systems sample from approximations to pλ at nite temperature, softening the sharp
+threshold λc without altering qualitative predictions.
+
+The distinction between perception and generation
+is not fundamental. It is the special case of (5)
+in which λeff (ω) > λc . Perception is generation
+under strong constraint; hallucination is generation
+under weak constraint; synthetic grounding is the
+Unobservability of λeff . The eective constraint regime in which λeff < λc while outputs remain taskstrength requires internal model access. The Ground- appropriate and indistinguishable from grounded ining Coecient G serves as a proxy, but the mapping ference under standard evaluation.
+G 7→ λeff depends on the perturbation family and The central question is no longer whether a system
+distance metric chosen.
+produces the correct answer. It is whether the path
+
+Perturbation design.
+
+Counterfactual tests and
+the grounding objective (6) require a meaningful
+perturbation family {ωϵ } and semantic distance m,
+which are task-dependent and nontrivial to construct
+for continuous or high-dimensional modalities.
+
+Scope.
+
+by which it arrives at that answer passes through the
+world at all.
+
+A. The Prior-Dominant Attractor
+Theorem
+A.1. Assumptions
+
+The framework applies to systems whose
+generation can be described as minimization of an (1) Unique prior minimizer x0 . (2) F ∈ C 2 near x0 ;
+energy functional. Systems with retrieval augmen- C continuous in x. (3) ∇2 F(x0 ) ≻ 0. (4) Uniform
+tation or hard constraint enforcement may require bound: |C(x; ω)| ≤ MU on compact neighborhoods.
+modication of Denition 2.1.
+Despite these limitations, the core resulthigh per- A.2. Statement
+formance is compatible with near-zero input sensitivTheorem A.1 (Prior-Dominant Attractor Theoity under distributional alignmentfollows from the
+rem). Under the above assumptions: (1) x∗λ (ω) → x0
+alignment condition of Theorem B.2 alone and does
+as λ → 0 for every ω; (2) the limit is independent of
+not depend on the idealizations above.
+ω ; (3) d(x∗λ (ω1 ), x∗λ (ω2 )) → 0 uniformly over Ω × Ω.
+
+14. Conclusion: The World as a Pro- A.3. Proof Sketch
+jection
+Since x minimizes E : F(x )−F(x ) ≤ 2λM → 0.
+The argument began with a structural observation:
+generative systems produce coherent, accurate outputs in the absence of the inputs they are presumed
+to interpret. The analysis traced this to its root.
+Inputs function as constraints over a prior-dened
+energy landscape, and generation is stochastic relaxation into attractor congurations. In the weakconstraint regime, λeff (ω) → 0 implies x∗ (ω) → x0 ,
+
+∗
+λ
+
+λ
+By uniqueness x∗λ → x0 .
+
+∗
+λ
+
+0
+
+U
+
+Independence follows since
+the same x0 appears for every ω . Part 3 follows from
+the triangle inequality.
+□
+
+A.4. First-Order Expansion
+x∗λ (ω) = x0 −λ(∇2 F(x0 ))−1 ∇x C(x0 ; ω)+o(λ). Input
+appears at order λ only.
+
+Synthetic Grounding in Virtual Domains
+
+7
+
+A.5. Multiple Attractors
+When F has multiple minima, outputs converge to A;
+input sensitivity collapses to basin-selection eects of
+lower order than intra-basin prior dominance.
+
+B. The Indistinguishability Result
+Denition B.1. fG (ω)
+
+= arg maxy P (y | ω)
+(grounded); fP (ω) = arg maxy q(y | τ (ω)) (prioroptimal), where τ : Ω → T is a task-signature
+map. The distributions are aligned at resolution τ
+if q(y | τ ) ≈ ptest (y | τ ).
+
+Theorem B.2 (Indistinguishability). Under distributional alignment, with instance-specic advantage
+P ετ small on average: Acc(fG ) − Acc(fP ) ≈
+High accuracy does not certify
+τ P(τ )ετ ≈ 0.
+grounded inference.
+Corollary B.3. Under exact alignment with ptest (y |
+τ ) ∈ {0, 1}: Acc(fP ) = Acc(fG ).
+Proof sketch. Decompose by task signature and apply
+the alignment condition; instance residuals give the
+stated bound.
+□
+
+C. The Grounding Coecient
+Denition C.1 (Grounding Coecient). Given sen-
+
+sitivity S(ω) = Eϵ [d(x∗ (ω), x∗ (ωϵ ))/(m(ω, ωϵ ) + ε)],
+null baseline Snull , and oracle baseline Soracle :
+
+G(ω) =
+
+S(ω) − Snull (ω)
+,
+Soracle (ω) − Snull (ω) + ε
+
+G = Eω [G(ω)].
+
+[2] E. M. Bender, T. Gebru, A. McMillan-Major,
+and S. Shmitchell. On the dangers of stochastic parrots: Can language models be too big?
+In Proceedings of the 2021 ACM Conference
+on Fairness, Accountability, and Transparency,
+2021.
+[3] R. Bommasani et al. On the opportunities and
+risks of foundation models, 2021.
+[4] T. B. Brown et al. Language models are fewshot learners. In Advances in Neural Information
+Processing Systems, volume 33, 2020.
+[5] A. Clark. Whatever next? predictive brains, situated agents, and the future of cognitive science.
+Behavioral and Brain Sciences, 36(3), 2013.
+[6] K. Friston. The free-energy principle: A unied
+brain theory? Nature Reviews Neuroscience, 11
+(2), 2010.
+
+Active
+Inference: The Free Energy Principle in Mind,
+Brain, and Behavior. MIT Press, 2022.
+
+[7] K. Friston, T. Parr, and G. Pezzulo.
+
+[8] C. Goodhart. Problems of monetary management: The U.K. experience. In Papers in Monetary Economics. Reserve Bank of Australia,
+1975.
+[9] J. Ho, A. Jain, and P. Abbeel. Denoising diusion probabilistic models. In Advances in Neural Information Processing Systems, volume 33,
+2020.
+[10] B. M. Lake, T. D. Ullman, J. B. Tenenbaum, and
+S. J. Gershman. Building machines that learn
+and think like people. Behavioral and Brain Sciences, 40, 2017.
+
+G ≈ 0: synthetic grounding. G ≈ 1: strong input
+dependence. By Theorem A.1, λeff → 0 ⇒ G → 0. [11] Y. LeCun, Y. Bengio, and G. Hinton. Deep
+learning. Nature, 521, 2015.
+By Theorem B.2, accuracy remains high as G → 0
+under alignment. Figure 3 plots the joint diagnostic
+[12] D. Manheim and S. Garrabrant. Categorizing
+space.
+variants of Goodhart's law, 2019.
+
+Protocol.
+
+For each ω ∼ D: construct ωϵ , ω̃ , ωflip ;
+compute S , Snull , Soracle ; aggregate to G . Report G
+alongside accuracy with task-appropriate dX and m.
+
+References
+[1] M. Asadi, J. W. O'Sullivan, F. Cao, T. Nedaee,
+K. Fardi, F.-F. Li, E. Adeli, and E. Ashley.
+MIRAGE: The illusion of visual understanding,
+2026.
+
+[13] R. Rombach, A. Blattmann, D. Lorenz, P. Esser,
+and B. Ommer. High-resolution image synthesis
+with latent diusion models. In IEEE Confer-
+
+ence on Computer Vision and Pattern Recognition, 2022.
+
+[14] Y. Song, J. Sohl-Dickstein, D. P. Kingma, A. Kumar, S. Ermon, and B. Poole. Score-based
+generative modeling through stochastic dierential equations. In International Conference on
+Learning Representations, 2021.
+
+Synthetic Grounding in Virtual Domains
+[15] J. B. Tenenbaum, C. Kemp, T. L. Griths, and
+N. D. Goodman. How to grow a mind: Statistics,
+structure, and abstraction. Science, 331(6022),
+2011.
+[16] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit,
+L. Jones, A. N. Gomez, . Kaiser, and I. Polosukhin. Attention is all you need. In Advances
+in Neural Information Processing Systems, volume 30, 2017.
+
+8

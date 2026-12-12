@@ -1,0 +1,803 @@
+P REFERENCE F IELDS ON S EMANTIC
+M ANIFOLDS
+Directional Constraints, Spectral Admissibility,
+and Random Geometric Graph Structure
+Flyxion
+June 2026
+Abstract
+We develop a geometric theory of preference-guided navigation over
+corpora represented as high-dimensional random geometric graphs. A
+user’s evolving preference is modeled as a time-dependent unit vector
+Φt in a semantic embedding space E = Rd , inducing a scalar preference
+field ft (v) = ⟨Φt , v⟩ over the corpus manifold M ⊂ S d−1 . The admissible neighborhood At (θ) = {i : ft (vi ) ≥ θ} forms the primary object of
+study: the set of corpus items accessible to the current preference state.
+We establish that this neighborhood has the structure of a subgraph of
+a spherical random geometric graph, with clique probabilities governed
+by the triangle-penalty corrections of Hunter, Milojević, and Sudakov. We
+identify the anisotropic centroid bias of pretrained embeddings as an inadmissible subspace whose removal via spectral filtering sharpens the
+discriminative geometry of the preference field. The central result is a
+dimensionless order parameter Λt (θ) = n3θ p3θ /d governing a phase transition: below the critical threshold the admissible neighborhood is statistically indistinguishable from an Erdős–Rényi random graph and geometric structure is undetectable; above it, the spherical geometry is present
+and the preference field resolves genuine semantic clusters. This order
+parameter unifies the field dynamics, spectral admissibility, and graphtheoretic clique structure into a single geometric framework applicable
+to literature exploration, memory retrieval, recommendation, and semantic search.
+
+1
+
+C ONTENTS
+1
+
+Introduction
+
+3
+
+2
+
+Preference Fields as Directional Constraints
+2.1 Semantic Embedding and the Corpus Manifold . . . . . . . . . .
+2.2 The Preference Field . . . . . . . . . . . . . . . . . . . . . . . . .
+2.3 Field Dynamics Under Preference Accumulation . . . . . . . . .
+2.4 Admissible Neighborhoods . . . . . . . . . . . . . . . . . . . . .
+
+4
+4
+4
+4
+5
+
+3
+
+Random Geometric Graph Structure of the Corpus
+3.1 The Spherical RGG Model . . . . . . . . . . . . . . . . . . . . . .
+3.2 Triangle Penalty and Clique Suppression . . . . . . . . . . . . .
+3.3 Clique Number of the Admissible Neighborhood . . . . . . . .
+
+6
+6
+6
+7
+
+4
+
+Spectral Admissibility of Embedding Geometry
+4.1 Anisotropy as Inadmissibility . . . . . . . . . . . . . . . . . . . .
+4.2 EmbedFilter as Admissibility Enforcement . . . . . . . . . . . .
+4.3 Effect on Preference Field Discriminability . . . . . . . . . . . . .
+
+8
+8
+9
+9
+
+5 The Indistinguishability Threshold and Regime Transitions
+5.1 The Signed Triangle Count as a Geometric Statistic . . . . . . . .
+5.2 The Regime Indicator . . . . . . . . . . . . . . . . . . . . . . . . .
+5.3 Implications for Navigation . . . . . . . . . . . . . . . . . . . . .
+
+10
+10
+11
+12
+
+6
+
+Discussion
+6.1 Connections to Constraint-Based Field Frameworks . . . . . . .
+
+12
+13
+
+7
+
+Future Directions
+7.1 Adaptive Spectral Admissibility . . . . . . . . . . . . . . . . . . .
+7.2 Continuous Field Theory: From Projector to Connection . . . . .
+7.3 The Continuous Regime Indicator . . . . . . . . . . . . . . . . .
+7.4 Sheaf-Theoretic Admissibility and Global Sections . . . . . . . .
+7.5 Ramsey-Theoretic Stopping Criteria . . . . . . . . . . . . . . . .
+7.6 Formal Functorial Unification . . . . . . . . . . . . . . . . . . . .
+
+14
+14
+14
+15
+15
+16
+16
+
+8
+
+Mathematical Summary
+
+17
+
+2
+
+1.
+
+I NTRODUCTION
+
+Many information systems can be understood as the problem of navigating
+a high-dimensional semantic manifold under evolving constraints. Classical
+approaches emphasize retrieval, ranking, and optimization against a fixed
+query. The present work examines a structurally different setting: navigation
+driven by a preference field that evolves in response to the navigator’s encounters with the manifold itself. The query is not given in advance; it is constructed through interaction, and the geometry of the space shapes both what
+is accessible and what the evolving field can discriminate.
+This setting arises whenever users explore a corpus whose internal structure
+is represented by embeddings in a high-dimensional metric space. When preference is encoded as a direction Φt in that space, evaluating items by ⟨Φt , vi ⟩ is
+not a retrieval operation but a field evaluation: a measurement of how well each
+point in the corpus aligns with the current constraint. The natural questions
+then become geometric. How does the field evolve? What is the structure of
+the region it selects? How does the ambient geometry of the embedding space
+govern the possible shapes of coherent preference neighborhoods? When does
+the geometry become detectable and meaningful?
+We address these questions by developing three interlocking theoretical structures. The first is a formal framework for preference fields as directional constraints over manifolds, including a precise account of how ratings update the
+field and how the field induces a family of admissible neighborhoods (Section 2). The second is a random geometric graph characterization of the highalignment sub-corpus, drawing on recent results in Ramsey theory to bound
+the coherent cluster size and identify the triangle density as a diagnostic of
+geometric regime (Sections 3 and 5). The third is a spectral admissibility analysis of the embedding geometry itself, connecting the anisotropy of pretrained
+embeddings to a natural notion of inadmissible subspace and characterizing
+spectral filtering as admissibility enforcement (Section 4).
+The paper is organized to be progressively more abstract. Early sections establish concrete objects; later sections develop the connections between them. We
+assume throughout that E = Rd with d large (specifically d = 512 in the CLIP
+ViT-B/32 setting, but most results hold for general d) and that items are represented as unit vectors vi ∈ S d−1 . Section 6 places the framework in the context
+of related field theories; no familiarity with those frameworks is required for
+the main results.
+
+3
+
+2.
+
+P REFERENCE F IELDS AS D IRECTIONAL C ONSTRAINTS
+
+2.1.
+
+Semantic Embedding and the Corpus Manifold
+
+Let E = Rd be a semantic embedding space equipped with the standard inner
+product. A corpus C = {c1 , . . . , cN } is a finite collection of items, each associated with a unit vector vi ∈ S d−1 via an embedding map ϕ : C → S d−1 .
+Definition 2.1 (Corpus manifold). The corpus manifold M ⊂ S d−1 is the image
+P
+v for the corpus centroid (not necessarily of unit
+ϕ(C). We write v̄ = N1 N
+PN i=1 i 2
+1
+2
+norm) and σ = N i=1 ∥vi − v̄∥ for the corpus dispersion.
+The embedding space for pretrained vision-language models (CLIP) and language models approximates a semantic manifold: inner products ⟨vi , vj ⟩ correlate with human-perceived similarity between items ci and cj [1]. This grounding is what makes the preference field semantically meaningful; without it the
+framework reduces to arbitrary geometry.
+2.2.
+
+The Preference Field
+
+Definition 2.2 (Preference field). A preference field at time t is a unit vector
+Φt ∈ S d−1 . It induces a scalar alignment function
+ft : S d−1 → [−1, 1],
+
+ft (v) = ⟨Φt , v⟩,
+
+(1)
+
+ft (vi ) = ⟨Φt , vi ⟩
+
+(2)
+
+and its restriction to the corpus manifold
+ft ↾M : M → [−1, 1],
+is the discrete preference field over C.
+The discrete preference field is not a ranking: it is the trace of a continuous linear functional on S d−1 evaluated at the corpus sample points. This distinction
+matters. A ranking selects a permutation of C with no structure beyond order.
+The preference field selects a direction in E, and that direction generalizes continuously to any item whose embedding can be computed, whether or not it
+appears in C.
+2.3.
+
+Field Dynamics Under Preference Accumulation
+
+Let Rt = {(i, ri )} be the set of rated items at time t, where ri ∈ R is a scalar rating with sgn(ri ) indicating positive or negative preference. Define the weighted
+
+4
+
+sum
+Φ̃t =
+
+X
+
+w(ri ) vi ,
+
+w(r) = sgn(r) · (1 + κ|r|),
+
+(3)
+
+(i,ri )∈Rt
+
+for a sensitivity parameter κ > 0. When Φ̃t ̸= 0, the updated preference field
+is
+Φ̃t
+Φt =
+.
+(4)
+∥Φ̃t ∥
+Proposition 2.1 (Monotone convergence under consistent preference). Suppose
+all ratings in Rt are positive (ri > 0 for all i) and the rated items lie within a geodesic
+ball Bρ (Φ∗ ) ⊂ S d−1 of radius ρ < π/2 around some direction Φ∗ ∈ S d−1 . Then
+⟨Φt , Φ∗ ⟩ ≥ cos ρ > 0 and ⟨Φt , Φ∗ ⟩ is non-decreasing as new positively-rated items
+are added from Bρ (Φ∗ ).
+Proof. The normalized sum of vectors within a geodesic ball of radius ρ < π/2
+has positive inner product with any vector in the ball. Adding a new vector
+vj ∈ Bρ (Φ∗ ) to Φ̃t moves the sum further into the half-space {v : ⟨v, Φ∗ ⟩ > 0},
+since ⟨vj , Φ∗ ⟩ > cos ρ > 0. Normalization preserves the sign and the bound
+follows from the convexity of geodesic balls on S d−1 .
+2.4.
+
+Admissible Neighborhoods
+
+Definition 2.3 (Admissible neighborhood). For threshold θ ∈ [−1, 1], the admissible neighborhood of the field Φt at level θ is
+At (θ) = {i ∈ C : ft (vi ) ≥ θ}.
+
+(5)
+
+The inadmissible set at level θ is C \ At (θ).
+As θ increases, At (θ) shrinks: only items tightly aligned with the current field
+direction remain admissible. The trajectory of At (θ) as t increases characterizes
+how navigation concentrates the preference field. In an embedding space with
+good semantic structure, At (θ) for large θ should correspond to a semantically
+coherent neighborhood of ϕ−1 (Φt )—the “concept nearest to the current field
+direction.”
+Remark 2.1. In practice, θ is not set explicitly but is induced by a softmax
+sampling distribution with temperature T > 0:
+
+
+st (i)
+Pt (i) ∝ exp
+,
+T
+
+(6)
+
+where st (i) = αft (vi ) + (auxiliary terms) and α > 0 bounds the alignment
+5
+
+contribution. Items in At (θ) receive disproportionate sampling probability, inducing a soft version of the hard thresholding above.
+
+3.
+
+R ANDOM G EOMETRIC G RAPH S TRUCTURE OF THE C ORPUS
+
+3.1.
+
+The Spherical RGG Model
+
+We now establish the formal relationship between the preference field threshold structure and spherical random geometric graphs. The Gaussian random
+geometric graph G(n, d, p) of Hunter, Milojević, and Sudakov [2] samples n vec√
+iid
+tors x1 , . . . , xn ∼ N (0, d1 Id ) and connects xi , xj if ⟨xi , xj ⟩ ≥ cp / d, where cp is
+chosen so that each edge has marginal probability p. This is the Gaussian analogue of the spherical RGG; in high dimension, Gaussian vectors concentrate
+on a sphere of radius ≈ 1, making the two models asymptotically close.
+Definition 3.1 (Threshold graph of the preference field). For threshold θ, the
+threshold graph Gt (θ) has vertex set At (θ) and connects i, j ∈ At (θ) if ⟨vi , vj ⟩ ≥ θ′
+for some proximity threshold θ′ induced by θ and the corpus geometry.
+Proposition 3.1 (RGG identification). If the corpus embeddings {vi } are drawn
+from a distribution on S d−1 whose conditional distribution given ⟨vi , Φt ⟩ ≥ θ is approximately uniform on the spherical cap {v ∈ S d−1 : ⟨v, Φt ⟩ ≥ θ}, then Gt (θ) is
+approximately distributed as a spherical RGG on |At (θ)| vertices with edge probability determined by the angular diameter of the cap.
+The “approximately uniform” condition holds to a first approximation for corpora generated by diffusion models conditioned on a fixed prompt, since the
+prompt induces a Gaussian-like perturbation around the prompt direction in
+CLIP space rather than a hard angular cutoff. The approximation improves as
+d grows relative to the angular radius of the cap.
+3.2.
+
+Triangle Penalty and Clique Suppression
+
+The key geometric fact distinguishing an RGG from Gn,p is the triangle penalty:
+edges in the RGG are not independent because shared proximity to the preference direction correlates pairs of items. Hunter, Milojević, and Sudakov quantify this precisely for the Gaussian model.
+√
+2
+Let a = e−cp /2 / 2π where cp is the inner-product threshold parameter. Define
+the per-triangle correction factors
+a3 p 3
+δr = 1 − √ ,
+d
+
+δb = 1 +
+6
+
+a3 (1 − p)3
+√
+.
+d
+
+(7)
+
+Theorem 3.1 (Clique probability bounds, Hunter–Milojević–Sudakov [2]). Let
+G ∼ G(n, d, p) with d ≥ D2 ℓ2 where D is sufficiently large. Then:
+ 3 3  
+
+ℓ
+ap ℓ
+(
+)
+2
+1 + O D1 ,
+Pred,ℓ ≤ p exp − √
+d 3
+ 3
+ 
+3
+
+ℓ
+a
+(1
+−
+p)
+ℓ
+(
+)
+√
+Pblue,ℓ ≤ (1 − p) 2 exp
+1 + O D1 .
+3
+d
+
+(8)
+(9)
+
+The interpretation in our setting is the following. Color an item i ∈ C “blue” if
+ft (vi ) ≥ θ (it lies in the admissible neighborhood) and “red” if ft (vi ) < θ. Blue
+items are those close to Φt ; red items are those far from it. Then:
+• Blue cliques (fully admissible clusters) form with slightly higher probability than Gn,p predicts (δb > 1): proximity to the field direction is selfreinforcing, and items aligned with Φt tend to be mutually aligned.
+• Red cliques (fully inadmissible clusters) form with exponentially lower
+probability than Gn,p predicts: items forced far from Φt are correspondingly close to each other, making large mutually-distant (inadmissible)
+sets geometrically unlikely.
+
+The exponential suppression in (8) grows as 3ℓ —one triangle per triple in the
+clique—reflecting the cumulative geometric cost of each triangular constraint.
+This is the mathematical expression of the intuition that “inadmissible regions
+do not support large coherent clusters.”
+3.3.
+
+Clique Number of the Admissible Neighborhood
+
+Definition 3.2 (Field clique number). The field clique number ωt (θ) is the size
+of the largest clique in the threshold graph Gt (θ): the maximum k such that k
+items in At (θ) are mutually within inner-product distance θ′ of each other.
+Corollary 3.1 (Clique bound under geometric constraint). Under the RGG identification of Proposition 3.1, with nθ = |At (θ)| and edge probability pθ :
+
+
+
+1
+.
+E[ωt (θ)] ≲ 2 log1/(1−pθ ) nθ · 1 + O √
+d
+
+(10)
+
+(k)
+The correction factor is negative (δb 3 > 1 amplifies rather than suppresses blue
+cliques), but grows slowly compared to the independent Gn,p upper bound.
+The corollary establishes that the field clique number is bounded independently of session length or rating history—it depends only on the corpus size
+
+7
+
+nθ and the edge probability pθ at the given alignment threshold. No amount of
+additional interaction can cause the admissible neighborhood to contain a coherent cluster larger than what the ambient spherical geometry permits. This
+is a structural, not empirical, constraint on preference field convergence.
+
+4.
+
+S PECTRAL A DMISSIBILITY OF E MBEDDING G EOMETRY
+
+4.1.
+
+Anisotropy as Inadmissibility
+
+Pretrained embedding models produce representations that are anisotropic: the
+image of the embedding map ϕ : C → S d−1 is not uniformly distributed over
+the sphere but concentrates in a narrow cone [4]. The centroid of this cone,
+N
+
+1 X
+vi ,
+v̄ =
+N i=1
+
+(11)
+
+is non-zero and can be large in norm relative to the dispersion σ. When ∥v̄∥
+is large, every item has non-negligible inner product with v̄, regardless of semantic content.
+This creates a systematic distortion of the preference field. In the weak-field
+regime (early in navigation, when Φt has not yet separated from v̄), the alignment ft (vi ) = ⟨Φt , vi ⟩ ≈ ⟨v̄, vi ⟩ for most items i, making ft ↾M approximately
+constant and semantically uninformative. The field cannot discriminate until
+Φt has moved sufficiently far from v̄ to produce meaningful variance.
+Definition 4.1 (Admissible and inadmissible subspaces). Let WU be the unembedding matrix of a language or vision-language model, with singular value
+decomposition WU = U ΣV ⊤ . The edge-spectrum subspace is
+Vedge = span{V[k] : k ∈ Kedge },
+
+(12)
+
+where Kedge indexes the singular dimensions with either the largest or smallest singular values—the boundary of the spectrum. The bulk subspace is its
+⊥
+complement: Vbulk = Vedge
+.
+A vector v ∈ Rd is spectrally admissible if ∥Πedge v∥/∥v∥ < ε for some threshold
+ε > 0, where Πedge is the orthogonal projector onto Vedge .
+Wu et al. [3] establish, via Logit Spectroscopy, that Vedge is precisely the subspace responsible for writing high-frequency, semantically uninformative tokens into the embedding space. The corpus centroid v̄ lies predominantly in
+
+8
+
+Vedge ; removing the edge-spectrum projection eliminates the centroid bias and
+redistributes embeddings more isotropically over S d−1 .
+4.2.
+
+EmbedFilter as Admissibility Enforcement
+
+Definition 4.2 (EmbedFilter transformation [3]). The Bulk Spectrum Transformation with filtering ratio τ is the linear map
+Φτ : Rd → Rk ,
+
+Φτ (v) = V [lτ : rτ ]⊤ v,
+
+(13)
+
+where k = rτ − lτ ≈ d/τ , and lτ , rτ bound the retained bulk indices. The filtered
+embedding is ṽ = Φτ (v).
+Proposition 4.1 (EmbedFilter as inadmissibility removal). The EmbedFilter transformation satisfies:
+(i) Projection identity. Φτ = (I − Πedge ) + Πbulk , up to re-indexing. In particular,
+ṽ = (I − Πedge )v up to rotation within the bulk.
+(ii) Distance preservation. For any v, w ∈ Rd , ∥Φτ (v) − Φτ (w)∥2 = ∥v − w∥2
+within the bulk subspace.
+(iii) Centroid elimination. If v̄ ∈ Vedge then Φτ (v̄) = 0.
+(iv) Admissibility enforcement. Every ṽi = Φτ (vi ) is spectrally admissible with
+respect to the original edge-spectrum projector.
+Proof. (i) follows from the orthogonality of the singular vectors of V . (ii) follows from the fact that V [lτ : rτ ] consists of columns of an orthogonal matrix,
+hence is an isometry on its domain. (iii) holds when the centroid is exactly in
+the edge subspace; in practice this is approximate, and the quality of centroid
+elimination depends on how concentrated v̄ is in Vedge . (iv) is immediate from
+(i): after projection, the edge-spectrum component of ṽi is zero.
+4.3.
+
+Effect on Preference Field Discriminability
+
+After applying EmbedFilter, the filtered preference field
+f˜t (vi ) = ⟨Φ̃t , ṽi ⟩
+
+9
+
+(14)
+
+operates in the bulk subspace Vbulk . Because the centroid bias has been removed, the variance
+N
+
+1 X˜
+Vari [f˜t (vi )] =
+ft (vi )2 −
+N i=1
+
+!2
+N
+1 X˜
+ft (vi )
+N i=1
+
+(15)
+
+is strictly larger than Vari [ft (vi )] whenever Φt has a non-negligible edge-spectrum
+component—that is, whenever the unfiltered field is being partially driven by
+the centroid attractor. This variance increase directly improves the discriminative resolution of the preference field, allowing meaningful alignment differences to emerge earlier in the navigation trajectory.
+Empirically, Wu et al. report up to 14% improvement in MTEB downstream
+task performance across Qwen, Llama, and Mistral backbones at τ = 2 (halving the embedding dimension), confirming that the bulk subspace carries the
+semantically relevant structure [3].
+
+5.
+
+T HE I NDISTINGUISHABILITY T HRESHOLD AND R EGIME T RAN SITIONS
+
+5.1.
+
+The Signed Triangle Count as a Geometric Statistic
+
+The central statistic for distinguishing an RGG from Gn,p is the signed triangle
+count. For a graph H on n vertices with edge-probability p and adjacency
+matrix A, define
+T (H) =
+
+X
+
+(Aij − p)(Ajk − p)(Aik − p).
+
+(16)
+
+{i,j,k}⊂[n]
+
+Proposition 5.1 (Signed triangle count discriminates RGG from Gn,p ). For G ∼
+Gn,p (independent edges): E[T (G)] = 0. For G ∼ spherical RGG with the same
+marginal edge probability:
+n3 p3
+(17)
+E[T (G)] ≈ √ .
+d
+In both models Var[T (G)] ≈ n3 p3 .
+The signal-to-noise ratio for distinguishing the two distributions is therefore
+p
+√ p
+n3 p3 / d / n3 p3 = n3 p3 /d. The geometric signal is detectable when this
+ratio exceeds a constant, i.e. when d < n3 p3 .
+
+10
+
+5.2.
+
+The Regime Indicator
+
+Definition 5.1 (Preference field regime indicator). At state t, for threshold θ,
+let nθ = |At (θ)| and let pθ be the effective edge probability in Gt (θ). The regime
+indicator is
+n3 p3
+(18)
+Λt (θ) = θ θ .
+d
+Λt is the natural order parameter of the theory. Every other quantity—alignment
+variance, clique number, triangle density, spectral discriminability—is monotone in Λt . When Λt crosses its critical value the system undergoes a phase
+transition from a regime in which the corpus geometry is hidden to one in
+which it is geometrically structured and navigable. In this respect Λt plays the
+same role in preference field theory that the Reynolds number plays in fluid
+mechanics, the inverse temperature β plays in statistical mechanics, and the
+basic reproduction number R0 plays in epidemiology: it is the single dimensionless parameter that separates qualitatively distinct phases of the system’s
+behavior.
+Proposition 5.2 (Field detectability criterion). Let Gt (θ) be the threshold graph
+induced by the preference field at threshold θ. Geometric information about the underlying corpus manifold is recoverable from Gt (θ) if and only if Λt (θ) exceeds a
+constant-order threshold. More precisely:
+• As Λt → 0: the distribution of Gt (θ) converges in total variation to Gnθ ,pθ ; no
+statistical test can distinguish the threshold graph from an Erdős–Rényi random
+graph; the preference field carries no recoverable geometric information.
+• As Λt → ∞: the signed triangle count T (Gt (θ)) diverges from its Gn,p expectap
+p
+tion of zero by Θ( n3θ p3θ /d) · n3θ p3θ standard deviations; geometric clustering
+is detectable with power approaching one; the preference field is resolving genuine semantic structure.
+• At Λt ≍ 1: the signed triangle count achieves signal-to-noise ratio Θ(1); this is
+the critical threshold separating detectable from undetectable geometry.
+Sketch. The total variation convergence for Λt → 0 follows from the HMS indistinguishability theorem [2]: when d > n3 p3 the total variation distance between the spherical RGG and Gn,p goes to zero. The detectability for Λt → ∞
+follows from Proposition 5.1: the signal-to-noise ratio of the signed triangle
+p
+√
+count is n3θ p3θ /d = Λt , which diverges. The critical threshold follows from
+setting signal equal to noise.
+
+11
+
+Theorem 5.1 (Phase transition in preference field geometry). Let C be a corpus
+with embeddings approximately distributed as a spherical RGG in dimension d. Then:
+• If Λt (θ) ≪ 1: the sub-corpus At (θ) is statistically indistinguishable from
+Gnθ ,pθ ; the preference field cannot resolve geometric structure; the admissible
+neighborhood is a uniformly random subset of size nθ .
+• If Λt (θ) ≫ 1: the geometry of S d−1 is detectable in At (θ); triangles close at a
+rate exceeding Gn,p prediction; the admissible neighborhood has genuine cluster
+structure that the preference field is resolving.
+The transition between regimes occurs at Λt (θ) ≍ 1, i.e. nθ ≍ (d/p3θ )1/3 .
+Sketch. The indistinguishability claim for Λt ≪ 1 follows from Milojević, Hunter,
+and Sudakov’s theorem that the total variation distance between a spherical
+RGG and Gn,p converges to zero when d > n3 p3 (see [2] and the companion
+indistinguishability paper). The detectability claim for Λt ≫ 1 follows from
+Proposition 5.1: the signed triangle count provides a statistically powerful test
+p
+whenever n3 p3 /d ≫ 1.
+5.3.
+
+Implications for Navigation
+
+The regime indicator Λt (θ) gives a principled diagnostic of preference field
+quality. When Λt ≪ 1, the field is not resolving genuine semantic structure:
+the admissible neighborhood looks random, and additional preference signals
+cannot improve geometric discrimination until nθ grows. When Λt ≫ 1, the
+field is operating in the geometric regime: the coherent cluster identified by
+At (θ) is a real semantic neighborhood, and further preference refinement can
+sharpen its boundaries.
+This has a practical consequence: the transition Λt (θ) ≍ 1 marks a natural
+threshold for switching from exploratory navigation (increasing nθ to find a
+geometric regime) to refinement (decreasing θ to identify the tightest coherent
+sub-cluster). The mathematics does not prescribe exploration strategy, but it
+identifies where in the parameter space exploration is necessary and where
+refinement becomes productive.
+
+6.
+
+D ISCUSSION
+
+The central contribution of the preceding sections is that preference-guided
+navigation naturally generates a geometric field theory. The preference vector
+
+12
+
+Φt is not merely a weighted sum of ratings; it is a direction in S d−1 whose induced scalar field has measurable geometric properties. The admissible neighborhood is not merely a ranking threshold; it is a subgraph of a random geometric graph whose clique structure and triangle density encode the semantic
+organization of the corpus. And spectral admissibility is not merely an engineering post-processing step; it is the removal of an inadmissible subspace
+that systematically distorts the field’s discriminative geometry.
+The order parameter Λt unifies these observations. It is a single dimensionless
+quantity computed from the admissible neighborhood size, the effective edge
+probability, and the embedding dimension. Every other observable quantity
+in the theory is monotone in Λt , and the phase transition at Λt ≍ 1 separates
+qualitatively distinct navigation regimes.
+6.1.
+
+Connections to Constraint-Based Field Frameworks
+
+The mathematical structures developed here bear structural similarity to several frameworks that study the geometry of accessibility and constraint in different settings. We record these briefly without claiming formal equivalence.
+The preference field ft (v) = ⟨Φt , v⟩ plays the same mathematical role as the
+scalar admissibility field in RSVP-based formulations [5]: a time-dependent
+scalar that organizes which regions of a state space are accessible and shapes
+the competitive landscape of local configurations. The spectral admissibility
+operation (I − Πedge ) acts as a directional entropy-reduction operator analogous to RSVP’s admissibility projection, removing high-entropy directions
+that carry no differential semantic information. The present work neither
+assumes RSVP nor claims equivalence; the correspondence is at the level of
+mathematical role.
+The nested sequence of admissible neighborhoods At (θ1 ) ⊇ At′ (θ2 ) ⊇ · · · as
+the field sharpens resembles the recursive, constraint-preserving tiling structure of TARTAN, in which each refinement step inherits and tightens the structure of the previous level. Whether the preference field sequence can be expressed as a TARTAN tiling in a precise categorical sense is an open question.
+Preference trajectories Φ1 , . . . , ΦT induce ordered chains of admissible projections. Items that persist in At (θ) across many time steps maintain relevance
+through continued compatibility with the evolving field, rather than through
+static storage—a structure that resembles Chain of Memory models of persistence [6]. Whether this resemblance can be formalized as a dynamical equivalence or requires a categorical treatment is also open.
+13
+
+7.
+
+F UTURE D IRECTIONS
+
+7.1.
+
+Adaptive Spectral Admissibility
+
+The EmbedFilter transformation uses a static admissibility criterion: the edgespectrum subspace is identified once from the global unembedding matrix
+SVD. A more principled formulation allows the criterion to adapt to the current field state. Define a parameterized family of admissibility projectors
+Πθ : Rd → Rk and update θ to maximize the discriminative variance of the
+filtered field over the rated set:
+θt∗ = arg max Vari∼Rt [⟨Πθ (Φt ), Πθ (vi )⟩] .
+
+(19)
+
+θ
+
+This is online principal component analysis under the preference-weighted
+distribution over Rt , initialized at the static EmbedFilter solution. The effective embedding space specializes to the semantic cluster the field currently
+inhabits, discarding spectral dimensions that are globally informative but locally irrelevant to the current Φt .
+7.2.
+
+Continuous Field Theory: From Projector to Connection
+
+The present framework is fundamentally corpus-relative: the admissibility
+projector acts on a finite set of vectors and all objectives are defined through
+empirical variance over rated examples. Moving to a continuous field theory
+requires the projector to become a geometric object.
+The natural formulation replaces the fixed projector Π : Rd → Rk with a
+smoothly varying family
+Πv : Tv M → Av ,
+(20)
+where Av ⊂ Tv M is the admissible tangent subspace at v ∈ M. The admissible
+directions form a distribution A ⊂ T M. The preference field is no longer a
+single vector Φt ∈ S d−1 but a section
+Φ : M → TM
+
+(21)
+
+whose evolution is constrained to remain inside A. The adaptive projector
+becomes a connection on A, specifying how admissible directions transport as
+one moves through semantic space:
+DΠ
+= F (Rt , Φt ),
+dt
+
+14
+
+(22)
+
+where F encodes the local curvature of M.
+The fundamental question at this level is whether the distribution A is integrable. By the Frobenius theorem, integrability is equivalent to the existence
+of admissible leaves L ⊂ M such that navigation remains within a semantic
+foliation. An integrable admissibility distribution implies that semantic concepts correspond to closed leaves and navigation is path-independent within
+a leaf. A non-integrable distribution implies path dependence: the accessible
+region depends on the trajectory, not merely the current position. This distinction separates structurally different classes of semantic corpora: a highlyorganized scientific corpus may possess nearly integrable admissibility leaves;
+a heterogeneous internet-scale corpus almost certainly does not.
+7.3.
+
+The Continuous Regime Indicator
+
+The discrete order parameter Λt = n3θ p3θ /d is derived from graph statistics over
+a finite neighborhood. In the continuous limit we expect it to become a local
+geometric quantity:
+ρ(x)3 p(x)3
+,
+(23)
+Λ(x) =
+κ(x)
+where ρ(x) is the local semantic density at x ∈ M, p(x) is the local alignment probability, and κ(x) is an effective curvature scale replacing the ambient dimension d. The discrete dimension d measures global indistinguishability; the curvature κ(x) measures local geometric obstruction. The phase
+transition then becomes not “enough vertices versus too many dimensions”
+but “enough local density to overcome curvature-induced indistinguishability.” This is a genuine field-theoretic statement: the transition point is a local
+property of the manifold, not a global property of the embedding space.
+7.4.
+
+Sheaf-Theoretic Admissibility and Global Sections
+
+In the continuous formulation, each open neighborhood U ⊂ M possesses
+its own admissible subspace A(U ) ⊂ TU M. These local assignments define
+a presheaf of admissible directions. The central question becomes whether local
+admissibility assignments are consistent: whether sections defined on overlapping neighborhoods Uα ∩ Uβ agree on the overlap, and whether local sections
+can be extended to global ones.
+If the admissibility presheaf satisfies the sheaf gluing axioms, then a global
+semantic concept exists whenever its local restrictions are consistent. If it does
+not—if there are obstructions to gluing—then the concept is only locally de-
+
+15
+
+finable and cannot be extended across the full manifold. The obstruction to
+gluing is captured by the sheaf cohomology group H 1 (M, A), where A is the
+sheaf of admissible sections.
+Viewed this way, the adaptive admissibility projector is the discrete precursor
+of a sheaf-gluing operator. Its discrete version selects admissible dimensions;
+its continuous version determines whether local semantic sections extend into
+global ones. Concepts whose admissibility sections glue globally correspond
+to H 1 = 0; concepts with non-trivial obstruction class correspond to H 1 ̸= 0
+and exist only locally. This is the natural home of the framework: a geometric
+theory in which admissibility is a distribution on a manifold, the projector is a
+connection on that distribution, and semantic concepts correspond to globally
+gluable sections.
+7.5.
+
+Ramsey-Theoretic Stopping Criteria
+
+Corollary 3.1 gives a Ramsey-theoretic bound on the field clique number ωt (θ).
+Once ωt stabilizes, the field has extracted the maximum coherent cluster available at the current threshold: further preference refinement within the same
+θ cannot produce a larger coherent neighborhood. The Frobenius integrability condition provides a deeper interpretation: ωt stabilization signals that the
+field has reached the boundary of the current admissible leaf. Continued navigation requires either expanding θ (moving to a coarser leaf) or generating
+new corpus points by interpolation in E (probing the leaf’s interior by synthesis rather than selection).
+7.6.
+
+Formal Functorial Unification
+
+The structural correspondences of Section 6 suggest a formal program. Define
+the preference field category PF whose objects are corpus manifolds equipped
+with preference fields and whose morphisms are field-preserving maps. The
+natural question is whether there exist functors
+FRSVP : PF → RSVP,
+
+FTARTAN : PF → TARTAN,
+
+FCoM : PF → CoM,
+(24)
+where RSVP, TARTAN, CoM are the categories of the respective frameworks. If such functors exist and are faithful, the frameworks are provably instances of a single underlying mathematical structure rather than analogous
+constructions developed independently. This program requires careful categorical development of each target framework and constitutes a natural longrange goal.
+16
+
+8.
+
+M ATHEMATICAL S UMMARY
+
+For reference, we collect the central definitions and results.
+Preference field. Φt ∈ S d−1 ; updated by Φt = Φ̃t /∥Φ̃t ∥ where Φ̃t =
+induces ft (v) = ⟨Φt , v⟩.
+
+P
+
+(i,ri )∈Rt w(ri )vi ;
+
+Admissible neighborhood. At (θ) = {i : ft (vi ) ≥ θ}; converges under consistent preference (Proposition 2.1).
+√
+√
+Triangle corrections. δr = 1 − a3 p3 / d, δb = 1 + a3 (1 − p)3 / d; clique probabilities in the threshold graph are governed by Theorem 3.1.
+Spectral admissibility. (I − Πedge ) removes the centroid-biased subspace;
+EmbedFilter enforces admissibility (Proposition 4.1); variance of f˜t over the
+corpus increases after filtering.
+Regime indicator. Λt (θ) = n3θ p3θ /d; Λt ≪ 1 is the geometric regime transition
+(Theorem 5.1).
+√
+Field clique bound. E[ωt (θ)] ≲ 2 log1/(1−pθ ) nθ with O(1/ d) correction (Corollary 3.1).
+
+R EFERENCES
+[1] Alec Radford, Jong Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel
+Goh, Sandhini Agarwal, et al. Learning transferable visual models from
+natural language supervision. In Proceedings of ICML, 2021.
+[2] Zach Hunter, Aleksa Milojević, and Benny Sudakov. Gaussian random
+graphs and Ramsey numbers. arXiv:2512.17718 [math.CO], 2026.
+[3] Songhao Wu, Zhongxin Chen, Yuxuan Liu, Heng Cui, Cong Li, and Rui
+Yan. Your unembedding matrix is secretly a feature lens for text embeddings. arXiv:2606.07502 [cs.CL], 2026.
+[4] Kawin Ethayarajh. How contextual are contextualized word representations? In Proceedings of EMNLP-IJCNLP, 2019.
+[5] Flyxion. RSVP: Scalar-Vector-Entropic Field Cosmology. Monograph, 2024.
+17
+
+[6] Flyxion. Chain of Memory: Selective Persistence and Iterative Refinement. Essay, 2024.
+[7] Judea Pearl. Probabilistic Reasoning in Intelligent Systems. Morgan Kaufmann, 1988.
+[8] Mathew Penrose. Random Geometric Graphs. Oxford University Press,
+2003.
+
+18

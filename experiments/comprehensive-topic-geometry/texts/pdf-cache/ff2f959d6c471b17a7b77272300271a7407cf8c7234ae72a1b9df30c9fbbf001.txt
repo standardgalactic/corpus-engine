@@ -1,0 +1,947 @@
+Developer Lifecycles and Language Ecosystem
+Dynamics on GitHub:
+A Large-Scale Analysis of a Follow Network
+Flyxion
+March 29, 2026
+Abstract
+We present a large-scale empirical analysis of developer activity on GitHub
+using a dataset constructed from a follow network exceeding one million
+accounts. Unlike prior work focused on repositories, this study adopts a
+developer-centered perspective, tracking activity lifecycles at the level of
+individual users. Using metadata collected via the GitHub GraphQL API, we
+classify accounts as active or inactive based on recent commit activity and
+associate each developer with a primary programming language inferred from
+their most recently updated repository. Analysis of approximately 370,000
+accounts reveals a characteristic developer activity half-life of approximately
+ten years, strong variation in activity across programming language ecosystems,
+and evidence of generational turnover in software ecosystems. These findings
+provide a quantitative framework for understanding the temporal structure of
+developer participation in open source systems.
+
+1
+
+Introduction
+
+The growth of open source software has transformed software development into a
+large-scale, globally distributed process. GitHub, as one of the central platforms for
+this activity, provides an unprecedented observational window into developer behavior, collaboration patterns, and the evolution of programming language ecosystems.
+Most empirical studies of GitHub rely on repository-centric datasets such as
+GitHub Archive or BigQuery mirrors. While these datasets capture detailed event
+histories, they primarily describe artifacts rather than actors. As a result, they
+provide limited insight into the lifecycle of individual developers.
+This paper adopts a complementary perspective by analyzing GitHub as a population of developers. Rather than tracking repositories, we track users: their entry
+into the system, their persistence over time, and their association with programming
+language ecosystems. The central questions we address concern what fraction of
+developers remain active over time, whether there is a characteristic lifetime of
+developer activity, how activity varies across programming language ecosystems, and
+what structural patterns emerge at scale. To answer these questions, we construct
+1
+
+a large dataset derived from a GitHub follow network and analyze activity using
+survival-style methods and ecosystem-level aggregation.
+
+2
+
+Related Work
+
+Empirical studies of GitHub have traditionally focused on repository dynamics,
+collaboration networks, and event streams [Kalliamvakou et al., 2014, Gousios, 2014].
+These studies have provided valuable insights into pull request workflows, project
+growth, and contribution patterns.
+More recent work has explored developer behavior, including onboarding, retention, and collaboration structures [Zhou and Mockus, 2016, Joblin et al., 2017].
+However, most analyses rely on indirect measures of activity derived from repository
+events rather than explicit modeling of developer lifecycles. Survival analysis has
+been applied in related contexts, such as developer retention in open source communities and user churn in online platforms [Vasilescu et al., 2015], suggesting that
+participation in software ecosystems exhibits measurable temporal structure.
+The present work differs from prior studies in two key respects. First, it uses
+a developer-centered dataset derived from a follow network rather than repository
+events. Second, it explicitly models activity as a function of account age, enabling
+estimation of developer lifetimes and ecosystem-specific retention.
+
+3
+
+Dataset Construction
+
+3.1
+
+Sampling Strategy
+
+The dataset is constructed by crawling the follow graph of a GitHub user with an
+exceptionally large number of followed accounts, on the order of one million. This
+produces a population of developers that is not uniformly random but is instead
+biased toward socially visible or interconnected accounts. While this introduces
+sampling bias, it also yields a population enriched for active and engaged developers,
+making it particularly suitable for studying sustained participation.
+
+3.2
+
+Data Collection
+
+Data is collected using the GitHub GraphQL API in batched queries. For each
+account, we retrieve the account creation timestamp tcreate , the number of followers,
+the number of public repositories, the most recently pushed repository, the timestamp
+of the most recent push tpush , and the primary language of that repository. Accounts
+that cannot be resolved as users—such as organizations or deleted accounts—are
+excluded from analysis.
+
+2
+
+3.3
+
+Activity Classification
+
+We define a binary activity indicator:
+(
+1 if tpush ≥ tnow − ∆
+A=
+0 otherwise,
+where ∆ = 365 days. Thus, a developer is classified as active if they have pushed
+to a public repository within the past year, and inactive otherwise.
+
+3.4
+
+Language Assignment
+
+Each developer is assigned a primary programming language based on the most
+recently updated repository. While this is a coarse proxy, it captures the developer’s
+current ecosystem affiliation. Accounts with no identifiable primary language are
+assigned to a special category denoted None.
+
+3.5
+
+Dataset Size
+
+At the time of analysis, the dataset contains 370,447 total accounts, of which 215,442
+are classified as active and 155,005 as inactive. This scale is sufficient to produce
+stable estimates of aggregate behavior and ecosystem-level structure.
+
+4
+
+Methodology
+
+4.1
+
+Activity Ratio
+
+For each programming language L, we define the activity ratio:
+R(L) =
+
+Nactive (L)
+.
+Nactive (L) + Ninactive (L)
+
+This metric estimates the probability that a developer associated with language L is
+currently active.
+
+4.2
+
+Account Age and Survival Function
+
+We define account age as τ = tnow − tcreate . Accounts are grouped into integer year
+bins, and the fraction of active accounts is computed for each bin. We approximate
+a survival function:
+S(τ ) = P (active | age = τ ),
+which represents the probability that a developer remains active at age τ . The point
+at which S(τ ) ≈ 0.5 provides an estimate of the activity half-life.
+
+3
+
+4.3
+
+Observed Lifetime
+
+For each account with valid timestamps, we define an observed lifetime:
+` = tpush − tcreate .
+This is a lower-bound estimate of the true lifetime, as currently active users are
+right-censored. Median lifetimes are computed for each language ecosystem.
+
+5
+
+Results
+
+5.1
+
+Global Activity Rate
+
+Across the dataset of 370,447 accounts, approximately 58.2% are classified as active
+under the one-year activity threshold. This is notably higher than estimates derived
+from repository-centric datasets, reflecting the sampling bias inherent in follow
+networks toward socially connected or visible developers.
+
+5.2
+
+Language Ecosystem Activity
+
+Table 1 presents activity ratios for the most common programming languages in
+the dataset. The results exhibit a clear stratification of ecosystems. Modern
+languages such as Rust and TypeScript show the highest activity ratios, indicating
+strong ongoing engagement and relatively few legacy inactive accounts. In contrast,
+older ecosystems such as Ruby and Java display substantially lower activity ratios,
+reflecting the accumulation of inactive users over time.
+Language
+
+Active
+
+Inactive
+
+Activity Ratio
+
+Rust
+TypeScript
+Lua
+Dart
+Go
+Shell
+Python
+Kotlin
+HTML
+Swift
+JavaScript
+C++
+C#
+PHP
+Java
+Ruby
+
+4,805
+27,307
+1,555
+1,372
+5,676
+5,352
+40,229
+1,831
+16,455
+1,477
+20,087
+6,821
+3,612
+2,749
+6,297
+1,582
+
+976
+5,974
+390
+556
+2,365
+2,323
+17,920
+848
+8,400
+809
+13,404
+4,736
+2,793
+2,303
+6,246
+2,098
+
+0.831
+0.820
+0.799
+0.712
+0.706
+0.697
+0.692
+0.683
+0.662
+0.646
+0.600
+0.590
+0.564
+0.544
+0.502
+0.430
+
+Table 1: Activity ratios for major programming languages, ordered by activity ratio.
+
+4
+
+5.3
+
+The Null Language Population
+
+A significant fraction of accounts are associated with no identifiable primary language,
+with NNone = 95,447 and RNone = 0.356. This group dominates the inactive
+population, accounting for nearly 40% of inactive accounts. It likely corresponds
+to users with no public repositories, archived projects, or non-code usage of the
+platform. The markedly lower activity ratio of this group suggests that repository
+presence is a strong predictor of continued participation.
+
+5.4
+
+Distribution of Languages Among Active and Inactive
+Accounts
+
+Percentage of Population
+
+The distribution of languages differs significantly between active and inactive populations. Among active accounts, the leading languages are Python at 18.67%, followed
+by the None category at 15.75%, TypeScript at 12.67%, JavaScript at 9.32%, and
+HTML at 7.64%. Among inactive accounts, the distribution is dominated by None at
+39.68%, with Python at 11.56%, JavaScript at 8.65%, HTML at 5.42%, and Java at
+4.03%. The contrast highlights the central role of the None category in accounting for
+inactivity and suggests that language ecosystems with active repository maintenance
+strongly correlate with continued engagement. Figure 1 illustrates this contrast
+directly.
+39.68
+Active accounts
+Inactive accounts
+
+40
+30
+20
+
+18.67
+15.75
+11.56
+
+12.67
+9.32
+8.65
+
+10
+3.85
+
+7.64
+5.42
+
+0
+Python
+
+TypeScript
+
+JavaScript
+Language
+
+HTML
+
+None
+
+Figure 1: Language distribution among active and inactive accounts. The None category is disproportionately concentrated among inactive accounts, while TypeScript
+shows a strong skew toward active participants.
+
+5.5
+
+Developer Survival Curve
+
+Figure 2 presents the estimated survival function of developer activity as a function
+of account age, and Table 2 provides the underlying numerical values. The survival
+5
+
+Active Fraction S(τ )
+
+curve exhibits a gradual decline over the first decade, followed by stabilization and
+an eventual increase for older accounts. The point at which S(τ ) ≈ 0.5 occurs near
+τ ≈ 10 years, suggesting a characteristic developer activity half-life of approximately
+ten years. The increase in activity fraction for older accounts is attributable to
+survivorship bias: early adopters who remain active are disproportionately persistent
+developers.
+
+0.7
+
+0.6
+
+0.5
+
+Empirical S(τ )
+Half-life threshold
+
+0
+
+2
+
+4
+
+6
+8
+10
+12
+Account Age (years)
+
+14
+
+16
+
+18
+
+Figure 2: Empirical survival function S(τ ): fraction of accounts remaining active as
+a function of account age in years. The dashed line marks the S(τ ) = 0.5 threshold,
+intersected near τ ≈ 10 years. The upturn for accounts older than twelve years
+reflects survivorship bias among persistent early adopters.
+
+5.6
+
+Language Activity Ratios
+
+Figure 3 displays the activity ratios for the twenty-five largest language populations
+in the dataset. The ordering reveals a clear temporal gradient: recently established
+ecosystems cluster toward the top, while mature or legacy ecosystems occupy the
+lower range.
+
+5.7
+
+Median Developer Lifetimes
+
+Median observed lifetimes by language reveal additional structure. Languages
+associated with smaller or more specialized communities tend to exhibit longer
+lifetimes. Emacs Lisp developers show a median lifetime of 12.20 years, followed by
+Elixir at 11.95, Clojure at 11.70, and Common Lisp at 10.73. Vim Script developers
+exhibit a median of 10.40 years, while Go and Rust developers show lifetimes of
+approximately 8.35 and 8.30 years respectively. This difference is interpretable not
+as reduced retention among Go and Rust developers, but rather as an artefact of
+limited historical depth in younger ecosystems whose developers have simply had
+less elapsed time to accumulate long observed lifetimes.
+
+6
+
+Age (years)
+
+Active Fraction S(τ )
+
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+
+0.628
+0.637
+0.612
+0.591
+0.594
+0.593
+0.587
+0.573
+0.555
+0.543
+0.535
+0.539
+0.552
+0.575
+0.603
+0.632
+0.659
+0.660
+0.713
+
+Table 2: Estimated survival function S(τ ) of developer activity by account age.
+
+5.8
+
+Emerging Ecosystems
+
+Several newer ecosystems exhibit exceptionally high activity ratios: Astro at 0.90,
+MDX at 0.84, Rust at 0.83, and TypeScript at 0.82. These values indicate that these
+ecosystems are still in a growth phase, characterized by a relatively small inactive
+population and a high ratio of new entrants to legacy participants.
+
+6
+
+Discussion
+
+6.1
+
+Developer Activity as a Survival Process
+
+The observed survival curve suggests that developer activity on GitHub can be
+modeled as a stochastic process with a characteristic decay timescale. The empirical
+half-life of approximately ten years indicates that participation is neither short-lived
+nor permanent, but instead follows a structured lifecycle.
+This behavior is consistent with a hazard-based interpretation. Let h(τ ) denote
+the hazard rate of becoming inactive at age τ . The relatively smooth decline of
+S(τ ) over the first decade suggests a moderately increasing hazard rate during
+early and mid-career stages, followed by stabilization among long-term participants.
+The increase in S(τ ) for large τ is not indicative of renewed activity but rather
+reflects survivorship bias: developers who remain active after many years constitute
+a selected subset with lower effective hazard rates.
+7
+
+Rust
+TypeScript
+Lua
+Python
+Go
+Shell
+SCSS
+Dart
+Kotlin
+TeX
+HTML
+Swift
+Vue
+R
+JavaScript
+C++
+Jupyter Notebook
+C
+Java
+C#
+PowerShell
+CSS
+PHP
+MATLAB
+Ruby
+None
+
+0.5
+
+0.36
+
+0.43
+
+0.48
+
+0.69
+0.71
+0.7
+0.71
+0.71
+0.68
+0.65
+0.66
+0.65
+0.62
+0.6
+0.6
+0.59
+0.59
+0.58
+
+0.83
+0.82
+0.8
+
+0.56
+0.56
+0.55
+0.54
+
+0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95
+Activity Ratio R(L)
+Figure 3: Activity ratios R(L) for the twenty-five largest language populations in
+the dataset. Languages are ordered by ratio from lowest (None, Ruby) to highest
+(TypeScript, Rust), revealing a temporal stratification that tracks ecosystem age
+and growth phase.
+
+6.2
+
+A Generative Model of Developer Participation
+
+The empirical results suggest that developer activity can be modeled as a birthdeath process on a population of participants. Let N (t) denote the number of active
+developers at time t within a given ecosystem, and let n(τ, t) denote the density
+of developers of age τ at time t. The evolution of the active population can be
+approximated by
+Z ∞
+dN
+= λentry (t) −
+λexit (τ ) n(τ, t) dτ,
+dt
+0
+where λentry (t) is the rate at which new developers join and λexit (τ ) is the agedependent rate at which active developers become inactive.
+In steady-state conditions, the activity ratio R(L) can be interpreted as proportional to the balance between these two processes:
+R(L) ∼
+
+λentry
+.
+λentry + λexit
+
+Rapidly growing ecosystems are characterized by λentry  λexit , while declining
+ecosystems satisfy the opposite inequality. This model provides a mechanistic
+8
+
+interpretation of the observed stratification of programming languages and connects
+the cross-sectional activity ratio to underlying population dynamics.
+
+6.3
+
+Ecosystem Age and Activity Ratios
+
+The activity ratio R(L) serves as a proxy for the temporal phase of a programming
+language ecosystem, reflecting the balance between entry and exit processes. Under
+this interpretation, high R(L) indicates growing ecosystems with high entry relative
+to exit, intermediate R(L) indicates mature and stable ecosystems, and low R(L)
+indicates declining ecosystems with accumulated inactive users. This framework
+explains the observed ordering: Rust and TypeScript occupy a growth phase, Python
+and Go a mature phase, and Java and Ruby a declining phase relative to the snapshot
+captured by this dataset.
+
+6.4
+
+Hazard Function Estimation
+
+Let S(τ ) denote the empirical survival function. The corresponding discrete hazard
+function is approximated by
+h(τ ) ≈ 1 −
+
+S(τ + 1)
+,
+S(τ )
+
+which estimates the probability that a developer becomes inactive between age τ
+and τ + 1, conditioned on being active at age τ . The gradual decline of S(τ ) implies
+a relatively low but initially increasing hazard rate over the first decade.
+A natural candidate for parametric modeling is the Weibull distribution:
+
+S(τ ) = exp −(λτ )k ,
+where k > 1 corresponds to increasing hazard. Taking logarithms yields
+log(− log S(τ )) = k log τ + k log λ,
+suggesting estimation of k and λ via linear regression on transformed data. Preliminary inspection indicates k slightly greater than 1, implying mild aging effects in
+developer participation. For k = 1 the model reduces to exponential decay with
+constant hazard, while k < 1 would indicate a decreasing hazard characteristic of
+strong early selection. The empirical data suggests a mixture of mildly increasing
+hazard and survivorship bias, resulting in the non-monotonic observed survival
+curve.
+
+6.5
+
+Generational Structure of Programming Languages
+
+The results suggest that programming language ecosystems evolve in generational
+waves, each characterized by rapid adoption, sustained activity, and eventual saturation. A simplified periodization consistent with the data places Ruby, PHP, and
+early JavaScript as dominant ecosystems from roughly 2008 to 2013, with Python
+and modern JavaScript frameworks dominant from 2014 to 2018, and Rust, Go, and
+9
+
+TypeScript as the leading ecosystems from 2019 to the present. As each generation
+matures, its activity ratio declines due to the accumulation of inactive participants.
+Newer ecosystems exhibit higher ratios because they have not yet accumulated such
+historical mass.
+
+6.6
+
+Language Migration and Ecosystem Transitions
+
+Although this study assigns a single primary language to each developer, the observed
+generational structure strongly implies that developers migrate between ecosystems
+over time. This process can be conceptualized as a transition system on a discrete
+state space of languages. Let P (Li → Lj ) denote the probability that a developer
+transitions from language Li to language Lj over a given time interval. While direct
+estimation of P requires longitudinal data, the cross-sectional patterns observed here
+imply dominant transition pathways such as Ruby to JavaScript or TypeScript, Java
+to Kotlin, Objective-C to Swift, and JavaScript to TypeScript. These transitions
+reflect technological shifts and platform evolution rather than purely individual
+preferences.
+
+6.7
+
+Niche Ecosystems and Retention
+
+Languages such as Emacs Lisp, Clojure, and Common Lisp exhibit unusually long
+median lifetimes. Such ecosystems are characterized by smaller community size,
+higher specialization, and stronger identity or tooling dependence. These properties
+may lead to lower exit rates, resulting in longer observed developer lifetimes. This
+suggests a trade-off between ecosystem size and retention: large ecosystems attract
+many participants but also experience higher turnover, while niche ecosystems retain
+fewer but more persistent developers.
+
+6.8
+
+Entropy and Ecosystem Aging
+
+The accumulation of inactive accounts within a language ecosystem can be interpreted
+as a form of entropy increase. As ecosystems mature, they accumulate historical
+artifacts—repositories, accounts, and code—that no longer participate in active
+development. Let I(t) denote the number of inactive accounts in an ecosystem. In
+the absence of removal processes, dI/dt ≥ 0, leading to a monotonic dilution of the
+active fraction and a corresponding decline in activity ratio. New ecosystems begin
+with low entropy and high activity ratios, which decline as the system ages. This
+entropic interpretation is consistent with the observed ordering of ecosystems and
+provides a thermodynamic analogy for the dynamics of participation.
+
+6.9
+
+Network Effects and Visibility Bias
+
+The use of a follow network introduces a structural bias toward developers who
+are socially visible. This inflates the observed activity rate and amplifies the
+representation of ecosystems associated with infrastructure, tooling, and open source
+
+10
+
+leadership. More formally, let wi denote the probability that developer i is included
+in the sample. Then
+wi ∝ f (Fi , Ai ),
+where Fi is follower count, Ai is activity, and f is an increasing function of both
+quantities. The observed estimator of the survival function accordingly overestimates
+the true survival probability. Correcting for this bias would require reweighting
+observations or incorporating independent sampling strategies.
+
+6.10
+
+Activity as Constraint Satisfaction
+
+An alternative interpretation of developer activity frames continued participation
+as a form of ongoing constraint satisfaction. Developers remain active as long as
+they can maintain alignment between personal interest, available time, economic
+incentives, and ecosystem relevance. In this view, inactivity arises not from a single
+cause but from the gradual accumulation of constraint violations. This perspective is
+consistent with the observed gradual decay of activity rather than abrupt transitions
+and connects the empirical survival curve to an underlying process of resource and
+motivation dynamics.
+
+6.11
+
+The Role of Non-Code Accounts
+
+The large None category plays a central role in the structure of inactivity. Its low
+activity ratio of 0.356 indicates that accounts without active repository engagement
+are substantially more likely to become inactive. This suggests that participation in
+code production—rather than mere presence on the platform—is a key determinant
+of long-term engagement. The disproportionate representation of this group among
+inactive accounts (39.68% of all inactive accounts) implies that any aggregate
+estimate of platform-wide activity rates depends critically on how this population is
+treated.
+
+7
+
+Limitations
+
+7.1
+
+Sampling Bias
+
+The dataset is derived from a follow network and is therefore not a uniform sample
+of GitHub users. It is likely biased toward developers who are socially visible,
+connected, or of particular interest to the source account. This bias inflates the
+observed activity rate and may overrepresent certain ecosystems.
+
+7.2
+
+Activity Proxy
+
+Activity is defined based on public repository pushes within a one-year window.
+This measure does not capture private repository activity, non-code contributions
+such as issues and reviews, or activity conducted outside the GitHub platform. Some
+developers classified as inactive may therefore remain active in other contexts not
+reflected in the data.
+11
+
+7.3
+
+Language Attribution
+
+Assigning a single language based on the most recent repository is a simplification.
+Many developers work across multiple languages, and the chosen proxy reflects
+only their most recent visible activity. Developers working primarily in private or
+multi-language contexts may be systematically misclassified.
+
+7.4
+
+Right-Censoring
+
+Observed lifetimes are right-censored for active users. As a result, median lifetime
+estimates are conservative and may substantially underestimate true participation
+durations. A more accurate estimator would require Kaplan–Meier methods or
+equivalent longitudinal tracking.
+
+8
+
+Toward a Unified Model of Developer Ecosystems
+
+The results suggest that developer ecosystems can be understood as dynamical
+systems characterized by interacting entry and exit processes, temporal survival
+dynamics, migration between language states, and monotonic accumulation of
+inactive mass. These components can be integrated into a unified model in which
+programming languages are viewed not merely as tools but as evolving attractors in
+a high-dimensional space of developer behavior. Under this model, the activity ratio
+of a language serves as an order parameter encoding its current position in a lifecycle
+from emergence through maturity to decline. Such a model would enable prediction
+of ecosystem growth, decline, and transition, and would provide a quantitative
+framework for understanding the evolution of software development at scale.
+
+9
+
+Conclusion
+
+This study provides a large-scale, developer-centered analysis of activity on GitHub
+using a dataset of over 370,000 accounts. Developer activity follows a structured
+lifecycle with a characteristic half-life of approximately ten years. Programming
+language ecosystems exhibit systematic variation in activity ratios, reflecting their
+stage of evolution: newer ecosystems show high activity due to growth, while older
+ecosystems accumulate inactive participants over time. A substantial fraction of
+inactive accounts are associated with no identifiable primary language, indicating
+limited or absent repository activity and identifying repository engagement as a key
+determinant of long-term participation.
+These findings suggest that both individual participation and ecosystem dynamics
+can be understood within a unified temporal framework. GitHub, viewed at scale, is
+not a static repository of code but a dynamic system shaped by generational turnover
+and evolving technological landscapes. Future work may extend this analysis by
+incorporating longitudinal data, modeling transitions between ecosystems, applying
+
+12
+
+Kaplan–Meier estimation to account for right-censoring, and integrating additional
+signals such as collaboration networks and contribution types.
+
+References
+Eirini Kalliamvakou et al. The promises and perils of mining GitHub. In MSR, 2014.
+Georgios Gousios. The GHTorrent dataset and tool suite. In MSR, 2014.
+Minghui Zhou and Audris Mockus. Who will stay in the FLOSS community? IEEE
+Transactions on Software Engineering, 2016.
+Bogdan Vasilescu et al. Gender and tenure diversity in GitHub teams. In CHI, 2015.
+Mitchell Joblin et al. Classifying developers into core and peripheral roles. In ICSE,
+2017.
+
+A
+
+Mathematical Appendix
+
+A.1
+
+Discrete Survival Estimation
+
+Let τ ∈ N denote account age in years. For each age bin τ , define
+N (τ ) = Nactive (τ ) + Ninactive (τ ),
+
+S(τ ) =
+
+Nactive (τ )
+.
+N (τ )
+
+This defines a discrete cross-sectional estimate of the survival function S(τ ) ≈
+P (active | age = τ ). Unlike classical longitudinal survival analysis, this estimator
+assumes that the distribution of account ages approximates a stationary population.
+
+A.2
+
+Discrete Hazard Function
+
+The discrete hazard function is approximated by
+h(τ ) ≈ 1 −
+
+S(τ + 1)
+S(τ ) − S(τ + 1)
+=
+,
+S(τ )
+S(τ )
+
+which estimates the probability that a developer becomes inactive between age τ
+and τ + 1, conditioned on being active at age τ . The gradual decline of S(τ ) implies
+a relatively low but increasing hazard rate over the first decade.
+
+A.3
+
+Half-Life Estimation
+
+The activity half-life τ1/2 is defined implicitly by S(τ1/2 ) = 1/2. Given discrete
+observations, we estimate
+τ1/2 ≈ min{τ : S(τ ) ≤ 0.5},
+which in the present dataset occurs near τ ≈ 10 years.
+13
+
+A.4
+
+Right-Censoring
+
+For active accounts, the true lifetime `∗ satisfies `∗ ≥ ` = tpush − tcreate . Observed
+lifetimes are therefore right-censored, and the median lifetime computed from
+observed ` underestimates the true median. A more accurate estimator would apply
+the Kaplan–Meier procedure:
+
+Y
+di
+,
+Ŝ(τ ) =
+1−
+ni
+τ ≤τ
+i
+
+where di is the number of exits at time τi and ni is the number at risk.
+
+A.5
+
+Activity Ratio as a Mixture Statistic
+
+Let T denote the random variable representing developer lifetime. Then
+R(L) ≈ P (T > ∆ | L),
+where ∆ = 1 year is the activity cutoff. Thus R(L) estimates the survival probability
+beyond a fixed horizon, making it a special case of the survival function evaluated
+at a single time point.
+
+A.6
+
+Bias from Cross-Sectional Sampling
+
+The estimator S(τ ) is biased by the age distribution of accounts. Let π(τ ) denote
+the probability of sampling an account of age τ . The observed survival function is
+Sobs (τ ) = P (active | τ, sampled),
+which depends on π(τ ). If older accounts are overrepresented, the survival curve
+may be biased upward at large τ . Combined with the visibility weighting described
+below, this produces upward bias both at large τ and in aggregate activity estimates.
+
+A.7
+
+Visibility-Weighted Sampling
+
+Let wi denote the inclusion probability of account i in the follow network, with
+wi ∝ f (Fi , Ai ) where Fi is follower count and Ai is activity level. The observed
+survival estimator becomes
+P
+wi 1{active, τi =τ }
+Sobs (τ ) = iP
+.
+i wi 1{τi =τ }
+Since wi increases with activity, Sobs (τ ) overestimates the true survival probability. Correcting for this bias requires either Horvitz–Thompson reweighting or an
+independent sampling frame.
+
+14
+
+A.8
+
+Confidence Intervals
+
+For each age bin, the standard error of S(τ ) is approximated by
+s
+S(τ )(1 − S(τ ))
+SE(τ ) =
+.
+N (τ )
+A 95% confidence interval is S(τ ) ± 1.96 · SE(τ ). Given the large sample sizes in this
+dataset, these intervals are narrow, implying high statistical confidence in aggregate
+estimates.
+
+A.9
+
+Weibull Model Fit
+
+The Weibull survival model S(τ ) = exp(−(λτ )k ) yields, upon logarithmic transformation,
+log(− log S(τ )) = k log τ + k log λ,
+enabling estimation of k and λ by linear regression on the log-log scale. When
+k > 1 the hazard is increasing (aging effect); when k = 1 the hazard is constant
+(memoryless exponential); when k < 1 the hazard is decreasing (early selection).
+The empirical data suggests k slightly greater than 1, indicating a mild aging effect
+consistent with gradual disengagement over the developer lifecycle.
+
+A.10
+
+Limit of Large Time
+
+As τ → ∞, the observed survival function approaches
+lim S(τ ) = P (persistent developer),
+
+τ →∞
+
+which represents the long-run fraction of the population composed of highly persistent
+users. The upward trend in S(τ ) at large τ is therefore interpretable as convergence
+to this limiting value under a mixture model in which the population contains a
+subpopulation of developers with effectively zero exit hazard.
+
+15

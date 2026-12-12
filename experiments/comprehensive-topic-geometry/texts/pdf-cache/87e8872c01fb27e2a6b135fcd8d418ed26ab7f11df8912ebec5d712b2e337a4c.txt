@@ -1,0 +1,1180 @@
+Spherepop as an Entropy-Decreasing
+Rewriting Category:
+Axiomatic Foundations, Functorial
+Geometry, and the RSVP Embedding
+Flyxion
+March 3, 2026
+
+Abstract
+We present a unified axiomatic treatment of the Spherepop framework,
+drawing on its instantiations as an event-history calculus, a typed functional language (SPC), an OS kernel semantics, and a geometric theory of
+coherence within the Relativistic Scalar-Vector Plenum (RSVP). The paper
+proceeds in four movements. First, we formalize the event-history calculus
+through five axioms—sequential irreversibility, entropy monotonicity, a
+quartet of primitive morphisms (Pop, Refuse, Bind, Collapse), authority
+of history, and a collapse-induced identity relation—and establish that the
+resulting category SP carries the structure of a strict monoidal category
+with an entropy functional. Second, we connect this to the Spherepop
+Calculus (SPC), showing that SPC’s typed primitives (Sphere, Pop, Merge,
+Choice) correspond precisely to the generating morphisms of SP interpreted in a presheaf topos enriched with the Giry distribution monad.
+Third, we construct a geometric realization functor F : SP → RSVP
+mapping option-spaces to smooth manifolds carrying scalar, vector, and entropy fields, and translating each primitive morphism into a localized field
+perturbation—option-elimination becomes boundary sharpening, dependency binding becomes directed vector-field coupling, and quotient collapse
+becomes Wilsonian renormalization. Fourth, we characterize the deep
+structural asymmetry between the two frameworks: Spherepop accumulates constraint in a log-bound combinatorial system; RSVP redistributes
+coherence through continuous field dynamics. We conclude with open
+
+1
+
+problems in faithfulness, non-trivial entropy functionals for Bind, and
+compact-closed completions.
+
+Contents
+1 Introduction
+1.1 Background and Motivation . . . . . . . . . . . . . . . . . . . . .
+1.2 Irreversibility as Semantic Axiom . . . . . . . . . . . . . . . . . .
+1.3 Structure of the Paper . . . . . . . . . . . . . . . . . . . . . . . .
+
+2
+2
+3
+3
+
+2 Primitive Data and the Category SP
+2.1 Option-Spaces . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2.2 Morphisms and Composition . . . . . . . . . . . . . . . . . . . . .
+
+3
+3
+4
+
+3 The Five Axioms of Spherepop
+3.1 Structural Consequences . . . . . . . . . . . . . . . . . . . . . . .
+
+4
+6
+
+4 The Spherepop Calculus as Typed Instantiation
+4.1 Correspondence with SP Generators . . . . . . . . . . . . . . . .
+4.2 Presheaf Topos Semantics . . . . . . . . . . . . . . . . . . . . . .
+4.3 Meta-Theory . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+7
+7
+8
+8
+
+5 The OS Kernel Interpretation
+
+9
+
+6 RSVP as a Geometric Realization Functor
+6.1 The RSVP Plenum . . . . . . . . . . . . . . . . . . . . . . . . . .
+6.2 The Category RSVP . . . . . . . . . . . . . . . . . . . . . . . . .
+6.3 Construction of F . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6.4 Functoriality and Entropy Compatibility . . . . . . . . . . . . . .
+
+9
+9
+10
+10
+11
+
+7 Structural Comparison
+12
+7.1 Not Layers, Not Metaphors: A Precise Duality . . . . . . . . . . . 12
+7.2 Mapping to Standard Mathematical Frameworks . . . . . . . . . . 13
+8 The Mechanics of Commitment
+14
+8.1 Optionality and the Discrete Lagrangian . . . . . . . . . . . . . . 14
+8.2 Commitment and the Hamiltonian . . . . . . . . . . . . . . . . . 14
+8.3 Collapse and Action Reduction . . . . . . . . . . . . . . . . . . . 15
+8.4 Connection to RSVP Dynamics . . . . . . . . . . . . . . . . . . . 15
+
+2
+
+9 Sheaf-Theoretic Interpretation of Worldhood and Meld
+15
+9.1 Local Scopes and the Presheaf of Proposals . . . . . . . . . . . . . 15
+9.2 Commitment as Gluing . . . . . . . . . . . . . . . . . . . . . . . . 16
+9.3 Meld as Policy-Induced Sheafification . . . . . . . . . . . . . . . . 16
+9.4 Minimal Commitment and Maximal Safe Gluing . . . . . . . . . . 16
+9.5 Document Construction and Semantic Manifolds . . . . . . . . . . 16
+10 Mathematical Status and Open Problems
+17
+10.1 Fully Formalized . . . . . . . . . . . . . . . . . . . . . . . . . . . 17
+10.2 Modeling-Dependent . . . . . . . . . . . . . . . . . . . . . . . . . 17
+10.3 Open Problems . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18
+11 Conclusion
+
+18
+
+A Notation Summary
+
+20
+
+B SPC Grammar and Typing Rules (Summary)
+
+21
+
+1
+
+Introduction
+
+1.1
+
+Background and Motivation
+
+The Spherepop framework has developed along four distinct but convergent
+trajectories. As an event-history calculus, it proposes that worlds are constructed
+through irreversible commitment rather than state update: the fundamental
+ontological unit is not a snapshot but a trajectory, the accumulated result of events
+that permanently constrain the futures remaining accessible. As a typed functional
+language, the Spherepop Calculus (SPC) offers a geometric reinterpretation of λabstraction as nested spherical scoping, extending the Calculus of Constructions
+with categorical parallelism (Merge as tensor) and compositional probability
+(Choice via the distribution monad). As an OS kernel semantics, it disciplines
+utility programs as structured consumers of authoritative event logs, enforcing
+deterministic replay, ABI stability, and strict separation between kernel state and
+derived views. As a geometric theory of coherence, it situates all of these within
+the RSVP plenum, where a scalar coherence potential Φ, a velocity field v, and
+an entropy density S evolve under coupled PDEs whose large-scale behavior is
+the thermodynamic limit of Spherepop’s discrete dynamics.
+
+3
+
+The present paper provides, for the first time, a unified formal treatment
+connecting all four trajectories. The central claim is:
+Spherepop is a finitely generated entropy-decreasing rewriting category; RSVP is the smooth dynamical realization of its morphisms as
+coherence flows in a plenum, via a geometric realization functor that
+translates option-elimination into boundary sharpening, dependency
+into vector-field coupling, and collapse into renormalization.
+This is not a metaphor. The functor F : SP → RSVP is constructed
+explicitly, object by object and generating morphism by generating morphism.
+Its existence and properties are stated as a theorem (Theorem 6.3), with proof
+sketches that identify exactly which mathematical facts are fully established and
+which require additional modeling choices.
+
+1.2
+
+Irreversibility as Semantic Axiom
+
+The philosophical core of Spherepop is the elevation of thermodynamic irreversibility from implementation artifact to semantic axiom. The basic claim is that any
+system that performs non-trivial computation in the presence of finite resources
+must dissipate information and lose degrees of freedom [Landauer, 1961, Bennett,
+1973]. Rather than treating this as a limitation, Spherepop makes it constitutive:
+meaning arises not from instantaneous configuration but from the irreversible
+sequence of events through which a system has passed.
+This positions Spherepop in sharp contrast with state-based computational
+paradigms. Classical process calculi permit reversal; cybernetic control theories
+treat adaptation as regulation over an invariant possibility space; probabilistic
+programming languages sample from distributions without accumulating causal
+history. Spherepop replaces all of these with a single organizing principle: to
+choose is to permanently reshape the topology of the future.
+
+1.3
+
+Structure of the Paper
+
+Section 2 establishes the primitive data and categorical structure of SP. Section 3
+presents the five formal axioms. Section 4 connects the event-history calculus to
+the Spherepop Calculus and its presheaf topos semantics. Section 5 discusses
+the OS kernel interpretation and its structural implications. Section 6 constructs
+the functor F : SP → RSVP. Section 7 provides the structural comparison.
+Section 8 treats the discrete Lagrangian mechanics of commitment. Section 9
+4
+
+develops the sheaf-theoretic interpretation of worldhood and the meld operator.
+Section 10 surveys mathematical status and open problems. Section 11 compresses
+the paper to its minimal core.
+
+2
+
+Primitive Data and the Category SP
+
+2.1
+
+Option-Spaces
+
+Definition 2.1 (Option-space). An option-space is a pair (Ω, A) where Ω is a
+non-empty set (the set of admissible futures) and A ⊆ 2Ω is a distinguished
+family closed under finite intersection, representing the admissible subfutures at
+any stage of commitment.
+The intuition is concrete: Ω is the set of everything that could still happen
+from the current historical position; A encodes the structural dependencies among
+those futures. A pop shrinks Ω; a bind reduces A without changing Ω; a collapse
+quotients both.
+Definition 2.2 (Entropy functional). A Spherepop entropy functional is a map
+H : Ob(SP) −→ R≥0
+satisfying: (i) H(Ω) = 0 iff |Ω| = 1; (ii) H is monotone in the sense that
+Ω0 ⊆ Ω ⇒ H(Ω0 ) ≤ H(Ω).
+The Shannon entropy H(Ω) = − x∈Ω p(x) log p(x) (for any probability measure on Ω) provides the canonical instance, but the axioms hold for any monotone
+subadditive functional, including topological entropy on the admissibility lattice.
+P
+
+2.2
+
+Morphisms and Composition
+
+The category SP has option-spaces as objects. A morphism e : Ω → Ω0 is an
+irreversible event—a structure-preserving map that weakly decreases entropy.
+Morphisms compose associatively; the identity at Ω is the degenerate history idΩ
+that leaves all structure unchanged.
+A history of length n is a composable sequence
+h = en ◦ en−1 ◦ · · · ◦ e1 : Ω0 −→ Ωn .
+
+5
+
+Histories are the primary semantic objects of SP. Because morphisms are
+irreversible, SP is not a groupoid: no non-identity morphism has an inverse. This
+asymmetry encodes the arrow of time directly into the algebra.
+
+3
+
+The Five Axioms of Spherepop
+
+Axiom 1 (Sequential Irreversibility). Composition is strictly associative. There is
+a distinguished initial object Ω0 . There is no morphism inverse to any non-identity
+event: for all e : Ω → Ω0 with e 6= idΩ , there is no e−1 : Ω0 → Ω in SP.
+Axiom 2 (Entropy Monotonicity). For every morphism e : Ω → Ω0 in SP:
+H(Ω0 ) ≤ H(Ω).
+Strict inequality holds for Pop and Ref. Bind preserves H globally while reducing
+structural symmetry. Col may produce non-strict inequality when a quotient is
+entropy-neutral at coarse scale but eliminates fine structure.
+Axiom 3 (Primitive Morphisms). The category SP is generated by exactly four
+families:
+(i) Pop (Pop : Ω → Ω0 ). Strict subobject inclusion in the reverse direction:
+Ω0 ( Ω,
+
+H(Ω0 ) < H(Ω).
+
+One or more options are permanently excluded. This is the fundamental operation of world construction: to pop is to actualize one future by eliminating
+others.
+(ii) Refuse (Ref : Ω → Ω0 ). Geometrically identical to Pop—same subobject
+inclusion—but carrying a semantic tag distinguishing deliberate non-selection
+from positive selection. Formally, Ref and Pop are distinct morphisms over
+the same underlying set map; the distinction is tracked by an auxiliary
+accounting functor A : SP → C and matters for normative interpretation.
+(iii) Bind (Bind : Ω → Ω). An endomorphism reducing the admissible family:
+ABind(Ω) ( AΩ ,
+without removing elements from Ω. Binding introduces a dependency constraint—a partial ordering or precedence among options—without yet elim6
+
+inating them. It corresponds to the introduction of structure rather than
+reduction of space.
+(iv) Collapse (Col : Ω → Ω/∼). A quotient morphism induced by an equivalence
+relation ∼ on Ω, required to preserve causal structure:
+x ∼ y =⇒ the causal past of x = the causal past of y.
+Collapse reduces descriptive complexity while preserving causal consequence.
+Two futures differing only along dimensions irrelevant to downstream commitments are identified. This is the only operator permitted to reduce
+accumulated action.
+Remark 3.1. The four generators correspond exactly to the SPC primitives and OS
+kernel event types. In SPC: Pop ↔ Pop(f, u) (application), Bind ↔ Sphere(x :
+A. t) (abstraction creating dependency), Col ↔ Merge (identification under
+equivalence). In the OS kernel: Pop ↔ POP, Bind ↔ LINK, Col ↔ COLLAPSE,
+Ref ↔ UNLINK with accounting tag.
+Axiom 4 (Authority of History). The state at time n is defined solely by replay:
+Ωn = (en ◦ · · · ◦ e1 )(Ω0 ).
+There is no hidden state. Any two processes with access to the same event log
+and the same Ω0 reconstruct the same Ωn . The category SP admits no monad
+structure that could introduce effectful side-channels.
+This axiom is structurally equivalent to the event-sourcing principle in distributed systems: state = replay(log). It is also the basis for the OS kernel
+constraint that utilities may not mutate kernel state directly.
+Axiom 5 (Collapse Identity). Let q be a collapse policy (a family of equivalence
+relations parameterized by resolution level). Two histories h, h0 are q-equivalent,
+written h ∼q h0 , if they differ only by refinements annihilated by q:
+
+
+
+
+
+
+
+
+h ∼q h0 ⇐⇒ q h(Ω0 ) = q h0 (Ω0 ) .
+Identity in SP is well-defined modulo q.
+
+7
+
+3.1
+
+Structural Consequences
+
+Proposition 3.2 (Strict Monoidal Structure). (SP, ◦, idΩ0 ) is a strict monoidal
+category in which the entropy functional H constitutes a strict monoidal functor
+H : SP → (R≥0 , +, 0).
+Proof sketch. Associativity and unit laws follow from Axiom 1. Strictness holds
+because composition is defined as list concatenation on event sequences, which
+is strictly associative. Functoriality of H follows from Axiom 2: H(h ◦ h0 ) ≤
+H(h0 ) ≤ H(Ω0 ), and H(id) = H(Ω0 ).
+Proposition 3.3 (Universal Property of Collapse). Col is the coequalizer of all
+pairs of morphisms in SP that produce the same causal history on Ω0 . For any
+functor G : SP → C such that G(e) = G(e0 ) whenever e ∼q e0 , there is a unique
+factorization through Col.
+Proof sketch. Standard coequalizer construction in a category with quotient
+objects. The causal structure preservation clause of Axiom 3(iv) ensures that the
+induced quotient morphism is well-defined.
+Proposition 3.4 (Meld as Pushout). The meld operator Meldπ (H1 , H2 ) = H3
+is the pushout of two histories over their common prefix, modulo the preference
+policy π:
+Ω0
+
+H1
+
+Ω1
+
+H2
+
+Ω2
+
+Ω3 = Ω1 tΩ0 Ω2 /∼π
+
+The policy π determines which incompatible commitments across Ω1 and Ω2
+are identified (collapsed) and which are preserved. This decomposes meld into a
+collapse step followed by a categorical gluing: Meldπ ≡ glue ◦ Colπ .
+
+4
+
+The Spherepop Calculus as Typed Instantiation
+
+The Spherepop Calculus (SPC) provides the type-theoretic instantiation of SP.
+Its grammar of terms is:
+t, u ::= x | a | Sphere(x : A. t) | Pop(t, u) | Merge(t, u) | Choice(p, t, u),
+
+8
+
+and the core reduction rules are:
+Pop(Sphere(x : A. t), u) → t[u/x]
+Choice(p, t, u) →
+
+(β-reduction)
+
+
+
+t
+
+w.p. p
+
+
+u
+
+w.p. 1 − p
+
+(probabilistic sampling)
+
+Merge(t, u) ≡ Merge(u, t)
+
+4.1
+
+(commutativity)
+
+Correspondence with SP Generators
+
+The four SPC primitives correspond to the generators of SP as follows:
+
+SPC Primitive SP Generator
+
+Action on Ω
+
+Pop(f, u)
+
+Pop/Ref
+
+Strict subobject inclusion
+
+Sphere(x : A. t)
+
+Bind
+
+Dependency constraint, endomorphism
+
+Merge(t, u)
+
+Col (pushout)
+
+Quotient/identification
+
+Choice(p, t, u)
+
+Pop + probabilistic tag
+
+Weighted option exclusion
+
+4.2
+
+Presheaf Topos Semantics
+
+SPC is interpreted in the presheaf topos E = [Sphereop , Set] enriched with the
+Giry distribution monad Dist [Giry, 1982]. The core semantic clauses are:
+Sphere(x : A. t) = exponential object B A in E
+Pop(t, u) = ev ◦ ht, ui
+
+(1)
+(2)
+
+Merge(t, u) = ht, ui : Γ → A ⊗ A
+
+(3)
+
+Choice(p, t, u) = λγ. p δt(γ) + (1 − p) δu(γ)
+
+(4)
+
+This gives Merge the structure of a symmetric monoidal tensor and Choice
+the structure of a convex algebra. The Independent Channels Lemma follows
+directly from independence of the product measure:
+h
+
+i
+
+Pr FoldOr(Merge(R1 , . . . , Rn )) = Doom = 1 −
+
+n
+Y
+
+(1 − pi ).
+
+i=1
+
+9
+
+4.3
+
+Meta-Theory
+
+SPC satisfies the standard type-safety results (Preservation and Progress) together
+with Adequacy of the probabilistic semantics, whose precise statement is: for any
+closed term t of type A and measurable h : A → R,
+Eoperational [h] = Et [h].
+The connection to SP makes this also a statement about entropy: the entropy
+functional H applied to the final option-space F −1 (t) coincides, up to units, with
+R
+the entropy density M S dvol in the RSVP realization (Theorem 6.3(c)).
+
+5
+
+The OS Kernel Interpretation
+
+The Spherepop OS kernel instantiates SP as an event-sourced append-only log
+system. The structural correspondences are exact:
+SP Structure
+
+OS Kernel Counterpart
+
+History h = en ◦ · · · ◦ e1
+
+Append-only event log
+
+Axiom 4 (Authority of History)
+
+State = replay(log)
+
+Bind (endomorphism)
+
+LINK event
+
+Col (quotient)
+
+COLLAPSE + snapshot
+
+Pop / Ref
+
+POP / UNLINK with accounting tag
+
+View generator (utility)
+
+Non-authoritative derived view
+
+Overlay manager
+
+Speculative branch outside kernel
+
+The design constraint that utilities may not mutate kernel state directly
+(Authoritative Discipline is precisely Axiom 4: there is no hidden state, and all
+authoritative changes must be expressed as proposed events submitted to the
+arbiter. The prohibition on time-dependent behavior and hidden mutable caches
+(Non-Goals) is a consequence of the same axiom.
+The view-cause separation enforced by the kernel—views may be dropped
+or recomputed without semantic consequence—corresponds categorically to the
+existence of the accounting functor A : SP → C that tracks Ref vs. Pop
+distinctions without affecting the underlying morphism in O.
+10
+
+6
+
+RSVP as a Geometric Realization Functor
+
+6.1
+
+The RSVP Plenum
+
+The Relativistic Scalar-Vector Plenum is a smooth field theory on a Riemannian
+manifold M carrying three coupled fields: a scalar coherence potential Φ ∈
+C ∞ (M ), a velocity field v ∈ X(M ), and an entropy density S ∈ C ∞ (M, R≥0 ).
+Their dynamics are governed by the entropy-transport equation
+∂t S = ∇ · (κ ∇Φ),
+
+(5)
+
+together with continuity equations for v and conservation of total entropy flux [Jacobson, 1995, Verlinde, 2011].
+A pop derivative along a spherical embedding f : Sphr ,→ M is defined as the
+curvature-weighted radial variation of Φ:
+Φ(Sphr + ) − Φ(Sphr)
+= (∇ · n) ∂r Φ + v · ∇Φ.
+→0
+
+
+∂P Φ = lim
+
+(6)
+
+Positive ∂P Φ indicates emergent coherence; negative values signal dissolution.
+
+6.2
+
+The Category RSVP
+
+Definition 6.1 (RSVP objects and morphisms). An RSVP state is a quadruple
+(M, Φ, v, S) as above. A morphism (M, Φ, v, S) → (M 0 , Φ0 , v 0 , S 0 ) is a smooth map
+ϕ : M → M 0 satisfying: (i) ϕ∗ S 0 ≥ S (entropy non-decrease); (ii) the entropy
+flux κ∇Φ is preserved up to boundary terms under ϕ∗ .
+
+6.3
+
+Construction of F
+
+Definition 6.2 (Geometric realization functor). Define F : SP → RSVP as
+follows.
+On objects. Given Ω ∈ Ob(SP), set
+
+
+F (Ω) = ∆(Ω), ΦΩ , vΩ , SΩ
+
+
+
+where ∆(Ω) is the probability simplex over Ω (or a smooth approximation), SΩ is
+the Shannon entropy density, and ΦΩ , vΩ are initialized as smooth interpolants
+of the admissibility structure A.
+
+11
+
+On generating morphisms. Each primitive event is realized as a localized
+smooth perturbation:
+Pop under F .
+F (Pop) : (M, Φ, v, S) 7−→ (M \ U, Φ + δΦ∂ , v, S + δS)
+where U ⊂ M is the open set corresponding to eliminated options, δΦ∂ > 0 is
+a boundary-sharpening increment concentrated near ∂U , and δS ≥ 0 enforces
+Axiom 2. Geometrically: option-elimination ↔ localized entropy-gradient increase
++ boundary sharpening. This is the field-theoretic realization of the pop derivative
+(6): positive ∂P Φ marks the contraction of the admissible manifold.
+Refuse under F . Identical field perturbation to F (Pop), but the perturbation
+carries a signed tag in a distinguished cohomological degree, distinguishing it
+from positive selection. The accounting functor A tracks this distinction without
+affecting the underlying field equations.
+Bind under F .
+F (Bind) : v 7−→ v + δvij
+where δvij is a directed coupling term between regions i, j ⊂ M corresponding to
+the constrained options. Dependency binding ↔ directed vector-field coupling.
+Entropy is globally preserved (δS = 0) but the symmetry group of (M, v) is
+reduced—exactly the content of Axiom 3(iii).
+Collapse under F .
+F (Col) : (M, Φ, v, S) 7−→ (M̄ , Φ̄, v̄, S̄)
+where (M̄ , Φ̄, v̄, S̄) is the Wilsonian renormalization-group flow image: highfrequency modes of Φ and v are integrated out, M̄ is a coarser-resolution version
+of M , and S̄ is the coarse-grained entropy. The action reduction formula of the
+discrete mechanics (Section 8) has its RSVP counterpart in the suppression of
+short-distance entropy fluctuations.
+
+6.4
+
+Functoriality and Entropy Compatibility
+
+Theorem 6.3 (Functoriality of F ). F : SP → RSVP is a well-defined functor.
+Specifically:
+(a) F (idΩ ) = idF (Ω) ;
+12
+
+(b) F (e2 ◦ e1 ) = F (e2 ) ◦ F (e1 );
+R
+
+(c) Entropy compatibility: H(Ω) = ∆(Ω) SΩ dvol up to units, so entropy decrease
+in SP corresponds to net entropy production localized to ∂M 0 in RSVP.
+Proof sketch. (a) The identity event is the empty perturbation; the corresponding
+smooth map is idF (Ω) . (b) Sequential perturbations on nested or disjoint regions of
+M compose as smooth maps. The locality of each perturbation (concentrated near
+∂U for Pop, along δvij for Bind, in the RG flow for Col) ensures that F (e2 ) ◦ F (e1 )
+has the same support as F (e2 ◦ e1 ). (c) By construction, SΩ = −pΩ log pΩ on
+R
+∆(Ω), so S dvol = H(Ω) by definition of the simplex measure.
+Commutative diagram.
+Ω
+
+e
+
+Ω0
+
+F
+
+F
+
+(M, Φ, v, S)
+
+(M 0 , Φ0 , v 0 , S 0 )
+
+F (e)
+
+Merge product under F . The merge product µ◦ —the coherence-preserving
+convolution of two overlapping pop fields—corresponds under F to the RSVPtheoretic image of Meldπ (Proposition 3.4):
+◦
+
+
+
+
+
+F (Meldπ (H1 , H2 )) = µ F (H1 ), F (H2 ) =
+
+Z
+Sph12
+
+w(x, y) Φ1 (y) Φ2 (y) dVy ,
+
+where the kernel w respects entropy flux and the categorical monoidal structure
+of µ◦ .
+
+7
+
+Structural Comparison
+
+7.1
+
+Not Layers, Not Metaphors: A Precise Duality
+
+The relationship between SP and RSVP is often mischaracterized as a “levels of
+description” or “dual perspective” relationship. Both phrases suggest a symmetry
+that does not exist. The correct characterization is:
+
+13
+
+Spherepop (SP)
+
+RSVP
+
+Rewriting system
+
+Thermodynamic limit of that system
+
+Discrete computation
+
+Continuous field theory
+
+Category of histories
+
+Derived geometric space
+
+Constraint accumulation
+
+Coherence redistribution
+
+Log-bound, combinatorial
+
+Field-bound, differential
+
+Monotone, irreversible
+
+Diffusive, dissipative
+
+Col = coequalizer
+
+F (Col) = renormalization
+
+Spherepop is the algebra; RSVP is its analytic completion. The functor F
+is the realization map between them, analogous to the relationship between a
+simplicial set and its geometric realization as a topological space, or between a
+rewriting system and its word problem in the limit.
+
+7.2
+
+Mapping to Standard Mathematical Frameworks
+
+Category Theory.
+• SP is a category of entropy-decreasing endofunctors on a poset of optionspaces.
+• Col is the coequalizer of ∼q -equivalent morphisms (Proposition 3.3).
+• Meld is the pushout of two Bind-derived histories over a shared prefix
+(Proposition 3.4).
+• Bind enriches hom-sets via a constraint relation, making SP an enriched
+category over the lattice of admissibility families.
+Information Theory. The generating morphisms map to standard informationtheoretic operations:
+Pop :
+
+Ht+1 = Ht − ∆,
+
+Bind :
+
+I(X; Y ) increases (mutual information coupling)
+
+(8)
+
+Col :
+
+K(Ω/∼) ≤ K(Ω),
+
+(9)
+
+∆>0
+
+causal graph preserved
+14
+
+(7)
+
+The governing PDE on the RSVP side is the entropy-transport equation (5).
+Distributed Systems. Spherepop is structurally isomorphic to the eventsourced architecture pattern: append-only log, state = replay(log), no hidden
+mutation, derived views allowed. Col corresponds to a snapshot: a compressed
+representation valid because of the causal preservation clause in Axiom 3(iv).
+Cognitive Modeling. The endofunctor characterization frames a Spherepop
+agent as A : O → O, preserving inclusion but not reversibility. Parsing becomes
+commitment (incoming structure is parsed into constraint rather than representation); identity follows from historical effect, not internal state. This supports the
+log-bound process account of agency: memory is accumulated constraint, not a
+store of representations.
+
+8
+
+The Mechanics of Commitment
+
+Spherepop provides a discrete Lagrangian formulation quantifying the irreversible
+cost of world construction. This section develops the mechanical framework and
+connects it to the RSVP field theory.
+
+8.1
+
+Optionality and the Discrete Lagrangian
+
+Let Ω(X) ∈ R≥0 denote the optionality of an option-space X: a monotone
+measure satisfying X 0 ⊆ X ⇒ Ω(X 0 ) ≤ Ω(X). Each event et : Xt−1 → Xt
+induces a local cost
+Lt = ∆Ωt + λ ∆Ct ,
+(10)
+where ∆Ωt = Ω(Xt−1 ) − Ω(Xt ) is the reduction in optionality and ∆Ct records
+auxiliary accounting costs (ethical, normative, or thermodynamic), with λ the
+relative weighting constant.
+The action of a history γ = (e1 , . . . , en ) is
+S[γ] =
+
+n
+X
+
+Lt .
+
+(11)
+
+t=1
+
+Action is monotone increasing along histories for Pop, Ref, and Bind, encoding
+irreversibility mechanically.
+
+15
+
+8.2
+
+Commitment and the Hamiltonian
+
+Define the conjugate of optionality as
+πt = −
+
+∂Lt
+,
+∂Ω
+
+(12)
+
+interpreted as commitment: the marginal cost of further optionality loss. The
+discrete Hamiltonian is
+Ht = πt Ω(Xt ) − Lt ,
+(13)
+measuring remaining freedom. Ht decays as commitment accumulates; a system
+with Ht ≈ 0 is fully world-bound.
+This formulation inverts optimization: the goal is not to minimize action but
+to account for it. Meaningful histories have non-trivial action; systems that avoid
+commitment remain vacuous.
+
+8.3
+
+Collapse and Action Reduction
+
+Collapse is the only operator that may reduce accumulated action. For a policy q
+inducing ∼q with kernel ker q:
+S 7−→ S − log | ker q|.
+
+(14)
+
+This corresponds, under F , to the suppression of high-frequency modes in the RG
+flow image F (Col): fine-structure entropy is integrated out, reducing the action
+by exactly the log of the number of identified degrees of freedom.
+
+8.4
+
+Connection to RSVP Dynamics
+
+The discrete equations of motion
+Xt+1 = et+1 (Xt ),
+
+πt+1 − πt = −∆Ωt+1
+
+correspond, under F , to the integral form of (5): the entropy transport equation is
+the continuous limit of the discrete commitment-optionality duality. The diffusion
+coefficient κ in RSVP corresponds to the rate at which boundary-sharpening from
+F (Pop) propagates across M .
+
+16
+
+9
+
+Sheaf-Theoretic Interpretation of Worldhood
+and Meld
+
+9.1
+
+Local Scopes and the Presheaf of Proposals
+
+An option-space X admits a cover U = {Ui } of local scopes (semantic regions,
+rhetorical roles, subproblems). Define a presheaf T assigning to each open U ⊆ X
+the set of admissible local update proposals:
+T (U ) = {local tangent proposals valid on U },
+with restriction maps ρU V : T (U ) → T (V ) for V ⊆ U . A family {δi ∈ T (Ui )} is
+compatible if on each overlap:
+ρUi ,Ui ∩Uj (δi ) = ρUj ,Ui ∩Uj (δj ).
+
+9.2
+
+Commitment as Gluing
+
+Commitment resolves local incompatibilities. When an agent enforces compatibility through Pop, Bind, or Ref, local sections are constrained so that they may
+glue. The sheaf condition—compatible local sections determine a unique global
+section—corresponds precisely to the achievement of worldhood: local possibilities
+resolved into a coherent whole.
+Collapse admits a direct sheaf-theoretic interpretation as sheafification: the
+minimal modification of a presheaf enforcing the sheaf condition by quotienting
+incompatible distinctions. Sheafification = collapse = abstraction.
+
+9.3
+
+Meld as Policy-Induced Sheafification
+
+The following theorem formalizes the main result of the geometric treatment:
+Theorem 9.1 (Meld as sheafification). Let T be a presheaf of local proposals over
+cover U, and let {δi ∈ T (Ui )} fail to glue due to overlap obstructions. Fix a merge
+policy π specifying an identification relation ∼π on the obstruction data. Then
+there exists a canonical sheafification T ⇒ T π in which the δi become compatible
+and glue uniquely to a global section ∆π ∈ T π (X). The Spherepop operation
+Meldπ is precisely the event that commits to this identification and takes ∆π as
+authoritative continuation.
+
+17
+
+Moreover, the decomposition Meldπ ≡ glue ◦ Colπ (Proposition 3.4) is exactly the sheafification decomposition: collapse removes the obstructions; gluing
+produces the unique global section.
+
+9.4
+
+Minimal Commitment and Maximal Safe Gluing
+
+Minimal commitment paths are characterized by the principle: glue as much as
+possible; collapse only as necessary; defer the rest. Formally, among all policies π
+and subcovers U 0 ⊆ U that reach a target semantic class [D], those that maximize
+S
+the glued domain U 0 while minimizing policy-induced identification | ker π| yield
+histories with minimal irreversible action. This follows because gluing increases
+coherence without increasing irreversible identification, while collapse directly
+contributes to action cost via (14).
+
+9.5
+
+Document Construction and Semantic Manifolds
+
+In the document construction setting, local scopes Ui correspond to rhetorical
+regions (definitions, pivots, proofs); overlaps are shared commitments (terminology, notation, narrative voice). The chart-invariant tangent flow result can be
+summarized: a generative program that selects weighted local proposals δi with
+P
+weights αi ≥ 0, i αi = 1, enforcing overlap compatibility, realizes a minimal
+commitment step toward any reachable target semantic class. Concretely:
+!
+
+∆ = glue
+
+X
+
+α i δi
+
+∈ T π (X),
+
+i∈A
+
+and this weighted local-gluing representation is equivalent, under F , to a tangentconstrained semantic flow on M = ∆(Ω).
+
+10
+
+Mathematical Status and Open Problems
+
+10.1
+
+Fully Formalized
+
+The following components are rigorous and reducible to standard results:
+1. The category SP: reduces to rewriting systems and quotient categories over
+posets with entropy measures.
+2. The monoidal structure (Proposition 3.2): standard once generators and
+composition law are fixed.
+18
+
+3. The universal property of Col (Proposition 3.3): standard coequalizer
+argument.
+4. Meld as pushout (Proposition 3.4): standard pushout construction in SP.
+5. Functoriality of F (Theorem 6.3): object and morphism maps are given
+explicitly; functor laws verified from locality of perturbations.
+6. SPC type safety (Preservation + Progress) by induction on typing derivations.
+7. Adequacy of probabilistic semantics: printed via the Giry monad laws.
+8. Meld as sheafification (Theorem 9.1): follows from the sheafification universal property [Mac Lane & Moerdijk, 1992].
+
+10.2
+
+Modeling-Dependent
+
+1. The choice of ∆(Ω) as the smooth realization of option-spaces. Alternative
+realizations (Wasserstein spaces, configuration manifolds) are possible.
+2. The specific form of δΦ∂ in F (Pop). Existence is guaranteed; the precise
+profile depends on the metric on M .
+3. The entropy-transport equation (5). Alternatives (Fokker–Planck, heat
+equation) produce different RG flows under F (Col).
+
+10.3
+
+Open Problems
+
+1. Faithfulness of F . Is F faithful—do distinct morphisms in SP always produce distinct smooth maps in RSVP? Likely requires additional structure
+on ∆(Ω) (e.g., a non-degenerate Riemannian metric).
+2. Non-trivial entropy for Bind. Constructing an entropy functional on
+SP that makes Axiom 2 strictly non-trivial for Bind alone (which preserves
+Shannon entropy globally while reducing symmetry) requires a finer invariant—possibly topological entropy on the admissibility lattice A, or a
+second-order entropy measuring the complexity of the dependency graph.
+3. Compact closed completion. Does SP admit a completion to a compact
+closed or †-compact category? This would enable a graphical calculus for
+Spherepop diagrams and connect the framework to string-diagram methods
+in quantum foundations.
+19
+
+4. Strong normalization. SPC enjoys strong normalization for the pure
+deterministic fragment (inherited from CoC). The conjecture that SPC has
+probabilistic normalization almost surely—as in Kozen-style probabilistic
+λ-calculi—remains open.
+5. π-calculus fragment. The translation Tπ into SPC handles communicationfree parallelism but not full name-passing mobility. Whether a name-passing
+extension of SP exists that remains entropy-decreasing is open.
+
+11
+
+Conclusion
+
+Compression. The content of this paper compresses to one transportable
+sentence:
+Spherepop is a finitely generated entropy-decreasing rewriting category whose morphisms—option-elimination, dependency binding, and
+quotient collapse—are realized geometrically by the RSVP functor
+as boundary sharpening, directed vector-field coupling, and renormalization, with the deepest structural asymmetry being that Spherepop
+accumulates constraint while RSVP redistributes coherence.
+The four-way unification. The paper demonstrates that what appeared as
+four independent trajectories—event-history calculus, typed functional language,
+OS kernel semantics, and geometric field theory—are in fact four presentations of
+a single mathematical object. The event-history calculus provides the axiomatic
+core. SPC provides the type-theoretic instantiation in a presheaf topos. The
+OS kernel provides the operational/systems instantiation. RSVP provides the
+analytic completion via the functor F .
+Deepest asymmetry. Spherepop accumulates: each morphism adds an irreversible record to the log, and the state is always a residue of that accumulation.
+RSVP redistributes: the PDE (5) diffuses local entropy gradients across M , and
+global coherence is a time-averaged field property. One is combinatorial and
+log-bound; the other is differential and field-bound. The functor F mediates
+between them without collapsing this difference—and it is precisely this preserved
+asymmetry that makes the functor mathematically non-trivial.
+
+20
+
+Joy. In a universe of infinite options, nothing matters. It is only by popping
+futures, refusing paths, binding promises, and collapsing detail that a world
+becomes livable. The joy of Spherepop lies here: not in maximal openness, but
+in the relief of resolution—the moment when possibility condenses into reality,
+and a finite path forward appears.
+
+21
+
+A
+
+Notation Summary
+Symbol
+
+Meaning
+
+SP
+
+Category of Spherepop histories
+
+RSVP
+
+Category of RSVP states and entropy-flux maps
+
+Ω
+
+Option-space (object of SP)
+
+A
+
+Admissibility family on Ω
+
+H
+
+Entropy functional Ob(SP) → R≥0
+
+Pop, Ref, Bind, Col
+
+Four primitive generating morphisms
+
+Meldπ
+
+Pushout of histories under policy π
+
+F
+
+Geometric realization functor SP → RSVP
+
+Φ
+
+Scalar coherence potential on M
+
+v
+
+Velocity vector field on M
+
+S
+
+Entropy density on M
+
+κ
+
+Diffusion coefficient in (5)
+
+∂P Φ
+
+Pop derivative (6)
+
+µ◦
+
+Merge product (coherence-preserving convolution)
+
+K
+
+Kolmogorov complexity
+
+∼q
+
+Collapse-policy equivalence on histories
+
+∆(Ω)
+
+Probability simplex over Ω
+
+Ω(X)
+
+Optionality measure on option-space X
+
+S[γ]
+
+Action of history γ
+
+πt
+
+Commitment (conjugate to optionality)
+
+Ht
+
+Hamiltonian (remaining freedom)
+
+T
+
+Presheaf of local semantic proposals
+
+Dist
+
+Giry distribution monad
+
+22
+
+B
+
+SPC Grammar and Typing Rules (Summary)
+
+Grammar.
+t, u ::= x | a | Sphere(x : A. t) | Pop(t, u) | Merge(t, u) | Choice(p, t, u)
+Selected Typing Rules.
+Γ, x : A ` t : B
+Γ ` Sphere(x : A. t) : Πx : A. B
+Γ`t:A Γ`u:A
+Γ ` Merge(t, u) : A
+
+Γ ` f : Πx : A. B Γ ` u : A
+Γ ` Pop(f, u) : B[u/x]
+
+Γ ` p : Prob Γ ` t : A Γ ` u : A
+Γ ` Choice(p, t, u) : A
+
+Reduction Rules.
+Pop(Sphere(x : A. t), u) → t[u/x]
+
+Choice(p, t, u) →
+
+Merge(t, u) ≡ Merge(u, t)
+
+
+t
+
+w.p. p
+
+
+u
+
+w.p. 1 − p
+
+References
+Awodey, S. (2010). Category Theory, 2nd ed. Oxford University Press.
+Bennett, C. H. (1973). Logical reversibility of computation. IBM Journal of
+Research and Development, 17(6):525–532.
+Coquand, T. and Huet, G. (1988). The calculus of constructions. Proceedings of
+LICS, pages 266–278. IEEE.
+Fritz, T. (2020). A synthetic approach to Markov kernels, conditional independence, and theorems on sufficient statistics. Advances in Mathematics,
+370:107239.
+Giry, M. (1982). A categorical approach to probability theory. In Categorical
+Aspects of Topology and Analysis, pages 68–85. Springer.
+Girard, J.-Y. (1987). Linear logic. Theoretical Computer Science, 50(1):1–101.
+A. Green and T. Altenkirch, From reversible to irreversible computations, Electronic Notes in Theoretical Computer Science, 210:65–74, 2008.
+doi:10.1016/j.entcs.2008.04.018.
+23
+
+Grothendieck, A. (1971). Séminaire de Géométrie Algébrique du Bois Marie (SGA
+1). Springer.
+Jacobson, T. (1995). Thermodynamics of spacetime: The Einstein equation of
+state. Physical Review Letters, 75(7):1260–1263.
+Kozen, D. (1981). Semantics of probabilistic programs. Journal of Computer and
+System Sciences, 22(3):328–350.
+Lambek, J. and Scott, P. J. (1986). Introduction to Higher Order Categorical
+Logic. Cambridge University Press.
+Landauer, R. (1961). Irreversibility and heat generation in the computing process.
+IBM Journal of Research and Development, 5(3):183–191.
+Lawvere, F. W. (1970). Quantifiers and sheaves. Actes du Congrès International
+des Mathématiciens, 1:329–334.
+Mac Lane, S. (1978). Categories for the Working Mathematician. Springer.
+Mac Lane, S. and Moerdijk, I. (1992). Sheaves in Geometry and Logic. Springer.
+Martin-Löf, P. (1975). An intuitionistic theory of types: predicative part. In Logic
+Colloquium ’73, pages 73–118. North-Holland.
+Milner, R. (1999). Communicating and Mobile Systems: The π-Calculus. Cambridge University Press.
+Moggi, E. (1991). Notions of computation and monads. Information and Computation, 93(1):55–92.
+Pantev, T., Toën, B., Vaquié, M., and Vezzosi, G. (2013). Shifted symplectic
+structures. Publications Mathématiques de l’IHÉS, 117(1):271–328.
+Pierce, B. C. (2002). Types and Programming Languages. MIT Press.
+Street, R. (1972). The formal theory of monads. Journal of Pure and Applied
+Algebra, 2(2):149–168.
+Verlinde, E. (2011). On the origin of gravity and the laws of Newton. Journal of
+High Energy Physics, 2011(4):29.
+
+24
